@@ -23,3 +23,12 @@ Notes for the page: Qwen's Blender run spent about 36 minutes inside one blockin
 | Python 2D pagoda film with sound, `pymovie` (q4-pymovie-S4r-high) | 5400 s | 421 s | 8% | Checker 6/6; `pagoda_movie.mp4`, 30 s, 854x480, 24 fps, H.264 plus AAC audio (mean volume -19.2 dB) | 29 | 20,358 | 12 |
 
 By eye: a short film titled "The Pagoda Light": a silhouette pagoda under a starry night, a spark, a flash with expanding rings, lanterns rising among petals, then a dawn sky with title cards. Plain 2D shapes, but it has a clear beginning, climax and resolution. Inkling's earlier runs on the same brief: low (E045) and high 6/6 in 988 s (E048).
+
+## Unity pagoda garden (`unity_pagoda`, high effort)
+
+| Task (label) | Cap | Wall | Stopped at | Result | Turns | Output tokens | Screenshots viewed |
+|---|---|---|---|---|---|---|---|
+| Unity explorable pagoda garden (q4-unity-pagoda-S4r-high) | 5400 s | 2,123 s | 39% | Finish check passed: `Assets/Scenes/PagodaGarden.unity`, `Captures/turntable.png` and three shots, `README.md` all present | 70 | 82,576 | 33 |
+
+The brief is ERNIE's Unity pagoda prompt (a five-tier red lacquer pagoda, pond, stone path, torii, pines and maples, lanterns, a dusk sky). By eye: a red five-tier pagoda with dark curved roofs and glowing eave lanterns, a torii at the start of a stepping-stone path, a pond, stone lanterns, pines and maples and an orange-to-blue dusk sky; stylised primitives, no real reflections or shadows (the run's own README says so), no player controller or audio.
+Setup differences from ERNIE's run (another model, another machine, Unity 6000.3.30f1): here Unity 6000.0.85f2 runs in batch mode through a small screenshot tool (`unity-shot`) and an editor script, because the `unity pipeline` and `unity projects open` commands need a Unity sign-in to install the pipeline package; ERNIE drove an open Editor through an MCP bridge. So the two runs are not like for like and are not compared here.

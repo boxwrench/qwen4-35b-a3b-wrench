@@ -1,0 +1,6 @@
+=== capability (pi) q4-unity-pagoda-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: unity_pagoda  revise: 0
+=== unity_pagoda 05:07:16 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4-unity-pagoda-S4r-high/4bf76d6ef8ad/work (cap 5400s, MemAvailable 160521 MB)
+unity_pagoda exit 0 wall 2123s
+   grade: unity-check: all checks passed
+   unity checker: unity-check: all checks passed
+=== done 05:42:39

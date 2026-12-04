@@ -20,9 +20,9 @@ Quoted from `ember/ref/nimo-unity/prompt_unity_pagoda.txt`:
 
 `ember/ref/nimo-unity/run-1612/model.cordis.yml` says the model under test was local ERNIE 5.5 Flash served by `bench/serve_best.sh` on port 8000, provider `ernie-local`, model `ernie-5.5`, reasoning effort `low`.
 
-The Unity connection was an MCP bridge, not batch mode and not the CLI directly. The same file adds MCP server `unity` with command `/home/keith/ernie/tools/unity-mcp` and one argument, the project path `/home/keith/bench-iso/cfd8c756a31a/work/project`. The Editor was already open on that project with the Pipeline package installed.
+The Unity connection was an MCP bridge, not batch mode and not the CLI directly. The same file adds MCP server `unity` with command `/home/USER/ernie/tools/unity-mcp` and one argument, the project path `/home/USER/bench-iso/cfd8c756a31a/work/project`. The Editor was already open on that project with the Pipeline package installed.
 
-`ember/ref/nimo-unity/run-1612/film/stderr.log` confirms this. It opens with `unity mcp: MCP server started (stdio). Waiting for a client to connect.` It then logs `CallToolRequest` lines from 16:22:13 to 16:43:01. It also logs `No Pipeline instance found for project: /home/keith/bench-iso/cfd8c756a31a/work/project. Make sure Unity Editor is running with the Pipeline package installed.` twice (at startup and again at 16:38).
+`ember/ref/nimo-unity/run-1612/film/stderr.log` confirms this. It opens with `unity mcp: MCP server started (stdio). Waiting for a client to connect.` It then logs `CallToolRequest` lines from 16:22:13 to 16:43:01. It also logs `No Pipeline instance found for project: /home/USER/bench-iso/cfd8c756a31a/work/project. Make sure Unity Editor is running with the Pipeline package installed.` twice (at startup and again at 16:38).
 
 ### 2.2 AGENTS.md rules
 
@@ -92,7 +92,7 @@ Copy lists files without `Library/`, `Logs/`, `Temp/` (per the task context; `ls
 
 From `ember/ref/nimo-unity/run-1612/progress.log`:
 
-- `=== studio unity-pagoda 16:13:14 in /home/keith/bench-iso/cfd8c756a31a/work (cap 5400s, MemAvailable 2334 MB)`
+- `=== studio unity-pagoda 16:13:14 in /home/USER/bench-iso/cfd8c756a31a/work (cap 5400s, MemAvailable 2334 MB)`
 - `unity-pagoda exit 0 wall 1870s continues 0`
 - `=== done 16:44:38`
 
@@ -101,7 +101,7 @@ So cap was 5,400 seconds, wall was 1,870 seconds (about 31 minutes, about 35% of
 From `ember/ref/nimo-unity/run-1612/film/events.jsonl`:
 
 - 540 lines total.
-- Session id `session-4d227b8f-2318-49e5-badc-6b4da6d9fd72`, cwd `/home/keith/bench-iso/cfd8c756a31a/work`.
+- Session id `session-4d227b8f-2318-49e5-badc-6b4da6d9fd72`, cwd `/home/USER/bench-iso/cfd8c756a31a/work`.
 - `type` counts: `status` 242, `tool_call` 125, `tool_result` 125, `thinking` 44, `text` 2, `session` 1, `final` 1.
 - `status` lines show 1 turn, max step 120.
 - Final line reason `completed`. The final text matches `README.md`: scene saved, 4 captures, `Kit.Check()` 395 renderers/1 camera/29 lights/materials ok/nothing below ground, console errors 0.
@@ -145,7 +145,7 @@ Must exist on the machine and in the work dir (all from the files above):
 
 - Unity Editor 6000.3.30f1, x86_64. `ProjectVersion.txt` and `progress.log` agree. `tests/run.sh` header says the kit test needs Unity 6000.3.30f1 plus `unity-cli` signed in with an active licence. The licence state on this machine is unverified from this folder.
 - Project template URP blank `com.unity.template.urp-blank` 17.0.14, with Pipeline package `com.unity.pipeline` 1.0.1 and Cinemachine `com.unity.cinemachine` 3.1.8 installed before the model starts (`progress.log` steps 1 and 2 `done`). URP 17.3.0 in `manifest.json`. Cloud-linked packages skipped with `NO_CLOUD`; project had no cloud link.
-- Editor open on the project with the Pipeline server reachable over the MCP bridge. AGENTS.md says "Keep the editor open and its graphics settings as they are." The bridge binary in this run was `/home/keith/ernie/tools/unity-mcp` taking the project path as arg (`model.cordis.yml`). The equivalent `unity` MCP server (`unity mcp`) or CLI `unity command` path is unverified as an identical replacement from this folder.
+- Editor open on the project with the Pipeline server reachable over the MCP bridge. AGENTS.md says "Keep the editor open and its graphics settings as they are." The bridge binary in this run was `/home/USER/ernie/tools/unity-mcp` taking the project path as arg (`model.cordis.yml`). The equivalent `unity` MCP server (`unity mcp`) or CLI `unity command` path is unverified as an identical replacement from this folder.
 - Kit files in the project before the model starts: `Assets/Kit/Editor/Kit.cs`, `Assets/Kit/Editor/Example.cs`, `Assets/Kit/Runtime/WalkCamera.cs`, plus `Assets/Editor/` folder for the model's own build class. `tests/run.sh` copies `template/Kit` into `Assets/` before opening the editor.
 - Graphics on a working GPU. `tests/run.sh` checks `RX 7900 XT` in `Logs/Editor.log` and fails if `GFX1151` (integrated) is used, after starting the editor with `~/ernie/tools/unity-egpu` under `systemd-run`. The pagoda run's GPU is unverified in `progress.log` or `README.md`, but the kit test requires the eGPU path. `progress.log` records `MemAvailable 2334 MB` at start.
 - File tools, shell (`bash`), and a vision path for screenshots. ERNIE 5.5 had no image input (`IMAGE_UNSUPPORTED_MODEL` in `events.jsonl`), so it used `mcp__vision__look_at_image` plus PIL pixel sampling. A model with image input can read PNGs directly; see `unity/PLAN.md` for the Qwen4 case.

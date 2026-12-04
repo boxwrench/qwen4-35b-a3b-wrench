@@ -1,0 +1,7 @@
+PASS scene /home/boxwrench/models/qwen4-35b-a3b/results/runs/q4-unity-pagoda-S4r-high/unity_pagoda/project/Assets/Scenes/PagodaGarden.unity 732369 bytes non-trivial
+PASS turntable /home/boxwrench/models/qwen4-35b-a3b/results/runs/q4-unity-pagoda-S4r-high/unity_pagoda/project/Captures/turntable.png 290043 bytes
+PASS shot_torii /home/boxwrench/models/qwen4-35b-a3b/results/runs/q4-unity-pagoda-S4r-high/unity_pagoda/project/Captures/shot_torii.png 198259 bytes
+PASS shot_pond /home/boxwrench/models/qwen4-35b-a3b/results/runs/q4-unity-pagoda-S4r-high/unity_pagoda/project/Captures/shot_pond.png 254614 bytes
+PASS shot_steps /home/boxwrench/models/qwen4-35b-a3b/results/runs/q4-unity-pagoda-S4r-high/unity_pagoda/project/Captures/shot_steps.png 150130 bytes
+PASS readme /home/boxwrench/models/qwen4-35b-a3b/results/runs/q4-unity-pagoda-S4r-high/unity_pagoda/README.md 2422 bytes
+unity-check: all checks passed
