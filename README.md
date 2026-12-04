@@ -6,9 +6,9 @@ This repo is a standalone bench for Qwen4-35B-A3B on a single AMD Radeon AI PRO 
 
 **Sibling repo and pages:** Inkling 2 Mini 3D Coder — [repo](https://github.com/boxwrench/inkling-2-mini-wrench) · [page](https://boxwrench.github.io/inkling-2-mini-wrench/). This repo — [Qwen4 repo](https://github.com/boxwrench/qwen4-35b-a3b-wrench) · [hosted page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/).
 
-![Dusk pagoda showpiece, low-effort run](docs/assets/qwen4/showpiece-low.jpg)
+![Classic voxel pagoda, high-effort run](docs/assets/qwen4/voxel-high.jpg)
 
-*Dusk pagoda showpiece, low-effort run (q4-showpiece-S4r-low, 2,266 s, checker 7/7). Four rounded white slabs with a fine perforation grid, thin upturned eaves, a ringed spire, a huge glowing moon and layered blue ridges. See [results/runs-low.md](results/runs-low.md) and [results/byeye.md](results/byeye.md).*
+*Classic voxel pagoda, high-effort run (q4-voxel-vision-S4r-high, 1,183 s, checker 7/7): a detailed black-and-red five-tier pagoda with a gold finial, voxel cherry trees and petals, and an orange sunset sky. See [results/runs-high.md](results/runs-high.md) and the [live page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/).*
 
 ## Speed
 
