@@ -1,0 +1,6 @@
+muse: workspace root: /home/boxwrench/models/qwen4-35b-a3b (cwd default)
+muse: workspace trust: trusted source=run-flag
+muse: Skills: 80 loaded · 1 warning · 38 details hidden
+muse:   `skills_catalog` was trimmed to fit its size limit (32 KB): 61 descriptions compacted, 0 skill ids omitted
+muse:   Run `muse skills list --source all` for full diagnostics.
+Appended one entry to [UPDATES.md](/home/boxwrench/models/qwen4-35b-a3b/results/radiance/UPDATES.md:3): verdict NOTHING MEANINGFUL — `v2.5.0` remains newest (already installed), no newer Docker tag, and no commit/changed-item data (baseline snapshot, empty `new_commits`, Codeberg 504).
