@@ -295,17 +295,32 @@ code{font-family:var(--font-mono);font-size:.88em;background:color-mix(in srgb,v
       </article>
 
       <article class="card reveal">
-        <img class="media" src="assets/qwen4/unity-turntable.jpg" alt="Unity pagoda garden: five-tier red pagoda at dusk, turntable shot" loading="lazy">
-        <img class="media" src="assets/qwen4/unity-torii.jpg" alt="View through the torii gate up the stone path to the pagoda" loading="lazy">
-        <img class="media" src="assets/qwen4/unity-pond.jpg" alt="Pagoda seen across the pond" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-turntable.jpg" alt="Unity pagoda garden: five-tier red pagoda with lit windows and eave lanterns at dusk" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-torii.jpg" alt="View through the torii gate up the path to the pagoda" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-pond.jpg" alt="Pagoda seen across the pond, lantern light on the water" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-steps.jpg" alt="Looking up the pagoda from the bottom of the steps" loading="lazy">
         <div class="body">
           <h3>A pagoda garden in Unity</h3>
+          <div class="badges"><span class="tag pass">finish check passed</span><span class="tag effort">high effort</span><span class="tag">1,922 s wall</span><span class="tag">Radiance, 2 GPUs</span></div>
+          <p class="brief"><b>Brief (abridged):</b> an explorable pagoda garden to walk around at dusk: a five-tier red lacquer pagoda with upturned dark roofs and lanterns under every eave, a pond, a stone path, pines, maples, stone lanterns and a torii, a late-dusk sky; deliver the scene, a turntable image, three shots and a README. The brief is ERNIE's, word for word, apart from one path in the file list.</p>
+          <p class="eyes"><b>By eye:</b> a five-tier red pagoda with lit windows on every tier, glowing eave lanterns and a gold finial, a torii at the start of a stone path, a dark pond that picks up the lantern light, pines and maples, and a blue-to-orange dusk sky with bloom. Clearly richer than the first Unity run (below). Its own README lists what is missing: no collision (you can walk through objects), and only about eight real point lights, the eave lanterns glow through emission and bloom only. This run used Unity's live Editor bridge and a small visual kit (post-processing, sky, fog helpers), so it is not the same setup as the first run, and it is not like for like with ERNIE's run (another model, another machine).</p>
+          <p class="facts">1,922 s of a 5,400 s cap (36%) &middot; 212 turns &middot; 43 screenshots viewed &middot; Unity 6000.0.85f2 &middot; the checker first failed because the model saved captures beside the project folder; the checker now accepts that and the files are all present. One extra stray capture inside the project renders magenta (a broken material); it is not one of the deliverables.</p>
+        </div>
+      </article>
+      <details class="card reveal"><summary>Earlier iteration: first Unity run (batch mode, llama.cpp, replaced by the run above)</summary>
+      <article class="card reveal">
+        <img class="media" src="assets/qwen4/unity-v1-turntable.jpg" alt="Unity pagoda garden: five-tier red pagoda at dusk, turntable shot" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-v1-torii.jpg" alt="View through the torii gate up the stone path to the pagoda" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-v1-pond.jpg" alt="Pagoda seen across the pond" loading="lazy">
+        <div class="body">
+          <h3>Earlier iteration: pagoda garden in Unity (batch mode, llama.cpp)</h3>
           <div class="badges"><span class="tag pass">finish check passed</span><span class="tag effort">high effort</span><span class="tag">2,123 s wall</span></div>
           <p class="brief"><b>Brief (abridged):</b> an explorable pagoda garden to walk around at dusk: a five-tier red lacquer pagoda with upturned dark roofs and lanterns under every eave, a pond, a stone path, pines, maples, stone lanterns and a torii, a late-dusk sky; deliver the scene, a turntable image, three shots and a README.</p>
           <p class="eyes"><b>By eye:</b> a red five-tier pagoda with dark curved roofs and glowing eave lanterns, a torii at the start of a stepping-stone path, a pond, stone lanterns, pines and maples and an orange-to-blue dusk. Stylised primitives with no real reflections or shadows, as its own README says; no player controller or audio. Unity runs here in batch mode through a small screenshot tool, because Unity's own AI-pipeline commands need a sign-in, so this is not like for like with ERNIE's Unity run (another model, another machine).</p>
           <p class="facts">2,123 s of a 5,400 s cap (39%) &middot; 70 turns &middot; 33 screenshots viewed &middot; Unity 6000.0.85f2</p>
         </div>
       </article>
+      </details>
 
       <article class="card reveal">
         <video class="media" controls preload="metadata" poster="assets/qwen4/pymovie-high.jpg" playsinline aria-label="The Pagoda Light, a Python-made 2D film with sound, high-effort run"><source src="assets/qwen4/pymovie-high.mp4" type="video/mp4"></video>
