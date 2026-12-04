@@ -22,3 +22,10 @@ results/blender-tour/
 results/blender-tour-test/
 results/blender-tour-test2/
 results/logs-*.log
+
+# Model files from other publishers are never committed
+*.rad
+radiance-iq8r/
+unsloth-q6/
+unsloth-*/
+*.recipe

@@ -1,0 +1,4 @@
+pymovie3d-check: PASS 9/9
+  mp4: pagoda_movie_3d.mp4  duration: 24.0s  video: {'codec': 'h264', 'width': 854, 'height': 480, 'fps': '24/1', 'avg_frame_rate': '24/1', 'nb_frames': '576'}
+  audio: {'codec': 'aac', 'mean_volume_db': -17.7, 'max_volume_db': -1.2}  contact_sheet: pymovie3d_contact_sheet.png
+  3d-signal (info, not scored): looks_like_3d=True evidence=['build_scene.py']

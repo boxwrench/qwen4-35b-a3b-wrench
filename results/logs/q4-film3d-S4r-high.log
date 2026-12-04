@@ -1,2 +1,5 @@
 === capability (pi) q4-film3d-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: pymovie3d  revise: 0
 === pymovie3d 06:37:41 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4-film3d-S4r-high/fa6cd21bae40/work (cap 7200s, MemAvailable 165381 MB)
+pymovie3d exit 0 wall 4155s
+   pymovie3d checker: pymovie3d-check: PASS 9/9
+=== done 07:46:59

@@ -38,3 +38,11 @@ Setup differences from ERNIE's run (another model, another machine, Unity 6000.3
 The delivered Blender shot keeps the camera far from the pagoda and the delivered Godot clip showed only the ending orbit, so most detail was lost. Both tours reuse the model's own scene and game unchanged and add a camera script written by another agent (Ember), tools/blender-tour.py and tools/godot-tour/tour.gd.
 - Blender tour: 24 s, 576 frames, 960x540, Cycles CPU, 8 samples with OIDN, about 4 s per frame (about 40 minutes of render). Nine shots: far wide with reflection, push-in, low angle, facade and railing, stone lantern, eave brackets, balcony corner, finial, final wide. The lantern and balcony framings needed one correction pass after a test render.
 - Godot tour: 60 s film recorded at 1280x720, 24 fps (software GL). The exterior, doorway and hall read well, a balcony, the finial with the moon and a final pull-out at dusk read well; the interior stair climb is too dark to read (camera faces ceilings and walls), so the web version is a 28 s highlights cut of the good parts. Fixing the interior is open work.
+
+## 3D film made by scripts (`pymovie3d`, high effort)
+
+| Task (label) | Cap | Wall | Stopped at | Result | Turns | Output tokens | Screenshots viewed |
+|---|---|---|---|---|---|---|---|
+| 3D pagoda film, `pymovie3d` (q4-film3d-S4r-high) | 7200 s | 4,155 s | 57% | Checker 9/9; `pagoda_movie_3d.mp4`, 24 s, 854x480, 24 fps, H.264 plus AAC (mean volume -17.7 dB); six shots of 4 s, wide and close; Blender (Cycles, CPU) driven by Python | 50 | 35,450 | 12 |
+
+By eye: a clean low-poly 3D film: wide push-in on a red five-tier pagoda in a pine forest, a low orbit, a close-up of the studded door and lantern, a hanging lantern with a tilt, a high crane over the roofs to the finial, a wide pull-back. Brief and checker were added by Ember (bench-suite-local/pymovie3d in the Inkling repo); the run did not hit its cap, so the retry watcher did nothing.
