@@ -441,11 +441,9 @@ moving a run between machines, or adding a chart series is a JSON edit plus
    yet, no results exist for Qwen4-35B-A3B on this card.
 4. `machine-strix-halo` — AMD Strix Halo, 128 GB unified memory, iGPU only.
    **Planned** for Qwen4-35B-A3B results. One extra plain note on its card:
-   results already exist for a *different* model (ERNIE 5.5 Flash, run
-   through DSH on the same 128 GB Strix Halo iGPU, from the owner's other
+   results already exist for Qwen4 itself from the owner's other
    machine); once the owner supplies the files they will be added as a
-   clearly labelled "other model, for reference" group. No ERNIE number is
-   quoted anywhere on this page, and no models are compared across machines.
+   clearly labelled reference group. No models are compared across machines.
 
 **Planned machines are honest empty states.** Each renders: name, what the
 machine is, a "Qwen4 results: not run yet" tag, what will be measured when

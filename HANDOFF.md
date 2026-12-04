@@ -20,14 +20,14 @@ Nothing else is running. The Inkling Loom bench units and the production unit `i
 1. When the film run ends: collect results (`bash scripts/collect.sh q4-film3d`), look at the film frames and audio, record or encode a web version, add a card to the page's top section ("Blender, Godot, Unity and a Python film" in `docs/index.html`; match the existing card markup), a row in `results/runs-tools.md`, `results/byeye.md`, `bash scripts/export-evidence.sh`, commit and push. If it looks good, move it up; if it hit the cap and the retry ran, publish both and say which is which.
 2. Commit the Inkling-side pymovie3d files (`bench-suite-local/pymovie3d/`, the arm in `bench-suite-local/run_pi.sh`) after the film run ends, then push.
 3. Godot tour, interior pass: `tools/godot-tour/tour.gd` already enters the doorway and hall and reaches the balcony, top and a final pull-out, but the interior stair climb is too dark to read (camera faces ceilings and walls). The web film is a 28 s cut without it. Next pass (Ember): lights in the stair shafts, camera paths checked against the voxel walls, then re-render (`bash tools/godot-tour/run-tour.sh`, about 2 to 3 minutes alone on the machine; do not run it next to a Blender render, it times out) and re-cut.
-4. Unity like-for-like with ERNIE: the ERNIE run drove an open Editor through an MCP bridge using Unity's pipeline package, which needs a Unity sign-in here. Our Unity runs use batch mode and `unity-shot` instead. Not run: Unity T1 inventory and T2 puzzle (tasks exist in `bench-suite/capability/unity/tasks`; their hidden tests were never compiled).
+4. Unity setup: the live Editor bridge uses Unity's pipeline package, which needs a Unity sign-in here. Our Unity runs use batch mode and `unity-shot` instead. Not run: Unity T1 inventory and T2 puzzle (tasks exist in `bench-suite/capability/unity/tasks`; their hidden tests were never compiled).
 5. Qwen docs catch-up: `PLAN.md` and `README.md` still describe low as the first pass; the owner made high the Qwen default on 2026-12-04 (the scripts already default to high). Add the Blender, Godot, Unity, film and tour results to the README gallery and to the Inkling repo's `PRODUCTION-INSIGHTS.md` (effort depends on the task; a blocking render command ate about 36 minutes of a Blender run; Qwen read frames more often than Inkling).
 6. Open harness work (from the Inkling repo's `PRODUCTION-INSIGHTS.md`): a default shell-command timeout, treating a reply with no text and no tool call as "keep going", and the untested hard stop (`BUDGET_ENFORCE`).
 7. Inkling follow-ups not started: repeat the budget-ratio sweep with more runs (only n=1 so far), and an Inkling run at high effort on the showpiece for a same-effort comparison with Qwen.
 
 ## Open questions for the owner
 1. Purge the 60 MB test video from the Qwen repo's git history? A normal commit already removed it from the tree, but it stays in history (clone size). Purging needs a force-push; I did not do it.
-2. Should the next Unity step be giving Unity a sign-in so the ERNIE-style bridge can run (a like-for-like), or is batch mode enough?
+2. Should the next Unity step be giving Unity a sign-in so the live bridge can run, or is batch mode enough?
 3. Loom port of Qwen4: not feasible quickly (loom-serve has no built-in models; the architecture is new). Pursue later, or stay on llama.cpp?
 4. llama.cpp is the Vulkan build only. Try a HIP/ROCm build (speed), MTP speculative decoding (`Q4_MTP=1`, head downloaded, untested) and `--image-min-tokens 1024` (image-reading accuracy)?
 5. DSH leg for Qwen: the DSH model patch composes but no task has run through DSH; DSH's own launchers cover only the voxel, CAD, Blender and Godot arms.
@@ -46,7 +46,7 @@ The owner created the Codeberg account `boxwrench` and saved an application toke
 ## Plan order (owner, 2026-12-04)
 1. 3D Python films (Iteration 1: deep-space film at wording levels L0, L1, L2; see `experiments/ITERATIONS.md`, prompts in `prompts/`, assemble with `scripts/make-brief.sh`), on Radiance at high reasoning, with the render queue for final renders (needs the `ember/run_pi.defer-render.patch` applied once no run is using run_pi.sh).
 2. Then Blender scenes (Iteration 2: coast and ocean, BL format, L0 vs L2).
-3. Then Unity: the ERNIE pagoda garden brief again with the live bridge and the visual kit (Inkling repo `bench-suite-local/unity/`, patch `run_pi.unity-bridge.patch` from Ember), compared by eye with ERNIE's captures; then the Unity inventory and puzzle tasks.
+3. Then Unity: the pagoda garden brief again with the live bridge and the visual kit (Inkling repo `bench-suite-local/unity/`, patch `run_pi.unity-bridge.patch` from Ember), compared by eye with the first Unity run; then the Unity inventory and puzzle tasks.
 Overlay: `scripts/overlay-meta.py <label> --model ... --engine ... --gpus ... --render ...` writes `meta.json`; `scripts/overlay.sh in.mp4 meta.json out.mp4` burns a small bottom-left label for 6 s, then a one-line chip (tested on the 3D film); the page overlay is `docs/overlay.js` and `docs/overlay.css` (see `docs/OVERLAY.md`; not yet wired into `docs/index.html`).
 
 ## Radiance update watch (set up 2026-12-04, runs until about 15:38)
@@ -75,4 +75,4 @@ Done and pushed: README headlines the latest data; Unity v2 (Radiance, live brid
 Godot visual kit tested (10/10 checks, bugs fixed). Unity walkthrough tool written, test running on a copy of the Unity v2 project.
 Qwen designs the new site in results/site-v3/work (plan, build, hardware, unity, review passes); NOT yet public. After review by eye: copy work/docs over docs/ (keep docs/classic.html), commit, push.
 Queue: walkthrough test then add to run_pi finisher (ref patch); GPU render test (stop Radiance); Iteration 1 space film L0/L1/L2; Iteration 3 Unity scenes; Iteration 4 Godot scenes; Q6/Q8 quant test; harness adapters when published (pi at step ~181/300 at 10:11).
-Open owner decisions: which Nimo ERNIE files may be public; purge 60 MB blob from history (force-push); Codeberg posts need exact text approval.
+Decided 2026-12-04: only Qwen material on the Qwen site and repo; purge the 60 MB blob (force-push); Codeberg posts approved in principle, exact text still shown first. Codeberg posts need exact text approval.

@@ -30,3 +30,10 @@ unsloth-q6/
 unsloth-*/
 *.recipe
 radiance-compose/.env
+
+results/site-v3/work/
+results/site-v3/agent/
+results/site-v3/pi-*.out
+results/site-v3/pi-*.err
+results/overlay-test/
+results/radiance/watch/*.out

@@ -1,0 +1,449 @@
+00:01.444  blend            | Read blend: "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4-bl-t3-S4r-high/bl_t3/shot.blend"
+00:01.501  render           | Rendering single frame
+00:01.501  render           | Rendering frame 240
+00:01.501  render           | Start rendering: Scene, ViewLayer
+00:01.501  render           | Engine: Cycles
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Water
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | MistVolume
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | SunDisc
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Sun
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Bird2Wing1
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Bird2Wing-1
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Bird1Wing1
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Bird1Wing-1
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Bird0Wing1
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Bird0Wing-1
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Petal0
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Stone6
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Stone5
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Stone4
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Stone3
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Stone2
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Stone1
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Stone0
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Banner2.2
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | BannerPole2.2
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | Banner-2.2
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | BannerPole-2.2
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantTop6.0
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantCap6.0
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantGlow6.010
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantGlow6.0-10
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantGlow6.001
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantGlow6.00-1
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantBox6.0
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantStem6.0
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantBase6.0
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantTop-6.5
+00:01.531  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantCap-6.5
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantGlow-6.510
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantGlow-6.5-10
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantGlow-6.501
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantGlow-6.50-1
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantBox-6.5
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantStem-6.5
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | LantBase-6.5
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | SorinJewel
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | SorinRing4
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | SorinRing3
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | SorinRing2
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | SorinRing1
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | SorinRing0
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | SorinMast
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_Roof
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.259
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.258
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.257
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.256
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.255
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.254
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.253
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.252
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.251
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.250
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.249
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.248
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.247
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.246
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.245
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.244
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.243
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.242
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.241
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.240
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.239
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.238
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.237
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.236
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.235
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.234
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.233
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.232
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_TopRail-10
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_TopRail01
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_TopRail10
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_TopRail0-1
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.231
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.230
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.229
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.228
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.227
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.226
+00:01.532  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.225
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.224
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.223
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.222
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.221
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.220
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.219
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.218
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.217
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.216
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.215
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.214
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.213
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.212
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.211
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.210
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.209
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.208
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_Deck
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_Post11
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_Post1-1
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_Post-11
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_Post-1-1
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_Band
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier4_Body
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_Roof
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.207
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.206
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.205
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.204
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.203
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.202
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.201
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.200
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.199
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.198
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.197
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.196
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.195
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.194
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.193
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.192
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.191
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.190
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.189
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.188
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.187
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.186
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.185
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.184
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.183
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.182
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.181
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.180
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_TopRail-10
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_TopRail01
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_TopRail10
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_TopRail0-1
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.179
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.178
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.177
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.176
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.175
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.174
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.173
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.172
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.171
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.170
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.169
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.168
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.167
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.166
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.165
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.164
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.163
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.162
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.161
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.160
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.159
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.158
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.157
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.156
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_Deck
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_Post11
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_Post1-1
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_Post-11
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_Post-1-1
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_Band
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier3_Body
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Roof
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.155
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.154
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.153
+00:01.533  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.152
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.151
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.150
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.149
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.148
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.147
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.146
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.145
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.144
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.143
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.142
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.141
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.140
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.139
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.138
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.137
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.136
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.135
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.134
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.133
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.132
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.131
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.130
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.129
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.128
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_TopRail-10
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_TopRail01
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_TopRail10
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_TopRail0-1
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.127
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.126
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.125
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.124
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.123
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.122
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.121
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.120
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.119
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.118
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.117
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.116
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.115
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.114
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.113
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.112
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.111
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.110
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.109
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.108
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.107
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.106
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.105
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.104
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Deck
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Glow1.5
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Win1.5
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Glow-1.5
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Win-1.5
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Door
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Post11
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Post1-1
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Post-11
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Post-1-1
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Band
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier2_Body
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Roof
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.103
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.102
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.101
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.100
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.099
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.098
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.097
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.096
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.095
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.094
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.093
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.092
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.091
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.090
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.089
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.088
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.087
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.086
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.085
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.084
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.083
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.082
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.081
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.080
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.079
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.078
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.077
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.076
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_TopRail-10
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_TopRail01
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_TopRail10
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_TopRail0-1
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.075
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.074
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.073
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.072
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.071
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.070
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.069
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.068
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.067
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.066
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.065
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.064
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.063
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.062
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.061
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.060
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.059
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Ground
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.058
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.057
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.056
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.055
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Plinth
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.054
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.053
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.052
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Deck
+00:01.534  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Glow1.5
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Body
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Win1.5
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Glow-1.5
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Win-1.5
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Door
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Post11
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Post1-1
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Post-11
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Post-1-1
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Band
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier1_Body
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Roof
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.051
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.050
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.049
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.048
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.047
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.046
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.045
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.044
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.043
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.042
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.041
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.040
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.039
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.038
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.037
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.036
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.035
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.034
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.033
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.032
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.031
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.030
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.029
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.028
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.027
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.026
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.025
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.024
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_TopRail-10
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_TopRail01
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_TopRail10
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_TopRail0-1
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.023
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.022
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.021
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.020
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.019
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.018
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.017
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.016
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.015
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.014
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.013
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.012
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.011
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.010
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.009
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.008
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.007
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.006
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.005
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.004
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.003
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.002
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube.001
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Cube
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Deck
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Glow1.5
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Win1.5
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Glow-1.5
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Win-1.5
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Door
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Post11
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Post1-1
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Post-11
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Post-1-1
+00:01.535  render           | Fra: 240 | Mem: 0M | Synchronizing object | Tier0_Band
+00:01.535  render           | Fra: 240 | Mem: 0M | Initializing
+00:01.535  render           | Fra: 240 | Mem: 0M | Waiting for render to start
+00:01.535  render           | Fra: 240 | Mem: 0M | Updating Scene
+00:01.535  render           | Fra: 240 | Mem: 0M | Updating Shaders
+00:01.536  render           | Fra: 240 | Mem: 0M | Loading render kernels (may take a few minutes the first time)
+00:01.601  render           | Fra: 240 | Mem: 1M | Updating Procedurals
+00:01.601  render           | Fra: 240 | Mem: 1M | Updating Background
+00:01.601  render           | Fra: 240 | Mem: 1M | Updating Scene Attribute
+00:01.601  render           | Fra: 240 | Mem: 1M | Updating Camera
+00:01.601  render           | Fra: 240 | Mem: 1M | Updating Meshes Flags
+00:01.601  render           | Fra: 240 | Mem: 1M | Updating Objects
+00:01.601  render           | Fra: 240 | Mem: 1M | Updating Objects | Copying Transformations to device
+00:01.607  render           | Fra: 240 | Mem: 1M | Updating Particle Systems
+00:01.607  render           | Fra: 240 | Mem: 1M | Updating Particle Systems | Copying Particles to device
+00:01.607  render           | Fra: 240 | Mem: 1M | Updating Meshes
+00:01.608  render           | Fra: 240 | Mem: 1M | Updating Objects | Applying Static Transformations
+00:01.608  render           | Fra: 240 | Mem: 1M | Updating Geometry BVH PetalMesh 2/1 | Building BVH
+00:01.608  render           | Fra: 240 | Mem: 1M | Updating Geometry BVH PetalMesh 2/1 | Building BVH 0%
+00:01.608  render           | Fra: 240 | Mem: 1M | Updating Scene BVH | Building
+00:01.608  render           | Fra: 240 | Mem: 1M | Updating Scene BVH | Building BVH
+00:01.661  render           | Fra: 240 | Mem: 2M | Updating Scene BVH | Copying BVH to device
+00:01.661  render           | Fra: 240 | Mem: 2M | Updating Mesh | Computing attributes
+00:01.661  render           | Fra: 240 | Mem: 2M | Updating Mesh | Copying Attributes to device
+00:01.661  render           | Fra: 240 | Mem: 3M | Updating Mesh | Computing normals
+00:01.662  render           | Fra: 240 | Mem: 3M | Updating Mesh | Copying Mesh to device
+00:01.662  render           | Fra: 240 | Mem: 3M | Updating Objects Flags
+00:01.662  render           | Fra: 240 | Mem: 3M | Updating Primitive Offsets
+00:01.662  render           | Fra: 240 | Mem: 3M | Updating Images
+00:01.662  render           | Fra: 240 | Mem: 3M | Updating Images | Loading stone_floor_diff_1k.jpg
+00:01.662  render           | Fra: 240 | Mem: 3M | Updating Images | Loading stone_floor_rough_1k.jpg
+00:01.662  render           | Fra: 240 | Mem: 3M | Updating Images | Loading wood_floor_rough_1k.jpg
+00:01.664  render           | Fra: 240 | Mem: 3M | Updating Images | Loading qwantani_dawn_puresky_1k.hdr
+00:01.664  render           | Fra: 240 | Mem: 3M | Updating Images | Loading wood_floor_diff_1k.jpg
+00:01.679  render           | Fra: 240 | Mem: 24M | Updating Volume
+00:01.679  render           | Fra: 240 | Mem: 24M | Updating Volume | Creating SDF grid for MistVolume
+00:01.865  render           | Fra: 240 | Mem: 24M | Updating Volume | Evaluating density for MistVolume
+00:02.883  render           | Fra: 240 | Mem: 24M | Updating Volume | Building octree for MistVolume
+00:02.885  render           | Fra: 240 | Mem: 24M | Updating Camera Volume
+00:02.885  render           | Fra: 240 | Mem: 24M | Updating Lookup Tables
+00:02.885  render           | Fra: 240 | Mem: 25M | Updating Lights
+00:02.885  render           | Fra: 240 | Mem: 25M | Updating Lights | Importance map
+00:03.184  render           | Fra: 240 | Mem: 89M | Updating Lights | Computing tree
+00:03.186  render           | Fra: 240 | Mem: 89M | Updating Integrator
+00:03.186  render           | Fra: 240 | Mem: 89M | Updating Film
+00:03.186  render           | Fra: 240 | Mem: 88M | Updating Lookup Tables
+00:03.186  render           | Fra: 240 | Mem: 89M | Updating Baking
+00:03.186  render           | Fra: 240 | Mem: 89M | Updating Device | Writing constant memory
+00:03.186  render           | Fra: 240 | Mem: 89M | Loading denoising kernels (may take a few minutes the first time)
+00:03.186  render           | Fra: 240 | Mem: 89M | Sample 0/8
+00:03.347  render           | Fra: 240 | Remaining: 00:01.12 | Mem: 146M | Sample 1/8
+00:03.461  render           | Fra: 240 | Remaining: 00:00.82 | Mem: 146M | Sample 2/8
+00:03.662  render           | Fra: 240 | Remaining: 00:00.47 | Mem: 146M | Sample 4/8
+00:05.154  render           | Fra: 240 | Mem: 146M | Sample 8/8
+00:05.155  render           | Fra: 240 | Mem: 146M | Finished
+00:05.281  render           | Saved: '/home/boxwrench/models/qwen4-35b-a3b/results/render-speed/cycles8_0240.png'
+00:05.281  render           | Time: 00:03.78 (Saving: 00:00.12)
+
+Blender quit
+wall 6.47 s

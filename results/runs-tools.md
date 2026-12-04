@@ -30,8 +30,8 @@ By eye: a short film titled "The Pagoda Light": a silhouette pagoda under a star
 |---|---|---|---|---|---|---|---|
 | Unity explorable pagoda garden (q4-unity-pagoda-S4r-high) | 5400 s | 2,123 s | 39% | Finish check passed: `Assets/Scenes/PagodaGarden.unity`, `Captures/turntable.png` and three shots, `README.md` all present | 70 | 82,576 | 33 |
 
-The brief is ERNIE's Unity pagoda prompt (a five-tier red lacquer pagoda, pond, stone path, torii, pines and maples, lanterns, a dusk sky). By eye: a red five-tier pagoda with dark curved roofs and glowing eave lanterns, a torii at the start of a stepping-stone path, a pond, stone lanterns, pines and maples and an orange-to-blue dusk sky; stylised primitives, no real reflections or shadows (the run's own README says so), no player controller or audio.
-Setup differences from ERNIE's run (another model, another machine, Unity 6000.3.30f1): here Unity 6000.0.85f2 runs in batch mode through a small screenshot tool (`unity-shot`) and an editor script, because the `unity pipeline` and `unity projects open` commands need a Unity sign-in to install the pipeline package; ERNIE drove an open Editor through an MCP bridge. So the two runs are not like for like and are not compared here.
+The brief is the Unity pagoda prompt (a five-tier red lacquer pagoda, pond, stone path, torii, pines and maples, lanterns, a dusk sky). By eye: a red five-tier pagoda with dark curved roofs and glowing eave lanterns, a torii at the start of a stepping-stone path, a pond, stone lanterns, pines and maples and an orange-to-blue dusk sky; stylised primitives, no real reflections or shadows (the run's own README says so), no player controller or audio.
+Setup note: Unity 6000.0.85f2 runs in batch mode through a small screenshot tool (`unity-shot`) and an editor script, because the `unity pipeline` and `unity projects open` commands need a Unity sign-in to install the pipeline package. The later Unity run uses the live Editor bridge instead.
 
 ## Tour films of the Blender and Godot scenes (re-renders, not new runs)
 

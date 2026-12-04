@@ -1,0 +1,19 @@
+00:01.288  blend            | Read blend: "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4-bl-t3-S4r-high/bl_t3/shot.blend"
+00:01.329  render           | Rendering single frame
+00:01.329  render           | Rendering frame 240
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+00:01.432  render           | Start rendering: Scene, ViewLayer
+00:01.432  render           | Engine: EEVEE
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+00:09.633  render           | Fra: 240 | Rendering 1 / 64 samples
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+00:09.850  render           | Fra: 240 | Rendering 25 / 64 samples
+00:10.111  render           | Fra: 240 | Rendering 50 / 64 samples
+00:10.242  render           | Fra: 240 | Rendering 64 / 64 samples
+00:10.463  render           | Saved: '/home/boxwrench/models/qwen4-35b-a3b/results/render-speed/eevee-vk_0240.png'
+00:10.463  render           | Time: 00:09.13 (Saving: 00:00.20)
+
+Blender quit
+wall 11.00 s

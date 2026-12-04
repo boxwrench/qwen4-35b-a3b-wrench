@@ -1,0 +1,4 @@
+cycles8: 00:05.281  render           | Time: 00:03.78 (Saving: 00:00.12) wall 6.47 s 
+eevee-vulkan: 00:10.463  render           | Time: 00:09.13 (Saving: 00:00.20) wall 11.00 s 
+eevee-opengl: 00:11.196  render           | Time: 00:09.97 (Saving: 00:00.21) wall 13.15 s 
+DONE

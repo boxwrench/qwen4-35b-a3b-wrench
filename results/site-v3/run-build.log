@@ -1,0 +1,4 @@
+start build 10:49:34
+exit 0 build 11:01:31
+scripts/design-site.sh: line 30: syntax error near unexpected token `)'
+scripts/design-site.sh: line 30: ` 2>> "$Q4_HOME/results/site-v3/pi-$PHASE.err" ); echo "exit $? $PHASE $(date +%T)"'
