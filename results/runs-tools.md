@@ -15,3 +15,11 @@ Inkling on the same briefs (earlier ledger rows; different model, runtime and qu
 - Blender `bl_t3`: delivered at low in 3,344 s (E051) and 4,523 s with the floor clock (E059); at high with the floor clock in 4,561 s (E059); without the clock the runs hit their caps with no video (E055, E059). Its shots are flat-shaded; none shows mirrored water reflections.
 - Godot `gd_t3` with the kit at low and no clock: grader 7/7 but hit the 7,200 s cap (E054).
 Notes for the page: Qwen's Blender run spent about 36 minutes inside one blocking render command before the clock could speak again; it still finished with time to spare.
+
+## Python 2D movie with sound (`pymovie`, high effort)
+
+| Task (label) | Cap | Wall | Stopped at | Result | Turns | Output tokens | Screenshots viewed |
+|---|---|---|---|---|---|---|---|
+| Python 2D pagoda film with sound, `pymovie` (q4-pymovie-S4r-high) | 5400 s | 421 s | 8% | Checker 6/6; `pagoda_movie.mp4`, 30 s, 854x480, 24 fps, H.264 plus AAC audio (mean volume -19.2 dB) | 29 | 20,358 | 12 |
+
+By eye: a short film titled "The Pagoda Light": a silhouette pagoda under a starry night, a spark, a flash with expanding rings, lanterns rising among petals, then a dawn sky with title cards. Plain 2D shapes, but it has a clear beginning, climax and resolution. Inkling's earlier runs on the same brief: low (E045) and high 6/6 in 988 s (E048).

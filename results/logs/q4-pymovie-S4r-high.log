@@ -1,0 +1,5 @@
+=== capability (pi) q4-pymovie-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: pymovie  revise: 0
+=== pymovie 04:48:00 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4-pymovie-S4r-high/be4ad713ab8c/work (cap 5400s, MemAvailable 166550 MB)
+pymovie exit 0 wall 421s
+   pymovie checker: pymovie-check: PASS 6/6
+=== done 04:55:04
