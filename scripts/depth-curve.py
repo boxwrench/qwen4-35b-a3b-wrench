@@ -2,7 +2,7 @@
 """Decode speed and time to first token versus context depth, same method for any OpenAI-compatible endpoint (streaming).
 usage: depth-curve.py <port> <model-id> <label> [depths comma list, default 100,8000,32000,64000,120000]
 Each depth is a cold prompt (unique filler so no prefix cache), 128 generated tokens, reasoning off. Writes JSON lines."""
-import json, sys, time, urllib.request, random
+import json, sys, time, urllib.request, random, os
 port, model, label = sys.argv[1:4]
 depths = [int(x) for x in (sys.argv[4] if len(sys.argv) > 4 else "100,8000,32000,64000,120000").split(",")]
 words = "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra tango".split()
@@ -11,10 +11,10 @@ def run(depth):
     random.seed(depth * 7 + int(time.time()) % 1000)
     n = max(1, int(depth / 1.3))  # about 1.3 tokens per word for these filler words
     text = " ".join(random.choice(words) for _ in range(n))
-    body = {"model": model, "stream": True, "max_tokens": 128, "temperature": 0.0, "reasoning_effort": "off",
+    body = {"model": model, "stream": True, "max_tokens": int(os.environ.get("MAXTOK", "128")), "temperature": float(os.environ.get("TEMP", "0.0")), "top_p": 0.95, "reasoning_effort": os.environ.get("EFFORT", "off"),
             "stream_options": {"include_usage": True},
-            "messages": [{"role": "user", "content": text + "\n\nWrite the numbers from one to fifty separated by spaces, nothing else."}]}
-    req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json"})
+            "messages": [{"role": "user", "content": text + ("\n\nWrite a complete single-file three.js scene: a lighthouse on a rocky island with an animated ocean and a rotating beam. Output only the HTML and JavaScript code." if os.environ.get("TASK") == "code" else "\n\nWrite the numbers from one to fifty separated by spaces, nothing else.")}]}
+    req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json", **({"Authorization": "Bearer " + os.environ["API_KEY"]} if os.environ.get("API_KEY") else {})})
     t0 = time.time(); first = None; last = None; toks = 0; usage = None
     with urllib.request.urlopen(req, timeout=3600) as r:
         for line in r:

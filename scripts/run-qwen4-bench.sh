@@ -6,6 +6,7 @@
 #            effectively got; use this for like-for-like) | S4v2 floor2 + v2 text (the intended new wording)
 #   effort:  low | high (default high: the owner made high the default for Qwen on 2026-12-04)
 # Env: Q4_PORT (default 18497), Q4_DEVICE (default Vulkan1), Q4_UNIT (default qwen4-bench),
+#      Q4_EXTERNAL=1 uses an already running server (e.g. Radiance on port 8000; also set Q4_API_KEY), never starts llama.cpp.
 #      INKLING_REPO (checkout of the Inkling repo for the harness, default $HOME/models/inkling-2-mini-3d-coder).
 #      The server is started if not up.
 set -u
@@ -38,11 +39,13 @@ import json,sys
 port,A,q4home=sys.argv[1:4]
 m=json.load(open(q4home+'/configs/pi-models.json'))
 m['providers']['local']['baseUrl']=f'http://127.0.0.1:{port}/v1'
+import os
+if os.environ.get('Q4_API_KEY'): m['providers']['local']['apiKey']=os.environ['Q4_API_KEY']
 json.dump(m,open(A+'/models.json','w'),indent=2)
 json.dump({"compaction":{"reserveTokens":32768}},open(A+'/settings.json','w'),indent=2)
 PY
-if ! curl -s -m3 "http://127.0.0.1:$PORT/v1/models" | grep -q qwen; then Q4_PORT=$PORT bash "$Q4_HOME/scripts/start-qwen4.sh" "$UNIT" || exit 1; fi
-env MODEL_ID=qwen4-35b-a3b PROVIDER=local LABEL=$label ARMS=$arm THINKING=$effort "${kit[@]}" \
+if [ "${Q4_EXTERNAL:-0}" != 1 ] && ! curl -s -m3 "http://127.0.0.1:$PORT/v1/models" | grep -q qwen; then Q4_PORT=$PORT bash "$Q4_HOME/scripts/start-qwen4.sh" "$UNIT" || exit 1; fi
+env MODEL_API_KEY="${Q4_API_KEY:-}" MODEL_ID=qwen4-35b-a3b PROVIDER=local LABEL=$label ARMS=$arm THINKING=$effort "${kit[@]}" \
   GUIDE=1 GUIDE_DIR=$gd CAP=$cap MODEL_URL=http://127.0.0.1:$PORT/v1 "${be[@]}" \
   PI_BIN="$HARNESS/tools/pi-1.7.0/node_modules/.bin/pi" PI_AGENT_DIR="$A" PI_EXT="$HARNESS/bench-suite-local/pi/ext/keep-last-images.ts" \
   ISO_BASE="$ISO" OUT="$OUT" bash "$HARNESS/bench-suite-local/run_pi.sh" > "$Q4_HOME/results/logs/$label.log" 2>&1

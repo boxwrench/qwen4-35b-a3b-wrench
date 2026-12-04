@@ -29,3 +29,4 @@ radiance-iq8r/
 unsloth-q6/
 unsloth-*/
 *.recipe
+radiance-compose/.env

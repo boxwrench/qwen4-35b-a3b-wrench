@@ -1,0 +1,8 @@
+== Radiance code generation, temperature 0.0
+{"label": "radiance-code-t0.0", "depth_requested": 100, "prompt_tokens": 171, "completion_tokens": 600, "ttft_s": 0.07, "prefill_tps": 2505, "decode_tps": 382.5}
+{"label": "radiance-code-t0.0", "depth_requested": 100, "prompt_tokens": 158, "completion_tokens": 600, "ttft_s": 0.04, "prefill_tps": 3615, "decode_tps": 391.1}
+{"label": "radiance-code-t0.0", "depth_requested": 32000, "prompt_tokens": 37034, "completion_tokens": 600, "ttft_s": 2.72, "prefill_tps": 13599, "decode_tps": 359.6}
+== Radiance code generation, temperature 1.0
+{"label": "radiance-code-t1.0", "depth_requested": 100, "prompt_tokens": 178, "completion_tokens": 600, "ttft_s": 0.06, "prefill_tps": 2760, "decode_tps": 377.4}
+{"label": "radiance-code-t1.0", "depth_requested": 100, "prompt_tokens": 181, "completion_tokens": 600, "ttft_s": 0.04, "prefill_tps": 4245, "decode_tps": 382.8}
+{"label": "radiance-code-t1.0", "depth_requested": 32000, "prompt_tokens": 37068, "completion_tokens": 600, "ttft_s": 2.73, "prefill_tps": 13559, "decode_tps": 350.1}

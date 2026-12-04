@@ -24,3 +24,18 @@ Candidate: https://huggingface.co/StillDeadcode/qwen4-35b-a3b-iq8r-rtn . Facts f
 Radiance runs from the Docker image `stilldeadcode/radiance` (compose files `tp1.yaml`/`tp2.yaml` in its repo; no host ROCm needed) or builds from source (ROCm 7.2, CMake, Ninja; ROCm 7.2.1 is installed here). It exposes OpenAI-compatible and llama-server-compatible APIs, so pi works against it.
 We looked at Radiance earlier for Inkling and set it aside for Loom (see RADIANCE-PLAN.md in the Inkling repo, historical).
 Plan: downloads in progress (`radiance-iq8r/`, Docker image); run it after the Qwen film run ends (it needs both GPUs); same depth-curve script and the same task set at high effort as the llama.cpp runs; compare speed, prefill, memory and the pictures. Caveats to record: it uses both GPUs (so no parallel runs while it is up), the weights are a different quantisation (int8 W8A8 against Q4_K_M or Q6), and a drafter changes decode speed but not the model's output distribution (verify output quality, not just tok/s).
+
+## Radiance + DFlash2: first measurements (2026-12-04, our box)
+Setup: Docker image `stilldeadcode/radiance:latest` (2.5.0), `qwen4-35b-a3b-iq8r-df2.rad` (58.2 GB), `tp: 2` across both R9700s, `kv-cache-dtype: i8`, `max-model-len: 200000`, one model entry, compose files in `radiance-compose/` (API key in a git-ignored `.env`). Loaded in 17.8 s, 29.15 GiB per card. The server notes that both cards' links are capped at PCIe x8 by the board and that 8 GiB of host swap was in use (it recommends turning swap off on a serving machine).
+Method: `scripts/depth-curve.py` from the client (streaming, cold unique prompt, greedy unless stated; not the server dashboard, whose speeds have a known skew bug, Radiance issue 793). Raw: `results/depth-curve-radiance.jsonl`, `results/depth-curve-radiance-code.txt`.
+
+| Prompt tokens | llama.cpp Q4_K_M decode | Radiance counting-prompt decode | Radiance code-generation decode | llama.cpp cold TTFT | Radiance cold TTFT |
+|---|---|---|---|---|---|
+| near 0 | 75.5 tok/s | 745 | about 382 (temp 0 and 1.0: 391 and 383) | 0.35 s | 0.04 s |
+| 9K | 73.7 | 310 | not run | 4.05 s | 0.66 s |
+| 37K | 73.4 | 709 | about 355 (360 at temp 0, 350 at temp 1.0) | 16.7 s | 2.7 s |
+| 74K | 67.9 | 698 | not run | 37.7 s | 5.5 s |
+| 120K | 63.8 | 644 | not run | 69.2 s | 9.0 s |
+
+Reading it: the counting prompt ("write the numbers 1 to 50") is trivially predictable, so the DFlash2 drafter accepts nearly every token and decode looks like 700 tok/s; that overstates real work. Generating real three.js code, at the agent's sampling settings, Radiance decodes at about 380 tok/s at short context and about 350 at 37K, so about 5 times llama.cpp's decode; cold prefill is about 13,500 tok/s against about 1,800 to 2,200 (6 to 7 times), so a cold 120K prompt takes 9 s against 69 s. A community report on the Radiance Qwen4 thread (362 tok/s on two R9700, a different quant) is consistent with our code-generation number. These are speed numbers only; quality is the open question (int8 round-to-nearest weights; the pictures from the pi task runs against Radiance, labels `q4rad-*`, are the check).
+Compatibility finding (for the upstream report): Radiance rejects `reasoning_effort: "off"` with a 400 and says its template takes `low`, `high`, `xhigh`, and that `none` or `minimal` turn thinking off; llama.cpp accepted `off`. Harnesses that send "off" will fail against Radiance. Also: `run_pi.sh` now accepts an optional `MODEL_API_KEY` for servers that need a bearer key.
