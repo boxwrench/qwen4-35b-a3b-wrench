@@ -1,0 +1,1 @@
+Make a single Blender scene that renders to a 10 second shot. Deliver the .blend scene and a short README. Subject: a misty low-poly valley with a pine forest and a river.

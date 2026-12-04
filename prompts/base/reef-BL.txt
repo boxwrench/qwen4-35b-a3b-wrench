@@ -1,0 +1,1 @@
+Make a single Blender scene that renders to a 10 second shot. Deliver the .blend scene and a short README. Subject: an underwater coral reef with tropical fish and sun rays.

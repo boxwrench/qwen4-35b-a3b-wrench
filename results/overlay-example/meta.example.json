@@ -1,0 +1,18 @@
+{
+  "_comment": "Sample meta.json for the overlay. Every value is clearly marked as a sample. Real numbers for a finished run come from scripts/overlay-meta.py. The example below happens to use numbers close to results/runs/q4-bl-t3-S4r-high/bl_t3 but they are NOT the run's own meta.json; they are here only to show the shape and tone. Anything without a file is marked n/a or sample.",
+  "label": "example",
+  "prompt": "Make a 10-second cinematic shot in Blender: a pagoda at dawn, with an authored camera move, mist, water that reflects, and something alive in the frame. [sample, truncated to two lines]",
+  "model": "Qwen4-35B-A3B-Q4_K_M.gguf [sample]",
+  "engine": "llama.cpp Vulkan [sample]",
+  "gpus": "1x Radeon AI PRO R9700 [sample]",
+  "effort": "high [sample]",
+  "decode_tok_s": "73.4 [sample, median-depth line of results/depth-curve-qwen4.jsonl]",
+  "wall_s": "4811 [sample, from results/runs/q4-bl-t3-S4r-high/bl_t3/run.json]",
+  "model_s": "1196.1 [sample, sum of assistant durationMs from that run's sessions/*.jsonl]",
+  "tool_s": "3613.8 [sample, sum of toolResult durationMs from that run's sessions/*.jsonl]",
+  "tokens": "73360 [sample, sum of assistant usage.output]",
+  "turns": "68 [sample, count of assistant messages]",
+  "render": "Cycles CPU 1920x1080 16 samples (240 frames) [sample]",
+  "wording": "S4r [sample]",
+  "notes": "Sample — not a real run. Build a real meta.json with: scripts/overlay-meta.py <run-label> --model ... --engine ... --gpus ... --render ..."
+}
