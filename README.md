@@ -1,16 +1,125 @@
-# Qwen4-35B-A3B on one R9700: a 3D-coding bench
+# Qwen4-35B-A3B on 3D-coding briefs
 
-> **About the hosted page:** [the page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/) was redesigned by Qwen4-35B-A3B itself, in its own style, to show itself off (prompt: `results/redesign/prompt.md`; the page before the redesign is kept as `results/redesign/index.before-redesign.html`). The wording is the model's; the numbers, videos and links are checked against the data files here, and a disclaimer at the top of the page says so.
+> **About the hosted page:** [the page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/) was redesigned by Qwen4-35B-A3B itself, in its own style, to show itself off (prompt: [results/redesign/prompt.md](results/redesign/prompt.md); the page before the redesign is kept as `results/redesign/index.before-redesign.html`). The wording is the model's; the numbers, videos and links are checked against the data files here, and a disclaimer at the top of the page says so.
 
-This repo is a standalone bench for Qwen4-35B-A3B on a single AMD Radeon AI PRO R9700 (32 GB, RDNA 4, gfx1201, Vulkan/RADV). The model is served by llama.cpp Vulkan (Q4_K_M) and driven by the pi coding agent on the same briefs and the same budget clock as the Inkling 2 Mini 3D Coder runs, one run per task at low effort. It is the Qwen4 counterpart to the Inkling bench, not a replacement for it.
-
-**Sibling repo and pages:** Inkling 2 Mini 3D Coder — [repo](https://github.com/boxwrench/inkling-2-mini-wrench) · [page](https://boxwrench.github.io/inkling-2-mini-wrench/). This repo — [Qwen4 repo](https://github.com/boxwrench/qwen4-35b-a3b-wrench) · [hosted page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/).
+This is a public, reproducible bench for Qwen4-35B-A3B on 3D-coding briefs on AMD Radeon AI PRO R9700 hardware (32 GB, RDNA 4, gfx1201): the model is driven by the pi coding agent on the same briefs and budget clock as the Inkling 2 Mini 3D Coder runs, with one run per cell (n=1). Hosted page: [page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/). Sibling repo and pages: Inkling 2 Mini 3D Coder — [repo](https://github.com/boxwrench/inkling-2-mini-wrench) · [page](https://boxwrench.github.io/inkling-2-mini-wrench/). This repo — [Qwen4 repo](https://github.com/boxwrench/qwen4-35b-a3b-wrench) · [hosted page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/).
 
 ![Classic voxel pagoda, high-effort run](docs/assets/qwen4/voxel-high.jpg)
 
 *Classic voxel pagoda, high-effort run (q4-voxel-vision-S4r-high, 1,183 s, checker 7/7): a detailed black-and-red five-tier pagoda with a gold finial, voxel cherry trees and petals, and an orange sunset sky. See [results/runs-high.md](results/runs-high.md) and the [live page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/).*
 
-## Speed
+## Latest — 2026-12-04 (and just before)
+
+### Radiance on two R9700s — 2026-12-04
+
+Setup: Docker image `stilldeadcode/radiance:latest` (2.5.0), `qwen4-35b-a3b-iq8r-df2.rad` (58.2 GB), `tp: 2` across both R9700s, `kv-cache-dtype: i8`, `max-model-len: 200000`, loaded in 17.8 s at 29.15 GiB per card. Engine is Radiance, quantisation is iq8r int8 with the DFlash2 drafter merged in, reasoning high. Speed was measured client-side with the depth-curve script, not from the server dashboard (which has a known skew fault). Full method and raw files: [results/optimizations/NOTES.md](results/optimizations/NOTES.md) and [results/radiance/ACTIVITY.md](results/radiance/ACTIVITY.md).
+
+Corrected decode is about 200 to 245 tok/s at high reasoning (temp 1.0, real three.js code generation). Cold prefill is about 13,500 tok/s (6 to 7 times the llama.cpp Vulkan rate). Time to first token for a cold prompt is about 0.04 s near 0 tokens, 0.66 s at 9K, 2.7 s at 37K, 5.5 s at 74K and 9.0 s at 120K, against llama.cpp cold TTFT of 0.35 s, 4.05 s, 16.7 s, 37.7 s and 69.2 s at the same depths. The high-reasoning re-measure gives the same short-context values (0.06 s, 0.67 s and 2.74 s at about 100, 8K and 32K tokens) with prefill 13,671 tok/s at 8K and 13,488 tok/s at 32K.
+
+| Prompt tokens (about) | Radiance decode (corrected) | Radiance cold TTFT | llama.cpp Q4_K_M decode (reasoning off) | llama.cpp cold TTFT |
+|---|---|---|---|---|
+| near 0 | 200 to 245 tok/s | 0.04 s | 75.5 tok/s | 0.35 s |
+| 9K | 200 to 245 tok/s | 0.66 s | 73.7 tok/s | 4.05 s |
+| 37K | 200 to 245 tok/s | 2.7 s | 73.4 tok/s | 16.7 s |
+| 74K | not re-run at high | 5.5 s | 67.9 tok/s | 37.7 s |
+| 120K | not re-run at high | 9.0 s | 63.8 tok/s | 69.2 s |
+
+Radiance decode was measured once each at about 100, 8K and 32K tokens (600 generated tokens per run, 197 to 244 tok/s, source: results/depth-curve-radiance-code-high.jsonl), so read the band as a range, not a curve. Earlier figures were too high because about 745 tok/s came from a trivial counting prompt the drafter accepts nearly whole, and about 380 tok/s came with reasoning off; the corrected band is high reasoning at the agent's sampling settings on real code.
+
+### New Unity run on Radiance (live Editor bridge and visual kit) — 2026-12-04
+
+Run `q4rad-unity-v2-S4r-high` (Radiance, high effort): 1,922 s of a 5,400 s cap (36%), 212 turns, 43 screenshots viewed. The scene file is 715,093 bytes and every material is a saved `.mat` asset, so nothing shows the magenta error shader after a reload. The model saved its captures beside the project folder, which made the first check fail; the check now accepts that layout and all four captures are present (one extra stray capture inside the project renders magenta and is not a deliverable). What it shows and lacks is from the run README.
+
+| Item | New run (Radiance, live bridge) | Earlier iteration (llama.cpp, batch) |
+|---|---|---|
+| Label | `q4rad-unity-v2-S4r-high` | `q4-unity-pagoda-S4r-high` |
+| Wall / cap | 1,922 s / 5,400 s | 2,123 s / 5,400 s |
+| Turns / screenshots | 212 / 43 | 70 / 33 |
+| Effort | high | high |
+| Setup | Radiance, live Editor bridge, VisualKit dusk profile (bloom, vignette, tonemapping) | Batch mode through `unity-shot`, no live bridge |
+| Gives | Walkable five-tier pagoda garden at dusk, with walk camera | Finish check passed |
+| Withholds | No collision; capped lights (emissive-only eave lanterns) | No real reflections or shadows; stylised primitives; no player controller or audio |
+
+What the new run shows: a walkable Unity 6 (URP 17.0.4) scene — a five-tier red-lacquer pagoda about 30 m high with dark roofs, eave lanterns and lit windows on a stone platform, an elliptical reflective pond with a reflection probe, a 16-slab stone path, 12 conical pines and 5 red maples, four stone lanterns and a vermilion torii, under a custom dusk sky shader and VisualKit dusk profile. The walk camera starts at the torii looking up the path (eye height 1.7 m, WASD plus mouse look, 5 m/s).
+
+What it lacks, in the model's own words: no collision (you can walk through the pagoda and trees), only 6 point lights plus 1 sun (eave lanterns are emissive-only and glow through bloom, not through real lights), and materials must be asset files or they render magenta after a reload. There is no by-eye note for this label yet; the by-eye file below has no row for it. Data: [results/evidence/q4rad-unity-v2-S4r-high/run.json](results/evidence/q4rad-unity-v2-S4r-high/run.json), [results/evidence/q4rad-unity-v2-S4r-high/UNITY-README.md](results/evidence/q4rad-unity-v2-S4r-high/UNITY-README.md) and [results/byeye.md](results/byeye.md). Stills: [unity-turntable](docs/assets/qwen4/unity-turntable.jpg).
+
+### Radiance quality batch: five tasks — 2026-12-04
+
+One run each, high reasoning, pi, same briefs and clock as the llama.cpp high runs. All five stopped at 15 to 44 percent of their time budget. Wall time fell less than decode speed because the faster model iterated more instead of finishing sooner. By eye (frames compared with the llama.cpp high runs, n=1) the int8 build looks at least as good: the lighthouse is richer, the showpiece pond now shows koi, the cottage is good. One regression against the brief: the Radiance lighthouse sky is still sunset at 120 s (the llama.cpp one had reached night with stars), so it passed the checker but shows less of sunset into night in the captured window.
+
+| Task | Wall (Radiance vs llama.cpp high) | Checker | Turns | Screenshots viewed |
+|---|---|---|---|---|
+| Lighthouse (`q4rad-lighthouse-S4r-high`) | 744 s vs 1,383 s (1.9 times) | 8/8 | 32 | not stated in evidence |
+| Shader cottage (`q4rad-shader-cottage-S4r-high`) | 923 s vs 1,164 s (1.26 times) | 7/7 | 118 | 40 (was 17) |
+| Voxel pagoda (`q4rad-voxel-vision-S4r-high`) | 423 s vs 1,183 s (2.8 times) | 7/7 | 80 | not stated in evidence |
+| Dusk showpiece (`q4rad-showpiece-S4r-high`) | 1,604 s vs 2,264 s (1.4 times) | 7/7 | 149 | 78 (was 22) |
+| Python 2D movie (`q4rad-pymovie-S4r-high`) | 336 s vs 421 s (1.25 times) | 6/6 | 48 | not stated in evidence |
+
+Notes: the lighthouse frame time was 90.2 ms per frame in software Chrome; the cottage frame time was 621.4 ms per frame. Data: [results/optimizations/NOTES.md](results/optimizations/NOTES.md), evidence folders [results/evidence/q4rad-lighthouse-S4r-high/meta.json](results/evidence/q4rad-lighthouse-S4r-high/meta.json), [results/evidence/q4rad-shader-cottage-S4r-high/meta.json](results/evidence/q4rad-shader-cottage-S4r-high/meta.json), [results/evidence/q4rad-showpiece-S4r-high/meta.json](results/evidence/q4rad-showpiece-S4r-high/meta.json), [results/evidence/q4rad-voxel-vision-S4r-high/meta.json](results/evidence/q4rad-voxel-vision-S4r-high/meta.json), [results/evidence/q4rad-pymovie-S4r-high/meta.json](results/evidence/q4rad-pymovie-S4r-high/meta.json).
+
+### Strix Halo reference measurements (owner's Nimo machine, 2026-12-03)
+
+The numbers below were measured on a 128 GB AMD Strix Halo (gfx1151, iGPU plus NPU) with the gufo engine and the UD-Q4_K_XL quantisation plus a Q8_0 MTP sidecar, by 700-token greedy chat requests, not by this repo's scripts. Prefill was measured with the engine's own bench. They are not comparable to the R9700 numbers as if the method were the same. Source notes: [results/reference/strix-halo/SOURCE.md](results/reference/strix-halo/SOURCE.md) and [results/reference/strix-halo/BENCHMARKS.md](results/reference/strix-halo/BENCHMARKS.md).
+
+Prefill (tok/s): at 2048 tokens 3,042 (GPU only) and 3,063 (GPU plus NPU); at 4096 tokens 2,980 and 3,140; at 8192 tokens 2,786 and 3,306; at 16384 tokens not measured GPU-only and 3,131 two-bank. An 8192-token chunk prefilled after 32K, 64K, 128K and 256K context gives 2,888, 2,908, 2,715 and 2,388 tok/s (two-bank).
+
+| Decode (tok/s, greedy 700 tokens) | Plain | With MTP | Acceptance |
+|---|---|---|---|
+| Prose | 58 | 78.1 | 0.69 |
+| Code | 58 | 94.3 | 0.84 |
+| JSON | 58 | 101.1 | 0.83 |
+
+Plain decode by depth: 58.2 at 0, 54.0 at 32K, 55.1 at 64K, 54.1 at 128K, 51.7 at 256K. A repeated 12.6K-token prompt restores from cache in about 2 ms; an edit after the first 8192 tokens prefills only the remainder (time to first token 4.8 s to 1.7 s). Quality checks are in [results/reference/strix-halo/QUALITY.md](results/reference/strix-halo/QUALITY.md); needle, perplexity and task scores are not measured.
+
+### Strix Halo assisted creative bench (eight tasks, separate group)
+
+**A human coordinator intervened in this bench.** The model produced nothing for the Unity garden task (04) and the printable OpenSCAD pagoda task (08): in both cases repeated high-reasoning attempts exhausted output without writing the requested scene or model. These assisted runs are not comparable to the autonomous R9700 runs and are kept as their own labelled group. Source: [results/reference/strix-halo-tasks/RESULTS.md](results/reference/strix-halo-tasks/RESULTS.md) and [results/reference/strix-halo-tasks/SUMMARY.md](results/reference/strix-halo-tasks/SUMMARY.md).
+
+| Task | Wall | All deliverables? | Where it stopped |
+|---|---|---|---|
+| 01 Lighthouse | about 24 min | yes | Reasoning exhausted and needed redirection; 1600 by 900 render hung, 960 by 540 used |
+| 02 Voxel pagoda | about 20 min | yes | 11 of 13 checks passed; redirected twice |
+| 03 Blender pagoda | about 35 min | yes | Manual indentation fix and render continuation |
+| 04 Unity garden | about 15 min (setup excluded) | no | Project initialised, no garden scene or captures; reasoning limits exhausted |
+| 05 Blender dawn film | about 61 min (about 17.5 min final render) | yes | Initial frame nearly black; coordinator fixed code and finished render and encode |
+| 06 Voxel film | about 35 min active | yes | Mid-fix timeout; coordinator restored the shader helper and finished render and encode |
+| 07 Kaiju film | about 43 min | yes | Godzilla stays dark; coordinator reviewed proxies and fixed a checker |
+| 08 Printable pagoda | about 15 min | no | No OpenSCAD source, STL or views; three attempts exhausted output |
+
+Six of eight have their deliverable files; file completeness is not a claim that every artistic or technical requirement was met. The coordinator supplied redirects, mechanical fixes, render continuations and (for 07) visual feedback plus a checker repair. Tasks 03 to 06 were transcribed with small wording deviations (lost backticks or apostrophes). Qwen had no vision encoder, so it used numeric checks; the showcase videos were made by the coordinator, not by Qwen.
+
+### Iteration plan and prompt library — 2026-12-04, planned
+
+The wording ladder (L0 base, L1 plus a generic push, L2 plus craft and environment cues, L3 plus structure, L4 plus self-critique) and a prompt library of eight environments (space, coast, valley, desert, arctic, tank, reef, deepsea) are now in [prompts/LIBRARY.md](prompts/LIBRARY.md) and [prompts/LADDER.md](prompts/LADDER.md). Four iterations are planned in [experiments/ITERATIONS.md](experiments/ITERATIONS.md): (1) space film L0 vs L1 vs L2, (2) coast scene L0 vs L2, (3) Unity space and coast, (4) Godot space and coast then the GPU renderer. No iteration run has started.
+
+### In progress and planned
+
+The redesigned results page (built from the evidence folders) and a runs log page generated from the evidence folders are in progress; they are described in [docs/RUNS-LOG.md](docs/RUNS-LOG.md) and [docs/index.html](docs/index.html) but are not yet linked from the hosted page, so they are not shown as live here. Planned machines: RX 7900 XT (no engine or quantisation chosen yet; dispatch still open) and autonomous Strix Halo task runs (the assisted group above is the only Strix Halo task data so far).
+
+## Machines and setups
+
+| Setup | Engine | Quantisation | Status |
+|---|---|---|---|
+| Single R9700 | llama.cpp Vulkan | Q4_K_M | Populated (speed, low and high task runs, engine tasks) |
+| Two R9700 | Radiance 2.5.0, tp 2, DFlash2 drafter | iq8r int8 (round-to-nearest) | Populated (speed, quality batch, Unity v2) |
+| Strix Halo reference (owner's Nimo machine, 128 GB) | gufo, iGPU plus NPU | UD-Q4_K_XL plus Q8_0 MTP sidecar | Reference measurements only, plus assisted group; no autonomous task runs |
+| RX 7900 XT | not chosen | not chosen | Planned, nothing measured |
+
+## Limits
+
+- One run per cell (n=1). Small differences are noise; treat every comparison as a signal, not a rule.
+- The checkers cannot see content: a pass count is not a quality score. The by-eye notes and saved frames are the quality record, and the two are never merged.
+- Models, runtimes and quantisations differ across every comparison (llama.cpp Vulkan Q4_K_M versus Radiance iq8r int8 versus gufo UD-Q4_K_XL). Speed and quality differences mix engine, quantisation and model.
+- Assisted runs are excluded from comparisons: the Strix Halo creative bench had a human coordinator, so it is kept apart from the autonomous R9700 runs.
+- Speed numbers were measured client-side, not from the server dashboard, whose finished-request rows can overstate tokens per second.
+
+## Older material
+
+<details>
+<summary>Earlier llama.cpp speed and task results on one R9700 (2026-12-03 to 2026-12-04)</summary>
+
+### Speed on one R9700 each
 
 One R9700 each, 128K context, same depth-curve script (streaming request, unique filler so no prefix cache, 128 generated tokens, greedy, reasoning off). TTFT is time to first token for a cold prompt of that length. One pass per depth, so treat differences of a few percent as noise. Source: [results/speed.md](results/speed.md).
 
@@ -26,7 +135,7 @@ For the single Inkling read values (different shapes, not directly comparable to
 
 Qwen's decode barely falls with context (about 75 to 64 tok/s across the whole window), as expected from a hybrid with linear attention, while Inkling starts far faster and falls to 46.5 tok/s at 124K; the lines cross near 38K tokens and at 120K Qwen decodes about 37% faster. Inkling's cold prefill is about 1.6 to 2.1 times faster at every depth (for example 42 s against 69 s at 120K). Between 50K and 100K context decode is roughly even to slightly in Qwen's favour and prefill favours Inkling, with prompt caching reducing how often prefill matters, so the task runs below carry the detail.
 
-## Low-effort gallery
+### Low-effort gallery
 
 All: pi 1.7.0, llama.cpp Vulkan, Q4_K_M, context 131072, `BUDGET_MODE=floor2` phases 30/70/90 floor 40 with the v1 text (variant S4r). Source for wall time and checker: [results/runs-low.md](results/runs-low.md).
 
@@ -35,7 +144,7 @@ All: pi 1.7.0, llama.cpp Vulkan, Q4_K_M, context 131072, `BUDGET_MODE=floor2` ph
 | ![Lighthouse, day](docs/assets/qwen4/lighthouse-day.jpg) <br>Lighthouse — 585 s, checker 8/8 | ![Dusk pagoda showpiece](docs/assets/qwen4/showpiece-low.jpg) <br>Showpiece — 2,266 s, checker 7/7 |
 | ![Shader space](docs/assets/qwen4/space.jpg) <br>Shader space — 496 s, checker 7/7 | ![Shader cottage](docs/assets/qwen4/cottage.jpg) <br>Shader cottage — 736 s, checker 7/7 |
 
-## Task results (pi, low effort, one run each)
+### Task results (pi, low effort, one run each)
 
 Every run ended by itself (no cap hit). Checker and by-eye are kept in separate columns and never merged. Sources: Qwen columns from [results/runs-low.md](results/runs-low.md) and [results/byeye.md](results/byeye.md); Inkling column from the same briefs (ledger rows E057, E058, E060, E061, E062, E063 and the T36 E-rows), each one run, different model, runtime and quantisation. Short filled table: [results/RESULTS.md](results/RESULTS.md).
 
@@ -47,9 +156,7 @@ Every run ended by itself (no cap hit). Checker and by-eye are kept in separate 
 | Voxel pagoda (`q4-voxel-vision-S4r-low`) | 1800 s | 833 s | 46% | 7/7 | 20 | Five-tier voxel pagoda with teal roofs and red bands, lanterns, pines, glowing moon, green island; fairly dark overall | earlier pair: low 187 s 4/7 and high 3,217 s 7/7 (E-rows for T36) |
 | Dusk pagoda showpiece (`q4-showpiece-S4r-low`) | 3600 s | 2,266 s | 62% | 7/7 | 25 | Four rounded white slabs with perforation grid, thin upturned eaves, ringed spire, huge moon, blue ridges, cloud sea, torii, lanterns, bridge, trees, petals; pond and koi hard to read, waterfall not visible in first frame | low at cap 3,601 s 7/7, high 2,386 s 6/7, low with end-of-run lines 1,902 s 6/7 (E060, E061) |
 
-High-effort results are in the next section.
-
-## High effort: does it help?
+### High effort: does it help?
 
 The same five briefs at `high` effort, caps somewhat more generous (1,800 s; 2,700 s for the voxel pagoda), one run each, every run ended by itself (data: [results/runs-high.md](results/runs-high.md), by-eye notes: [results/byeye.md](results/byeye.md)).
 
@@ -63,7 +170,7 @@ The same five briefs at `high` effort, caps somewhat more generous (1,800 s; 2,7
 
 High looked better on three of five briefs, even on one and worse on one, at 1.0 to 2.4 times the wall time. One run each, so a signal and not a rule. Videos and live pages for every run are on the [hosted page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/).
 
-## Blender and Godot (high effort)
+### Blender, Godot, Python films and first Unity run (high effort)
 
 Qwen also took the two engine tasks at `high` (now the default for Qwen), with the starter kits and the same budget clock as the Inkling T38 runs (data: [results/runs-tools.md](results/runs-tools.md)). Neither hit its cap.
 
@@ -71,12 +178,20 @@ Qwen also took the two engine tasks at `high` (now the default for Qwen), with t
 |---|---|---|
 | Blender cinematic dawn shot | 4,811 s (cap 5,400 s) | Delivered a 10 s 1080p video: a pagoda in still water with real reflections, lanterns, mist and a rising sun (judged by eye; no automatic grader) |
 | Godot explorable pagoda | 4,270 s (cap 7,200 s) | Grader 7/7; a walkable voxel pagoda with a day-night cycle and an ending title card; plain flat-colour graphics |
+| Python 2D pagoda film with sound | 421 s (cap 5,400 s) | Checker 6/6; 30 s film with H.264 plus AAC audio (mean volume -19.2 dB) |
+| 3D pagoda film by scripts | 4,155 s (cap 7,200 s) | Checker 9/9; 24 s film, six shots, Blender Cycles driven by Python |
+| First Unity pagoda garden | 2,123 s (cap 5,400 s) | Finish check passed; stylised primitives, no real reflections or shadows, no player controller or audio |
 
 ![Blender dawn shot, Qwen4 high effort](docs/assets/qwen4/blender-high.jpg)
 
-One run each. Inkling's earlier Blender and Godot runs are summarised in `results/runs-tools.md`.
+Tour films reuse the models' own scenes with a camera script written by another agent: the Blender tour (24 s, nine shots) and the Godot tour (60 s recorded, shown as a 28 s highlights cut because the interior stair climb is too dark to read). One run each. Inkling's earlier Blender and Godot runs are summarised in [results/runs-tools.md](results/runs-tools.md). Heavy shaders are slow in software-rendered Chrome (about 1.1 s per frame for shader cottage, about 0.9 s for shader space in the checker frames). That is a rendering artefact; the pages are fine on a real GPU. Qwen is not on Loom. Loom-serve has no models built in; each model is a Loom program written for its architecture, and no program exists for Qwen4. See [FACTS.md](FACTS.md).
 
-## What is in this repo
+</details>
+
+<details>
+<summary>How to reproduce and repo layout (2026-12-03 to 2026-12-04)</summary>
+
+### What is in this repo
 
 - `scripts/` — launchers for the server, smoke test, depth curve and bench batches.
 - `configs/` — `pi-models.json` for pi and `qwen4-low.cordis.yml` for DSH.
@@ -86,23 +201,18 @@ One run each. Inkling's earlier Blender and Godot runs are summarised in `result
 - [SETUP.md](SETUP.md) — how to build and run the bench on the R9700 (the benchmark harness itself — pi launcher, tools, checker and budget-clock extension — lives in the Inkling repo checkout, found through `INKLING_REPO`).
 - [PLAN.md](PLAN.md) — the comparison plan. [FACTS.md](FACTS.md) — the only source of model facts in this repo. [NOTICE.md](NOTICE.md) — what is included and not.
 
-## Caveats
-
-- One run per cell (n=1), so treat differences of a few percent as noise.
-- Inkling runs on a hand-tuned runtime (Loom) in its own quantisation. Qwen runs through llama.cpp Vulkan in a standard Q4_K_M GGUF. Speed differences mix runtime and model; quality differences mix model and quantisation.
-- The checker cannot see content. A checker pass count is not a quality score; by-eye notes from real screenshots are the quality record, and the two are never merged.
-- Heavy shaders are slow in software-rendered Chrome (about 1.1 s per frame for shader cottage, about 0.9 s for shader space in the checker frames). That is a rendering artefact; the pages are fine on a real GPU.
-- Qwen is not on Loom. Loom-serve has no models built in; each model is a Loom program written for its architecture, and no program exists for Qwen4. See [FACTS.md](FACTS.md).
-
-## Licences
+### Licences and acceptable use
 
 - Code (scripts, configs and generated pages under `docs/assets/live/`): Apache-2.0, see [LICENSE](LICENSE).
-- Docs and results (this file, [FACTS.md](FACTS.md), [results/](results/) and the images under `docs/assets/qwen4/`): CC BY 4.0, see [LICENSE-docs](LICENSE-docs).
-
-## Unofficial project
+- Docs and results (this file, [FACTS.md](FACTS.md), [results/README-CHANGELOG.md](results/README-CHANGELOG.md) and the images under `docs/assets/qwen4/`): CC BY 4.0, see [LICENSE-docs](LICENSE-docs).
 
 This is an unofficial bench project, not affiliated with the Qwen team or Alibaba. The Qwen4 weights are Apache-2.0 from the Qwen team and are NOT included in this repo; see [NOTICE.md](NOTICE.md).
 
-## Acceptable use
-
 Use this repo and its published numbers freely, with attribution, for research and evaluation. The results come from one run each on local hardware and say what happened in those runs; they are not a guarantee of what the model will do in another setup. Do not present the by-eye notes or checker counts as endorsements, and keep the caveats above attached when you quote them.
+
+</details>
+
+
+
+
+

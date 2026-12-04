@@ -1,0 +1,1 @@
+Build a Unity scene of a stormy harbour at night with a lighthouse, waves, and rain. Deliver the saved scene, three Game-view captures (wide, medium, close), a README with what works and what does not, and a short camera walk-through the viewer can follow, as a Cinemachine path or scripted camera.

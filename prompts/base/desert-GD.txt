@@ -1,0 +1,1 @@
+Build a Godot 4 scene of desert dunes at golden hour with long shadows. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed.

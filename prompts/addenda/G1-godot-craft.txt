@@ -1,0 +1,1 @@
+Set WorldEnvironment with glow and fog. Use emissive materials plus lights. Add GPUParticles3D for atmosphere and MultiMeshInstance3D for scatter.

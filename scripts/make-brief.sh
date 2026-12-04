@@ -7,8 +7,10 @@
 # results/briefs/<env>-<format>-<ids>.txt so the run is reproducible.
 #
 #   env:    space | coast | valley | desert | arctic | tank | reef | deepsea
-#   format: F3D | BL
-#   ids:    any of Q1 C1 S1 K1 ENV (ENV = environment-specific cue).
+#   format: F3D | BL | UN | GD
+#   ids:    any of Q1 C1 S1 K1 U1 G1 ENV (ENV picks
+#           prompts/addenda/env/<env>-<format>.txt when it exists,
+#           else prompts/addenda/env/<env>.txt).
 #           None means the base alone.
 #
 # Examples:
@@ -21,8 +23,8 @@ set -u
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
   echo "usage: make-brief.sh <env> <format> [ids...]"
   echo "  env:    space coast valley desert arctic tank reef deepsea"
-  echo "  format: F3D BL"
-  echo "  ids:    Q1 C1 S1 K1 ENV (ENV = environment-specific cue)"
+  echo "  format: F3D BL UN GD"
+  echo "  ids:    Q1 C1 S1 K1 U1 G1 ENV (ENV picks env/<env>-<format>.txt when it exists)"
   exit 0
 fi
 
@@ -46,8 +48,8 @@ case "$ENV_NAME" in
   *) echo "unknown env: $1 (expected space|coast|valley|desert|arctic|tank|reef|deepsea)" >&2; exit 2 ;;
 esac
 case "$FORMAT_NAME" in
-  F3D|BL) ;;
-  *) echo "unknown format: $2 (expected F3D|BL)" >&2; exit 2 ;;
+  F3D|BL|UN|GD) ;;
+  *) echo "unknown format: $2 (expected F3D|BL|UN|GD)" >&2; exit 2 ;;
 esac
 
 BASE_FILE="$BASE_DIR/$ENV_NAME-$FORMAT_NAME.txt"
@@ -68,9 +70,17 @@ if [ "$#" -gt 2 ]; then
       C1) f="$ADDENDA_DIR/C1-craft-cues.txt" ;;
       S1) f="$ADDENDA_DIR/S1-structure.txt" ;;
       K1) f="$ADDENDA_DIR/K1-self-critique.txt" ;;
-      ENV) f="$ENV_DIR/$ENV_NAME.txt" ;;
+      U1) f="$ADDENDA_DIR/U1-unity-craft.txt" ;;
+      G1) f="$ADDENDA_DIR/G1-godot-craft.txt" ;;
+      ENV)
+        if [ -f "$ENV_DIR/$ENV_NAME-$FORMAT_NAME.txt" ]; then
+          f="$ENV_DIR/$ENV_NAME-$FORMAT_NAME.txt"
+        else
+          f="$ENV_DIR/$ENV_NAME.txt"
+        fi
+        ;;
       L0|BASE|NONE) continue ;;   # L0 = the base brief alone
-      *) echo "unknown addendum id: $raw (expected Q1|C1|S1|K1|ENV)" >&2; exit 2 ;;
+      *) echo "unknown addendum id: $raw (expected Q1|C1|S1|K1|U1|G1|ENV)" >&2; exit 2 ;;
     esac
     if [ ! -f "$f" ]; then
       echo "missing addendum file for id $id" >&2

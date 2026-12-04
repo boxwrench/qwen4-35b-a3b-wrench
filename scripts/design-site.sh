@@ -13,6 +13,10 @@ if [ "$PHASE" = plan ]; then
   cp -r "$Q4_HOME/docs" "$W/docs"; mkdir -p "$W/docs/data"
   cp -r "$Q4_HOME/results/evidence" "$W/results/evidence"; cp "$Q4_HOME"/results/*.md "$W/results/"; mkdir -p "$W/results/optimizations"; cp "$Q4_HOME/results/optimizations/NOTES.md" "$W/results/optimizations/"; cp "$Q4_HOME/FACTS.md" "$W/"; mkdir -p "$W/experiments"; cp "$Q4_HOME/experiments/ITERATIONS.md" "$W/experiments/" 2>/dev/null
   PROMPT_FILE="$Q4_HOME/results/site-v3/prompt-plan.md"
+elif [ "$PHASE" = review ]; then
+  PROMPT_FILE="$Q4_HOME/results/site-v3/prompt-review.md"
+elif [ "$PHASE" = unity ]; then
+  PROMPT_FILE="$Q4_HOME/results/site-v3/prompt-unity.md"
 elif [ "$PHASE" = hw ]; then
   PROMPT_FILE="$Q4_HOME/results/site-v3/prompt-hw.md"
 else

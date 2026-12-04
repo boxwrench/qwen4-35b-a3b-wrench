@@ -269,3 +269,200 @@ No ids means the base alone. Example:
 | `prompts/base/reef-BL.txt` | Make a single Blender scene that renders to a 10 second shot. Deliver the .blend scene and a short README. Subject: an underwater coral reef with tropical fish and sun rays. |
 | `prompts/base/deepsea-F3D.txt` | Make a 20 to 40 second 3D film with Python scripts driving Blender (no generative models). At least five shots, wide and close. Include a generated soundtrack. Deliver an MP4 with video and audio, the scripts, and a README. Subject: the deep sea with bioluminescent jellyfish in dark water. |
 | `prompts/base/deepsea-BL.txt` | Make a single Blender scene that renders to a 10 second shot. Deliver the .blend scene and a short README. Subject: the deep sea with bioluminescent jellyfish in dark water. |
+
+---
+
+## Unity and Godot scenes
+
+Planned only. No Unity or Godot run from these briefs exists yet;
+every idea below is unverified until a run is made and graded by eye.
+Costs reuse the judgement in the sections above
+(space low, coast high, valley medium, desert low, arctic medium,
+tank high, reef high, deepsea medium); capture cost in a real-time
+engine is unverified. On this machine Godot records through software
+OpenGL (the `gl_compatibility` renderer) unless the GPU is free, so
+volumetric fog and screen-space effects may be unavailable there;
+the Godot craft cues say so in each file.
+
+Two formats, like F3D and BL above:
+
+- **UN** — a real-time Unity scene (URP) with a camera walk-through.
+  Delivers the saved scene, three Game-view captures (wide, medium,
+  close), a README with what works and what does not, and the camera
+  path (Cinemachine path or scripted camera).
+- **GD** — a Godot 4 scene. Delivers a runnable project folder
+  `game/` with a main scene, a scripted camera move, three
+  screenshots, and a README. No test hook needed.
+
+Build with `scripts/make-brief.sh <env> UN|GD [U1|G1] [ENV]`
+(`U1` = `prompts/addenda/U1-unity-craft.txt`,
+`G1` = `prompts/addenda/G1-godot-craft.txt`;
+`ENV` picks `prompts/addenda/env/<env>-<format>.txt` when it
+exists, else `prompts/addenda/env/<env>.txt`).
+
+### 1. space — deep space and alien worlds
+
+Base briefs: `prompts/base/space-UN.txt` (51 words),
+`prompts/base/space-GD.txt` (40 words).
+
+**Unity good at (planned, unverified):** bloom on the planet edge,
+emissive crystals with warm lights, a procedural sky, and scatter;
+capture cost low (mostly emissive, dark background).
+**Godot good at (planned, unverified):** glow and emissive crystals,
+particles and star scatter; screenshot cost low on the GPU, unverified
+on the software renderer. **Look helper:** Unity VisualKit preset
+`space`; Godot WorldEnvironment glow.
+
+- Unity idea 1: A small ship drifts past the ringed planet, then pushes into purple nebula gas toward one crystal rock.
+- Unity idea 2: A slow rise from star field to a single crystal rock, planet edge glowing in bloom.
+- Godot idea 1: A ship crosses the ring and stops by a floating crystal rock under nebula glow.
+- Godot idea 2: A close orbit of one crystal rock with the ringed planet and stars behind.
+
+### 2. coast — coast and ocean
+
+Base briefs: `prompts/base/coast-UN.txt` (51 words),
+`prompts/base/coast-GD.txt` (40 words).
+
+**Unity good at (planned, unverified):** reflective water, lit
+lanterns with real lights, fog layers, storm sky; capture cost high
+(water, foam, rain, reflections).
+**Godot good at (planned, unverified):** lamp glow, fog depth,
+rain particles; screenshot cost high, and volumetric fog and
+screen-space effects may be unavailable on the software renderer.
+**Look helper:** Unity VisualKit preset `night`; Godot
+WorldEnvironment glow and fog.
+
+- Unity idea 1: A night harbour with a lit lighthouse, waves on rocks, rain, and boats under a low storm sky.
+- Unity idea 2: A close pass along wet stone to the lighthouse lamp, foam and reflections in the water.
+- Godot idea 1: A harbour scene with lamp glow and foam as waves roll past moored boats.
+- Godot idea 2: A night push-in to the lighthouse lamp with rain particles and dark water glints.
+
+### 3. valley — misty valley or forest in low-poly style
+
+Base briefs: `prompts/base/valley-UN.txt` (51 words),
+`prompts/base/valley-GD.txt` (40 words).
+
+**Unity good at (planned, unverified):** fog layers for depth, pale
+sky, low-poly scatter, tone mapping; capture cost medium (fog and
+atmosphere).
+**Godot good at (planned, unverified):** fog depth, MultiMeshInstance3D
+scatter, glow; screenshot cost medium, and volumetric fog may be
+unavailable on the software renderer. **Look helper:** Unity VisualKit
+preset `dusk`; Godot WorldEnvironment glow and fog.
+
+- Unity idea 1: A dawn drift down a misty valley through three fog layers to a river and pine shore.
+- Unity idea 2: A rise over low-poly pines as mist thickens in the hollow above the river.
+- Godot idea 1: A slow push through fog layers toward a river bend among low-poly pines.
+- Godot idea 2: A glide over a pine ridge with mist sitting in the valley below.
+
+### 4. desert — desert dunes at golden hour
+
+Base briefs: `prompts/base/desert-UN.txt` (48 words),
+`prompts/base/desert-GD.txt` (37 words).
+
+**Unity good at (planned, unverified):** golden hour sky, long
+shadows, bloom on the crest line; capture cost low (sand and sky
+light).
+**Godot good at (planned, unverified):** warm glow, fog haze,
+MultiMeshInstance3D scatter; screenshot cost low.
+**Look helper:** Unity VisualKit preset `goldenhour`; Godot
+WorldEnvironment glow.
+
+- Unity idea 1: A lone dune crest line at golden hour, long shadows sliding down the slip face.
+- Unity idea 2: Rippled sand close by, heat haze, and the sun dropping behind the far ridge.
+- Godot idea 1: A dolly along one dune crest with long shadows and a low sun.
+- Godot idea 2: A wide crest silhouette closing on rippled sand in warm light.
+### 5. arctic — arctic with aurora
+
+Base briefs: `prompts/base/arctic-UN.txt` (48 words),
+`prompts/base/arctic-GD.txt` (37 words).
+
+**Unity good at (planned, unverified):** bloom on aurora ribbons,
+moon light, star field, blue fog; capture cost medium (ice shading
+and sparkle).
+**Godot good at (planned, unverified):** glow and fog, particles;
+screenshot cost medium, and volumetric fog and screen-space effects
+may be unavailable on the software renderer. **Look helper:** Unity
+VisualKit preset `night`; Godot WorldEnvironment glow and fog.
+
+- Unity idea 1: Aurora ribbons over pressure ridges, moonlight on snow, stars behind.
+- Unity idea 2: A rise from snow sparkle to the full sky as the aurora strengthens.
+- Godot idea 1: Ice ridges under moving aurora ribbons with stars and moon fog.
+- Godot idea 2: A slow traverse across a frozen sea as the sky brightens.
+
+### 6. tank — fish tank (aquarium seen from outside)
+
+Base briefs: `prompts/base/tank-UN.txt` (53 words),
+`prompts/base/tank-GD.txt` (42 words).
+
+**Unity good at (planned, unverified):** glass look, light rays,
+caustics, reflective water surface, real point lights; capture cost
+high (glass, water, caustics, bubbles).
+**Godot good at (planned, unverified):** rays look, particles,
+MultiMeshInstance3D plants; screenshot cost high, and volumetric fog
+and screen-space effects may be unavailable on the software renderer.
+**Look helper:** Unity VisualKit preset `underwater`; Godot
+WorldEnvironment glow.
+
+- Unity idea 1: A school turning through light rays over caustic floor patterns, bubbles past plants.
+- Unity idea 2: Feeding time from outside, fish crossing the rays with the glass edge in frame.
+- Godot idea 1: Schooling fish over caustic floor patterns with bubbles and plants.
+- Godot idea 2: A push through rays to the school and back to the glass edge.
+
+### 7. reef — underwater coral reef
+
+Base briefs: `prompts/base/reef-UN.txt` (50 words),
+`prompts/base/reef-GD.txt` (39 words).
+
+**Unity good at (planned, unverified):** sun rays through water,
+caustics, blue water fog, particles; capture cost high (water
+volume, rays, creatures).
+**Godot good at (planned, unverified):** rays look, particles,
+MultiMeshInstance3D coral scatter; screenshot cost high, and
+volumetric fog and screen-space effects may be unavailable on the
+software renderer. **Look helper:** Unity VisualKit preset
+`underwater`; Godot WorldEnvironment glow and fog.
+
+- Unity idea 1: A swim over caustic sand toward branching coral, a school crossing sun rays.
+- Unity idea 2: Sun rays strengthening through water as fish pass the coral garden.
+- Godot idea 1: Drifting through coral with a school crossing the rays.
+- Godot idea 2: A close coral cluster with particles in the water and rays behind.
+
+### 8. deepsea — deep sea with bioluminescence
+
+Base briefs: `prompts/base/deepsea-UN.txt` (49 words),
+`prompts/base/deepsea-GD.txt` (38 words).
+
+**Unity good at (planned, unverified):** dark water, glowing bells,
+bloom and vignette, one shaft light; capture cost medium (volume
+only).
+**Godot good at (planned, unverified):** glow, particles, dark fog;
+screenshot cost medium, and volumetric fog and screen-space effects
+may be unavailable on the software renderer. **Look helper:** Unity
+VisualKit preset `underwater`; Godot WorldEnvironment glow and fog.
+
+- Unity idea 1: A descent into darkness where jellyfish bells light one after another.
+- Unity idea 2: Marine snow drifting past glowing dots to a close jellyfish bell.
+- Godot idea 1: A push-in on glowing jellyfish in dark water with marine snow particles.
+- Godot idea 2: Glowing dots rising through darkness around a single jellyfish bell.
+
+## Unity and Godot base briefs, verbatim
+
+| File | Text |
+|---|---|
+| `prompts/base/space-UN.txt` | Build a Unity scene of deep space with a ringed planet, nebula, and a drifting ship. Deliver the saved scene, three Game-view captures (wide, medium, close), a README with what works and what does not, and a short camera walk-through the viewer can follow, as a Cinemachine path or scripted camera. |
+| `prompts/base/space-GD.txt` | Build a Godot 4 scene of deep space with a ringed planet, nebula, and a drifting ship. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed. |
+| `prompts/base/coast-UN.txt` | Build a Unity scene of a stormy harbour at night with a lighthouse, waves, and rain. Deliver the saved scene, three Game-view captures (wide, medium, close), a README with what works and what does not, and a short camera walk-through the viewer can follow, as a Cinemachine path or scripted camera. |
+| `prompts/base/coast-GD.txt` | Build a Godot 4 scene of a stormy harbour at night with a lighthouse, waves, and rain. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed. |
+| `prompts/base/valley-UN.txt` | Build a Unity scene of a misty low-poly valley with a pine forest and a river. Deliver the saved scene, three Game-view captures (wide, medium, close), a README with what works and what does not, and a short camera walk-through the viewer can follow, as a Cinemachine path or scripted camera. |
+| `prompts/base/valley-GD.txt` | Build a Godot 4 scene of a misty low-poly valley with a pine forest and a river. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed. |
+| `prompts/base/desert-UN.txt` | Build a Unity scene of desert dunes at golden hour with long shadows. Deliver the saved scene, three Game-view captures (wide, medium, close), a README with what works and what does not, and a short camera walk-through the viewer can follow, as a Cinemachine path or scripted camera. |
+| `prompts/base/desert-GD.txt` | Build a Godot 4 scene of desert dunes at golden hour with long shadows. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed. |
+| `prompts/base/arctic-UN.txt` | Build a Unity scene of an arctic night with aurora borealis over ice. Deliver the saved scene, three Game-view captures (wide, medium, close), a README with what works and what does not, and a short camera walk-through the viewer can follow, as a Cinemachine path or scripted camera. |
+| `prompts/base/arctic-GD.txt` | Build a Godot 4 scene of an arctic night with aurora borealis over ice. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed. |
+| `prompts/base/tank-UN.txt` | Build a Unity scene of a fish tank seen from outside, with glass, schooling fish, plants, and bubbles. Deliver the saved scene, three Game-view captures (wide, medium, close), a README with what works and what does not, and a short camera walk-through the viewer can follow, as a Cinemachine path or scripted camera. |
+| `prompts/base/tank-GD.txt` | Build a Godot 4 scene of a fish tank seen from outside, with glass, schooling fish, plants, and bubbles. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed. |
+| `prompts/base/reef-UN.txt` | Build a Unity scene of an underwater coral reef with tropical fish and sun rays. Deliver the saved scene, three Game-view captures (wide, medium, close), a README with what works and what does not, and a short camera walk-through the viewer can follow, as a Cinemachine path or scripted camera. |
+| `prompts/base/reef-GD.txt` | Build a Godot 4 scene of an underwater coral reef with tropical fish and sun rays. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed. |
+| `prompts/base/deepsea-UN.txt` | Build a Unity scene of the deep sea with bioluminescent jellyfish in dark water. Deliver the saved scene, three Game-view captures (wide, medium, close), a README with what works and what does not, and a short camera walk-through the viewer can follow, as a Cinemachine path or scripted camera. |
+| `prompts/base/deepsea-GD.txt` | Build a Godot 4 scene of the deep sea with bioluminescent jellyfish in dark water. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed. |

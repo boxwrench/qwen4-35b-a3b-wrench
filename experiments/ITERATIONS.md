@@ -135,3 +135,111 @@ Brief files: `results/briefs/coast-BL-base.txt` (L0),
 
 Watch the known coast weaknesses: beam not clearly visible (low lighthouse
 run), flat dark sea at high effort. Record whether the beam and the sea hold.
+
+---
+
+## ITERATION 3 — planned: Unity, space and coast, L0 vs L2 + U1
+
+**Status: planned. No run started.**
+
+- Environments: space (deep space and alien worlds) and coast (storm,
+  harbour, lighthouse) — two scenes each, one per rung.
+- Format: UN (real-time Unity scene; saved scene, three Game-view
+  captures wide, medium, close, README with what works and what does
+  not, camera walk-through as a Cinemachine path or scripted camera).
+- Four runs, one change at a time:
+  - Run A (space, L0): base only.
+  - Run B (space, L2 + U1): base + C1 + ENV + U1 (concrete cues plus
+    the Unity craft cues and the space-UN cue).
+  - Run C (coast, L0): base only.
+  - Run D (coast, L2 + U1): base + C1 + ENV + U1.
+- Setup: high reasoning on Radiance (PROTOCOL.md: Qwen4-35B-A3B on
+  Radiance, high effort) with the live Editor bridge and VisualKit on.
+  This live-bridge setup is an assumption, unverified: the Unity run in
+  `results/runs-tools.md` used batch mode through `unity-shot` because
+  the pipeline needs a Unity sign-in to install.
+- Judge by eye, PROTOCOL.md rule (two columns, never merged, from the
+  three captures), against the previous iteration's results:
+  `results/byeye.md` (shader space: all five items in frame at low
+  effort; lighthouse: beam not clearly visible) and
+  `results/runs-tools.md` (Unity pagoda garden: stylised primitives, no
+  real reflections or shadows).
+
+### Exact brief files (verbatim via `scripts/make-brief.sh`)
+
+- `results/briefs/space-UN-base.txt` (L0 `prompts/base/space-UN.txt`).
+- `results/briefs/space-UN-C1-ENV-U1.txt` (L2 + U1: base + C1 +
+  `prompts/addenda/env/space-UN.txt` + U1).
+- `results/briefs/coast-UN-base.txt` (L0 `prompts/base/coast-UN.txt`).
+- `results/briefs/coast-UN-C1-ENV-U1.txt` (L2 + U1: base + C1 +
+  `prompts/addenda/env/coast-UN.txt` + U1).
+
+### Result rows (empty, planned)
+
+| Label | Env | Format | Rung | Brief file | Wall | Stopped at | Cap hit? | Output tokens | Turns | Screenshots | Decode tok/s (client) | Render (engine, time) | Checker | By-eye: shows | By-eye: weak | Overlay file |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| planned | space | UN | L0 | results/briefs/space-UN-base.txt | | | | | | | | | | | | |
+| planned | space | UN | L2+U1 | results/briefs/space-UN-C1-ENV-U1.txt | | | | | | | | | | | | |
+| planned | coast | UN | L0 | results/briefs/coast-UN-base.txt | | | | | | | | | | | | |
+| planned | coast | UN | L2+U1 | results/briefs/coast-UN-C1-ENV-U1.txt | | | | | | | | | | | | |
+
+Expected reading (hints until repeated): L0 competent but plain;
+L2 + U1 helps through bloom, tone mapping, sky and fog. Watch
+whether the coast beam and reflective water hold in the captures.
+
+---
+
+## ITERATION 4 — planned: Godot, space and coast, L0 vs L2 + G1, then the GPU renderer
+
+**Status: planned. No run started.**
+
+- Environments: space and coast (same two as Iteration 3) — two
+  scenes each, one per rung.
+- Format: GD (Godot 4 runnable project folder `game/` with a main
+  scene, a scripted camera move, three screenshots, a README; no
+  test hook needed).
+- Four runs on the software renderer first, then the renderer
+  question:
+  - Run A (space, L0): base only.
+  - Run B (space, L2 + G1): base + C1 + ENV + G1 (concrete cues plus
+    the Godot craft cues and the space-GD cue).
+  - Run C (coast, L0): base only.
+  - Run D (coast, L2 + G1): base + C1 + ENV + G1.
+  - Run E (repeat of B and D): the same L2 + G1 prompts rerun with
+    the GPU renderer when free, to see whether the GPU renderer
+    changes the picture against Run B and D.
+- Setup: high reasoning on Radiance (PROTOCOL.md); GDScript,
+  WorldEnvironment glow and fog, GPUParticles3D, MultiMeshInstance3D
+  scatter, hand-written shaders (per `prompts/LIBRARY.md`,
+  "Unity and Godot scenes", planned and unverified). First block on
+  software OpenGL (`gl_compatibility`), where volumetric fog and
+  screen-space effects may be unavailable; the GPU block follows only
+  when the GPU is free.
+- Judge by eye by the PROTOCOL.md rule from the three screenshots,
+  against the previous results: `results/byeye.md` (space shader and
+  lighthouse frames) and `results/runs-tools.md` (Godot pagoda: plain
+  flat colour, 1.0 fps on software GL).
+
+### Exact brief files (verbatim via `scripts/make-brief.sh`)
+
+- `results/briefs/space-GD-base.txt` (L0 `prompts/base/space-GD.txt`).
+- `results/briefs/space-GD-C1-ENV-G1.txt` (L2 + G1: base + C1 +
+  `prompts/addenda/env/space-GD.txt` + G1).
+- `results/briefs/coast-GD-base.txt` (L0 `prompts/base/coast-GD.txt`).
+- `results/briefs/coast-GD-C1-ENV-G1.txt` (L2 + G1: base + C1 +
+  `prompts/addenda/env/coast-GD.txt` + G1).
+
+### Result rows (empty, planned)
+
+| Label | Env | Format | Rung | Brief file | Wall | Stopped at | Cap hit? | Output tokens | Turns | Screenshots | Decode tok/s (client) | Render (engine, time) | Checker | By-eye: shows | By-eye: weak | Overlay file |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| planned | space | GD | L0 | results/briefs/space-GD-base.txt | | | | | | | | | | | | |
+| planned | space | GD | L2+G1 | results/briefs/space-GD-C1-ENV-G1.txt | | | | | | | | | | | | |
+| planned | coast | GD | L0 | results/briefs/coast-GD-base.txt | | | | | | | | | | | | |
+| planned | coast | GD | L2+G1 | results/briefs/coast-GD-C1-ENV-G1.txt | | | | | | | | | | | | |
+| planned | space/coast | GD | L2+G1, GPU | same as B and D | | | | | | | | | | | | |
+
+Expected reading (hints until repeated): L0 plain; L2 + G1 helps
+through glow, fog and scatter. Whether the GPU renderer changes the
+picture is open until Run E is made; the software renderer is the
+default, not a finding.

@@ -1,0 +1,1 @@
+Add a post-processing volume with bloom, vignette and tone mapping. Use emissive materials with real lights. Set a sky and fog for depth. Add a camera path.

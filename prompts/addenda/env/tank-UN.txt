@@ -1,0 +1,1 @@
+Glass tank, light rays, caustic floor, bubbles, plants. Bloom on caustics, reflective water surface, real point lights inside.

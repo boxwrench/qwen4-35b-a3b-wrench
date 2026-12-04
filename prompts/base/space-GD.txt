@@ -1,0 +1,1 @@
+Build a Godot 4 scene of deep space with a ringed planet, nebula, and a drifting ship. Deliver a runnable project folder game/ with a main scene, a scripted camera move, three screenshots, and a README. No test hook needed.
