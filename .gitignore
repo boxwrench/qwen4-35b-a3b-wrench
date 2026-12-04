@@ -16,3 +16,9 @@ __pycache__/
 results/redesign/work/
 results/redesign/agent/
 results/redesign/pi.err
+results/godot-tour/
+results/godot-tour-run.log
+results/blender-tour/
+results/blender-tour-test/
+results/blender-tour-test2/
+results/logs-*.log
