@@ -1,0 +1,2 @@
+=== capability (pi) q4-gd-t3-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: gd_t3  revise: 0
+=== gd_t3 23:14:28 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4-gd-t3-S4r-high/881568cef669/work (cap 7200s, MemAvailable 154463 MB)

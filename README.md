@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B on one R9700: a 3D-coding bench
 
+> **About the hosted page:** [the page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/) was redesigned by Qwen4-35B-A3B itself, in its own style, to show itself off (prompt: `results/redesign/prompt.md`; the page before the redesign is kept as `results/redesign/index.before-redesign.html`). The wording is the model's; the numbers, videos and links are checked against the data files here, and a disclaimer at the top of the page says so.
+
 This repo is a standalone bench for Qwen4-35B-A3B on a single AMD Radeon AI PRO R9700 (32 GB, RDNA 4, gfx1201, Vulkan/RADV). The model is served by llama.cpp Vulkan (Q4_K_M) and driven by the pi coding agent on the same briefs and the same budget clock as the Inkling 2 Mini 3D Coder runs, one run per task at low effort. It is the Qwen4 counterpart to the Inkling bench, not a replacement for it.
 
 **Sibling repo and pages:** Inkling 2 Mini 3D Coder — [repo](https://github.com/boxwrench/inkling-2-mini-wrench) · [page](https://boxwrench.github.io/inkling-2-mini-wrench/). This repo — [Qwen4 repo](https://github.com/boxwrench/qwen4-35b-a3b-wrench) · [hosted page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/).

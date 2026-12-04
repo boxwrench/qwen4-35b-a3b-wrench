@@ -4,14 +4,14 @@
 #   arm:     lighthouse | shader_cottage | shader_space | voxel_vision | pagoda_showpiece (anything run_pi.sh knows)
 #   variant: S0 no clock | S1 status only | S2 floor (old text) | S4r floor2 + v1 text (what the Inkling T47-T49 clock runs
 #            effectively got; use this for like-for-like) | S4v2 floor2 + v2 text (the intended new wording)
-#   effort:  low | high
+#   effort:  low | high (default high: the owner made high the default for Qwen on 2026-12-04)
 # Env: Q4_PORT (default 18497), Q4_DEVICE (default Vulkan1), Q4_UNIT (default qwen4-bench),
 #      INKLING_REPO (checkout of the Inkling repo for the harness, default $HOME/models/inkling-2-mini-3d-coder).
 #      The server is started if not up.
 set -u
 Q4_HOME="$(cd "$(dirname "$0")/.." && pwd)"
 HARNESS="${INKLING_REPO:-$HOME/models/inkling-2-mini-3d-coder}"
-label=$1; arm=$2; variant=$3; effort=$4; cap=$5
+label=$1; arm=$2; variant=$3; effort=${4:-high}; cap=$5
 PORT="${Q4_PORT:-18497}"; UNIT="${Q4_UNIT:-qwen4-bench}"
 A="$Q4_HOME/results/agents/$label"; ISO="$Q4_HOME/results/pi-iso-$label"; OUT="$Q4_HOME/results/runs/$label"
 mkdir -p "$A" "$Q4_HOME/results/logs"
@@ -26,7 +26,7 @@ case "$variant" in
 esac
 [ "${#be[@]}" -gt 0 ] && be+=( BUDGET_SECONDS=$cap )
 kit=(); gd=guidance_3d
-[ "$arm" = bl_t3 ] && { kit=( KIT=blender ); gd=guidance_v4; }
+case "$arm" in bl_*) kit=( KIT=blender ); gd=guidance_v4;; gd_*) kit=( KIT=godot ); gd=guidance_v4;; esac
 echo "=== $label arm=$arm variant=$variant effort=$effort cap=$cap port=$PORT env=${be[*]:-unset}"
 [ "${DRY_RUN:-0}" = 1 ] && exit 0
 if [ ! -f "$HARNESS/bench-suite-local/run_pi.sh" ]; then

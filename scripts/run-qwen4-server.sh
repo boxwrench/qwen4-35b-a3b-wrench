@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Serve Qwen4-35B-A3B (Q4_K_M GGUF) with the upstream llama.cpp build (Vulkan) on one R9700.
 # Env: Q4_DEVICE (default Vulkan1), Q4_PORT (default 18497), Q4_CTX (default 131072),
-#      Q4_MTP=1 adds the MTP speculative head, Q4_EFFORT (server default reasoning effort, default low),
+#      Q4_MTP=1 adds the MTP speculative head, Q4_EFFORT (server default reasoning effort, default high),
 #      Q4_MODEL_DIR (weights directory, default repo root), LLAMA_BIN (llama.cpp build/bin directory,
 #      default /ai/github/llama.cpp-qwen4/build/bin).
 # Run it under systemd-run (see start-qwen4.sh) so benches survive the terminal.
@@ -10,7 +10,7 @@ Q4_HOME="$(cd "$(dirname "$0")/.." && pwd)"
 LLAMA_BIN="${LLAMA_BIN:-/ai/github/llama.cpp-qwen4/build/bin}"
 M="${Q4_MODEL_DIR:-$Q4_HOME}"
 BIN="$LLAMA_BIN/llama-server"
-DEV="${Q4_DEVICE:-Vulkan1}"; PORT="${Q4_PORT:-18497}"; CTX="${Q4_CTX:-131072}"; EFF="${Q4_EFFORT:-low}"
+DEV="${Q4_DEVICE:-Vulkan1}"; PORT="${Q4_PORT:-18497}"; CTX="${Q4_CTX:-131072}"; EFF="${Q4_EFFORT:-high}"
 args=( -m "$M/Qwen4-35B-A3B-Q4_K_M.gguf" --device "$DEV" -ngl 99 -c "$CTX" -fa on --jinja
        --host 127.0.0.1 --port "$PORT" -np 1 --cache-reuse 256
        --temp 1.0 --top-p 0.95 --top-k 20 --reasoning-effort "$EFF" )

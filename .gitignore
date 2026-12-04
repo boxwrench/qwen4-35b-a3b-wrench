@@ -13,3 +13,6 @@ ember/*.out
 ember/ref/
 *.pyc
 __pycache__/
+results/redesign/work/
+results/redesign/agent/
+results/redesign/pi.err
