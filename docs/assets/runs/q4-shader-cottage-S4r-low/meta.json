@@ -1,0 +1,17 @@
+{
+  "label": "q4-shader-cottage-S4r-low",
+  "prompt": "n/a",
+  "model": "Qwen4-35B-A3B",
+  "engine": "llama.cpp Vulkan, Q4_K_M",
+  "gpus": "1x R9700 (of 2)",
+  "effort": "low",
+  "decode_tok_s": "n/a",
+  "wall_s": 736,
+  "model_s": "n/a",
+  "tool_s": "n/a",
+  "tokens": 42773,
+  "turns": 37,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

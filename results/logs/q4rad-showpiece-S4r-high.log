@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-showpiece-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: pagoda_showpiece  revise: 0
+=== pagoda_showpiece 08:10:57 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-showpiece-S4r-high/dc995f95aa34/work (cap 3600s, MemAvailable 143059 MB)
+pagoda_showpiece exit 0 wall 1604s
+   scene checker: scene-check: PASS 7/7
+=== done 08:38:52

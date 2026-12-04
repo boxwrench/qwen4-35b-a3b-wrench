@@ -1,0 +1,100 @@
+{
+ "eye": {
+  "q4-lighthouse-S4r-low": [
+   "Sunset sky with a bright sun glow, a red-and-white striped lighthouse with a lit lamp on a low-poly rocky island, white foam around the rocks, rolling waves; the night frame has stars, a moon and a dark sea. Weak: the sweeping beam is not clearly visible in the saved frames.",
+   "byeye.md"
+  ],
+  "q4-shader-cottage-S4r-low": [
+   "A proper cottage (roof, chimney, door, glowing windows) on a rocky islet, ocean ripples, sun glow, clouds, foam. Weak: heavy shader, about 1.1 s per frame in software-rendered Chrome (fine on a real GPU).",
+   "byeye.md"
+  ],
+  "q4-shader-space-S4r-low": [
+   "A swirling ringed planet, a purple nebula, floating rocks with crystals, a small ship, stars: all five items in the brief. Weak: heavy shader, about 0.9 s per frame in software-rendered Chrome.",
+   "byeye.md"
+  ],
+  "q4-voxel-vision-S4r-low": [
+   "A five-tier voxel pagoda with teal roofs and red bands, lanterns, pines, a glowing moon, a green island. Weak: fairly dark overall.",
+   "byeye.md"
+  ],
+  "q4-showpiece-S4r-low": [
+   "Four rounded white slabs with a fine perforation grid, thin upturned eaves, a ringed spire, a huge glowing moon, layered blue ridges, a cloud sea, red torii and stairs, stone lanterns, a red arched bridge, cherry trees, pines, petals. Weak: pond and koi hard to read; waterfall not visible in the first frame.",
+   "byeye.md"
+  ],
+  "q4-lighthouse-S4r-high": [
+   "Sunset gradient sky, red-and-white striped lighthouse with a lit lamp on a low-poly rock; a night frame with stars. Weak: flat, very dark sea; night is almost black; worse than the low run.",
+   "byeye.md"
+  ],
+  "q4-shader-space-S4r-high": [
+   "A bold blue veined ringed planet, floating rocks with coloured crystals, stars. Weak: no clear nebula or ship in the frame checked.",
+   "byeye.md"
+  ],
+  "q4-shader-cottage-S4r-high": [
+   "Cottage with glowing windows on a rocky islet, sun glints on the sea, foam round the rocks, streaky clouds. Weak: heavy shader, about 0.9 s per frame in software-rendered Chrome.",
+   "byeye.md"
+  ],
+  "q4-voxel-vision-S4r-high": [
+   "A detailed black-and-red voxel pagoda with a gold finial, voxel cherry trees and fallen petals, orange-to-night sky, distant mountains. Weak: very heavy scene, about 4 s per frame in software-rendered Chrome.",
+   "byeye.md"
+  ],
+  "q4-showpiece-S4r-high": [
+   "Four rounded white slabs with glowing perforated bands, thin upturned eaves with bells, a ringed spire, a huge pale moon, hazy layered ridges in haze, cherry trees, pines, torii, stairs, lanterns and a bridge over the pond. Weak: koi hard to see.",
+   "byeye.md"
+  ],
+  "q4-bl-t3-S4r-high": [
+   "A five-tier pagoda standing in still water with real reflections, stone lanterns, soft pre-dawn mist, birds and a small sun disc rising while the camera pushes in and cranes up. Weak: the sky is pale and a little washed out; about 36 minutes went into one blocking render (about 12.7 s per frame on Cycles CPU).",
+   "runs-tools.md"
+  ],
+  "q4-gd-t3-S4r-high": [
+   "A voxel five-tier pagoda in red and dark blue with a gold finial, a pond and trees; a walker can climb it; the ending shows a title card. Weak: plain flat-colour graphics; the headless session ran at 1.0 fps software GL (the run's own README reports 7.5 fps on the R9700 Vulkan path \u2014 no 60 fps claim is made).",
+   "byeye.md, runs-tools.md"
+  ],
+  "q4-pymovie-S4r-high": [
+   "A short film titled \u201cThe Pagoda Light\u201d: a silhouette pagoda under a starry night, a spark, a flash with expanding rings, lanterns rising among petals, then a dawn sky with title cards. Plain 2D shapes, but it has a clear beginning, climax and resolution.",
+   "runs-tools.md"
+  ],
+  "q4-unity-pagoda-S4r-high": [
+   "A red five-tier pagoda with dark curved roofs and glowing eave lanterns, a torii at the start of a stepping-stone path, a pond, stone lanterns, pines and maples and an orange-to-blue dusk sky; stylised primitives, no real reflections or shadows (the run's own README says so), no player controller or audio.",
+   "runs-tools.md"
+  ],
+  "q4-film3d-S4r-high": [
+   "A clean low-poly 3D film: wide push-in on a red five-tier pagoda in a pine forest, a low orbit, a close-up of the studded door and lantern, a hanging lantern with a tilt, a high crane over the roofs to the finial, a wide pull-back.",
+   "runs-tools.md"
+  ],
+  "q4rad-lighthouse-S4r-high": [
+   "By eye, n=1: the int8 build looks at least as good \u2014 the lighthouse is clearly richer (a glinting sun path on the water, a foam ring round the island, a lit lamp) than the llama.cpp high lighthouse (flat dark sea). One regression against the brief: the Radiance lighthouse's sky is still sunset at 120 s (the llama.cpp one had reached night with stars), so it passed the checker but shows less of \"sunset into night\" in the window we capture. A prettier picture is not always a more faithful one.",
+   "NOTES.md"
+  ],
+  "q4rad-showpiece-S4r-high": [
+   "By eye, n=1: the int8 build looks at least as good; the showpiece now shows koi in the pond.",
+   "NOTES.md"
+  ],
+  "q4rad-shader-cottage-S4r-high": [
+   "By eye, n=1: the cottage is good.",
+   "NOTES.md"
+  ],
+  "q4rad-unity-v2-S4r-high": [
+   "A five-tier red-lacquer pagoda with lit windows on every tier, glowing eave lanterns and a gold s\u014drin finial, a torii at the start of a stone path, a dark pond that mirrors the lantern light, pines and maples, stone lanterns, and a blue-to-orange dusk sky with bloom \u2014 judged on the run's own 1280x720 stills. Clearly richer than the first Unity run (in Earlier iterations below): stylised primitives with no real reflections or shadows. Its own README lists what is missing: no collision \u2014 you can walk through objects \u2014 and only 6 point lights plus 1 sun; the eave lanterns glow through emission and bloom only.",
+   "the run's stills (docs/assets/qwen4/unity-*.jpg), UNITY-README.md"
+  ]
+ },
+ "notes": {
+  "q4rad-unity-v2-S4r-high": [
+   [
+    "The finish check first failed because the model saved its captures beside the project folder (unity_pagoda/Captures/) instead of inside project/Captures/; the checker now accepts that location, and all four captures are present in the evidence folder.",
+    "grade.log (the first check) and Captures/ in this run's evidence folder"
+   ],
+   [
+    "One stray capture left inside the project (project/Captures/shot_torii.png) renders magenta \u2014 a frame from the earlier all-magenta material bug; it is not one of the deliverables (the good shot_torii sits beside the project).",
+    "the run's own project; UNITY-README.md (the magenta root cause)"
+   ],
+   [
+    "This run drove Unity's live Editor bridge with the VisualKit (custom dusk-sky shader, bloom/vignette/tonemapping profile, fog), so it is not the same setup as the first Unity run (batch mode through a screenshot tool); the two are not like for like.",
+    "UNITY-README.md and the run's session log; results/runs-tools.md (first run's setup)"
+   ],
+   [
+    "The walkthrough video was not made by the model: after the run, a harness tool (bench-suite-local/unity/tools/unity-walkthrough) flew an automatic camera path through the saved scene and rendered it in edit mode, so it is flatter than the model's own Game-view captures (less bloom, no animation or particle motion). 24 s, 24 fps, 1280x720.",
+    "bench-suite-local/unity/ref/WALKTHROUGH.md; tested 2026-12-04 on this run's project"
+   ]
+  ]
+ }
+}

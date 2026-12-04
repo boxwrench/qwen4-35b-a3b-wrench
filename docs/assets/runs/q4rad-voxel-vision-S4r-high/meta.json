@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-voxel-vision-S4r-high",
+  "prompt": "create a 3d voxel pagoda, you can call vision to observe and adjust.  make the best possible scen you can that is striking and beautiful in 3d",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "n/a",
+  "wall_s": 423,
+  "model_s": "242.8",
+  "tool_s": "178.1",
+  "tokens": 44053,
+  "turns": 80,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "decode_tok_s in the run's meta.json was a llama.cpp depth-curve fallback, not a Radiance measurement; real decode at high reasoning on generated code is about 200-245 tok/s (NOTES.md)."
+}

@@ -1,0 +1,17 @@
+{
+  "label": "blender-tour (re-render, not a run)",
+  "prompt": "camera-script tour of the model's own Blender scene; script by another agent (Ember)",
+  "model": "n/a",
+  "engine": "Blender Cycles CPU",
+  "gpus": "n/a",
+  "effort": "n/a",
+  "decode_tok_s": "n/a",
+  "wall_s": "n/a",
+  "model_s": "n/a",
+  "tool_s": "n/a",
+  "tokens": "n/a",
+  "turns": "n/a",
+  "render": "24 s, 576 frames, 960x540, Cycles CPU, 8 samples with OIDN, about 4 s per frame (about 40 minutes of render); nine shots",
+  "wording": "n/a",
+  "notes": "Re-render of the model's own scene with a camera script written by another agent; not a model run, so there is no model, token or checker data (runs-tools.md)."
+}

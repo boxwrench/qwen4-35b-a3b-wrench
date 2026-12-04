@@ -1,0 +1,62 @@
+{
+  "pagoda_showpiece": {
+    "name": "Dusk showpiece",
+    "order": 1,
+    "summary": "Four rounded white slabs with glowing perforated bands, thin upturned eaves with bells, a ringed spire, a huge pale moon, hazy layered ridges, cherry trees, pines, torii, stairs, lanterns and a bridge over the pond — the best of all the runs by eye.",
+    "source": "byeye.md, llama.cpp high run"
+  },
+  "lighthouse": {
+    "name": "Lighthouse",
+    "order": 2,
+    "summary": "Sunset gradient sky, red-and-white striped lighthouse with a lit lamp on a low-poly rock; a night frame with stars. Flat, very dark sea; by eye the low run was better.",
+    "source": "byeye.md, llama.cpp runs"
+  },
+  "shader_cottage": {
+    "name": "Cottage islet",
+    "order": 3,
+    "summary": "Cottage with glowing windows on a rocky islet, sun glints on the sea, foam round the rocks, streaky clouds.",
+    "source": "byeye.md, llama.cpp high run"
+  },
+  "shader_space": {
+    "name": "Ringed planet",
+    "order": 4,
+    "summary": "A bold blue veined ringed planet, floating rocks with coloured crystals, stars.",
+    "source": "byeye.md, llama.cpp high run"
+  },
+  "voxel_vision": {
+    "name": "Voxel pagoda",
+    "order": 5,
+    "summary": "A detailed black-and-red voxel pagoda with a gold finial, voxel cherry trees and fallen petals, orange-to-night sky, distant mountains.",
+    "source": "byeye.md, llama.cpp high run"
+  },
+  "pymovie": {
+    "name": "Pagoda movie (2D)",
+    "order": 6,
+    "summary": "A short film titled “The Pagoda Light”: a silhouette pagoda under a starry night, a spark, a flash with expanding rings, lanterns rising among petals, then a dawn sky with title cards.",
+    "source": "runs-tools.md"
+  },
+  "pymovie3d": {
+    "name": "Pagoda film (3D)",
+    "order": 7,
+    "summary": "A clean low-poly 3D film in six shots: push-in, low orbit, door close-up, lantern tilt, crane to the finial, wide pull-back.",
+    "source": "runs-tools.md"
+  },
+  "bl_t3": {
+    "name": "Blender dawn pagoda",
+    "order": 8,
+    "summary": "A five-tier pagoda in still water with real reflections, stone lanterns, pre-dawn mist, birds and a small sun rising while the camera pushes in and cranes up.",
+    "source": "runs-tools.md, by eye"
+  },
+  "gd_t3": {
+    "name": "Godot pagoda world",
+    "order": 9,
+    "summary": "A voxel five-tier pagoda in red and dark blue with a gold finial, a pond and trees; a walker can climb it; the ending shows a title card.",
+    "source": "byeye.md"
+  },
+  "unity_pagoda": {
+    "name": "Unity pagoda garden",
+    "order": 10,
+    "summary": "A five-tier red-lacquer pagoda with lit windows on every tier and lanterns under every eave, a torii at the start of a stone path, a pond that mirrors the lantern light, stone lanterns, pines and maples and a blue-to-orange dusk sky with bloom.",
+    "source": "by eye — the lead run's stills, UNITY-README.md"
+  }
+}

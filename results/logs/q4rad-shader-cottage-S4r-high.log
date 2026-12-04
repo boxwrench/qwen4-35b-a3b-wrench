@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-shader-cottage-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: shader_cottage  revise: 0
+=== shader_cottage 08:47:16 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-shader-cottage-S4r-high/e7944af7cce2/work (cap 1800s, MemAvailable 141293 MB)
+shader_cottage exit 0 wall 923s
+   scene checker: scene-check: PASS 7/7
+=== done 09:03:55

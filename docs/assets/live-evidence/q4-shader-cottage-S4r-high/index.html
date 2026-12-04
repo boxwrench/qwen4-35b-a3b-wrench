@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cottage on the Rocky Coast</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000}
+  canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl', {antialias:true});
+if(!gl){ document.body.innerHTML = 'WebGL not available'; throw new Error('no webgl'); }
+
+const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`;
+
+const FS = `
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime;
+uniform vec2 uOrbit;   // yaw, pitch offsets from mouse
+uniform float uDist;
+
+#define PI 3.14159265
+
+// ---------- noise ----------
+float hash(vec2 p){
+  p = fract(p*vec2(123.34, 456.21));
+  p += dot(p, p+45.32);
+  return fract(p.x*p.y);
+}
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f*f*(3.-2.*f);
+  float a = hash(i), b = hash(i+vec2(1,0)), c = hash(i+vec2(0,1)), d = hash(i+vec2(1,1));
+  return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+}
+float fbm(vec2 p){
+  float v = 0., a = 0.5;
+  mat2 r = mat2(0.8,-0.6,0.6,0.8);
+  for(int i=0;i<5;i++){ v += a*noise(p); p = r*p*2.02 + 11.7; a *= 0.5; }
+  return v;
+}
+float noise3(vec3 p){
+  vec3 i = floor(p), f = fract(p);
+  f = f*f*(3.-2.*f);
+  float n000 = hash(i.xz + i.y*57.0);
+  float n100 = hash(i.xz + vec2(1,0) + i.y*57.0);
+  float n010 = hash(i.xz + vec2(0,1) + i.y*57.0);
+  float n110 = hash(i.xz + vec2(1,1) + i.y*57.0);
+  float n001 = hash((i+vec3(0,0,1)).xz + (i.y+1.)*57.0);
+  float n101 = hash((i+vec3(1,0,1)).xz + (i.y+1.)*57.0);
+  float n011 = hash((i+vec3(0,1,1)).xz + (i.y+1.)*57.0);
+  float n111 = hash((i+vec3(1,1,1)).xz + (i.y+1.)*57.0);
+  float x1 = mix(mix(n000,n100,f.x), mix(n010,n110,f.x), f.y);
+  float x2 = mix(mix(n001,n101,f.x), mix(n011,n111,f.x), f.y);
+  return mix(x1,x2,f.z);
+}
+
+// ---------- sdf helpers ----------
+float sdBox(vec3 p, vec3 b){
+  vec3 q = abs(p)-b;
+  return length(max(q,0.)) + min(max(q.x,max(q.y,q.z)),0.);
+}
+float smin(float a, float b, float k){
+  float h = clamp(0.5+0.5*(b-a)/k, 0., 1.);
+  return mix(b,a,h) - k*h*(1.-h);
+}
+
+const vec3 SUN = vec3(-0.42, 0.10, -0.90); // normalized-ish, low over the sea
+
+// ---------- scene ----------
+// mat ids: 1 rock, 2 wall, 3 roof, 4 chimney, 5 door
+vec2 mapScene(vec3 p){
+  // rocky islet the cottage sits on
+  float rock = length((p - vec3(0.,-0.60,0.))*vec3(1.,1.30,1.)) - 2.4;
+  rock = smin(rock, length(p-vec3( 2.5,-1.1, 1.3)) - 1.5, 0.7);
+  rock = smin(rock, length(p-vec3(-2.4,-1.0,-1.5)) - 1.4, 0.7);
+  rock = smin(rock, length(p-vec3(-0.7,-0.9, 2.3)) - 1.1, 0.6);
+  rock = smin(rock, length(p-vec3( 1.6,-1.0,-2.2)) - 1.2, 0.6);
+  rock = smin(rock, length(p-vec3( 2.0,-0.35, 1.7)) - 0.62, 0.35);
+  rock = smin(rock, length(p-vec3(-2.1,-0.30, 1.0)) - 0.55, 0.35);
+  rock = smin(rock, length(p-vec3(-0.4,-0.25,-2.3)) - 0.60, 0.35);
+  // sea stacks in the distance
+  float st1 = length(p-vec3(11.0,-0.9,-9.0)) - 1.7;
+  st1 = smin(st1, length(p-vec3(11.4, 0.6,-8.7)) - 1.25, 0.5);
+  st1 = smin(st1, length(p-vec3(10.7, 1.7,-9.2)) - 0.85, 0.4);
+  float st2 = length(p-vec3(-9.5,-1.1,-6.0)) - 1.5;
+  st2 = smin(st2, length(p-vec3(-9.2, 0.2,-6.3)) - 1.0, 0.45);
+  float st3 = length(p-vec3(14.5,-1.3,-1.0)) - 1.6;
+  st3 = smin(st3, length(p-vec3(14.2, 0.1,-1.4)) - 1.05, 0.45);
+  st1 += (noise3(p*2.6)-0.5)*0.16*(1.-smoothstep(2.0,3.4,p.y));
+  st2 += (noise3(p*2.6+7.0)-0.5)*0.16*(1.-smoothstep(2.0,3.4,p.y));
+  st3 += (noise3(p*2.6+3.0)-0.5)*0.16*(1.-smoothstep(2.0,3.4,p.y));
+  rock = min(rock, min(st1, min(st2, st3)));
+  rock += (noise3(p*0.9)-0.5)*0.55 + (noise3(p*2.4)-0.5)*0.24 + (noise3(p*5.5)-0.5)*0.09;
+
+  // cottage walls (base buried in rock)
+  vec3 q = p - vec3(0., 1.42, 0.);
+  float wall = sdBox(q, vec3(1.30, 0.78, 0.95));
+  // roof: wedge ridge along x
+  vec3 r = p - vec3(0., 2.42, 0.);
+  float wedge = max(r.z + r.y, r.y - r.z)*0.7071 - 0.78;
+  float roof = max(wedge, sdBox(r, vec3(1.48, 0.62, 1.12)));
+  // chimney
+  float chim = sdBox(p - vec3(0.72, 2.85, 0.0), vec3(0.17, 0.62, 0.17));
+
+  float d = rock; float m = 1.;
+  if(wall < d){ d = wall; m = 2.; }
+  if(roof < d){ d = roof; m = 3.; }
+  if(chim < d){ d = chim; m = 4.; }
+  return vec2(d, m);
+}
+
+float waveH(vec2 xz, float t){
+  vec2 d1 = vec2( 0.86, 0.51);
+  vec2 d2 = vec2(-0.51, 0.86);
+  return 0.014*sin(dot(xz,d1)*1.9 + t*1.05)
+       + 0.016*sin(dot(xz,d2)*1.5 - t*0.85)
+       + 0.010*sin(dot(xz, vec2(0.3, -0.95))*3.4 + t*1.7)
+       + 0.006*sin((xz.x+xz.y)*5.2 + t*2.4);
+}
+vec3 waveN(vec2 xz, float t){
+  float e = 0.09;
+  float h = waveH(xz, t);
+  return normalize(vec3(h - waveH(xz+vec2(e,0.),t), e, h - waveH(xz+vec2(0.,e),t)));
+}
+
+vec2 map(vec3 p){
+  float dScene; float m;
+  vec2 s = mapScene(p);
+  dScene = s.x; m = s.y;
+  float dw = p.y - waveH(p.xz, uTime); // water plane
+  if(dw < dScene) return vec2(dw, 0.0);
+  return vec2(dScene, m);
+}
+
+vec3 calcNormal(vec3 p){
+  vec2 e = vec2(0.0018, 0.);
+  return normalize(vec3(
+    map(p+e.xyy).x - map(p-e.xyy).x,
+    map(p+e.yxy).x - map(p-e.yxy).x,
+    map(p+e.yyx).x - map(p-e.yyx).x));
+}
+
+float softShadow(vec3 ro, vec3 rd){
+  float res = 1., t = 0.06;
+  for(int i=0;i<28;i++){
+    float h = mapScene(ro + rd*t).x;
+    res = min(res, 9.*h/t);
+    t += clamp(h, 0.03, 0.45);
+    if(res < 0.005 || t > 12.) break;
+  }
+  return clamp(res, 0., 1.);
+}
+float calcAO(vec3 p, vec3 n){
+  float occ = 0., sca = 1.;
+  for(int i=0;i<5;i++){
+    float h = 0.02 + 0.11*float(i);
+    occ += (h - map(p + n*h).x)*sca;
+    sca *= 0.75;
+  }
+  return clamp(1. - 1.6*occ, 0., 1.);
+}
+
+// ---------- sky ----------
+vec3 skyColor(vec3 rd){
+  float y = rd.y;
+  vec3 horizon = vec3(1.15, 0.38, 0.12);
+  vec3 mid     = vec3(0.55, 0.16, 0.24);
+  vec3 up      = vec3(0.012, 0.016, 0.070);
+  vec3 col = mix(horizon, mid, smoothstep(-0.02, 0.065, y));
+  col = mix(col, up, smoothstep(0.05, 0.30, y));
+
+  float sd = max(dot(rd, SUN), 0.);
+  col += vec3(1.2, 0.40, 0.12)*pow(sd, 9.)*0.045;   // broad glow
+  col += vec3(1.4, 0.70, 0.32)*pow(sd, 60.)*0.55;   // tight glow
+  col += vec3(2.6, 1.05, 0.38)*smoothstep(0.99986, 0.99994, sd)*22.0; // sun disc
+
+  // clouds: two drifting fbm layers projected on a high plane
+  if(rd.y > 0.015){
+    float t = uTime;
+    vec2 cp = rd.xz * ((30.0 - 2.0)/rd.y);
+    vec2 uv1 = cp*0.030 + vec2(t*0.010, t*0.004);
+    float f1 = fbm(uv1*2.2);
+    float cov = smoothstep(0.56, 0.80, f1);
+    // fake light: sample density shifted toward the sun
+    float f2 = fbm((uv1 + SUN.xz*0.09)*2.2);
+    float lit = clamp((f1 - f2)*6. + 0.55, 0., 1.);
+    vec3 ccol = mix(vec3(0.10, 0.07, 0.16), vec3(1.15, 0.52, 0.34), lit);
+    ccol += vec3(0.9,0.45,0.25)*pow(sd, 10.)*0.6;
+    float fade = smoothstep(0.015, 0.12, rd.y);
+    col = mix(col, ccol, cov*0.85*fade);
+
+    vec2 uv2 = cp*0.055 + vec2(t*0.020, -t*0.006) + 37.1;
+    float g1 = fbm(uv2*2.6);
+    float cov2 = smoothstep(0.60, 0.84, g1);
+    vec3 ccol2 = mix(vec3(0.22, 0.12, 0.24), vec3(1.2, 0.58, 0.4), clamp((g1 - fbm((uv2+SUN.xz*0.12)*2.6))*5.+0.5,0.,1.));
+    col = mix(col, ccol2, cov2*0.5*fade);
+  }
+  return col;
+}
+
+// ---------- windows ----------
+float rectMask(vec2 c, vec2 hs){
+  vec2 d = abs(c) - hs;
+  return 1.0 - smoothstep(-0.015, 0.015, max(d.x, d.y));
+}
+float windowMask(vec3 p, vec3 n){
+  float m = 0.;
+  if(abs(n.z) > 0.6){ // front/back faces (windows face +z / -z)
+    vec2 c = vec2(p.x, p.y - 1.55);
+    float w = rectMask(c - vec2( 0.62, 0.), vec2(0.26, 0.21))
+            + rectMask(c - vec2(-0.62, 0.), vec2(0.26, 0.21));
+    // mullion bars
+    float bars = 1.0 - 0.9*(smoothstep(0.03,0.015,abs(c.x-0.62)) + smoothstep(0.03,0.015,abs(c.x+0.62)));
+    m = w*bars;
+  } else if(abs(n.x) > 0.6){
+    vec2 c = vec2(p.z, p.y - 1.60);
+    float w = rectMask(c, vec2(0.24, 0.19));
+    float bars = 1.0 - 0.9*smoothstep(0.03,0.015,abs(c.x));
+    m = w*bars;
+  }
+  return m;
+}
+float doorMask(vec3 p, vec3 n){
+  if(n.z > 0.6){
+    vec2 c = vec2(p.x - 0.0, p.y - 1.05);
+    // door on front face between the windows
+    float d = 1.0 - smoothstep(-0.01, 0.01, max(abs(c.x)-0.20, abs(c.y)-0.42));
+    return d;
+  }
+  return 0.;
+}
+
+// ---------- shading ----------
+vec3 render(vec3 ro, vec3 rd){
+  float t = 0.;
+  float m = -1.;
+  for(int i=0;i<110;i++){
+    vec3 pos = ro + rd*t;
+    vec2 h = map(pos);
+    if(h.x < 0.0016*t + 0.0008){ m = h.y; break; }
+    t += h.x*0.85;
+    if(t > 70.) break;
+  }
+  if(m < 0.) return skyColor(rd);
+
+  vec3 pos = ro + rd*t;
+  vec3 nor;
+  if(m < 0.5){ // water
+    nor = waveN(pos.xz, uTime);
+    vec2 rp = pos.xz*1.1;
+    
+  } else {
+    nor = calcNormal(pos);
+  }
+
+  vec3 col;
+  float sunDiff = max(dot(nor, SUN), 0.);
+
+  if(m < 0.5){
+    // ---- water ----
+    vec3 deep = mix(vec3(0.004, 0.020, 0.038), vec3(0.014, 0.036, 0.052), fbm(pos.xz*0.35));
+    vec3 refl = skyColor(reflect(rd, nor))*0.5;
+    float fre = pow(1. - max(dot(nor, -rd), 0.), 5.5);
+    fre = clamp(0.02 + 0.90*fre, 0., 1.);
+    col = mix(deep, refl, fre);
+    // sun glitter
+    vec3 nb = normalize(nor + vec3(noise(pos.xz*4.4 + uTime*0.5) - 0.5, 0., noise(pos.xz*5.2 - uTime*0.42) - 0.5)*0.55);
+    vec3 rv = reflect(rd, nb);
+    float sp = pow(max(dot(rv, SUN), 0.), 320.);
+    col += vec3(1.5, 0.9, 0.5)*sp*2.6;
+    col += vec3(1.1, 0.6, 0.3)*pow(max(dot(rv, SUN), 0.), 24.)*0.22;
+    // warm glow spilling from the cottage onto the water
+    float gd = length(pos - vec3(0., 0.2, 0.));
+    col += vec3(1.0, 0.5, 0.2)*fre*exp(-gd*0.30)*0.5;
+    // foam where the water meets the rocks
+    float rdRock = mapScene(pos).x;
+    float fn = noise(pos.xz*5.0 + vec2(uTime*0.6, -uTime*0.4));
+    float foam = smoothstep(0.45, 0.05, rdRock + fn*0.25 - 0.1);
+    col = mix(col, vec3(0.75, 0.68, 0.62), foam*0.75);
+  } else if(m < 1.5){
+    // ---- rock ----
+    float sh = softShadow(pos + nor*0.02, SUN);
+    float ao = calcAO(pos, nor);
+    vec3 base = vec3(0.30, 0.25, 0.22)*(0.55 + 0.45*fbm(pos.xz*3. + pos.y))*(0.7+0.6*noise3(pos*2.2));
+    base = mix(base, vec3(0.16,0.22,0.12), smoothstep(0.6,0.9,nor.y)*0.6); // mossy tops
+    col = base*(sunDiff*sh*vec3(1.25, 0.70, 0.40)*1.6 + vec3(0.10,0.09,0.16)*(0.6+0.4*nor.y)*ao);
+  } else if(m < 2.5){
+    // ---- cottage wall ----
+    float sh = softShadow(pos + nor*0.02, SUN);
+    float ao = calcAO(pos, nor);
+    vec3 base = vec3(0.85, 0.70, 0.52)*(0.7 + 0.3*fbm(pos.xz*3. + pos.y));
+    col = base*(sunDiff*sh*vec3(1.25, 0.70, 0.40)*1.9 + vec3(0.10,0.09,0.16)*(0.6+0.4*nor.y)*ao);
+    // window glow
+    float wm = windowMask(pos, nor);
+    if(wm > 0.01){
+      float flick = 0.85 + 0.15*sin(uTime*7.3 + pos.x*3.) + 0.08*sin(uTime*13.1);
+      col = mix(col, vec3(1.6, 0.85, 0.30)*flick, wm);
+    }
+    float dm = doorMask(pos, nor);
+    col = mix(col, vec3(0.22, 0.12, 0.07)*(0.4+sunDiff*sh), dm);
+  } else if(m < 3.5){
+    // ---- roof ----
+    float sh = softShadow(pos + nor*0.02, SUN);
+    float ao = calcAO(pos, nor);
+    float tiles = 0.86 + 0.14*smoothstep(0.3,0.7, fract((pos.x+pos.z*0.5)*3.0 + sin(pos.y*8.)*0.2));
+    vec3 base = vec3(0.36, 0.15, 0.13)*tiles;
+    col = base*(sunDiff*sh*vec3(1.3, 0.7, 0.4)*1.6 + vec3(0.15,0.13,0.20)*ao + vec3(0.2,0.12,0.14)*max(nor.y,0.));
+  } else if(m < 4.5){
+    // ---- chimney ----
+    float sh = softShadow(pos + nor*0.02, SUN);
+    float ao = calcAO(pos, nor);
+    col = vec3(0.35,0.30,0.28)*(sunDiff*sh*vec3(1.2,0.7,0.45)*1.4 + vec3(0.15,0.13,0.2)*ao);
+  } else {
+    col = vec3(0.2);
+  }
+
+  // warm point light from the windows onto nearby surfaces
+  vec3 wl = vec3(0., 1.55, 1.55) - pos;
+  float wd = length(wl);
+  col += vec3(1.0, 0.55, 0.22)*max(dot(nor, wl/wd), 0.)*0.30/(1. + wd*wd*1.8);
+
+  // fog
+  vec3 fogC = skyColor(vec3(rd.x, 0.03, rd.z))*0.72;
+  col = mix(col, fogC, 1. - exp(-0.0010*t*t - 0.0045*t));
+  return col;
+}
+
+void main(){
+  vec2 uv = (2.*gl_FragCoord.xy - uRes)/uRes.y;
+
+  float yaw = uOrbit.x + uTime*0.022;
+  float pitch = clamp(0.24 + uOrbit.y + 0.03*sin(uTime*0.07), -0.1, 1.2);
+  vec3 target = vec3(0., 1.55, 0.);
+  vec3 ro = target + uDist*vec3(cos(pitch)*sin(yaw), sin(pitch), cos(pitch)*cos(yaw));
+
+  vec3 fw = normalize(target - ro);
+  vec3 rt = normalize(cross(fw, vec3(0,1,0)));
+  vec3 up = cross(rt, fw);
+  vec3 rd = normalize(fw*1.7 + uv.x*rt + uv.y*up);
+
+  vec3 col = render(ro, rd);
+
+  // tone map + grade
+  col *= 0.88;
+  col = (col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14);
+  col = pow(clamp(col, 0., 1.), vec3(0.4545));
+  col = mix(vec3(dot(col, vec3(0.299,0.587,0.114))), col, 1.18);
+  // vignette
+  vec2 vc = gl_FragCoord.xy/uRes - 0.5;
+  col *= 1.0 - 0.45*dot(vc, vc);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+function compile(type, src){
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+    console.error(gl.getShaderInfoLog(s));
+    throw new Error('shader compile failed');
+  }
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog, gl.LINK_STATUS)){
+  console.error(gl.getProgramInfoLog(prog));
+  throw new Error('link failed');
+}
+gl.useProgram(prog);
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+const locP = gl.getAttribLocation(prog, 'p');
+gl.enableVertexAttribArray(locP);
+gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0);
+
+const uRes = gl.getUniformLocation(prog, 'uRes');
+const uTime = gl.getUniformLocation(prog, 'uTime');
+const uOrbit = gl.getUniformLocation(prog, 'uOrbit');
+const uDist = gl.getUniformLocation(prog, 'uDist');
+
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  canvas.width = Math.floor(innerWidth*dpr);
+  canvas.height = Math.floor(innerHeight*dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+addEventListener('resize', resize);
+resize();
+
+// interaction state
+let yawOff = 0, pitchOff = 0, dist = 11.0;
+let dragging = false, lx = 0, ly = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if(!dragging) return;
+  yawOff -= (e.clientX - lx)*0.005;
+  pitchOff += (e.clientY - ly)*0.004;
+  pitchOff = Math.max(-0.35, Math.min(0.9, pitchOff));
+  lx = e.clientX; ly = e.clientY;
+});
+canvas.addEventListener('pointerup', () => dragging = false);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  dist = Math.max(5.5, Math.min(22., dist*Math.exp(e.deltaY*0.0012)));
+}, {passive:false});
+
+const t0 = performance.now();
+function frame(){
+  const t = (performance.now() - t0)/1000;
+  gl.uniform2f(uRes, canvas.width, canvas.height);
+  gl.uniform1f(uTime, t);
+  gl.uniform2f(uOrbit, yawOff, pitchOff);
+  gl.uniform1f(uDist, dist);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

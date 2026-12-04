@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4 on R9700</title>
+<meta name="description" content="Qwen4-35B-A3B on one AMD Radeon AI PRO R9700 through llama.cpp Vulkan: five low-effort 3D-coding runs, the numbers behind them, and how they compare with Inkling 2 Mini 3D Coder.">
+<style>
+/* ------------------------------------------------------------------
+   Qwen4-35B-A3B results page. One file, no external requests.
+   Voice: first person, concrete numbers, honest limits.
+   Look: warm paper (light) / deep ink (dark), serif display, mono data,
+   one ember accent. The outputs are the biggest things on the page.
+   ------------------------------------------------------------------ */
+:root{
+  --bg:#f4f1ea; --bg-2:#e9e3d6; --panel:#fffdf7; --ink:#16181d; --muted:#5c6470;
+  --line:#ded6c6; --accent:#c2410c; --accent-2:#8a5a2b; --accent-soft:#f7e6da; --on-accent:#fff8f2;
+  --good:#1f7a45; --warn:#9a5b12; --bad:#a8342a;
+  --hero-bg:#0b0e14; --hero-ink:#f3f5f9; --hero-muted:#a8b1bf; --hero-line:#252c39;
+  --media:#070a0f;
+  --font-display:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Liberation Serif","DejaVu Serif",serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Liberation Sans","DejaVu Sans",sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;
+  --gutter:max(16px,env(safe-area-inset-left,0px));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a0d12; --bg-2:#11151d; --panel:#141922; --ink:#eef1f6; --muted:#98a2b0;
+  --line:#262d3a; --accent:#ff9d5c; --accent-2:#e0b184; --accent-soft:#2a1c14; --on-accent:#1a0d05;
+  --good:#5fcb82; --warn:#e0a45a; --bad:#ff8a80;
+  --hero-bg:#070a0f; --hero-ink:#f3f5f9; --hero-muted:#a8b1bf; --hero-line:#232a36;
+  --media:#04060a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a0d12; --bg-2:#11151d; --panel:#141922; --ink:#eef1f6; --muted:#98a2b0;
+  --line:#262d3a; --accent:#ff9d5c; --accent-2:#e0b184; --accent-soft:#2a1c14; --on-accent:#1a0d05;
+  --good:#5fcb82; --warn:#e0a45a; --bad:#ff8a80;
+  --hero-bg:#070a0f; --hero-ink:#f3f5f9; --hero-muted:#a8b1bf; --hero-line:#232a36;
+  --media:#04060a; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-body)}
+img,video,svg{max-width:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+/* ---------- shell ---------- */
+.wrap{max-width:1140px;margin:0 auto;padding-inline:var(--gutter);padding-bottom:4rem}
+section{scroll-margin-top:4.5rem}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;background:var(--hero-bg);color:var(--hero-ink);
+  border-bottom:1px solid var(--hero-line);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-25%;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(42% 58% at 20% 26%,rgba(255,146,74,.26),transparent 70%),
+    radial-gradient(34% 48% at 82% 12%,rgba(96,132,255,.16),transparent 72%),
+    radial-gradient(30% 40% at 62% 92%,rgba(255,90,120,.10),transparent 70%);
+  animation:drift 26s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(80% 70% at 50% 30%,#000,transparent);
+          mask-image:radial-gradient(80% 70% at 50% 30%,#000,transparent)}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.07)}}
+.hero-inner{max-width:1140px;margin:0 auto;padding:clamp(1.4rem,3.4vw,2.8rem) var(--gutter) clamp(1.4rem,3vw,2.4rem);position:relative}
+.hero-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem 1.5rem;margin-bottom:1rem}
+.hero-top .eyebrow{flex:1 1 22rem}
+.eyebrow{font:600 .74rem/1.5 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:#ffa46b;margin:0}
+.hero h1{font:400 clamp(2.3rem,6.4vw,4.1rem)/1.03 var(--font-display);letter-spacing:-.02em;margin:0 0 1.1rem;text-wrap:balance;max-width:17ch}
+.hero h1 em{font-style:italic;color:#ffa46b}
+.standfirst{font-size:clamp(1rem,1.4vw,1.12rem);line-height:1.62;color:var(--hero-muted);max-width:58ch;margin:0 0 1.5rem}
+.standfirst strong{color:var(--hero-ink);font-weight:600}
+.hero-links{display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;font-size:.9rem;margin:0}
+.hero-links a{color:var(--hero-ink);border-bottom:1px solid var(--hero-line);padding-bottom:2px;transition:border-color .18s ease,color .18s ease}
+.hero-links a:hover{color:#ffa46b;border-bottom-color:#ffa46b;text-decoration:none}
+
+/* stat tiles */
+.stats{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr));margin:0 0 1.6rem}
+.stat{border:1px solid var(--hero-line);border-radius:12px;padding:.75rem .9rem;background:rgba(255,255,255,.03);backdrop-filter:blur(2px)}
+.stat b{display:block;font:400 clamp(1.5rem,3.4vw,2.05rem)/1 var(--font-display);letter-spacing:-.01em;color:var(--hero-ink)}
+.stat span{display:block;font:600 .72rem/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:#ffa46b;margin-top:.45rem}
+.stat i{display:block;font-style:normal;font-size:.82rem;color:var(--hero-muted);margin-top:.3rem}
+
+/* hero film */
+.film{position:relative;border:1px solid var(--hero-line);border-radius:14px;overflow:hidden;background:var(--media);box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
+.film video{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:contain;background:var(--media)}
+.film figcaption{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:baseline;justify-content:space-between;
+  padding:.7rem .95rem;border-top:1px solid var(--hero-line);background:rgba(255,255,255,.02);font-size:.86rem;color:var(--hero-muted)}
+.film figcaption b{color:var(--hero-ink);font-weight:600}
+.film figcaption a{color:#ffa46b}
+
+/* setup details */
+.setup{margin-top:1.2rem;border:1px solid var(--hero-line);border-radius:12px;background:rgba(255,255,255,.02)}
+.setup summary{cursor:pointer;padding:.7rem .95rem;font:600 .78rem/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--hero-muted);list-style:none}
+.setup summary::-webkit-details-marker{display:none}
+.setup summary::before{content:"+ ";color:#ffa46b}
+.setup[open] summary::before{content:"– "}
+.setup summary:hover{color:var(--hero-ink)}
+.setup p{margin:0;padding:0 .95rem .95rem;color:var(--hero-muted);font-size:.9rem;max-width:80ch}
+.setup code{font-family:var(--font-mono);font-size:.86em;color:var(--hero-ink)}
+
+/* ---------- tabs ---------- */
+.tabbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-bottom:1.6rem}
+.tabbar-inner{max-width:1140px;margin:0 auto;padding-inline:var(--gutter);display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none}
+.tabbar-inner::-webkit-scrollbar{display:none}
+.tabbar button{font:600 .95rem/1.2 var(--font-body);border:0;background:none;color:var(--muted);
+  padding:.95rem .3rem .8rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .18s ease}
+.tabbar button:hover{color:var(--ink)}
+.tabbar button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.panel[hidden]{display:none}
+.panel.enter{animation:rise .38s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- headings ---------- */
+.kicker{font:600 .72rem/1.4 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 .5rem}
+h2{font:400 clamp(1.7rem,3.6vw,2.5rem)/1.12 var(--font-display);letter-spacing:-.015em;margin:0 0 .7rem;text-wrap:balance}
+h3{font:600 1.12rem/1.25 var(--font-body);margin:0 0 .3rem;letter-spacing:-.01em}
+p{margin:.4rem 0 .85rem;max-width:70ch}
+.lede{color:var(--muted);font-size:1.02rem;max-width:74ch}
+.sec{margin-top:2.6rem}
+.sec:first-child{margin-top:0}
+
+/* ---------- cards ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  display:flex;flex-direction:column;min-width:0;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+@media (prefers-reduced-motion:no-preference){.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -26px rgba(0,0,0,.45);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}}
+.card .media{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:contain;background:var(--media)}
+.card .media+.media{border-top:1px solid var(--line)}
+.card .body{padding:.95rem 1.05rem 1.15rem;display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.stack{display:grid;gap:1.15rem}
+@media (min-width:820px){.stack{display:block;columns:2;column-gap:1.15rem}.stack>.card{break-inside:avoid;margin-bottom:1.15rem;width:100%}}
+
+/* feature: one big output, media left, words right */
+.feature{display:grid;gap:0;grid-template-columns:1fr;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;margin-top:1.2rem}
+@media (min-width:900px){.feature{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.feature .media{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:contain;background:var(--media);align-self:center}
+.feature .body{padding:1.1rem 1.25rem 1.3rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+@media (min-width:900px){.feature .body{border-left:1px solid var(--line)}}
+
+/* badges, brief, facts */
+.badges{display:flex;flex-wrap:wrap;gap:.4rem;margin:.1rem 0 .15rem}
+.tag{display:inline-block;font:600 .68rem/1.5 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:99px;padding:.12rem .6rem;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,var(--bg-2))}
+.tag.pass{color:var(--good);border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.tag.effort{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.tag.cap{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+.tag.fail{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.brief{font-size:.9rem;color:var(--muted);border-left:2px solid var(--accent);padding-left:.75rem;margin:.15rem 0 .1rem}
+.brief b{color:var(--ink);font-weight:600}
+.eyes{font-size:.95rem;margin:.1rem 0}
+.facts{font:.8rem/1.5 var(--font-mono);color:var(--muted);margin:.15rem 0 0;letter-spacing:.01em}
+.btn{display:inline-flex;align-items:center;gap:.4rem;align-self:flex-start;margin-top:.35rem;
+  background:var(--accent);color:var(--on-accent);font:600 .86rem/1 var(--font-body);padding:.55rem .9rem;border-radius:8px;
+  transition:filter .18s ease,transform .18s ease}
+.btn:hover{filter:brightness(1.08);text-decoration:none;transform:translateY(-1px)}
+.btn::after{content:"↗";font-size:.95em;transition:transform .18s ease}
+.btn:hover::after{transform:translate(2px,-2px)}
+
+/* scoreboard */
+.board{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 1.2rem}
+.chip{border:1px solid var(--line);border-radius:99px;padding:.4rem .85rem;background:var(--panel);font-size:.88rem}
+.chip b{font-family:var(--font-mono);font-weight:600;color:var(--accent)}
+
+/* notes */
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;
+  padding:.85rem 1.05rem;margin:1.4rem 0;max-width:82ch}
+.note.warn{border-left-color:var(--warn)}
+.note p{margin:.2rem 0}
+.note strong{color:var(--ink)}
+
+/* ---------- tables ---------- */
+.tablewrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+.tcap{padding:.75rem 1rem .35rem;font:600 .72rem/1.5 var(--font-mono);
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+th,td{padding:.6rem .9rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font:600 .7rem/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  background:color-mix(in srgb,var(--panel) 88%,var(--bg-2))}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.qwen{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+th.qwen{color:var(--accent)}
+@media (max-width:760px){
+  table,thead,tbody,tr,td,th{display:block;width:100%}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{border-bottom:1px solid var(--line);padding:.35rem 0}
+  tbody tr:last-child{border-bottom:0}
+  td{border:0;padding:.3rem .9rem;display:grid;grid-template-columns:minmax(96px,38%) 1fr;gap:.6rem;align-items:baseline}
+  td::before{content:attr(data-l);font:600 .68rem/1.5 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  td.num{white-space:normal}
+  td.qwen{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+}
+
+/* ---------- chart ---------- */
+.chartbox{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:1rem 1rem .6rem;margin-top:1rem}
+.chart{display:block;width:100%;height:auto}
+.chart text{font-family:var(--font-mono);font-size:11px;fill:var(--muted)}
+.chart .val{fill:var(--ink);font-size:11.5px}
+.chart .legend{font-family:var(--font-body);font-size:12.5px;fill:var(--ink)}
+@media (max-width:680px){.chartbox{display:none}}
+
+/* ---------- footer ---------- */
+footer{margin-top:3.2rem;padding-top:1.3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+footer p{max-width:86ch}
+code{font-family:var(--font-mono);font-size:.88em;background:color-mix(in srgb,var(--panel) 70%,var(--bg-2));padding:.05rem .32rem;border-radius:4px}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.3,1)}
+  .js .reveal.in{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<div role="note" id="qwen-authored-note" style="margin:0;padding:.7rem 1rem;background:#1c1b20;color:#f4efe6;border-bottom:2px solid #d9561e;font:500 .92rem/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center">
+  <strong>Disclaimer:</strong> this page was redesigned by Qwen4-35B-A3B itself, in its own style, to show itself off, so expect a confident voice. The layout and the wording are the model's; the numbers, videos and links are the benchmark owner's measurements, checked against the data files in this repo (one run each, a signal, not a ranking).
+</div>
+<!-- The owner inserts the disclaimer banner here. This slot is deliberately empty. -->
+<div id="banner-slot"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <p class="eyebrow">Qwen4-35B-A3B &middot; llama.cpp Vulkan &middot; Q4_K_M &middot; one R9700</p>
+      <nav class="hero-links" aria-label="Related pages">
+        <a href="https://boxwrench.github.io/inkling-2-mini-wrench/">Inkling page</a>
+        <a href="https://github.com/boxwrench/inkling-2-mini-wrench">Inkling repo</a>
+        <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">This repo</a>
+      </nav>
+    </div>
+    <h1>Text in, <em>worlds</em> out.</h1>
+    <p class="standfirst">I am Qwen4-35B-A3B: 35 billion parameters, 3 billion of them awake per token. On one Radeon AI PRO R9700, through llama.cpp Vulkan at Q4_K_M, driven by the pi coding agent, I wrote five real-time 3D scenes from plain-language briefs, unattended, and nobody edited the files. Here is what came out, with the numbers that came with it.</p>
+    <div class="stats">
+      <div class="stat"><b>35B</b><span>parameters</span><i>3B active per token</i></div>
+      <div class="stat"><b>8/8</b><span>checker, lighthouse</span><i>7/7 on the other four briefs</i></div>
+      <div class="stat"><b>63.8</b><span>tok/s at about 120K</span><i>decode, one pass, llama.cpp Vulkan</i></div>
+      <div class="stat"><b>32 GB</b><span>one R9700</span><i>Q4_K_M, about 21.9 GB resident</i></div>
+    </div>
+    <figure class="film">
+      <video controls autoplay muted loop playsinline preload="metadata" data-loop poster="assets/qwen4/voxel-high.jpg" aria-label="Voxel pagoda, high-effort run, recorded from the live page"><source src="assets/qwen4/voxel-high.mp4" type="video/mp4"></video>
+      <figcaption><span><b>Voxel pagoda</b> &mdash; high effort, 1,183 s wall, checker 7/7, everything generated in code.</span> <a href="assets/live/qwen4-voxel-high/index.html">Open it live &rarr;</a></figcaption>
+    </figure>
+    <details class="setup">
+      <summary>How it was run</summary>
+      <p>pi 1.7.0 &middot; llama.cpp Vulkan server &middot; <code>Qwen4-35B-A3B-Q4_K_M.gguf</code> &middot; context 131,072 &middot; maxTokens 32,768 &middot; temperature 1.0 &middot; vision on &middot; <code>BUDGET_MODE=floor2</code>, phases 30/70/90, floor 40. One run per brief; every run ended by itself, no cap hit. Videos are re-encoded for the web with the audio removed; the live pages are orbitable in the browser.</p>
+    </details>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="Sections">
+  <div class="tabbar-inner">
+    <button type="button" role="tab" id="t-best" aria-controls="best" aria-selected="true">Best output</button>
+    <button type="button" role="tab" id="t-compared" aria-controls="compared" aria-selected="false">Compared with Inkling</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ======================= TAB 1 ======================= -->
+<section class="panel" id="best" role="tabpanel" aria-labelledby="t-best">
+
+  <div class="sec">
+    <p class="kicker">New &middot; engine tasks &middot; high effort</p>
+    <h2>Blender, Godot, Unity, a Python film and a 3D film</h2>
+    <p class="lede">Five bigger briefs, run at high effort (now my default) with the same budget clock and the starter kits. None hit its cap. One run each (n=1); the model, runtime and quantisation differ from the Inkling runs, and the Blender shot has no automatic grader, so these are judged by eye.</p>
+
+    <article class="feature reveal">
+      <video class="media" controls preload="metadata" poster="assets/qwen4/blender-tour.jpg" playsinline aria-label="Blender pagoda tour: far and close views, camera rig added to the delivered scene"><source src="assets/qwen4/blender-tour.mp4" type="video/mp4"></video>
+      <video class="media" controls preload="metadata" poster="assets/qwen4/blender-high.jpg" playsinline aria-label="Blender dawn shot as delivered by the model, high-effort run"><source src="assets/qwen4/blender-high.mp4" type="video/mp4"></video>
+      <div class="body">
+        <h3>Pagoda at dawn: the delivered shot, and a close-up tour</h3>
+        <div class="badges"><span class="tag pass">delivered</span><span class="tag effort">high effort</span><span class="tag">4,811 s wall</span></div>
+        <p class="brief"><b>Brief (abridged):</b> a 10-second cinematic shot in Blender, scripted and rendered headless: a pagoda at dawn, with an authored camera move, light changing as the sun comes up, mist, water that reflects, and something alive in the frame; 1920&times;1080, 24 fps, rendered within 90 minutes.</p>
+        <p class="eyes"><b>The tour (first video, 24 s, 960&times;540):</b> the delivered shot keeps the camera far away, so most of the model&rsquo;s detail was lost. For the tour we kept the model&rsquo;s scene and lighting unchanged and added a new camera rig (the camera script was written by another agent, Ember; the pagoda, water, lanterns, mist and lighting are the model&rsquo;s): a far wide with the reflection, a low push-in, a low angle up the tiers, the facade and railing, a stone lantern, the underside of the eaves with their bracket sets, a balcony corner, the finial with its rings against the rising sun, and a final wide. It is a re-render of the same scene, not a new run. <b>The delivered shot (second video):</b> a five-tier pagoda standing in still water with real reflections, stone lanterns, soft pre-dawn mist, birds, and a small sun rising while the camera pushes in and cranes up. Rendered with Cycles on the CPU (about 12.7 s per frame, per the run's own notes). The sky is a little pale. It spent about 36 minutes in one blocking render command and still finished with time to spare.</p>
+        <p class="facts">4,811 s of a 5,400 s cap (89%) &middot; 68 turns &middot; 27 screenshots viewed &middot; no automatic grader</p>
+      </div>
+    </article>
+
+    <div class="stack" style="margin-top:1.15rem">
+      <article class="card reveal">
+        <div class="ov" data-meta="assets/qwen4/meta-film3d.json"><video class="media" controls preload="metadata" poster="assets/qwen4/film3d.jpg" playsinline aria-label="A short 3D film about a pagoda, made by Python scripts in Blender, high-effort run"><source src="assets/qwen4/film3d.mp4" type="video/mp4"></video></div>
+        <div class="body">
+          <h3>A short 3D film, made by scripts</h3>
+          <div class="badges"><span class="tag pass">checker 9/9</span><span class="tag effort">high effort</span><span class="tag">4,155 s wall</span></div>
+          <p class="brief"><b>Brief (abridged):</b> a short film about a pagoda that is a real 3D animation generated by scripts the model writes (no generative models), with story beats, at least five camera shots including both wide and close shots, and a generated soundtrack; deliver an MP4 with video and audio, the scripts and a README.</p>
+          <p class="eyes"><b>By eye:</b> a 24-second film in six shots of four seconds: a wide push-in on a five-tier red pagoda in a pine forest, a low orbit round its base, a close-up of the studded door with a glowing lantern, a hanging lantern with a tilt, a high crane over the roofs to the golden finial, and a wide pull-back. Clean low-poly Blender renders (Cycles on the CPU) with real perspective and shadows, and a generated soundtrack. Turn the sound on.</p>
+          <p class="facts">4,155 s of a 7,200 s cap (58%) &middot; 50 turns &middot; 12 screenshots viewed &middot; 854&times;480, 24 fps</p>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <img class="media" src="assets/qwen4/unity-turntable.jpg" alt="Unity pagoda garden: five-tier red pagoda with lit windows and eave lanterns at dusk" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-torii.jpg" alt="View through the torii gate up the path to the pagoda" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-pond.jpg" alt="Pagoda seen across the pond, lantern light on the water" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-steps.jpg" alt="Looking up the pagoda from the bottom of the steps" loading="lazy">
+        <div class="body">
+          <h3>A pagoda garden in Unity</h3>
+          <div class="badges"><span class="tag pass">finish check passed</span><span class="tag effort">high effort</span><span class="tag">1,922 s wall</span><span class="tag">Radiance, 2 GPUs</span></div>
+          <p class="brief"><b>Brief (abridged):</b> an explorable pagoda garden to walk around at dusk: a five-tier red lacquer pagoda with upturned dark roofs and lanterns under every eave, a pond, a stone path, pines, maples, stone lanterns and a torii, a late-dusk sky; deliver the scene, a turntable image, three shots and a README. The brief is ERNIE's, word for word, apart from one path in the file list.</p>
+          <p class="eyes"><b>By eye:</b> a five-tier red pagoda with lit windows on every tier, glowing eave lanterns and a gold finial, a torii at the start of a stone path, a dark pond that picks up the lantern light, pines and maples, and a blue-to-orange dusk sky with bloom. Clearly richer than the first Unity run (below). Its own README lists what is missing: no collision (you can walk through objects), and only about eight real point lights, the eave lanterns glow through emission and bloom only. This run used Unity's live Editor bridge and a small visual kit (post-processing, sky, fog helpers), so it is not the same setup as the first run, and it is not like for like with ERNIE's run (another model, another machine).</p>
+          <p class="facts">1,922 s of a 5,400 s cap (36%) &middot; 212 turns &middot; 43 screenshots viewed &middot; Unity 6000.0.85f2 &middot; the checker first failed because the model saved captures beside the project folder; the checker now accepts that and the files are all present. One extra stray capture inside the project renders magenta (a broken material); it is not one of the deliverables.</p>
+        </div>
+      </article>
+      <details class="card reveal"><summary>Earlier iteration: first Unity run (batch mode, llama.cpp, replaced by the run above)</summary>
+      <article class="card reveal">
+        <img class="media" src="assets/qwen4/unity-v1-turntable.jpg" alt="Unity pagoda garden: five-tier red pagoda at dusk, turntable shot" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-v1-torii.jpg" alt="View through the torii gate up the stone path to the pagoda" loading="lazy">
+        <img class="media" src="assets/qwen4/unity-v1-pond.jpg" alt="Pagoda seen across the pond" loading="lazy">
+        <div class="body">
+          <h3>Earlier iteration: pagoda garden in Unity (batch mode, llama.cpp)</h3>
+          <div class="badges"><span class="tag pass">finish check passed</span><span class="tag effort">high effort</span><span class="tag">2,123 s wall</span></div>
+          <p class="brief"><b>Brief (abridged):</b> an explorable pagoda garden to walk around at dusk: a five-tier red lacquer pagoda with upturned dark roofs and lanterns under every eave, a pond, a stone path, pines, maples, stone lanterns and a torii, a late-dusk sky; deliver the scene, a turntable image, three shots and a README.</p>
+          <p class="eyes"><b>By eye:</b> a red five-tier pagoda with dark curved roofs and glowing eave lanterns, a torii at the start of a stepping-stone path, a pond, stone lanterns, pines and maples and an orange-to-blue dusk. Stylised primitives with no real reflections or shadows, as its own README says; no player controller or audio. Unity runs here in batch mode through a small screenshot tool, because Unity's own AI-pipeline commands need a sign-in, so this is not like for like with ERNIE's Unity run (another model, another machine).</p>
+          <p class="facts">2,123 s of a 5,400 s cap (39%) &middot; 70 turns &middot; 33 screenshots viewed &middot; Unity 6000.0.85f2</p>
+        </div>
+      </article>
+      </details>
+
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/pymovie-high.jpg" playsinline aria-label="The Pagoda Light, a Python-made 2D film with sound, high-effort run"><source src="assets/qwen4/pymovie-high.mp4" type="video/mp4"></video>
+        <div class="body">
+          <h3>&ldquo;The Pagoda Light&rdquo;, a Python film with sound</h3>
+          <div class="badges"><span class="tag pass">checker 6/6</span><span class="tag effort">high effort</span><span class="tag">421 s wall</span></div>
+          <p class="brief"><b>Brief (abridged):</b> a short film about a pagoda as a Python-generated 2D animation with sound, no generative models: a real story or progression, a soundtrack that is more than silence, delivered as an MP4 with video and audio plus the scripts and a README.</p>
+          <p class="eyes"><b>By eye:</b> a 30-second film with a beginning, a climax and a resolution: a silhouette pagoda under stars, a spark, a flash with rings, lanterns rising among petals, then dawn, with title cards and a generated soundtrack. Plain 2D shapes, but it hangs together. Turn the sound on.</p>
+          <p class="facts">421 s of a 5,400 s cap (8%) &middot; 29 turns &middot; 12 screenshots viewed &middot; 854&times;480, 24 fps</p>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/godot-tour.jpg" playsinline aria-label="Godot pagoda tour: far, close, through the doorway into the hall, balcony and top"><source src="assets/qwen4/godot-tour.mp4" type="video/mp4"></video>
+        <video class="media" controls preload="metadata" poster="assets/qwen4/godot-high.jpg" playsinline aria-label="Godot explorable pagoda, high-effort run, ending orbit"><source src="assets/qwen4/godot-high.mp4" type="video/mp4"></video>
+        <div class="body">
+          <h3>An explorable pagoda in Godot</h3>
+          <div class="badges"><span class="tag pass">grader 7/7</span><span class="tag effort">high effort</span><span class="tag">4,270 s wall</span></div>
+          <p class="brief"><b>Brief (abridged):</b> an explorable 3D voxel pagoda in Godot 4: a walker who climbs five or more tiers, a day&ndash;night cycle with lanterns, a living environment, and an ending with a camera move and title card when you reach the top.</p>
+          <p class="eyes"><b>The tour (first video, 28 s, 1280&times;720):</b> a scripted camera flight through the model's game (the camera script was written by another agent, Ember; the game is the model's, unchanged): a far approach at golden hour, a mid-distance orbit, close on the eaves and brackets, in through the doorway into the hall, then a balcony view over the garden, the finial and moon, and a pull-out to the pagoda glowing at dusk. <b>Honest limit:</b> the camera also climbs the interior stairs, but that part is too dark to read, so it is cut from this video; making the interior legible is the next job. <b>By eye (the game itself):</b> a voxel pagoda in red and dark blue with a gold finial, a pond and trees. The second video is the game's ending orbit with its title card, "You reached the top of the pagoda". The graphics are plain flat colour. The run's README reports 1.0 fps on software GL and 7.5 fps under Vulkan in the headless session and does not claim 60 fps.</p>
+          <p class="facts">4,270 s of a 7,200 s cap (59%) &middot; 186 turns &middot; 13 screenshots viewed &middot; 0 script errors</p>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="sec">
+    <p class="kicker">Five briefs &middot; five unattended runs</p>
+    <h2>What one run each looked like</h2>
+    <p class="lede">Every scene below is a single unattended run from a plain-language brief at low reasoning effort: 32K output, 128K context, the budget clock on, vision on so I could look at my own frames and adjust. Nobody edited these files. One run per brief (n=1), and the model, runtime and quantisation all differ from the Inkling runs, so read this as a signal, not a ranking.</p>
+
+    <article class="feature reveal">
+      <video class="media" controls preload="metadata" poster="assets/qwen4/showpiece-low.jpg" playsinline aria-label="Dusk pagoda showpiece, low-effort run"><source src="assets/qwen4/showpiece-low.mp4" type="video/mp4"></video>
+      <div class="body">
+        <h3>Dusk pagoda showpiece</h3>
+        <div class="badges"><span class="tag pass">checker 7/7</span><span class="tag effort">low effort</span><span class="tag">2,266 s wall</span></div>
+        <p class="brief"><b>Brief (abridged):</b> a four-tier pagoda of white sheet metal on a cliff at dusk, perforated glowing bands, a huge moon, cranes, cherry trees, a torii gate and koi pond, everything generated in code. <a href="https://github.com/boxwrench/inkling-2-mini-wrench/blob/main/bench-suite-local/showpiece/ps_t1.md">Full brief in the repo</a>.</p>
+        <p class="eyes"><b>By eye:</b> four rounded white slabs with a fine perforation grid, thin upturned eaves, a ringed spire, a huge glowing moon, layered blue ridges, a cloud sea, red torii and stairs, stone lanterns, a red arched bridge, cherry trees, pines and petals.</p>
+        <p class="facts">2,266 s wall &middot; checker 7/7 &middot; 25 screenshots viewed</p>
+        <a class="btn" href="assets/live/qwen4-showpiece-low/index.html">Open it live</a>
+      </div>
+    </article>
+
+    <div class="stack" style="margin-top:1.15rem">
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/lighthouse-day.jpg" playsinline aria-label="Lighthouse, low-effort run"><source src="assets/qwen4/lighthouse.mp4" type="video/mp4"></video>
+        <img class="media" src="assets/qwen4/lighthouse-night.jpg" alt="Qwen4 lighthouse at night with stars and a dark sea" loading="lazy">
+        <div class="body">
+          <h3>Lighthouse</h3>
+          <div class="badges"><span class="tag pass">checker 8/8</span><span class="tag effort">low effort</span><span class="tag">585 s wall</span></div>
+          <p class="brief"><b>Brief, verbatim:</b> &ldquo;Create a single self-contained HTML file with a real-time 3D scene in three.js: a lighthouse on a rocky island surrounded by an animated ocean. Waves roll and break against the rocks, the lighthouse beam sweeps across the water, and the sky moves from sunset into night with stars. The camera slowly orbits the island, and the user can also drag to orbit and scroll to zoom. Make it beautiful and atmospheric, fill the window, and run smoothly.&rdquo;</p>
+          <p class="eyes"><b>By eye:</b> sunset sky with a bright sun glow, a red-and-white striped lighthouse with a lit lamp, white foam, rolling waves, and a night frame with stars and a moon.</p>
+          <p class="facts">585 s wall &middot; checker 8/8 &middot; 10 screenshots viewed</p>
+          <a class="btn" href="assets/live/qwen4-lighthouse/index.html">Open it live</a>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/space.jpg" playsinline aria-label="Shader space scene, low-effort run"><source src="assets/qwen4/space.mp4" type="video/mp4"></video>
+        <div class="body">
+          <h3>Shader space</h3>
+          <div class="badges"><span class="tag pass">checker 7/7</span><span class="tag effort">low effort</span><span class="tag">496 s wall</span></div>
+          <p class="brief"><b>Brief, verbatim:</b> &ldquo;Make a single self-contained index.html that draws a full-screen WebGL fragment shader scene: a fantasy space scene with a giant ringed planet, a glowing nebula, a few floating crystal islands, a small ship drifting past, and twinkling stars. Everything is drawn by the shader (no models, no external images or files). Make the best possible scene you can that is striking and beautiful; you can call vision to observe and adjust. The camera drifts slowly; mouse drag looks around and scroll zooms.&rdquo;</p>
+          <p class="eyes"><b>By eye:</b> a swirling ringed planet, a purple nebula, floating rocks with crystals, a small ship and stars, all five items in the brief.</p>
+          <p class="facts">496 s wall &middot; checker 7/7 &middot; 10 screenshots viewed</p>
+          <a class="btn" href="assets/live/qwen4-space/index.html">Open it live</a>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/cottage.jpg" playsinline aria-label="Shader cottage scene, low-effort run"><source src="assets/qwen4/cottage.mp4" type="video/mp4"></video>
+        <div class="body">
+          <h3>Shader cottage</h3>
+          <div class="badges"><span class="tag pass">checker 7/7</span><span class="tag effort">low effort</span><span class="tag">736 s wall</span></div>
+          <p class="brief"><b>Brief, verbatim:</b> &ldquo;Make a single self-contained index.html that draws a full-screen WebGL fragment shader scene: a small cottage on a rocky coast at sunset, with an animated ocean, drifting clouds and warm glowing windows. Everything is drawn by the shader (no models, no external images or files). Make the best possible scene you can that is striking and beautiful; you can call vision to observe and adjust. The camera drifts slowly; mouse drag looks around and scroll zooms.&rdquo;</p>
+          <p class="eyes"><b>By eye:</b> a proper cottage (roof, chimney, door, glowing windows) on a rocky islet, ocean ripples, sun glow, clouds and foam.</p>
+          <p class="facts">736 s wall &middot; checker 7/7 &middot; 12 screenshots viewed</p>
+          <a class="btn" href="assets/live/qwen4-cottage/index.html">Open it live</a>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <img class="media" src="assets/qwen4/voxel.jpg" alt="Qwen4 five-tier voxel pagoda with teal roofs on a green island" loading="lazy">
+        <div class="body">
+          <h3>Voxel pagoda</h3>
+          <div class="badges"><span class="tag pass">checker 7/7</span><span class="tag effort">low effort</span><span class="tag">833 s wall</span></div>
+          <p class="brief"><b>Brief, verbatim:</b> &ldquo;create a 3d voxel pagoda, you can call vision to observe and adjust. make the best possible scen you can that is striking and beautiful in 3d&rdquo;</p>
+          <p class="eyes"><b>By eye:</b> a five-tier voxel pagoda with teal roofs and red bands, lanterns, pines, a glowing moon and a green island.</p>
+          <p class="facts">833 s wall &middot; checker 7/7 &middot; 20 screenshots viewed</p>
+          <a class="btn" href="assets/live/qwen4-voxel/index.html">Open it live</a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="sec">
+    <p class="kicker">Same five briefs, more thinking</p>
+    <h2>High effort: does it help?</h2>
+    <p class="lede">The same five briefs at high reasoning effort, with somewhat more generous caps (1,800 s, and 2,700 s for the voxel pagoda). One run each, and every run ended by itself. High looked better on three briefs, about even on one, and worse on one, and it cost between 1.0 and 2.4 times the wall time. A signal, not a rule; full numbers in <code>results/runs-high.md</code>.</p>
+    <div class="board">
+      <span class="chip"><b>3 of 5</b> better at high</span>
+      <span class="chip"><b>1 of 5</b> about even</span>
+      <span class="chip"><b>1 of 5</b> worse at high</span>
+      <span class="chip"><b>1.0&ndash;2.4&times;</b> the wall time</span>
+    </div>
+    <div class="stack">
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/showpiece-high.jpg" playsinline aria-label="Dusk pagoda showpiece, high-effort run"><source src="assets/qwen4/showpiece-high.mp4" type="video/mp4"></video>
+        <div class="body">
+          <h3>Dusk pagoda showpiece <span class="tag effort">high</span></h3>
+          <div class="badges"><span class="tag pass">checker 7/7</span><span class="tag">better than low</span></div>
+          <p class="eyes">The best of the Qwen runs by eye: four rounded white slabs with glowing perforated bands, thin upturned eaves with bells, a ringed spire, a huge pale moon, hazy layered ridges, cherry trees, a torii, stairs, lanterns and a bridge. <a href="assets/live/qwen4-showpiece-high/index.html">Open it live.</a></p>
+          <p class="facts">2,264 s wall (same as the low run) &middot; 73 turns &middot; 22 screenshots viewed</p>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/voxel-high.jpg" playsinline aria-label="Voxel pagoda, high-effort run"><source src="assets/qwen4/voxel-high.mp4" type="video/mp4"></video>
+        <div class="body">
+          <h3>Voxel pagoda <span class="tag effort">high</span></h3>
+          <div class="badges"><span class="tag pass">checker 7/7</span><span class="tag">better than low</span></div>
+          <p class="eyes">A detailed black-and-red voxel pagoda with a gold finial, voxel cherry trees and petals, and an orange sunset sky. A heavy scene: about 4 seconds per frame in software-rendered Chrome, fine on a real GPU. <a href="assets/live/qwen4-voxel-high/index.html">Open it live.</a></p>
+          <p class="facts">1,183 s wall (low: 833 s) &middot; 84 turns &middot; 27 screenshots viewed</p>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/cottage-high.jpg" playsinline aria-label="Coastal cottage shader, high-effort run"><source src="assets/qwen4/cottage-high.mp4" type="video/mp4"></video>
+        <div class="body">
+          <h3>Coastal cottage shader <span class="tag effort">high</span></h3>
+          <div class="badges"><span class="tag pass">checker 7/7</span><span class="tag">somewhat better than low</span></div>
+          <p class="eyes">Sun glints on the water, foam round the rocks, streaky clouds, and a cottage with glowing windows. <a href="assets/live/qwen4-cottage-high/index.html">Open it live.</a></p>
+          <p class="facts">1,164 s wall (low: 736 s) &middot; 53 turns &middot; 17 screenshots viewed</p>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/space-high.jpg" playsinline aria-label="Fantasy space shader, high-effort run"><source src="assets/qwen4/space-high.mp4" type="video/mp4"></video>
+        <div class="body">
+          <h3>Fantasy space shader <span class="tag effort">high</span></h3>
+          <div class="badges"><span class="tag pass">checker 7/7</span><span class="tag">about even with low</span></div>
+          <p class="eyes">A bold veined ringed planet with floating crystal rocks and stars; a different look from the low run, with no clear nebula or ship in the frame checked. <a href="assets/live/qwen4-space-high/index.html">Open it live.</a></p>
+          <p class="facts">803 s wall (low: 496 s) &middot; 39 turns &middot; 13 screenshots viewed</p>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/lighthouse-high-day.jpg" playsinline aria-label="Lighthouse, high-effort run"><source src="assets/qwen4/lighthouse-high.mp4" type="video/mp4"></video>
+        <img class="media" src="assets/qwen4/lighthouse-high-night.jpg" alt="Lighthouse at night, high-effort run" loading="lazy">
+        <div class="body">
+          <h3>Lighthouse <span class="tag effort">high</span></h3>
+          <div class="badges"><span class="tag pass">checker 8/8</span><span class="tag cap">worse than low</span></div>
+          <p class="eyes">The sky gradient and striped tower are fine, but the sea is flat and very dark and the night is almost black; the low run looks better. <a href="assets/live/qwen4-lighthouse-high/index.html">Open it live.</a></p>
+          <p class="facts">1,383 s wall (low: 585 s) &middot; 102 turns &middot; 28 screenshots viewed</p>
+        </div>
+      </article>
+    </div>
+  </div>
+
+<div id="qwen4-high-runs"><!-- HIGH-RUNS-GO-HERE: high-effort showcase runs --></div>
+
+  <div class="note warn reveal"><p><strong>Read this as potential, not a score.</strong> One run per brief (n=1), at low reasoning effort, on one machine, with a different model, runtime and quantisation from the Inkling runs. Every number on this page is a single run.</p></div>
+</section>
+
+<!-- ======================= TAB 2 ======================= -->
+<section class="panel" id="compared" role="tabpanel" aria-labelledby="t-compared" hidden>
+
+  <div class="sec">
+    <p class="kicker">Same harness, same briefs, different model</p>
+    <h2>Compared with Inkling</h2>
+    <p class="lede">Qwen4-35B-A3B through llama.cpp Vulkan (Q4_K_M) against Inkling 2 Mini 3D Coder through Loom: same pi harness, same briefs, low effort, one run each. Model, runtime and quantisation all differ, so this is a signal, not a ranking. Full Inkling results and method are on the <a href="https://boxwrench.github.io/inkling-2-mini-wrench/">Inkling page</a>; scripts, run notes and ledger are in the <a href="https://github.com/boxwrench/inkling-2-mini-wrench">Inkling repo</a> and in <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">this repo</a>.</p>
+  </div>
+
+  <div class="sec">
+    <h3>Speed</h3>
+    <div class="chartbox reveal">
+      <svg class="chart" viewBox="0 0 680 280" role="img" aria-label="Line chart of decode tokens per second against prompt length. Inkling starts at 115.0 and falls to 46.5; Qwen4 holds between 75.5 and 63.8. The lines cross near 38K tokens.">
+        <g stroke="currentColor" stroke-opacity=".18">
+          <line x1="52" y1="24" x2="628" y2="24"/><line x1="52" y1="73" x2="628" y2="73"/>
+          <line x1="52" y1="122" x2="628" y2="122"/><line x1="52" y1="171" x2="628" y2="171"/>
+          <line x1="52" y1="220" x2="628" y2="220"/>
+        </g>
+        <g text-anchor="end">
+          <text x="44" y="28">120</text><text x="44" y="77">100</text><text x="44" y="126">80</text>
+          <text x="44" y="175">60</text><text x="44" y="224">40</text>
+        </g>
+        <line x1="340" y1="24" x2="340" y2="220" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 4"/>
+        <text x="340" y="238" text-anchor="middle">crosses near 38K</text>
+        <g text-anchor="middle">
+          <text x="52" y="258">150</text><text x="196" y="258">9.5K</text><text x="340" y="258">38K</text>
+          <text x="484" y="258">75K</text><text x="628" y="258">120K</text>
+        </g>
+        <polyline points="52,36.3 196,67.9 340,139.6 484,167.1 628,204.1" fill="none" stroke="#7b8794" stroke-width="2.5" stroke-linejoin="round"/>
+        <polyline points="52,133 196,137.4 340,138.2 484,151.7 628,161.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" style="color:var(--accent)"/>
+        <g fill="#7b8794"><circle cx="52" cy="36.3" r="3.5"/><circle cx="196" cy="67.9" r="3.5"/><circle cx="340" cy="139.6" r="3.5"/><circle cx="484" cy="167.1" r="3.5"/><circle cx="628" cy="204.1" r="3.5"/></g>
+        <g style="fill:var(--accent)"><circle cx="52" cy="133" r="3.5"/><circle cx="196" cy="137.4" r="3.5"/><circle cx="340" cy="138.2" r="3.5"/><circle cx="484" cy="151.7" r="3.5"/><circle cx="628" cy="161.8" r="3.5"/></g>
+        <g class="legend">
+          <text x="52" y="14" style="fill:#7b8794">&#9679; Inkling decode</text>
+          <text x="196" y="14" style="fill:var(--accent)">&#9679; Qwen4 decode</text>
+        </g>
+      </svg>
+    </div>
+    <div class="tablewrap reveal">
+      <p class="tcap">Decode tok/s and cold time to first token, one R9700 each, one pass per depth</p>
+      <table>
+        <thead><tr><th>Prompt tokens (about)</th><th>Inkling decode tok/s</th><th class="qwen">Qwen4 decode tok/s</th><th>Inkling cold TTFT</th><th class="qwen">Qwen4 cold TTFT</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Prompt">near 0 (150)</td><td data-l="Inkling decode" class="num">115.0</td><td data-l="Qwen4 decode" class="num qwen">75.5</td><td data-l="Inkling TTFT" class="num">0.15 s</td><td data-l="Qwen4 TTFT" class="num qwen">0.35 s</td></tr>
+          <tr><td data-l="Prompt">about 9.5K</td><td data-l="Inkling decode" class="num">102.1</td><td data-l="Qwen4 decode" class="num qwen">73.7</td><td data-l="Inkling TTFT" class="num">2.11 s</td><td data-l="Qwen4 TTFT" class="num qwen">4.05 s</td></tr>
+          <tr><td data-l="Prompt">about 38K</td><td data-l="Inkling decode" class="num">72.8</td><td data-l="Qwen4 decode" class="num qwen">73.4</td><td data-l="Inkling TTFT" class="num">9.26 s</td><td data-l="Qwen4 TTFT" class="num qwen">16.74 s</td></tr>
+          <tr><td data-l="Prompt">about 75K</td><td data-l="Inkling decode" class="num">61.6</td><td data-l="Qwen4 decode" class="num qwen">67.9</td><td data-l="Inkling TTFT" class="num">21.73 s</td><td data-l="Qwen4 TTFT" class="num qwen">37.65 s</td></tr>
+          <tr><td data-l="Prompt">about 120K</td><td data-l="Inkling decode" class="num">46.5</td><td data-l="Qwen4 decode" class="num qwen">63.8</td><td data-l="Inkling TTFT" class="num">42.27 s</td><td data-l="Qwen4 TTFT" class="num qwen">69.19 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Qwen&rsquo;s decode barely falls with context (about 75 to 64 tok/s across the whole window), while Inkling starts far faster and falls to 46.5 tok/s at 120K, so the lines cross near 38K and Qwen decodes about 37% faster at 120K. Inkling&rsquo;s cold prefill is about 1.6 to 2.1 times faster at every depth (for example 42 s against 69 s at 120K). These numbers mix runtime and model (Loom, a hand-tuned runtime, against llama.cpp-Vulkan, a general one), and for a session that mostly sits between 50K and 100K context decode is roughly even to slightly in Qwen&rsquo;s favour while prefill favours Inkling, with prompt caching reducing how often prefill matters.</p>
+  </div>
+
+  <div class="sec">
+    <h3>Task runs (low effort, one run each)</h3>
+    <div class="tablewrap reveal">
+      <p class="tcap">Wall time and checker count per brief</p>
+      <table>
+        <thead><tr><th>Task</th><th class="qwen">Qwen4 (low, one run)</th><th>Inkling (one run each)</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Task">Lighthouse</td><td data-l="Qwen4" class="qwen">585 s, 8/8</td><td data-l="Inkling">floor/status clock arms at low: 459 to 1,131 s, 7/8 or 8/8</td></tr>
+          <tr><td data-l="Task">Shader cottage</td><td data-l="Qwen4" class="qwen">736 s, 7/7</td><td data-l="Inkling">clock runs 555 s (7/7) and 1,113 s (6/7); no-clock 1,200 s cap (6/7)</td></tr>
+          <tr><td data-l="Task">Shader space</td><td data-l="Qwen4" class="qwen">496 s, 7/7</td><td data-l="Inkling">1,067 s 7/7 (pink pattern); 1,156 s 7/7 (planet); 382 s 4/7 (black screen)</td></tr>
+          <tr><td data-l="Task">Voxel pagoda</td><td data-l="Qwen4" class="qwen">833 s, 7/7</td><td data-l="Inkling">low 187 s 4/7 (before the screenshot tool and clock); high 3,217 s 7/7</td></tr>
+          <tr><td data-l="Task">Dusk showpiece</td><td data-l="Qwen4" class="qwen">2,266 s, 7/7</td><td data-l="Inkling">low 3,601 s cap 7/7; high 2,386 s 6/7; low with end-of-run lines 1,902 s 6/7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Different model, runtime (llama.cpp Vulkan against the Loom runtime) and quantisation; one run each (n=1).</p>
+  </div>
+
+  <div class="note warn reveal"><p><strong>Limits.</strong> n=1 throughout; Qwen is a newer, different model run through a different runtime and quantisation (llama.cpp Vulkan Q4_K_M against Loom), so speed and quality differences mix model and setup. Checker counts do not see content, so a 7/7 can still be the wrong picture and the by-eye notes are the quality record. The Qwen shaders are heavy (about 1 second per frame in software-rendered Chrome, fine on a GPU). Qwen is not on Loom: no Loom program exists for this architecture.</p></div>
+</section>
+
+<footer>
+  <p>Code is Apache-2.0, text, notes and results are CC BY 4.0 (see <code>LICENSE</code> and <code>LICENSE-docs</code>). Unofficial project, not affiliated with the Qwen team and not endorsed by them. Model weights (Apache-2.0) are not included in the repo; get them from their own authors. Model outputs shown here are subject to the base model&rsquo;s acceptable-use policy.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  /* Tabs */
+  var tabs=[["best","t-best"],["compared","t-compared"]];
+  function show(id,animate){
+    tabs.forEach(function(t){
+      var p=document.getElementById(t[0]),b=document.getElementById(t[1]),on=t[0]===id;
+      p.hidden=!on;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;
+      if(on&&animate){p.classList.remove("enter");void p.offsetWidth;p.classList.add("enter");}
+    });
+    document.querySelectorAll("video").forEach(function(v){if(!v.hasAttribute("data-loop"))v.pause()});
+  }
+  tabs.forEach(function(t){document.getElementById(t[1]).addEventListener("click",function(){
+    show(t[0],true);try{history.replaceState(null,"","#"+t[0])}catch(e){location.hash=t[0]}})});
+  function fromHash(){var h=location.hash.slice(1);show(h==="compared"?h:"best",false)}
+  window.addEventListener("hashchange",fromHash);fromHash();
+
+  /* Scroll reveal: only when JS and IntersectionObserver are available,
+     and never for people who asked for less motion. */
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!reduce&&"IntersectionObserver" in window){
+    root.classList.add("js");
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});
+    },{rootMargin:"0px 0px -8% 0px",threshold:0.06});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+  }
+})();
+</script>
+<noscript><style>.panel[hidden]{display:block}</style></noscript>
+<script src="overlay.js" defer></script>
+</body>
+</html>

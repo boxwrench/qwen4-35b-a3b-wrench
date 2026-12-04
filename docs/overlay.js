@@ -71,6 +71,8 @@
   }
 
   function enhance(wrapper, index) {
+    if (wrapper.getAttribute("data-ov-bound")) return;
+    wrapper.setAttribute("data-ov-bound", "1");
     var video = wrapper.querySelector("video");
     var metaUrl = wrapper.getAttribute("data-meta") || (video && video.getAttribute("data-meta")) || "";
     if (!video || !metaUrl) return;
@@ -244,6 +246,10 @@
       enhance(el, i);
     });
   }
+
+  // site.js injects older-run cards after load; it calls ovRefresh() so the
+  // injected .ov wrappers get their "i" chips too.
+  window.ovRefresh = init;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

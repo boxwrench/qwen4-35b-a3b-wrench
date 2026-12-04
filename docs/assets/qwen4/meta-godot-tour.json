@@ -1,0 +1,17 @@
+{
+  "label": "godot-tour (re-render, not a run)",
+  "prompt": "camera-script tour film of the model's own Godot scene; script by another agent (Ember)",
+  "model": "n/a",
+  "engine": "Godot, software GL",
+  "gpus": "n/a",
+  "effort": "n/a",
+  "decode_tok_s": "n/a",
+  "wall_s": "n/a",
+  "model_s": "n/a",
+  "tool_s": "n/a",
+  "tokens": "n/a",
+  "turns": "n/a",
+  "render": "60 s film recorded at 1280x720, 24 fps (software GL); the web version is a 28 s highlights cut",
+  "wording": "n/a",
+  "notes": "Re-render of the model's own scene with a camera script written by another agent; not a model run. The interior stair climb is too dark to read; fixing it is open work (runs-tools.md)."
+}

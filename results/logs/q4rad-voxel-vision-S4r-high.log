@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-voxel-vision-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: voxel_vision  revise: 0
+=== voxel_vision 08:38:52 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-voxel-vision-S4r-high/64715667ee51/work (cap 2700s, MemAvailable 141537 MB)
+voxel_vision exit 0 wall 423s
+   scene checker: scene-check: PASS 7/7
+=== done 08:47:16

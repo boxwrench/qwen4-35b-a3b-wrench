@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lighthouse at Dusk</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000}
+  canvas{display:block}
+  #hint{position:fixed;left:12px;bottom:10px;color:#fff8;font:12px system-ui;pointer-events:none;text-shadow:0 1px 2px #000}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="hint">drag to orbit &middot; scroll to zoom</div>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 2000);
+
+// ---------- palette / time of day ----------
+// t: 0 = sunset, 1 = full night
+const SUNSET = {
+  zenith:  new THREE.Color(0x2a3a6e),
+  mid:     new THREE.Color(0xb34a6b),
+  horizon: new THREE.Color(0xff9a3d),
+  sun:     new THREE.Color(0xffd9a0),
+  sea:     new THREE.Color(0x123a52),
+  fog:     new THREE.Color(0x59405e),
+};
+const NIGHT = {
+  zenith:  new THREE.Color(0x04060f),
+  mid:     new THREE.Color(0x0a1230),
+  horizon: new THREE.Color(0x1a2444),
+  sun:     new THREE.Color(0x8fa8d8),
+  sea:     new THREE.Color(0x0a1a2c),
+  fog:     new THREE.Color(0x0a1020),
+};
+const cycle = { dur: 70 };           // seconds sunset -> night
+const clock = new THREE.Clock();
+// optional time jump for testing: index.html?t=45
+const T0 = parseFloat(new URLSearchParams(location.search).get('t') || window.__T0 || '0') || 0;
+
+function nightT(el){ // eased 0..1
+  return THREE.MathUtils.smoothstep(el, 0, cycle.dur);
+}
+const lerpC = (a,b,k,out)=>out.copy(a).lerp(b,k);
+
+// ---------- sky ----------
+const skyUni = {
+  uT:{value:0},
+  uSunDir:{value:new THREE.Vector3()},
+};
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(900, 32, 24),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite:false, fog:false,
+    uniforms: skyUni,
+    vertexShader:`
+      varying vec3 vDir;
+      void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`
+      varying vec3 vDir;
+      uniform float uT; uniform vec3 uSunDir;
+      const vec3 SZ=vec3(0.165,0.227,0.431), SM=vec3(0.702,0.290,0.420), SH=vec3(1.0,0.604,0.239);
+      const vec3 NZ=vec3(0.016,0.024,0.059), NM=vec3(0.039,0.071,0.188), NH=vec3(0.102,0.141,0.267);
+      void main(){
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y, -0.1, 1.0);
+        vec3 zen = mix(SZ,NZ,uT), mid = mix(SM,NM,uT), hor = mix(SH,NH,uT);
+        vec3 col = mix(mid, zen, smoothstep(0.06, 0.6, h));
+        col = mix(hor, col, smoothstep(-0.02, 0.16, h));
+        // sun glow around sun azimuth near horizon
+        float sunAmt = max(dot(d, normalize(uSunDir)), 0.0);
+        col += mix(vec3(1.0,0.45,0.15), vec3(0.25,0.32,0.5), uT) * pow(sunAmt, 6.0) * (1.0-uT*0.85) * 0.9;
+        // below horizon darkens
+        col *= smoothstep(-0.25, 0.0, d.y)*0.85+0.15;
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  }));
+scene.add(sky);
+scene.fog = new THREE.FogExp2(0x59405e, 0.0035);
+
+// ---------- stars ----------
+{
+  const N=1400, pos=new Float32Array(N*3), sz=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    const v=new THREE.Vector3().randomDirection();
+    v.y = Math.abs(v.y)*0.95+0.05;
+    v.multiplyScalar(860);
+    pos.set([v.x,v.y,v.z], i*3);
+    sz[i]=Math.random();
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(sz,1));
+  var stars = new THREE.Points(g, new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, fog:false,
+    uniforms:{uOpacity:{value:0}},
+    vertexShader:`
+      attribute float aSize; varying float vS;
+      void main(){ vS=aSize; vec4 mv=modelViewMatrix*vec4(position,1.0);
+      gl_PointSize = (1.2+aSize*2.6); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader:`
+      varying float vS; uniform float uOpacity;
+      void main(){
+        vec2 uv=gl_PointCoord-0.5; float d=length(uv);
+        float a=smoothstep(0.5,0.0,d);
+        gl_FragColor=vec4(vec3(0.85,0.9,1.0)*(0.6+vS*0.6), a*uOpacity);
+      }`
+  }));
+  scene.add(stars);
+}
+
+// ---------- moon ----------
+const moon = new THREE.Mesh(
+  new THREE.SphereGeometry(14, 24, 24),
+  new THREE.MeshBasicMaterial({color:0xdfe8ff, fog:false})
+);
+moon.position.set(-420, 260, -620);
+moon.material.transparent = true; moon.material.opacity = 0;
+scene.add(moon);
+
+// ---------- lights ----------
+const sunLight = new THREE.DirectionalLight(0xffa050, 1.4);
+sunLight.position.set(120, 30, -80);
+scene.add(sunLight);
+const amb = new THREE.HemisphereLight(0x6a7bb0, 0x1c1420, 0.55);
+scene.add(amb);
+
+// ---------- island + rocks ----------
+const rockMat = new THREE.MeshStandardMaterial({color:0x6e6a72, roughness:0.9, flatShading:true});
+const rockMatDark = new THREE.MeshStandardMaterial({color:0x565258, roughness:0.95, flatShading:true});
+
+function makeRock(radius, detail, squashY){
+  const g = new THREE.IcosahedronGeometry(radius, detail);
+  const p = g.attributes.position;
+  const v = new THREE.Vector3();
+  for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i);
+    const n = 1 + 0.35*Math.sin(v.x*2.1+radius) * Math.cos(v.z*1.7+radius*2) + 0.2*Math.sin(v.y*3.3+v.x);
+    v.multiplyScalar(n);
+    v.y *= squashY;
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+const island = new THREE.Group();
+scene.add(island);
+// central rock base
+const base = new THREE.Mesh(makeRock(13, 2, 0.6), rockMat);
+base.position.y = -2.2;
+island.add(base);
+// scattered breaking rocks (these define the foam ring)
+const rockXZ = [];
+{
+  const rng = (a,b)=>a+Math.random()*(b-a);
+  const spots = [
+    [14,0.5, 4.5],[18,-0.5,3.6],[-15,2,5],[-19,-6,4],[8,16,4.2],[-6,-17,5],
+    [20,9,3.2],[-12,14,3.8],[3,-22,4.6],[-22,4,3.4],[12,-16,3.0],[-3,21,3.6],
+    [24,-3,3.0],[-24,-9,3.2],[6,24,2.8],[-16,-15,3.4],[26,6,2.6],[-8,26,2.6],
+  ];
+  for(const [x,z,r] of spots){
+    const m = new THREE.Mesh(makeRock(r, 1, 0.7), Math.random()<0.5?rockMat:rockMatDark);
+    m.position.set(x, -r*0.72 + Math.random()*0.8 - 0.3, z);
+    m.rotation.y = Math.random()*Math.PI*2;
+    island.add(m);
+    rockXZ.push(new THREE.Vector3(x, 0, z));
+  }
+}
+// grass/dark top for lighthouse platform
+const platform = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 8.5, 3, 9), rockMatDark);
+platform.position.y = 1.2;
+island.add(platform);
+
+// ---------- lighthouse ----------
+const LH = new THREE.Group();
+LH.position.set(0, 2.2, 0);
+island.add(LH);
+const towerH = 22, rBot = 3.4, rTop = 2.2;
+{
+  // striped tower via canvas texture
+  const c = document.createElement('canvas'); c.width=64; c.height=256;
+  const ctx = c.getContext('2d');
+  for(let i=0;i<8;i++){
+    ctx.fillStyle = i%2 ? '#c8342a' : '#f2ede4';
+    ctx.fillRect(0, i*32, 64, 32);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const tower = new THREE.Mesh(
+    new THREE.CylinderGeometry(rTop, rBot, towerH, 24),
+    new THREE.MeshStandardMaterial({map:tex, roughness:0.8})
+  );
+  tower.position.y = towerH/2;
+  LH.add(tower);
+  // gallery deck
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.1, 0.5, 24),
+    new THREE.MeshStandardMaterial({color:0x22252c, roughness:0.7}));
+  deck.position.y = towerH+0.25;
+  LH.add(deck);
+  // railing
+  const rail = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.07, 6, 32),
+    new THREE.MeshStandardMaterial({color:0x181a20, roughness:0.6}));
+  rail.rotation.x = Math.PI/2; rail.position.y = towerH+1.6;
+  LH.add(rail);
+  // lamp room
+  const lampRoom = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.9, 1.9, 2.6, 12),
+    new THREE.MeshStandardMaterial({color:0x10131a, roughness:0.4, metalness:0.4,
+      emissive:0xffc266, emissiveIntensity:0.25})
+  );
+  lampRoom.position.y = towerH+1.8;
+  LH.add(lampRoom);
+  // roof
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 1.8, 12),
+    new THREE.MeshStandardMaterial({color:0x8e2b22, roughness:0.8}));
+  roof.position.y = towerH+4.0;
+  LH.add(roof);
+}
+const lampY = 2.2 + towerH + 1.8;   // world y of the lamp
+
+// glowing lamp core
+const lampGlow = new THREE.Mesh(
+  new THREE.SphereGeometry(0.9, 16, 16),
+  new THREE.MeshBasicMaterial({color:0xffe9b0})
+);
+lampGlow.position.set(0, lampY, 0);
+scene.add(lampGlow);
+const lampLight = new THREE.PointLight(0xffd98a, 30, 90, 1.6);
+lampLight.position.copy(lampGlow.position);
+scene.add(lampLight);
+
+// ---------- rotating beams ----------
+const beamGroup = new THREE.Group();
+beamGroup.position.set(0, lampY, 0);
+scene.add(beamGroup);
+
+const beamMat = new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false, side:THREE.DoubleSide,
+  blending:THREE.AdditiveBlending,
+  uniforms:{ uIntensity:{value:1} },
+  vertexShader:`varying vec2 vUv; varying vec3 vN, vV;
+    void main(){ vUv=uv; vN = normalize(normalMatrix*normal);
+      vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz);
+      gl_Position = projectionMatrix*mv; }`,
+  fragmentShader:`varying vec2 vUv; varying vec3 vN, vV; uniform float uIntensity;
+    void main(){
+      float edge = abs(dot(normalize(vN), normalize(vV)));
+      float along = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.55, vUv.y);
+      float a = pow(1.0-edge, 1.6) * along * 0.22 * uIntensity;
+      gl_FragColor = vec4(vec3(1.0, 0.85, 0.55)*a, a);
+    }`
+});
+function makeBeam(len){
+  // cone opening along +x
+  const g = new THREE.ConeGeometry(len*Math.tan(0.13), len, 24, 1, true);
+  g.translate(0, -len/2, 0);          // apex at origin, extends down -y
+  g.rotateZ(Math.PI/2);               // apex at origin, extends +x
+  return new THREE.Mesh(g, beamMat);
+}
+beamGroup.add(makeBeam(130));
+const beam2 = makeBeam(110); beam2.rotation.y = Math.PI; beamGroup.add(beam2);
+
+// spotlights for water interaction (used in ocean shader)
+const beamSpot = new THREE.SpotLight(0xffdf9e, 0, 300, 0.1, 0.4, 1.2);
+beamSpot.position.set(0, lampY, 0);
+scene.add(beamSpot, beamSpot.target);
+
+// ---------- ocean ----------
+const NROCK = rockXZ.length;
+const oceanUni = {
+  uTime:{value:0}, uT:{value:0},
+  uSunDir:{value:new THREE.Vector3(0.8,0.2,-0.5)},
+  uBeamDir:{value:new THREE.Vector3(1,0,0)},
+  uLampPos:{value:new THREE.Vector3(0, lampY, 0)},
+  uBeamOn:{value:1},
+  uRockPos:{value:rockXZ},
+  uRockCount:{value:NROCK},
+  uZenith:{value:new THREE.Color()}, uHorizon:{value:new THREE.Color()},
+  uSea:{value:new THREE.Color()},
+};
+const ocean = new THREE.Mesh(
+  new THREE.PlaneGeometry(520, 520, 512, 512),
+  new THREE.ShaderMaterial({
+    uniforms: oceanUni, fog:false,
+    vertexShader:`
+      uniform float uTime;
+      varying vec3 vWorld; varying float vCrest; varying vec3 vNrm;
+      float vhash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+      float vnoise(vec2 p){
+        vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+        return mix(mix(vhash(i),vhash(i+vec2(1,0)),f.x), mix(vhash(i+vec2(0,1)),vhash(i+vec2(1,1)),f.x), f.y);
+      }
+      // 4 gerstner-ish waves, domain-warped so they don't form a regular grid
+      vec3 waves(vec2 pIn, float t, out vec3 nrm){
+        vec2 p = pIn + (vec2(vnoise(pIn*0.04 + t*0.03), vnoise(pIn*0.04 - 7.3 + t*0.025))-0.5)*14.0;
+        p += (vec2(vnoise(p*0.09 - t*0.02), vnoise(p*0.09 + 3.1))-0.5)*4.0;
+        vec3 disp = vec3(0.0);
+        vec2 dirs[4]; float amps[4]; float lens[4]; float speeds[4]; float steep[4];
+        dirs[0]=normalize(vec2(1.0,0.35)); amps[0]=0.32; lens[0]=10.0; speeds[0]=1.5; steep[0]=0.4;
+        dirs[1]=normalize(vec2(-0.6,1.0));  amps[1]=0.18; lens[1]=5.5;  speeds[1]=1.9; steep[1]=0.36;
+        dirs[2]=normalize(vec2(0.8,-0.8));  amps[2]=0.09; lens[2]=3.6;  speeds[2]=2.5; steep[2]=0.3;
+        dirs[3]=normalize(vec2(-0.2,-1.0)); amps[3]=0.05; lens[3]=2.4;  speeds[3]=3.2; steep[3]=0.26;
+        vec3 n = vec3(0.0,1.0,0.0);
+        for(int i=0;i<4;i++){
+          float k = 6.28318/lens[i];
+          // per-wave phase jitter so crests never form straight parallel lines
+          float jit = (vnoise(p*0.13 + vec2(float(i)*17.7, -float(i)*9.3)) - 0.5) * lens[i] * 0.12;
+          float f = k*(dot(dirs[i], p) + jit) - t*speeds[i];
+          float a = amps[i];
+          float s = sin(f), co = cos(f);
+          disp.x += dirs[i].x * a * steep[i] * co;
+          disp.z += dirs[i].y * a * steep[i] * co;
+          disp.y += a * s;
+          n.x -= dirs[i].x * k * a * co * steep[i]*2.0;
+          n.z -= dirs[i].y * k * a * co * steep[i]*2.0;
+        }
+        nrm = normalize(n);
+        return disp;
+      }
+      void main(){
+        vec3 n;
+        vec3 d = waves(position.xz*1.0 + vec2(37.0, 11.0), uTime, n);
+        // damp waves with distance so the far sea stays smooth (no corduroy)
+        float camDv = distance(cameraPosition, position);
+        float damp = exp(-camDv*0.010);
+        d *= damp;
+        // flatten geometric normals with distance so they stop banding in the light
+        n = normalize(mix(vec3(0.0,1.0,0.0), n, damp*damp));
+        vec3 pos = position + d;
+        vCrest = d.y;
+        vec4 wp = modelMatrix * vec4(pos,1.0);
+        vWorld = wp.xyz;
+        vNrm = n;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader:`
+      #define NR 16
+      uniform float uTime, uT, uBeamOn;
+      uniform vec3 uSunDir, uBeamDir, uLampPos, uZenith, uHorizon, uSea;
+      uniform vec3 uRockPos[NR]; uniform float uRockCount;
+      varying vec3 vWorld; varying float vCrest; varying vec3 vNrm;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+      float noise(vec2 p){
+        vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y);
+      }
+      void main(){
+        vec3 V = normalize(cameraPosition - vWorld);
+        vec3 N = normalize(vNrm);
+        // ripple detail normals
+        float rip = noise(vWorld.xz*0.35 + uTime*0.6) - 0.5;
+        float rip2 = noise(vWorld.xz*1.3 - uTime*0.9) - 0.5;
+        float camD = distance(cameraPosition, vWorld);
+        float detailFade = exp(-camD*0.030);
+        float rip3 = noise(vWorld.xz*3.1 + uTime*1.3) - 0.5;
+        float rip4 = noise(vWorld.xz*7.0 - uTime*1.7) - 0.5;
+        float rip5 = noise(vWorld.xz*0.9 + vec2(uTime*0.4, -uTime*0.3)) - 0.5;
+        // keep the geometric up-normal dominant; ripples only perturb it slightly
+        vec3 ripple = vec3((rip+rip2*0.6+rip3*0.5+rip4*0.4+rip5*0.8)*0.26, 0.0,
+                           (rip-rip2*0.6-rip3*0.4+rip4*0.3-rip5*0.6)*0.22) * detailFade;
+        N = normalize(N + ripple);
+
+        // --- foam from wave crests + rock impact ---
+        float crestFoam = smoothstep(0.35, 0.75, vCrest) * 0.3 * (0.3+0.7*noise(vWorld.xz*0.8+uTime*0.5));
+        float rockFoam = 0.0;
+        for(int i=0;i<NR;i++){
+          if(float(i) >= uRockCount) break;
+          vec2 rp = uRockPos[i].xz;
+          float rr = length(uRockPos[i]);   // unused; radius baked in size below
+          float d = distance(vWorld.xz, rp);
+          float ang = atan(rp.y, rp.x);
+          float rad = 3.4 + mod(rp.x*7.13+rp.y*3.7, 2.0);
+          // patchy, non-circular surf: angular + radial noise breaks the ring
+          float patchA = noise(vec2(ang*5.0 + rp.x*3.1 - uTime*0.4, rp.y*2.3));
+          float patchB = noise(vec2(ang*6.0 - rp.y, rp.x*3.0 + uTime*0.35));
+          float radMod = rad + (patchA-0.5)*4.5 + (patchB-0.5)*2.2;
+          float pulse = 0.35 + 0.65*sin(uTime*1.6 + ang*4.0 + rp.x*1.3 + rp.y*2.1 + patchB*4.0);
+          float ring = smoothstep(radMod+2.6, radMod-0.8, d) * max(pulse,0.0) * (0.1+1.1*patchA*patchA);
+          // break the ring up further with world-space noise
+          ring *= 0.1 + 0.9*noise(vWorld.xz*0.35 + vec2(uTime*0.35, -uTime*0.2));
+          rockFoam += ring * 0.75;
+        }
+        rockFoam = clamp(rockFoam, 0.0, 1.2);
+        float fn = noise(vWorld.xz*1.4 + vec2(uTime*0.9, -uTime*0.7));
+        float foam = clamp(crestFoam + rockFoam*(0.65+0.5*fn), 0.0, 1.0);
+
+        // --- base water color ---
+        float fres = pow(1.0 - max(dot(N,V),0.0), 6.0);
+        vec3 R = reflect(-V,N);
+        vec3 skyRef = mix(uHorizon, uZenith, clamp(R.y*2.5 + 0.35, 0.0, 1.0));
+        vec3 col = mix(uSea, skyRef, 0.10 + fres*0.55);
+        // subtle large-scale tonal variation so the water is not flat
+        col *= 0.85 + 0.3*noise(vWorld.xz*0.03 + vec2(uTime*0.02, 0.0));
+        // gentle crest lift only; no hard trough shading
+        col *= 0.95 + 0.15*smoothstep(-0.3,0.5,vCrest);
+
+        // --- sun / moon specular ---
+        vec3 L = normalize(uSunDir);
+        vec3 H = normalize(L+V);
+        float spec = pow(max(dot(N,H),0.0), 40.0) * (1.0-uT*0.6);
+        col += vec3(1.0,0.62,0.3) * spec * 0.14 * detailFade;
+        // broad glitter path toward the sun
+        float glitterPath = pow(max(dot(reflect(-V,N), L),0.0), 60.0);
+        col += vec3(1.0,0.5,0.22) * glitterPath * 0.10 * (0.5+0.5*noise(vWorld.xz*0.6+uTime*0.3)) * detailFade * (1.0-uT*0.7);
+
+        // --- lighthouse beam glitter on water ---
+        vec3 toFrag = vWorld - uLampPos;
+        float dist = length(toFrag);
+        vec3 dF = toFrag/dist;
+        float ang = dot(dF, normalize(uBeamDir));
+        float ang2 = dot(dF, -normalize(uBeamDir));
+        float cone = pow(max(ang,0.0), 40.0) + pow(max(ang2,0.0), 60.0);
+        float atten = 1.0/(1.0 + dist*dist*0.0009);
+        float glitter = noise(vWorld.xz*1.2 + uTime*2.0);
+        col += vec3(1.0,0.82,0.5) * cone * atten * uBeamOn * (0.8+0.6*glitter) * 2.2;
+
+        // foam shading
+        vec3 foamCol = vec3(0.78,0.8,0.85) * mix(0.7, 0.28, uT);
+        col = mix(col, foamCol, foam*0.5);
+
+        // distance fade into fog/sky
+        float fogF = 1.0 - exp(-camD*0.004);
+        col = mix(col, mix(uSea, uZenith, 0.5) + uHorizon*0.12, fogF*0.85);
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  }));
+ocean.rotation.x = -Math.PI/2;
+scene.add(ocean);
+
+// ---------- camera control ----------
+const ctrl = {
+  theta: 0.6, phi: 1.18, radius: 62,
+  autoSpeed: 0.045,
+  minR: 30, maxR: 150, minPhi: 0.5, maxPhi: 1.42,
+  dragging: false, lastX:0, lastY:0, idle:0,
+};
+const dom = renderer.domElement;
+dom.addEventListener('pointerdown', e=>{ctrl.dragging=true; ctrl.lastX=e.clientX; ctrl.lastY=e.clientY; ctrl.idle=0;});
+addEventListener('pointerup', ()=>ctrl.dragging=false);
+addEventListener('pointermove', e=>{
+  if(!ctrl.dragging) return;
+  ctrl.theta -= (e.clientX-ctrl.lastX)*0.005;
+  ctrl.phi = THREE.MathUtils.clamp(ctrl.phi - (e.clientY-ctrl.lastY)*0.004, ctrl.minPhi, ctrl.maxPhi);
+  ctrl.lastX=e.clientX; ctrl.lastY=e.clientY; ctrl.idle=0;
+});
+dom.addEventListener('wheel', e=>{
+  e.preventDefault(); ctrl.idle=0;
+  ctrl.radius = THREE.MathUtils.clamp(ctrl.radius * (1 + Math.sign(e.deltaY)*0.09), ctrl.minR, ctrl.maxR);
+}, {passive:false});
+// touch pinch
+let pinch0=0;
+dom.addEventListener('touchmove', e=>{
+  if(e.touches.length===2){
+    const d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+    if(pinch0) ctrl.radius = THREE.MathUtils.clamp(ctrl.radius*pinch0/d, ctrl.minR, ctrl.maxR);
+    pinch0=d;
+  }
+}, {passive:true});
+dom.addEventListener('touchend', ()=>pinch0=0);
+
+// ---------- animate ----------
+const tmpC = new THREE.Color();
+const fogC = new THREE.Color();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime + T0;
+  const nt = nightT(t);
+
+  // sky + fog colors
+  lerpC(SUNSET.zenith, NIGHT.zenith, nt, oceanUni.uZenith.value);
+  lerpC(SUNSET.horizon, NIGHT.horizon, nt, oceanUni.uHorizon.value);
+  lerpC(SUNSET.sea, NIGHT.sea, nt, oceanUni.uSea.value);
+  lerpC(SUNSET.fog, NIGHT.fog, nt, fogC);
+  scene.fog.color.copy(fogC);
+  renderer.setClearColor(fogC);
+  skyUni.uT.value = nt;
+  stars.material.uniforms.uOpacity.value = THREE.MathUtils.smoothstep(nt, 0.45, 1.0);
+  moon.material.opacity = THREE.MathUtils.smoothstep(nt, 0.4, 0.9);
+
+  // sun sinks toward horizon
+  const sunEl = THREE.MathUtils.lerp(0.16, -0.12, nt);
+  skyUni.uSunDir.value.set(0.83, sunEl, -0.55).normalize();
+  sunLight.position.copy(skyUni.uSunDir.value).multiplyScalar(200);
+  sunLight.intensity = THREE.MathUtils.lerp(1.5, 0.15, nt);
+  lerpC(SUNSET.sun, NIGHT.sun, nt, sunLight.color);
+  amb.intensity = THREE.MathUtils.lerp(0.6, 0.22, nt);
+  oceanUni.uSunDir.value.copy(skyUni.uSunDir.value);
+
+  // ocean time
+  oceanUni.uTime.value = t;
+
+  // beams rotate
+  beamGroup.rotation.y = t * 0.55;
+  const bx = Math.cos(beamGroup.rotation.y), bz = -Math.sin(beamGroup.rotation.y);
+  oceanUni.uBeamDir.value.set(bx, 0, bz);
+  const beamPulse = 0.85 + 0.15*Math.sin(t*7.3);
+  beamMat.uniforms.uIntensity.value = THREE.MathUtils.lerp(0.55, 1.0, nt) * beamPulse;
+  lampGlow.material.color.setScalar(1).lerp(new THREE.Color(0xffe9b0), 1);
+  lampLight.intensity = THREE.MathUtils.lerp(8, 45, nt) * beamPulse;
+
+  // camera: auto-orbit when idle
+  if(!ctrl.dragging){
+    ctrl.idle += dt;
+    if(ctrl.idle > 2.0) ctrl.theta += ctrl.autoSpeed * dt;
+  }
+  const cp = Math.sin(ctrl.phi), sp = Math.cos(ctrl.phi);
+  camera.position.set(
+    ctrl.radius * cp * Math.sin(ctrl.theta),
+    ctrl.radius * sp,
+    ctrl.radius * cp * Math.cos(ctrl.theta)
+  );
+  camera.lookAt(0, 13, 0);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
