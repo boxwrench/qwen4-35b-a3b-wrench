@@ -76,3 +76,7 @@ Godot visual kit tested (10/10 checks, bugs fixed). Unity walkthrough tool writt
 Qwen designs the new site in results/site-v3/work (plan, build, hardware, unity, review passes); NOT yet public. After review by eye: copy work/docs over docs/ (keep docs/classic.html), commit, push.
 Queue: walkthrough test then add to run_pi finisher (ref patch); GPU render test (stop Radiance); Iteration 1 space film L0/L1/L2; Iteration 3 Unity scenes; Iteration 4 Godot scenes; Q6/Q8 quant test; harness adapters when published (pi at step ~181/300 at 10:11).
 Decided 2026-12-04: only Qwen material on the Qwen site and repo; purge the 60 MB blob (force-push); Codeberg posts approved in principle, exact text still shown first. Codeberg posts need exact text approval.
+
+## TOP OF QUEUE (owner, 2026-12-04): 8-World Voxel Art Benchmark
+https://github.com/ivanfioravanti/8-world-voxel-benchmark (reference clone in ../reference, not committed; no licence file, link only). Qwen4 on Radiance, high, one run per world (8), verbatim prompts, harness records the videos and builds the contact sheet. Ember is writing the runner (ember/prompt-voxel8.md). Starts AFTER the catch-up below (videos for every run, site rebuilt and checked).
+Catch-up in progress: videos for every run (record-evidence-videos.sh, Unity v1 walkthrough), Radiance is STOPPED for rendering (restart: docker compose -f radiance-compose/tp2.yaml --env-file radiance-compose/.env up -d), git history purged and force-pushed (backup at ~/models/backup-qwen4-pre-purge.git), overlay click bug fixed.
