@@ -1,0 +1,13 @@
+# Task V2b: improve tools/godot-tour/tour.gd after a test render (script only; you cannot run Godot)
+
+HARD RULES: your workspace is THIS folder. Relative paths only. Never use /tmp, /proc, ~ or an absolute path; never cd out; do not inspect other processes; do not start, stop or touch any server, GPU service, benchmark or background job; do not launch Godot or any build; never read/copy/delete *.gguf or .cache. Edit ONLY tools/godot-tour/tour.gd, tools/godot-tour/README.md and tools/godot-tour/run-tour.sh. Mark anything unverified.
+
+The owner ran the tour (960 frames, 40 s; it works end to end) and looked at stills (results/godot-tour/gtf-14.png, gtf-20.png, gtf-24.png, gtf-28.png are frames at 14, 20, 24 and 28 s; you may open them with the read tool). Verdict:
+- The exterior part (far approach, orbit, close eaves) and the doorway entry are good.
+- The interior is far too dark and cluttered to read: big dark-red wall blobs fill the frame, you cannot tell hall from stair from wall, and in places the camera seems to clip into walls or stair blocks.
+Fix, in tour.gd:
+1. Light the interior: while the camera is inside, add a warm OmniLight3D that travels with the camera (energy about 2 to 4, range 8 to 12 m, warm orange), raise ambient light a little, make the interior lanterns visible; fade it out when stepping back outside. Keep the dusk look outside.
+2. Keep the camera off the walls: follow the centre line of each stair run and hall, keep at least 1.2 m from any wall voxel (compute from the pagoda generator's walls), keep eye height 1.7 m above the walking surface (use the real stair step tops, not a guess), look along the direction of travel with a slight upward tilt, and ease turns at landings over at least 1.5 s. Slow the interior down (the hall and each stair flight should read for 3 to 4 s each); you may lengthen the film to about 60 s (1440 frames) if needed; update --quit-after defaults and the README.
+3. Add short establishing beats: a pause at the doorway looking in; a pause at the first landing looking up the next flight; on the balcony a slow 180 degree pan; at the top a slow pan of the finial.
+4. Set the recording resolution inside run-tour.sh to 1280x720 explicitly (the log showed the movie was recorded at 1920x1080 despite --resolution; use the correct Godot way, e.g. -w/--resolution plus --write-movie, or set window/size via the project copy's project.godot in the COPY only) and keep the movie path absolute (it is already).
+Also state in the README the stairs/clearance assumptions. End with a short message: what you changed, anything unsure.

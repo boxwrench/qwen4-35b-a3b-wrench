@@ -1,0 +1,46 @@
+godot guard: recording with software OpenGL (gl_compatibility); the default Vulkan renderer drew no 3D here
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 24 FPS...
+PAGODA built: 10060 voxels, 16 lanterns
+SCENE ready: 146 nodes, 49 meshes
+FPS 24.1
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+FPS 24.0
+--------------------------------------------------------------------------------
+Done recording movie at path: /home/boxwrench/models/qwen4-35b-a3b/results/godot-tour/tour.avi
+1440 frames at 24 FPS (movie length: 00:01:00:00), recorded in 00:02:29 (40% of real-time speed).
+CPU render time: 72.64 seconds (average: 50.44 ms/frame)
+GPU render time: 116.55 seconds (average: 80.94 ms/frame)
+Encoding time: 14.24 seconds (average: 9.89 ms/frame)
+--------------------------------------------------------------------------------
+EXIT 0

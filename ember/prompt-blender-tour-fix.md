@@ -1,0 +1,11 @@
+# Task V1b: fix the close-up framings in tools/blender-tour.py (script only; you cannot run Blender)
+
+HARD RULES: your workspace is THIS folder. Relative paths only. Never use /tmp, /proc, ~ or an absolute path; never cd out; do not inspect other processes; do not start, stop or touch any server, GPU service, benchmark or background job; do not launch Blender or any build; never read/copy/delete *.gguf or .cache. Edit ONLY tools/blender-tour.py and tools/README-blender-tour.md. Mark anything unverified.
+
+The owner ran your script (it works: about 3 s per frame at 640x360, 8 samples) and looked at test stills at frames 20, 100, 200, 300, 420 and 540 (results/blender-tour-test/frame_*.png, you may open and view these PNGs with the read tool). Verdict:
+- Frames 20 (far wide with reflection), 100 (low push with stone lanterns and stepping stones), 200 (close on the facade, railing and the curved eave) and 540 (final wide): GOOD, keep as they are.
+- Frame 300 (the lantern close-up) is too tight: it shows only a flat paper panel plus a sliver of stone, no readable lantern. Reframe: stand about 2.5 to 3 m from a lit stone lantern, camera at lantern-roof height, 60 to 85 mm lens, the whole lantern (roof, lit paper panels, base) in frame with the pagoda and water softly blurred behind; a slow drift or orbit around it; DOF f-stop around 2.8 to 4, not extreme.
+- Frame 420 (the railing/balcony close shot) is an out-of-focus, motion-blurred wall corner, unreadable. Reframe: about 3 to 4 m from a balcony corner, eye level with the railing, 50 to 70 mm, focus on the railing posts and the roof-eave curve above them with petals drifting past, the pagoda body behind; moderate DOF; make sure the camera is outside the geometry and the focus distance is the measured distance to the target.
+- Also check the other close shots the same way (eaves and bracket sweep, the crane up past the roofs): never closer than about 2 m to a surface, always a readable subject, always a focus distance measured from the camera to the target empty/bbox, depth of field moderate (f/2.8 to f/5.6). Disable motion blur (it smeared frame 420).
+- Keep total length about 24 s (576 frames), the lighting remap, the output names, the CLI and shots.json.
+View the six test PNGs first to see the problems yourself. End with a short message: what you changed per shot, anything unsure.

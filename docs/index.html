@@ -270,12 +270,13 @@ code{font-family:var(--font-mono);font-size:.88em;background:color-mix(in srgb,v
     <p class="lede">Four bigger briefs, run at high effort (now my default) with the same budget clock and the starter kits. None hit its cap. One run each (n=1); the model, runtime and quantisation differ from the Inkling runs, and the Blender shot has no automatic grader, so these are judged by eye.</p>
 
     <article class="feature reveal">
-      <video class="media" controls preload="metadata" poster="assets/qwen4/blender-high.jpg" playsinline aria-label="Blender dawn shot, high-effort run"><source src="assets/qwen4/blender-high.mp4" type="video/mp4"></video>
+      <video class="media" controls preload="metadata" poster="assets/qwen4/blender-tour.jpg" playsinline aria-label="Blender pagoda tour: far and close views, camera rig added to the delivered scene"><source src="assets/qwen4/blender-tour.mp4" type="video/mp4"></video>
+      <video class="media" controls preload="metadata" poster="assets/qwen4/blender-high.jpg" playsinline aria-label="Blender dawn shot as delivered by the model, high-effort run"><source src="assets/qwen4/blender-high.mp4" type="video/mp4"></video>
       <div class="body">
-        <h3>Pagoda at dawn, a ten-second Blender shot</h3>
+        <h3>Pagoda at dawn: the delivered shot, and a close-up tour</h3>
         <div class="badges"><span class="tag pass">delivered</span><span class="tag effort">high effort</span><span class="tag">4,811 s wall</span></div>
         <p class="brief"><b>Brief (abridged):</b> a 10-second cinematic shot in Blender, scripted and rendered headless: a pagoda at dawn, with an authored camera move, light changing as the sun comes up, mist, water that reflects, and something alive in the frame; 1920&times;1080, 24 fps, rendered within 90 minutes.</p>
-        <p class="eyes"><b>By eye:</b> a five-tier pagoda standing in still water with real reflections, stone lanterns, soft pre-dawn mist, birds, and a small sun rising while the camera pushes in and cranes up. Rendered with Cycles on the CPU (about 12.7 s per frame, per the run's own notes). The sky is a little pale. It spent about 36 minutes in one blocking render command and still finished with time to spare.</p>
+        <p class="eyes"><b>The tour (first video, 24 s, 960&times;540):</b> the delivered shot keeps the camera far away, so most of the model&rsquo;s detail was lost. For the tour we kept the model&rsquo;s scene and lighting unchanged and added a new camera rig (the camera script was written by another agent, Ember; the pagoda, water, lanterns, mist and lighting are the model&rsquo;s): a far wide with the reflection, a low push-in, a low angle up the tiers, the facade and railing, a stone lantern, the underside of the eaves with their bracket sets, a balcony corner, the finial with its rings against the rising sun, and a final wide. It is a re-render of the same scene, not a new run. <b>The delivered shot (second video):</b> a five-tier pagoda standing in still water with real reflections, stone lanterns, soft pre-dawn mist, birds, and a small sun rising while the camera pushes in and cranes up. Rendered with Cycles on the CPU (about 12.7 s per frame, per the run's own notes). The sky is a little pale. It spent about 36 minutes in one blocking render command and still finished with time to spare.</p>
         <p class="facts">4,811 s of a 5,400 s cap (89%) &middot; 68 turns &middot; 27 screenshots viewed &middot; no automatic grader</p>
       </div>
     </article>
@@ -306,6 +307,7 @@ code{font-family:var(--font-mono);font-size:.88em;background:color-mix(in srgb,v
       </article>
 
       <article class="card reveal">
+        <video class="media" controls preload="metadata" poster="assets/qwen4/godot-tour.jpg" playsinline aria-label="Godot pagoda tour: far, close, through the doorway into the hall, balcony and top"><source src="assets/qwen4/godot-tour.mp4" type="video/mp4"></video>
         <video class="media" controls preload="metadata" poster="assets/qwen4/godot-high.jpg" playsinline aria-label="Godot explorable pagoda, high-effort run, ending orbit"><source src="assets/qwen4/godot-high.mp4" type="video/mp4"></video>
         <div class="body">
           <h3>An explorable pagoda in Godot</h3>
