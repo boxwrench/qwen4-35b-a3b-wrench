@@ -45,7 +45,21 @@ Every run ended by itself (no cap hit). Checker and by-eye are kept in separate 
 | Voxel pagoda (`q4-voxel-vision-S4r-low`) | 1800 s | 833 s | 46% | 7/7 | 20 | Five-tier voxel pagoda with teal roofs and red bands, lanterns, pines, glowing moon, green island; fairly dark overall | earlier pair: low 187 s 4/7 and high 3,217 s 7/7 (E-rows for T36) |
 | Dusk pagoda showpiece (`q4-showpiece-S4r-low`) | 3600 s | 2,266 s | 62% | 7/7 | 25 | Four rounded white slabs with perforation grid, thin upturned eaves, ringed spire, huge moon, blue ridges, cloud sea, torii, lanterns, bridge, trees, petals; pond and koi hard to read, waterfall not visible in first frame | low at cap 3,601 s 7/7, high 2,386 s 6/7, low with end-of-run lines 1,902 s 6/7 (E060, E061) |
 
-High-effort runs are in progress and will be added to this table, [results/RESULTS.md](results/RESULTS.md) and the hosted page when they finish. Do not treat them as measured yet.
+High-effort results are in the next section.
+
+## High effort: does it help?
+
+The same five briefs at `high` effort, caps somewhat more generous (1,800 s; 2,700 s for the voxel pagoda), one run each, every run ended by itself (data: [results/runs-high.md](results/runs-high.md), by-eye notes: [results/byeye.md](results/byeye.md)).
+
+| Task | Low: wall, checker | High: wall, checker | By eye, high against low |
+|---|---|---|---|
+| Dusk showpiece | 2,266 s, 7/7 | 2,264 s, 7/7 | Clearly better |
+| Voxel pagoda | 833 s, 7/7 | 1,183 s, 7/7 | Better |
+| Shader cottage | 736 s, 7/7 | 1,164 s, 7/7 | Somewhat better |
+| Shader space | 496 s, 7/7 | 803 s, 7/7 | About even |
+| Lighthouse | 585 s, 8/8 | 1,383 s, 8/8 | Worse (flat dark sea, very dark night) |
+
+High looked better on three of five briefs, even on one and worse on one, at 1.0 to 2.4 times the wall time. One run each, so a signal and not a rule. Videos and live pages for every run are on the [hosted page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/).
 
 ## What is in this repo
 

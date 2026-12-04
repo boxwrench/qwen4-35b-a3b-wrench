@@ -1,0 +1,64 @@
+{
+  "arm_dir": "/home/boxwrench/models/inkling-2-mini-3d-coder/bench-runs/capability/q4-lighthouse-S4r-high/lighthouse",
+  "html": "/home/boxwrench/models/inkling-2-mini-3d-coder/bench-runs/capability/q4-lighthouse-S4r-high/lighthouse/index.html",
+  "mode": "lighthouse",
+  "checks": {
+    "one_html": true,
+    "no_console_errors": true,
+    "canvas_fills_window": true,
+    "frames_change": true,
+    "sky_darkens": true,
+    "drag_orbits": true,
+    "wheel_zooms": true,
+    "frame_time": true
+  },
+  "passed": 8,
+  "total": 8,
+  "details": {
+    "html_files": [
+      "/home/boxwrench/models/inkling-2-mini-3d-coder/bench-runs/capability/q4-lighthouse-S4r-high/lighthouse/index.html"
+    ],
+    "url": "http://127.0.0.1:43695/index.html",
+    "chrome": "Chrome/158.0.8127.88",
+    "viewport": {
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "canvases": [
+        {
+          "w": 1280,
+          "h": 800,
+          "cw": 1280,
+          "ch": 800,
+          "left": 0,
+          "top": 0,
+          "visible": true
+        }
+      ]
+    },
+    "frame_diff_1s": 5.626953125,
+    "drag_diff": 16.237955729166668,
+    "zoom_diff": 8.215494791666666,
+    "frame_time": {
+      "frames": 13,
+      "elapsed": 10260.699999809265,
+      "avgMs": 789.2846153699435
+    },
+    "luma_5s": 53.589607226562876,
+    "luma_late": 12.477823828124931,
+    "luma_top_5s": 89.26965859374992,
+    "luma_top_late": 19.887734374999983
+  },
+  "screenshots": [
+    "lighthouse_frame_5s.png",
+    "lighthouse_frame_6s.png",
+    "lighthouse_before_drag.png",
+    "lighthouse_after_drag.png",
+    "lighthouse_before_zoom.png",
+    "lighthouse_after_zoom.png",
+    "lighthouse_frame_60s.png",
+    "lighthouse_frame_120s.png"
+  ],
+  "console_errors": [],
+  "exceptions": [],
+  "fatal": null
+}

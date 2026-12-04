@@ -145,7 +145,56 @@ code{font-family:var(--font-mono);font-size:.88em;background:color-mix(in srgb,v
 
   </div>
 
-<div id="qwen4-high-runs"><!-- HIGH-RUNS-GO-HERE: high-effort showcase runs --></div>
+<h2>High effort: does it help?</h2>
+  <p>The same five briefs at high reasoning effort, with somewhat more generous caps (1,800 s, 2,700 s for the voxel pagoda). One run each, every run ended by itself. High looked better on three briefs (showpiece, voxel pagoda, cottage), about even on one (space) and worse on one (lighthouse), and cost between 1.0 and 2.4 times the wall time. A signal, not a rule; full numbers in <code>results/runs-high.md</code>.</p>
+  <div class="grid">
+    <article class="card">
+      <video class="media" controls preload="metadata" poster="assets/qwen4/showpiece-high.jpg" playsinline><source src="assets/qwen4/showpiece-high.mp4" type="video/mp4"></video>
+      <div class="body">
+        <h3>Dusk pagoda showpiece (high)</h3>
+        <div><span class="tag pass">checker 7/7</span><span class="tag">high effort</span><span class="tag">better than low</span></div>
+        <p>The best of the Qwen runs by eye: four rounded white slabs with glowing perforated bands, thin upturned eaves with bells, a ringed spire, a huge pale moon, hazy layered ridges, cherry trees, a torii, stairs, lanterns and a bridge. <a href="assets/live/qwen4-showpiece-high/index.html">Open it live.</a></p>
+        <p class="facts">2,264 s wall (same as the low run) · 73 turns · 22 screenshots viewed</p>
+      </div>
+    </article>
+    <article class="card">
+      <video class="media" controls preload="metadata" poster="assets/qwen4/voxel-high.jpg" playsinline><source src="assets/qwen4/voxel-high.mp4" type="video/mp4"></video>
+      <div class="body">
+        <h3>Voxel pagoda (high)</h3>
+        <div><span class="tag pass">checker 7/7</span><span class="tag">high effort</span><span class="tag">better than low</span></div>
+        <p>A detailed black-and-red voxel pagoda with a gold finial, voxel cherry trees and petals, and an orange sunset sky. A heavy scene: about 4 seconds per frame in software-rendered Chrome, fine on a real GPU. <a href="assets/live/qwen4-voxel-high/index.html">Open it live.</a></p>
+        <p class="facts">1,183 s wall (low: 833 s) · 84 turns · 27 screenshots viewed</p>
+      </div>
+    </article>
+    <article class="card">
+      <video class="media" controls preload="metadata" poster="assets/qwen4/cottage-high.jpg" playsinline><source src="assets/qwen4/cottage-high.mp4" type="video/mp4"></video>
+      <div class="body">
+        <h3>Coastal cottage shader (high)</h3>
+        <div><span class="tag pass">checker 7/7</span><span class="tag">high effort</span><span class="tag">somewhat better than low</span></div>
+        <p>Sun glints on the water, foam round the rocks, streaky clouds, and a cottage with glowing windows. <a href="assets/live/qwen4-cottage-high/index.html">Open it live.</a></p>
+        <p class="facts">1,164 s wall (low: 736 s) · 53 turns · 17 screenshots viewed</p>
+      </div>
+    </article>
+    <article class="card">
+      <video class="media" controls preload="metadata" poster="assets/qwen4/space-high.jpg" playsinline><source src="assets/qwen4/space-high.mp4" type="video/mp4"></video>
+      <div class="body">
+        <h3>Fantasy space shader (high)</h3>
+        <div><span class="tag pass">checker 7/7</span><span class="tag">high effort</span><span class="tag">about even with low</span></div>
+        <p>A bold veined ringed planet with floating crystal rocks and stars; a different look from the low run, with no clear nebula or ship in the frame checked. <a href="assets/live/qwen4-space-high/index.html">Open it live.</a></p>
+        <p class="facts">803 s wall (low: 496 s) · 39 turns · 13 screenshots viewed</p>
+      </div>
+    </article>
+    <article class="card">
+      <video class="media" controls preload="metadata" poster="assets/qwen4/lighthouse-high-day.jpg" playsinline><source src="assets/qwen4/lighthouse-high.mp4" type="video/mp4"></video><img class="media" src="assets/qwen4/lighthouse-high-night.jpg" alt="Lighthouse at night, high-effort run" loading="lazy">
+      <div class="body">
+        <h3>Lighthouse (high)</h3>
+        <div><span class="tag pass">checker 8/8</span><span class="tag">high effort</span><span class="tag cap">worse than low</span></div>
+        <p>The sky gradient and striped tower are fine, but the sea is flat and very dark and the night is almost black; the low run looks better. <a href="assets/live/qwen4-lighthouse-high/index.html">Open it live.</a></p>
+        <p class="facts">1,383 s wall (low: 585 s) · 102 turns · 28 screenshots viewed</p>
+      </div>
+    </article>
+  </div>
+  <div id="qwen4-high-runs"><!-- HIGH-RUNS-GO-HERE: high-effort showcase runs --></div>
 
   <div class="note warn"><strong>Read this as potential, not a score.</strong> One run per brief (n=1), at low reasoning effort, on one machine, with a different model, runtime and quantisation from the Inkling runs. Every number on this page is a single run.</div>
 </section>

@@ -1,0 +1,10 @@
+lighthouse-check: PASS 8/8
+  one_html: pass
+  no_console_errors: pass
+  canvas_fills_window: pass
+  frames_change: pass
+  sky_darkens: pass
+  drag_orbits: pass
+  wheel_zooms: pass
+  frame_time: pass
+  frame time: 13 frames in 10261 ms (789.3 ms/frame)

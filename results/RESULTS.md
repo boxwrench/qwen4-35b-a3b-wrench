@@ -95,3 +95,8 @@ Inkling faults, for comparison (LOOM-LEDGER.md; not Qwen4 faults):
 | Empty replies (no text and no tool call) | yes | T49 R0: two attempts (3 s, 45 s), each ended on the FIRST turn with a reasoning-only reply and no tool call, so no result; reply-with-no-tool-call stops now seen 3 times in about 3,000 turns (T43 bl S0, T49 R0, R0b) (E063). |
 | Hangs (no progress, server or tool side) | yes | First high `bl_t3` attempt stalled 33 min on a hung `blender -V` (snap Blender) and was restarted from scratch (E059). |
 | Tool-call problems (bad arguments, dropped calls, transport retries) | not reported in E059/E063 | No tool-call problem recorded in these two rows. |
+
+
+## High effort
+
+See results/runs-high.md (table with wall time, checker, turns, tokens, screenshots viewed) and the by-eye notes in results/byeye.md. Summary: high looked better on three of five briefs (showpiece, voxel pagoda, cottage), about even on one (space), worse on one (lighthouse), at 1.0 to 2.4 times the wall time; one run each.

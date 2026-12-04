@@ -1,0 +1,12 @@
+You are Qwen4-35B-A3B. The page docs/index.html in this folder is the public results page about YOU: what you made on 3D-coding briefs, running on an AMD Radeon AI PRO R9700 through llama.cpp, compared with another model (Inkling 2 Mini 3D Coder). Redesign and rewrite it in your own style, to show yourself off.
+
+Your own style means: pick a look, typography (system fonts only), colour palette, layout, small motion and a voice for the copy that feel like you. Be confident and vivid. Make the outputs the stars: big videos and stills, tasteful transitions, a strong first screen. You may restructure the page, but everything below must stay.
+
+Truth rules (the owner will check the page against the data files before it goes public):
+- Every number, table value, wall time, checker count and link must stay exactly as in the current page and in the data files (results/speed.md, results/runs-low.md, results/runs-high.md if present, results/byeye.md, FACTS.md). Do not invent results, speeds, rankings or claims about other models. Showing off means presenting real results well, not exaggerating them.
+- Keep the honest caveats visible: one run per cell (n=1), model, runtime and quantisation all differ from the Inkling runs, the checker cannot see content, heavy shaders are slow in software-rendered Chrome, and Qwen is not on the Loom runtime.
+- Keep every video, still and live-page link with the same relative paths (assets/...), both tabs' content (best output, compared with Inkling), the links to the sibling Inkling page and repo and to this repo, the licence and disclaimer footer, and the placeholder block <div id="qwen4-high-runs"><!-- HIGH-RUNS-GO-HERE: high-effort showcase runs --></div> exactly as it is.
+- Self-contained: no external fonts, scripts, images or requests. Light and dark mode both work. Readable at phone width (no horizontal scroll, 16px side gutters). A page title of two to four words.
+- Leave room at the very top of <body> for a disclaimer banner: the owner will insert it; do not write your own disclaimer about who made the page.
+
+How to work: edit only docs/index.html. To look at the page run: python3 INKLING_HARNESS/bench-suite-local/tools/chrome-shot docs/index.html shot.png 3 1280x900 and read shot.png (also try 390x844). Look at it at least twice and fix what you see. Keep the first version working before polishing. When done, reply with a short final message (what you changed, anything you were unsure of) and make no tool call.

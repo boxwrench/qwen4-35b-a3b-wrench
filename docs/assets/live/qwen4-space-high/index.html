@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Fantasy Space</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;height:100%}
+  canvas{display:block;width:100vw;height:100vh}
+  #hint{position:fixed;left:12px;bottom:10px;color:#8fd8ff88;font:12px monospace;pointer-events:none;user-select:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint">drag to look &middot; scroll to zoom</div>
+<script>
+const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p,0.0,1.0); }`;
+
+const FRAG = `
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime;
+uniform vec3 uEye;
+uniform mat3 uCam;      // columns: right, up, forward
+uniform float uFov;
+
+#define PI 3.14159265
+
+// ---------- hashes / noise ----------
+float hash13(vec3 p){
+  p = fract(p*0.1031);
+  p += dot(p, p.zyx+31.32);
+  return fract((p.x+p.y)*p.z);
+}
+float noise3(vec3 p){
+  vec3 i = floor(p), f = fract(p);
+  f = f*f*(3.0-2.0*f);
+  float a = mix(mix(mix(hash13(i+vec3(0,0,0)),hash13(i+vec3(1,0,0)),f.x),
+                    mix(hash13(i+vec3(0,1,0)),hash13(i+vec3(1,1,0)),f.x),f.y),
+                mix(mix(hash13(i+vec3(0,0,1)),hash13(i+vec3(1,0,1)),f.x),
+                    mix(hash13(i+vec3(0,1,1)),hash13(i+vec3(1,1,1)),f.x),f.y),f.z);
+  return a;
+}
+float fbm(vec3 p){
+  float s=0.0, a=0.5;
+  for(int i=0;i<4;i++){ s += a*noise3(p); p = p*2.13 + vec3(17.0); a*=0.5; }
+  return s;
+}
+mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
+
+// ---------- scene constants ----------
+const vec3 SUN = vec3(0.55, 0.32, 0.55); // normalized-ish direction to sun
+vec3 sunDir(){ return normalize(SUN); }
+const float PR = 16.0;                 // planet radius
+
+// islands orbit the planet slowly: rotate sample point around Y
+vec3 orbit(vec3 p, float ang){
+  p.xz = rot(ang)*p.xz;
+  return p;
+}
+
+// ---------- SDFs ----------
+float sdEllipsoid(vec3 p, vec3 r){
+  float k0 = length(p/r);
+  float k1 = length(p/(r*r));
+  return k0*(k0-1.0)/k1;
+}
+float sdOcta(vec3 p, float s){
+  p = abs(p);
+  return (p.x+p.y+p.z - s)*0.57735027;
+}
+float smin(float a, float b, float k){
+  float h = clamp(0.5+0.5*(b-a)/k, 0.0, 1.0);
+  return mix(b, a, h) - k*h*(1.0-h);
+}
+
+// island i: rocky blob + crystal spikes. Returns distance, sets gMat.
+float gGlow; // accumulated crystal glow
+vec3 gCryCol = vec3(0.2,0.8,1.0);
+vec3 gShipRear = vec3(1.0,0.0,0.0);
+float gEngGlow;
+int gMat;    // 1 rock, 2 crystal, 3 ship
+float mapObjects(vec3 p){
+  gMat = 0;
+  float t = uTime;
+  vec3 q = orbit(p, t*0.02);
+
+  // --- floating crystal islands (4 of them) ---
+  vec3 ip = q;
+  // island centers
+  vec3 c0 = vec3(-37.0,  9.0,  -5.0);   // cyan, upper-left of planet
+  vec3 c1 = vec3(-12.0,-14.0, -38.0);   // magenta, lower-left/behind
+  vec3 c2 = vec3( 22.0, 19.0, -33.0);   // amber, upper-right/behind
+  vec3 c3 = vec3(-40.0,  1.0,   7.0);   // violet, left foreground
+  float bob = sin(t*0.4)*1.2;
+  c0.y += sin(t*0.33)*1.5; c1.y += sin(t*0.41+2.0)*1.8;
+  c2.y += sin(t*0.37+4.0)*1.3; c3.y += sin(t*0.45+1.0)*1.6;
+
+  float dRock = 1e9;
+  float dCry  = 1e9;
+  vec3 rockC, cryC;
+
+  // island 0 (cyan)
+  {
+    vec3 l = ip - c0;
+    float r = sdEllipsoid(l - vec3(0,-2.5+bob*0.3,0), vec3(9.0, 4.0, 9.0));
+    r += (fbm(l*0.35)-0.5)*2.2;
+    if(r < dRock){ dRock = r; rockC = vec3(0.16,0.13,0.22); }
+    vec3 cl = l - vec3(0, 3.5+bob, 0);
+    float c = sdOcta(cl, 4.6);
+    c = min(c, sdOcta(cl - vec3( 3.0,-0.5, 1.5)*0.9 + vec3(0,1.0,0), 2.6));
+    c = min(c, sdOcta(cl - vec3(-2.6,-0.8,-1.8) + vec3(0,1.2,0), 2.2));
+    c = min(c, sdOcta(cl + vec3(0,1.6,0)*1.2, 2.0));
+    if(c < dCry){ dCry = c; cryC = vec3(0.15, 0.85, 1.0); gCryCol = cryC; }
+    gGlow += 0.9*exp(-max(c,0.0)*0.9);
+  }
+  // island 1 (magenta)
+  {
+    vec3 l = ip - c1;
+    float r = sdEllipsoid(l - vec3(0,-2.0+bob*0.3,0), vec3(7.5, 3.4, 7.5));
+    r += (fbm(l*0.4+9.0)-0.5)*2.0;
+    if(r < dRock){ dRock = r; rockC = vec3(0.18,0.12,0.2); }
+    vec3 cl = l - vec3(0, 2.8+bob, 0);
+    float c = sdOcta(cl, 3.8);
+    c = min(c, sdOcta(cl - vec3(-2.5,-0.4, 1.2) + vec3(0,0.8,0), 2.2));
+    c = min(c, sdOcta(cl - vec3( 2.2,-0.9,-1.6) + vec3(0,0.9,0), 1.9));
+    if(c < dCry){ dCry = c; cryC = vec3(1.0, 0.3, 0.85); gCryCol = cryC; }
+    gGlow += 0.8*exp(-max(c,0.0)*0.9);
+  }
+  // island 2 (amber)
+  {
+    vec3 l = ip - c2;
+    float r = sdEllipsoid(l - vec3(0,-1.8+bob*0.3,0), vec3(6.5, 3.0, 6.5));
+    r += (fbm(l*0.45+21.0)-0.5)*1.8;
+    if(r < dRock){ dRock = r; rockC = vec3(0.2,0.15,0.12); }
+    vec3 cl = l - vec3(0, 2.4+bob, 0);
+    float c = sdOcta(cl, 3.2);
+    c = min(c, sdOcta(cl - vec3(2.0,-0.6,-1.0) + vec3(0,0.7,0), 1.9));
+    c = min(c, sdOcta(cl - vec3(-1.8,-0.5,1.4) + vec3(0,0.6,0), 1.7));
+    if(c < dCry){ dCry = c; cryC = vec3(1.0, 0.75, 0.25); gCryCol = cryC; }
+    gGlow += 0.7*exp(-max(c,0.0)*1.0);
+  }
+  // island 3 (violet, small)
+  {
+    vec3 l = ip - c3;
+    float r = sdEllipsoid(l - vec3(0,-1.2,0), vec3(5.0, 2.4, 5.0));
+    r += (fbm(l*0.5+33.0)-0.5)*1.5;
+    if(r < dRock){ dRock = r; rockC = vec3(0.14,0.12,0.2); }
+    vec3 cl = l - vec3(0, 1.8+bob, 0);
+    float c = sdOcta(cl, 2.6);
+    c = min(c, sdOcta(cl - vec3(1.6,-0.5,0.8) + vec3(0,0.5,0), 1.5));
+    if(c < dCry){ dCry = c; cryC = vec3(0.65, 0.4, 1.0); gCryCol = cryC; }
+    gGlow += 0.6*exp(-max(c,0.0)*1.0);
+  }
+
+  float d = smin(dRock, dCry, 0.6);
+  // remember which we hit via a trick: compare
+  gMat = (dCry < dRock + 0.05) ? 2 : 1;
+
+  // --- the little ship: drifts across the view, in front of the planet ---
+  {
+    float span = 200.0;
+    vec3 sd2 = normalize(vec3(0.6, 0.0, -0.79));  // travel roughly across the view
+    vec3 sc = vec3(28.0, 10.0, 19.0) + sd2*(mod(t*6.0 + 82.0, span) - 100.0);
+    sc.y += sin(t*0.7)*1.2;
+    gShipRear = normalize(vec3(-0.6, 0.0, 0.79)); // stern faces away from travel
+    vec3 l = ip - sc;
+    // heading: align local +x with the stern direction
+    l.xz = rot(-2.217)*l.xz;
+    // hull
+    float hull = sdEllipsoid(l, vec3(3.4, 0.85, 1.15));
+    // cockpit dome
+    float dome = sdEllipsoid(l - vec3(0.65,0.6,0), vec3(1.15,0.65,0.7));
+    // wings
+    vec3 w = l - vec3(-1.2, 0.0, 0.0);
+    w.z *= 2.2; w.y *= 3.0;
+    float wing = sdEllipsoid(w, vec3(1.15, 0.15, 2.0));
+    // engine
+    float eng = sdEllipsoid(l + vec3(3.2,0,0), vec3(0.65,0.6,0.6));
+    gEngGlow += 0.35*exp(-max(eng,0.0)*1.4);
+    // ion trail behind the stern (glow only, not solid)
+    float tr = sdEllipsoid(l - vec3(6.5,0,0), vec3(4.0,0.18,0.18));
+    gEngGlow += 0.35*exp(-max(tr,0.0)*1.2);
+    float ds = min(min(hull,dome), min(wing,eng));
+    if(ds < d){ d = ds; gMat = 3; }
+  }
+  return d;
+}
+
+// planet analytic intersection
+vec2 sphereHit(vec3 ro, vec3 rd, float r){
+  float b = dot(ro, rd);
+  float c = dot(ro,ro) - r*r;
+  float h = b*b - c;
+  if(h < 0.0) return vec2(-1.0);
+  h = sqrt(h);
+  return vec2(-b-h, -b+h);
+}
+
+// ring plane: tilted around X axis
+float ringAlpha; vec3 ringCol;
+vec4 rings(vec3 ro, vec3 rd, float tPlanet){
+  ringAlpha = 0.0; ringCol = vec3(0.0);
+  vec3 n = vec3(0.0, cos(0.38), sin(0.38));
+  float dn = dot(rd, n);
+  if(abs(dn) < 1e-4) return vec4(0.0);
+  float t = -dot(ro, n)/dn;
+  if(t < 0.0) return vec4(0.0);
+  if(tPlanet > 0.0 && t > tPlanet) return vec4(0.0); // behind planet
+  vec3 hp = ro + rd*t;
+  // un-tilt to get local coords
+  float cy = cos(-0.38), sy = sin(-0.38);
+  vec2 xz = vec2(hp.x, hp.y*cy - hp.z*sy);
+  // rebuild: easier to rotate hp around X by -0.38
+  vec3 lp = vec3(hp.x, hp.y*cy + hp.z*sy, -hp.y*sy + hp.z*cy);
+  float r = length(lp.xz);
+  if(r < 24.0 || r > 40.0) return vec4(0.0);
+  // banded density
+  float band = noise3(vec3(r*0.9, 0.0, 0.0))*0.65 + noise3(vec3(r*2.6, 7.0, 0.0))*0.35;
+  float a = smoothstep(0.28, 0.62, band);
+  // Cassini-like gap
+  float gap = smoothstep(0.0, 0.12, abs(r - 32.5));
+  a *= 0.55 + 0.45*gap;
+  // soft edges
+  a *= smoothstep(24.0,26.0,r)*smoothstep(40.0,37.0,r);
+  // shading: sunlit, planet shadow
+  vec3 sd = sunDir();
+  vec2 sh = sphereHit(hp + sd*0.05, sd, PR);
+  float shadow = (sh.x > 0.0) ? 0.18 : 1.0;
+  vec3 base = mix(vec3(0.55,0.42,0.5), vec3(0.75,0.68,0.85), band);
+  ringCol = base*shadow*(0.55 + 0.45*smoothstep(0.0,1.0,abs(dot(rd,n))*3.0));
+  // forward-scatter sparkle
+  ringCol += vec3(0.2,0.15,0.3)*pow(max(0.0,dot(rd,normalize(-sd))),4.0);
+  ringAlpha = a*0.85;
+  return vec4(ringCol, ringAlpha);
+}
+
+// ---------- background ----------
+vec3 stars(vec3 rd, float t){
+  vec3 col = vec3(0.0);
+  // two layers
+  for(int L=0; L<2; L++){
+    float sc = (L==0) ? 90.0 : 160.0;
+    float th = (L==0) ? 2.2 : 3.4;
+    vec3 p = rd*sc;
+    vec3 id = floor(p);
+    vec3 f = fract(p)-0.5;
+    float h = hash13(id + float(L)*7.7);
+    if(h > 0.92){
+      vec3 off = (vec3(hash13(id+1.3), hash13(id+2.7), hash13(id+4.1))-0.5)*0.7;
+      float d = length(f-off);
+      float tw = 0.55 + 0.45*sin(t*(1.5+h*6.0) + h*40.0);
+      float b = exp(-d*d*th*(30.0)) * tw;
+      vec3 tint = mix(vec3(0.75,0.85,1.0), vec3(1.0,0.85,0.7), hash13(id+9.0));
+      col += tint * b * (L==0 ? 1.6 : 0.9);
+    }
+  }
+  return col;
+}
+
+vec3 nebula(vec3 rd, float t){
+  vec3 col = vec3(0.0);
+  vec3 q = rd*2.6 + vec3(0.0, t*0.004, t*0.002);
+  float n1 = fbm(q);
+  float n2 = fbm(q*2.2 + vec3(5.0) + n1);
+  // big soft clouds
+  float clouds = smoothstep(0.55, 0.92, n2);
+  float wisps  = smoothstep(0.45, 0.95, n1*n1*2.2);
+  vec3 cA = vec3(0.35, 0.08, 0.55);  // violet
+  vec3 cB = vec3(0.04, 0.32, 0.48);  // teal
+  vec3 cC = vec3(0.6, 0.12, 0.35);   // rose
+  float m = fbm(q*0.7 + vec3(11.0));
+  col += mix(cA, cB, smoothstep(0.3,0.7,m)) * clouds * 0.5;
+  col += cC * wisps * 0.35;
+  // deep glow band across the sky
+  float band = exp(-pow((rd.y + 0.25*rd.x)*2.2, 2.0));
+  col += mix(cA, cB, 0.5+0.5*sin(rd.x*3.0)) * band * 0.1;
+  return col;
+}
+
+vec3 background(vec3 rd, float t){
+  vec3 col = vec3(0.008, 0.006, 0.02);
+  col += nebula(rd, t);
+  col += stars(rd, t);
+  return col;
+}
+
+// ---------- planet ----------
+vec3 planetShade(vec3 p, vec3 rd){
+  vec3 n = normalize(p);
+  float sd = max(0.0, dot(n, sunDir()));
+  // fantasy surface: swirling bands + glowing veins
+  float warp = fbm(p*0.09 + vec3(0.0, uTime*0.01, 0.0));
+  float bands = sin(p.y*0.55 + warp*5.0 + fbm(p*0.16)*3.0);
+  vec3 cDeep = vec3(0.05, 0.12, 0.28);
+  vec3 cMid  = vec3(0.12, 0.4, 0.5);
+  vec3 cHi   = vec3(0.55, 0.75, 0.85);
+  vec3 alb = mix(cDeep, cMid, smoothstep(-0.6, 0.6, bands));
+  alb = mix(alb, cHi, smoothstep(0.55, 0.95, bands + warp*0.4));
+  // polar caps
+  alb = mix(alb, vec3(0.8,0.85,0.95), smoothstep(0.82, 0.95, abs(n.y)));
+  // glowing veins on night side
+  float vein = 1.0 - abs(noise3(p*0.28 + vec3(uTime*0.02))*2.0-1.0);
+  vein = pow(vein, 8.0);
+  vec3 night = vec3(0.2, 0.9, 1.0) * vein * 0.8;
+  // ocean specular
+  float spec = pow(max(0.0, dot(reflect(-sunDir(), n), -rd)), 40.0) * smoothstep(0.4,0.7,bands);
+  vec3 col = alb*(sd*1.15 + 0.03) + night*(1.0-sd) + vec3(1.0,0.95,0.8)*spec*sd*0.9;
+  // terminator warmth
+  col += vec3(0.9,0.4,0.25)*pow(1.0-abs(dot(n,sunDir())),6.0)*sd*0.25;
+  return col;
+}
+
+// ---------- shading for objects ----------
+vec3 shadeObject(vec3 p, vec3 rd, vec3 n, int mat){
+  vec3 sd = sunDir();
+  float ndl = max(0.0, dot(n, sd));
+  vec3 col = vec3(0.0);
+  if(mat == 3){
+    // ship: metallic hull
+    vec3 hullCol = vec3(0.62, 0.68, 0.8);
+    col = hullCol*(ndl*1.0 + 0.35);
+    col += vec3(0.5,0.7,1.0)*pow(1.0-max(0.0,dot(n,-rd)),3.0)*0.4;
+    float spec = pow(max(0.0,dot(reflect(-sd,n),-rd)),30.0);
+    col += vec3(1.0)*spec*0.9;
+    // cyan accent stripe around the hull equator
+    float stripe = smoothstep(0.12, 0.0, abs(n.y)) * smoothstep(0.5, 0.9, abs(n.x));
+    col += vec3(0.1,0.7,1.0)*stripe*0.8;
+    // engine glow at rear
+    float eng = pow(max(0.0, dot(n, gShipRear)), 2.0);
+    float flick = 0.85 + 0.15*sin(uTime*30.0);
+    col += vec3(0.35,0.75,1.0)*eng*1.1*flick;
+    col += vec3(0.7,0.95,1.0)*pow(max(0.0, dot(n, gShipRear)), 10.0)*1.2*flick;
+    col += vec3(0.5,0.8,1.0)*pow(max(0.0,dot(n,gShipRear)),1.5)*0.25;
+    // rim light
+    col += vec3(0.4,0.6,1.0)*pow(1.0-max(0.0,dot(n,-rd)),3.0)*0.5;
+  } else if(mat == 2){
+    // crystal: emissive + fresnel glass, tinted per island
+    float fr = pow(1.0-max(0.0,dot(n,-rd)), 2.0);
+    float pulse = 0.85 + 0.15*sin(uTime*2.0 + p.y*0.5);
+    float facet = 0.45 + 0.55*max(0.0, dot(n, sunDir()));
+    col = gCryCol*(1.15*pulse*facet) + gCryCol*fr*1.3;
+    col += vec3(1.0)*pow(max(0.0,ndl), 16.0)*0.6;
+    col += vec3(1.0)*pow(1.0-max(0.0,dot(n,-rd)), 5.0)*0.25*gCryCol;
+  } else {
+    // rock
+    float grain = fbm(p*0.8);
+    vec3 rockC = mix(vec3(0.16,0.13,0.24), vec3(0.3,0.24,0.38), grain);
+    col = rockC*(ndl*1.05 + 0.12);
+    // rim from sun
+    col += rockC*0.3*pow(1.0-max(0.0,dot(n,-rd)),2.0);
+    // crystal underlight bounce
+    col += vec3(0.1,0.5,0.6)*max(0.0,dot(n,vec3(0,1,0)))*0.15;
+  }
+  return col;
+}
+
+vec3 calcNormal(vec3 p){
+  vec2 e = vec2(0.012, 0.0);
+  return normalize(vec3(
+    mapObjects(p+e.xyy)-mapObjects(p-e.xyy),
+    mapObjects(p+e.yxy)-mapObjects(p-e.yxy),
+    mapObjects(p+e.yyx)-mapObjects(p-e.yyx)));
+}
+
+// ---------- main ----------
+void main(){
+  vec2 uv = (gl_FragCoord.xy*2.0 - uRes)/uRes.y;
+  vec3 rd = normalize(uCam * vec3(uv.x*uFov, uv.y*uFov, 2.0));
+  vec3 ro = uEye;
+  float t = uTime;
+
+  vec3 col = background(rd, t);
+
+  // planet
+  vec2 ph = sphereHit(ro, rd, PR);
+  float tPlanet = (ph.x > 0.0) ? ph.x : 1e9;
+
+  // rings
+  vec4 rg = rings(ro, rd, tPlanet < 1e8 ? tPlanet : -1.0);
+
+  // march objects, stop before planet / before rings if rings are closer
+  float tMax = min(tPlanet, 320.0);
+  float ringT = 1e9;
+  {
+    vec3 n = vec3(0.0, cos(0.38), sin(0.38));
+    float dn = dot(rd, n);
+    if(abs(dn) > 1e-4 && rg.a > 0.001){
+      float tt = -dot(ro, n)/dn;
+      if(tt > 0.0 && (tPlanet > 1e8 || tt <= tPlanet)) ringT = tt;
+    }
+  }
+  tMax = min(tMax, ringT);
+
+  float d = 1e9;
+  gGlow = 0.0;
+  gEngGlow = 0.0;
+  int mat = 0;
+  float tt = 0.0;
+  for(int i=0;i<90;i++){
+    vec3 p = ro + rd*tt;
+    d = mapObjects(p);
+    if(d < 0.02){ mat = gMat; break; }
+    tt += d*0.85;
+    if(tt > tMax) break;
+  }
+
+  vec3 objCol = vec3(0.0);
+  bool hitObj = (tt < tMax && d < 0.03);
+  if(hitObj){
+    vec3 p = ro + rd*tt;
+    vec3 n = calcNormal(p);
+    objCol = shadeObject(p, rd, n, mat);
+    if(mat == 2){
+      objCol *= 1.2;
+    }
+    objCol = mix(objCol, col, exp(-tt*0.004)); // faint distance fog
+  }
+
+  // composite far to near: background -> rings -> planet -> objects handled by ordering
+  // planet behind rings?
+  if(tPlanet < 1e8){
+    vec3 pc = planetShade(ro + rd*tPlanet, rd);
+    col = pc;
+  }
+  if(rg.a > 0.0 && ringT < 1e8){
+    col = mix(col, rg.rgb, rg.a);
+  }
+  if(hitObj && tt < ringT){
+    col = objCol;
+  }
+
+  // crystal glow haze
+  col += gCryCol*gGlow*0.028;
+  col += vec3(0.35,0.7,1.0)*gEngGlow*0.12;
+
+  // sun glare
+  float sunAmt = pow(max(0.0, dot(rd, sunDir())), 60.0);
+  col += vec3(1.0,0.85,0.6)*sunAmt*1.2;
+
+  // atmosphere rim around planet
+  if(tPlanet < 1e8){
+    float fres = pow(1.0 - max(0.0, dot(normalize(ro+rd*tPlanet), -rd)), 3.5);
+    float lit = max(0.15, dot(normalize(ro+rd*tPlanet), sunDir())*0.5+0.5);
+    col += vec3(0.35,0.6,1.0)*fres*0.8*lit;
+  }
+
+  // tonemap + vignette + grain
+  col = col/(1.0+col*0.35);
+  col = pow(col, vec3(0.4545));
+  float vig = 1.0 - 0.35*dot(uv*0.55, uv*0.55);
+  col *= vig;
+  col += (hash13(vec3(gl_FragCoord.xy, t))-0.5)*0.015;
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl', {antialias:false, preserveDrawingBuffer:true});
+function sh(type, src){
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+    document.body.innerHTML = '<pre style="color:#f66">'+gl.getShaderInfoLog(s)+'</pre>';
+    throw new Error('shader');
+  }
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+const locP = gl.getAttribLocation(prog, 'p');
+gl.enableVertexAttribArray(locP);
+gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0);
+const U = {};
+for(const n of ['uRes','uTime','uEye','uCam','uFov']) U[n] = gl.getUniformLocation(prog, n);
+
+// camera state
+let yaw = 0.6, pitch = 0.12, dist = 92;
+let yawOff = 0, pitchOff = 0;
+let dragging = false, lx = 0, ly = 0;
+
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if(!dragging) return;
+  yawOff += (e.clientX - lx)*0.005;
+  pitchOff += (e.clientY - ly)*0.005;
+  pitchOff = Math.max(-1.2, Math.min(1.2, pitchOff));
+  lx = e.clientX; ly = e.clientY;
+});
+canvas.addEventListener('pointerup', () => dragging = false);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  dist *= Math.exp(e.deltaY*0.001);
+  dist = Math.max(30, Math.min(220, dist));
+}, {passive:false});
+
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  canvas.width = Math.floor(innerWidth*dpr);
+  canvas.height = Math.floor(innerHeight*dpr);
+  gl.viewport(0,0,canvas.width,canvas.height);
+}
+addEventListener('resize', resize);
+resize();
+
+function cross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function norm(a){ const l = Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
+
+const t0 = performance.now();
+function frame(now){
+  const t = (now - t0)/1000;
+  // slow auto drift + user offsets
+  const y = yaw + t*0.018 + yawOff;
+  const p = Math.max(-1.3, Math.min(1.3, pitch + pitchOff + Math.sin(t*0.05)*0.04));
+  const eye = [
+    Math.cos(p)*Math.cos(y)*dist,
+    Math.sin(p)*dist + 4,
+    Math.cos(p)*Math.sin(y)*dist
+  ];
+  const fwd = norm([-eye[0], -eye[1], -eye[2]]);
+  const right = norm(cross(fwd, [0,1,0]));
+  const up = cross(right, fwd);
+  gl.uniform2f(U.uRes, canvas.width, canvas.height);
+  gl.uniform1f(U.uTime, t);
+  gl.uniform3f(U.uEye, eye[0], eye[1], eye[2]);
+  gl.uniformMatrix3fv(U.uCam, false, new Float32Array([
+    right[0], up[0], fwd[0],
+    right[1], up[1], fwd[1],
+    right[2], up[2], fwd[2]
+  ]));
+  gl.uniform1f(U.uFov, 0.62);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  window.__frames = (window.__frames||0)+1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__ready = true;
+</script>
+</body>
+</html>
