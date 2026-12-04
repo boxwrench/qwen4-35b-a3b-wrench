@@ -1,0 +1,11 @@
+frame 0/480 44s
+frame 48/480 94s
+frame 96/480 143s
+frame 144/480 193s
+frame 192/480 240s
+frame 240/480 289s
+frame 288/480 336s
+frame 336/480 384s
+frame 384/480 429s
+frame 432/480 477s
+wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4-voxel-vision-S4r-low/video.mp4 (480 frames, 20.0s @ 24fps, 527s)

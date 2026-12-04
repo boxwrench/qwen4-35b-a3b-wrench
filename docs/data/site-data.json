@@ -12,7 +12,7 @@
     "turns": 212,
     "arm_name": "Unity pagoda garden",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
+    "video": "assets/runs/q4rad-unity-v2-S4r-high/video.mp4",
     "posters": [
       "assets/qwen4/unity-turntable.jpg",
       "assets/qwen4/unity-torii.jpg",
@@ -58,8 +58,10 @@
     "turns": 48,
     "arm_name": "Pagoda movie (2D)",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
-    "posters": [],
+    "video": "assets/runs/q4rad-pymovie-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-pymovie-S4r-high/video-poster.jpg"
+    ],
     "stills": [],
     "live": null,
     "eye": null,
@@ -79,8 +81,10 @@
     "turns": 32,
     "arm_name": "Lighthouse",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
-    "posters": [],
+    "video": "assets/runs/q4rad-lighthouse-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-lighthouse-S4r-high/video-poster.jpg"
+    ],
     "stills": [
       "assets/runs/q4rad-lighthouse-S4r-high/lighthouse_frame_5s.png",
       "assets/runs/q4rad-lighthouse-S4r-high/lighthouse_frame_120s.png"
@@ -106,8 +110,10 @@
     "turns": 118,
     "arm_name": "Cottage islet",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
-    "posters": [],
+    "video": "assets/runs/q4rad-shader-cottage-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-shader-cottage-S4r-high/video-poster.jpg"
+    ],
     "stills": [
       "assets/runs/q4rad-shader-cottage-S4r-high/scene_frame_5s.png",
       "assets/runs/q4rad-shader-cottage-S4r-high/scene_frame_30s.png"
@@ -133,8 +139,10 @@
     "turns": 80,
     "arm_name": "Voxel pagoda",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
-    "posters": [],
+    "video": "assets/runs/q4rad-voxel-vision-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-voxel-vision-S4r-high/video-poster.jpg"
+    ],
     "stills": [
       "assets/runs/q4rad-voxel-vision-S4r-high/scene_frame_5s.png",
       "assets/runs/q4rad-voxel-vision-S4r-high/scene_frame_30s.png"
@@ -157,8 +165,10 @@
     "turns": 149,
     "arm_name": "Dusk showpiece",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
-    "posters": [],
+    "video": "assets/runs/q4rad-showpiece-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-showpiece-S4r-high/video-poster.jpg"
+    ],
     "stills": [
       "assets/runs/q4rad-showpiece-S4r-high/scene_frame_5s.png",
       "assets/runs/q4rad-showpiece-S4r-high/scene_frame_30s.png"
@@ -210,7 +220,7 @@
     "turns": 70,
     "arm_name": "Unity pagoda garden",
     "machine_sub": "llama.cpp Vulkan · Q4_K_M · context 131,072",
-    "video": null,
+    "video": "assets/runs/q4-unity-pagoda-S4r-high/video.mp4",
     "posters": [
       "assets/qwen4/unity-v1-pond.jpg",
       "assets/qwen4/unity-v1-steps.jpg",
@@ -448,7 +458,7 @@
     "turns": 59,
     "arm_name": "Voxel pagoda",
     "machine_sub": "llama.cpp Vulkan · Q4_K_M · context 131,072",
-    "video": null,
+    "video": "assets/runs/q4-voxel-vision-S4r-low/video.mp4",
     "posters": [
       "assets/qwen4/voxel.jpg"
     ],

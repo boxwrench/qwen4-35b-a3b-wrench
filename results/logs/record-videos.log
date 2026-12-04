@@ -1,0 +1,16 @@
+q4rad-showpiece-S4r-high start 11:54:53
+frame 432/480 242s
+wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-showpiece-S4r-high/video.mp4 (480 frames, 20.0s @ 24fps, 273s)
+q4rad-showpiece-S4r-high done 11:59:39 3442723
+q4rad-lighthouse-S4r-high start 11:59:39
+frame 432/480 112s
+wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-lighthouse-S4r-high/video.mp4 (480 frames, 20.0s @ 24fps, 130s)
+q4rad-lighthouse-S4r-high done 12:01:53 2926890
+q4rad-voxel-vision-S4r-high start 12:01:53
+frame 432/480 392s
+wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel-vision-S4r-high/video.mp4 (480 frames, 20.0s @ 24fps, 435s)
+q4rad-voxel-vision-S4r-high done 12:09:12 1923145
+q4rad-shader-cottage-S4r-high start 12:09:12
+frame 432/480 411s
+wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-shader-cottage-S4r-high/video.mp4 (480 frames, 20.0s @ 24fps, 458s)
+q4rad-shader-cottage-S4r-high done 12:16:54 2651798

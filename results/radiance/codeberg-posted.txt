@@ -1,0 +1,2 @@
+829 https://codeberg.org/StillDeadcode/radiance/issues/829 boxwrench
+832 https://codeberg.org/StillDeadcode/radiance/issues/832 boxwrench

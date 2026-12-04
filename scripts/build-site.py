@@ -62,6 +62,28 @@ DOCS = ROOT / "docs"
 ASSETS = DOCS / "assets"
 ASSETS_RUNS = ASSETS / "runs"
 
+
+def _stage_evidence_videos():
+    """Copy every run's own MP4 (and its poster jpg) from results/evidence/<label>/ to
+    docs/assets/runs/<label>/ so videos work for lazily loaded older runs too."""
+    for evd in sorted((ROOT / "results" / "evidence").glob("*")):
+        mp4s = sorted(evd.glob("*.mp4"))
+        if not mp4s:
+            continue
+        dst = ASSETS_RUNS / evd.name
+        dst.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(mp4s[0], dst / "video.mp4")
+        jpgs = sorted(evd.glob("*.jpg"))
+        for jp in jpgs:
+            shutil.copy2(jp, dst / jp.name)
+        med = MEDIA.setdefault(evd.name, {})
+        if not med.get("video"):
+            med["video"] = f"assets/runs/{evd.name}/video.mp4"
+            if not med.get("posters") and jpgs:
+                med["posters"] = [f"assets/runs/{evd.name}/{jpgs[0].name}"]
+
+
+
 # ---------------------------------------------------------------- helpers
 
 def die(msg: str):
@@ -1605,6 +1627,7 @@ def check_links(page_html, name="index.html"):
 
 
 def main():
+    _stage_evidence_videos()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--today", help="override the build date (YYYY-MM-DD); default: system date")
     args = ap.parse_args()
