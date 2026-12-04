@@ -1,0 +1,19 @@
+# Optimizations borrowed from others, and what we measured (2026-12-04)
+
+Policy (owner, 2026-12-04): many people are tuning these models, so borrow their findings and verify them on our box instead of doing our own kernel work. High reasoning stays the Qwen default.
+
+## Borrowed
+| Idea | Source | Our check | Verdict |
+|---|---|---|---|
+| Larger micro-batch `-ub 2048` (with `-b 4096`) for llama.cpp Vulkan | R9700 tuning thread, llama.cpp discussion 21043 (Qwen3.5-35B-A3B: pp2048 2,381 to 3,074 tok/s, decode unchanged) | Qwen4 Q4_K_M, GPU 0, `llama-bench`, 2 repetitions: pp2048 2,086 to 2,418 tok/s (+16%), pp2048 at depth 32K 1,695 to 1,764 (+4%); decode 74.5 to 87.2 tok/s and 67.7 to 79.5 at 32K, but decode is noisy (+/-9) because Blender was rendering on the same machine | Adopted: `Q4_UB=2048`, `Q4_B=4096` are the server defaults now (`scripts/run-qwen4-server.sh`). Needs a quiet-machine repeat for the decode numbers, and a check that the larger buffer still fits with bigger quants. |
+| `GGML_VK_ALLOW_GRAPHICS_QUEUE=1` | same thread (a commenter lists it among differences) | pp2048 2,418 to 2,525 (+4%), decode 87 to 77 (within noise) | Not adopted; no clear gain |
+| Stay on Vulkan (RADV), not HIP/ROCm, for MoE with small active parameters on RDNA4 | runaihome RDNA4 benchmark write-up and several forum threads (single-card Qwen3.5-35B-A3B decode: Vulkan 54 vs ROCm 43 tok/s on a 9070 XT) | not re-measured | Consistent with our choice; a HIP build is low priority |
+| AMDVLK instead of RADV | same thread: decode +3 to 5% but prefill 25 to 40% lower | not tried | Skip |
+| R9700 power profile (power cap, clock and voltage offsets) can change decode a lot | thread comment on dual R9700 | not tried (changes hardware settings; owner's call) | Open |
+| MTP speculative decoding (`--spec-type draft-mtp`) | model card, llama.cpp | not tried; one forum post saw lower decode with MTP on a Vulkan layer split | Open, test on one GPU |
+
+## Quant question: is Q6 or Q8 worth it?
+What the model card says (KL divergence against BF16, 20x512 tokens): Q4_K_M 0.1252 (87.9% same top token), Q6_K 0.0479 (92.9%), Q8_0 0.0359 (94.0%). So Q6 removes most of Q4's divergence and Q8 adds little beyond that.
+What others found on the sibling Qwen3.5-35B-A3B (perplexity, AesSedai): Q8_0 6.535, Q5_K_M 6.534, Q4_K_M 6.560 (+0.4%). A write-up on APEX MoE quants says Q6_K is the ceiling worth paying for (Q8_0 buys no perplexity). Those are a different model, so they only suggest a direction.
+Fit on one 32 GB R9700 (GPU-resident main file; the n-gram table stays on disk/RAM under llama.cpp lazy mode): Q4_K_M about 22 to 24 GB (measured 26.9 GB used at 128K), UD-Q5_K_M 27.0, UD-Q5_K_XL 27.8, Q6_K 29.2, UD-Q6_K_XL 30.5, Q8_0 38.2, UD-Q8_K_XL 40.5 GB (unsloth part sizes; ggml-org Q6_K/Q8_0 match). With about 5 GB of cache and buffers at 128K, Q5 is borderline and Q6 does not fit on one card at full context; Q8 needs both GPUs or CPU offload.
+Plan: Q6_K download in progress; then fit test (smaller context or two-GPU split), speed (`llama-bench`), a code-text perplexity comparison (`llama-perplexity` on our own generated code) and a small task A/B at high effort (showpiece, voxel pagoda, cottage) against the Q4_K_M runs. Q8_0 only if Q6 shows a clear gain.
