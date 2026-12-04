@@ -1,0 +1,2 @@
+=== q4-shader-space-S4r-high arm=shader_space variant=S4r effort=high cap=1800 port=18497 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== q4-lighthouse-S4r-high arm=lighthouse variant=S4r effort=high cap=1800 port=18497 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800

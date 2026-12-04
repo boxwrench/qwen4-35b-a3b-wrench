@@ -1,0 +1,5 @@
+=== capability (pi) q4-showpiece-S4r-low  model: local/qwen4-35b-a3b  thinking: low  arms: pagoda_showpiece  revise: 0
+=== pagoda_showpiece 20:40:33 in /home/boxwrench/models/inkling-2-mini-3d-coder/qwen4/results/pi-iso-q4-showpiece-S4r-low/ab392c0ea04b/work (cap 3600s, MemAvailable 154422 MB)
+pagoda_showpiece exit 0 wall 2266s
+   scene checker: scene-check: PASS 7/7
+=== done 21:19:26

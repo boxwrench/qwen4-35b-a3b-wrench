@@ -1,0 +1,2 @@
+=== q4-showpiece-S4r-low arm=pagoda_showpiece variant=S4r effort=low cap=3600 port=18498 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=3600
+=== q4-showpiece-S4r-high arm=pagoda_showpiece variant=S4r effort=high cap=3600 port=18498 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=3600

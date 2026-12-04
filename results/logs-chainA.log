@@ -1,0 +1,5 @@
+=== q4-lighthouse-S4r-low arm=lighthouse variant=S4r effort=low cap=1200 port=18497 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1200
+=== q4-shader-cottage-S4r-low arm=shader_cottage variant=S4r effort=low cap=1200 port=18497 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1200
+=== q4-shader-space-S4r-low arm=shader_space variant=S4r effort=low cap=1200 port=18497 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1200
+=== q4-voxel-vision-S4r-low arm=voxel_vision variant=S4r effort=low cap=1800 port=18497 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== chain A done ===

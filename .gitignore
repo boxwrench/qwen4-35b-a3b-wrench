@@ -1,0 +1,15 @@
+# Model weights and downloads are never committed
+*.gguf
+*.gguf_file
+*.safetensors
+.cache/
+dl*.log
+# Local run work dirs and scratch
+results/pi-iso-*/
+results/agents/
+results/raw-video/
+results/runs/
+ember/*.out
+ember/ref/
+*.pyc
+__pycache__/

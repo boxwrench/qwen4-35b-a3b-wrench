@@ -1,0 +1,6 @@
+{"label": "inkling-loom", "depth_requested": 100, "prompt_tokens": 140, "completion_tokens": 128, "ttft_s": 5.55, "prefill_tps": 25, "decode_tps": 118.7}
+{"label": "inkling-loom", "depth_requested": 8000, "prompt_tokens": 9582, "completion_tokens": 128, "ttft_s": 2.11, "prefill_tps": 4536, "decode_tps": 102.1}
+{"label": "inkling-loom", "depth_requested": 32000, "prompt_tokens": 38179, "completion_tokens": 128, "ttft_s": 9.26, "prefill_tps": 4124, "decode_tps": 72.8}
+{"label": "inkling-loom", "depth_requested": 64000, "prompt_tokens": 76384, "completion_tokens": 128, "ttft_s": 21.73, "prefill_tps": 3515, "decode_tps": 61.6}
+{"label": "inkling-loom", "depth_requested": 100, "prompt_tokens": 146, "completion_tokens": 128, "ttft_s": 0.15, "prefill_tps": 961, "decode_tps": 115.0}
+{"label": "inkling-loom", "depth_requested": 104000, "prompt_tokens": 124090, "completion_tokens": 128, "ttft_s": 42.27, "prefill_tps": 2936, "decode_tps": 46.5}
