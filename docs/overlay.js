@@ -108,6 +108,8 @@
         }
         wrapper.appendChild(panel);
       }
+      // The panel is built after the data loads; honour a chip that was already opened while it loaded.
+      panel.hidden = chip.getAttribute("aria-expanded") !== "true";
     }
 
     function fetchData() {

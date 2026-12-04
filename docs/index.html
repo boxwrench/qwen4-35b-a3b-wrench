@@ -215,6 +215,7 @@ code{font-family:var(--font-mono);font-size:.88em;background:color-mix(in srgb,v
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+<link rel="stylesheet" href="overlay.css">
 </head>
 <body>
 <div role="note" id="qwen-authored-note" style="margin:0;padding:.7rem 1rem;background:#1c1b20;color:#f4efe6;border-bottom:2px solid #d9561e;font:500 .92rem/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center">
@@ -283,7 +284,7 @@ code{font-family:var(--font-mono);font-size:.88em;background:color-mix(in srgb,v
 
     <div class="stack" style="margin-top:1.15rem">
       <article class="card reveal">
-        <video class="media" controls preload="metadata" poster="assets/qwen4/film3d.jpg" playsinline aria-label="A short 3D film about a pagoda, made by Python scripts in Blender, high-effort run"><source src="assets/qwen4/film3d.mp4" type="video/mp4"></video>
+        <div class="ov" data-meta="assets/qwen4/meta-film3d.json"><video class="media" controls preload="metadata" poster="assets/qwen4/film3d.jpg" playsinline aria-label="A short 3D film about a pagoda, made by Python scripts in Blender, high-effort run"><source src="assets/qwen4/film3d.mp4" type="video/mp4"></video></div>
         <div class="body">
           <h3>A short 3D film, made by scripts</h3>
           <div class="badges"><span class="tag pass">checker 9/9</span><span class="tag effort">high effort</span><span class="tag">4,155 s wall</span></div>
@@ -580,5 +581,6 @@ code{font-family:var(--font-mono);font-size:.88em;background:color-mix(in srgb,v
 })();
 </script>
 <noscript><style>.panel[hidden]{display:block}</style></noscript>
+<script src="overlay.js" defer></script>
 </body>
 </html>

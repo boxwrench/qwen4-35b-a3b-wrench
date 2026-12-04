@@ -75,8 +75,8 @@
   right: 8px;
   z-index: 3;
   /* Not-blocking size limits */
-  max-width: 40%;
-  max-height: 40%;
+  max-width: min(440px, 78%);
+  max-height: 82%;
   width: auto;
   overflow: auto;
   box-sizing: border-box;
@@ -106,7 +106,8 @@
 .ov__panel dl {
   margin: 0;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: max-content 1fr;
+  column-gap: .7rem;
   column-gap: 8px;
   row-gap: 3px;
 }
@@ -129,6 +130,8 @@
   color: var(--ov-panel-ink, #eef1f6);
   border-left: 2px solid var(--ov-accent, #ff9d5c);
   padding-left: 8px;
+  max-height: 7.2em;
+  overflow: auto;
 }
 
 .ov__panel .ov__close {
