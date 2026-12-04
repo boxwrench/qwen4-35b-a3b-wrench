@@ -31,6 +31,7 @@
 }
 
 .ov video {
+  pointer-events: auto; /* the wrapper ignores clicks so the chip cannot block; the video itself must take them */
   display: block;
   width: 100%;
   height: auto;
