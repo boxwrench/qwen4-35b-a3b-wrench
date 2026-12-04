@@ -1,0 +1,4 @@
+{"label": "radiance-code-high", "depth_requested": 100, "prompt_tokens": 165, "completion_tokens": 600, "ttft_s": 0.06, "prefill_tps": 2546, "decode_tps": 231.0}
+{"label": "radiance-code-high", "depth_requested": 100, "prompt_tokens": 167, "completion_tokens": 600, "ttft_s": 0.04, "prefill_tps": 3733, "decode_tps": 203.9}
+{"label": "radiance-code-high", "depth_requested": 8000, "prompt_tokens": 9198, "completion_tokens": 600, "ttft_s": 0.67, "prefill_tps": 13671, "decode_tps": 197.3}
+{"label": "radiance-code-high", "depth_requested": 32000, "prompt_tokens": 36915, "completion_tokens": 600, "ttft_s": 2.74, "prefill_tps": 13488, "decode_tps": 243.6}
