@@ -1,0 +1,2 @@
+Make a single Blender scene that renders to a 10 second shot. Deliver the .blend scene and a short README. Subject: a stormy harbour at night with a lighthouse, waves, and rain.
+# recipe: coast BL

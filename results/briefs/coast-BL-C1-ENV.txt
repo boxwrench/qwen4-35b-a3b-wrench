@@ -1,0 +1,6 @@
+Make a single Blender scene that renders to a 10 second shot. Deliver the .blend scene and a short README. Subject: a stormy harbour at night with a lighthouse, waves, and rain.
+
+Use one clear light source and a palette of three colors. Add atmosphere and depth layers: foreground, midground, background. Choose a lens and depth-of-field. Make a strong silhouette.
+
+Foam around rocks, sun glints on water, storm clouds, rain streaks, a glowing lighthouse beam, and moored boats. Wet stone and reflective harbour water.
+# recipe: coast BL C1 ENV

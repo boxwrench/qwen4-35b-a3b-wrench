@@ -1,0 +1,2 @@
+Make a 20 to 40 second 3D film with Python scripts driving Blender (no generative models). At least five shots, wide and close. Include a generated soundtrack. Deliver an MP4 with video and audio, the scripts, and a README. Subject: deep space with a ringed planet, nebula, and a drifting ship.
+# recipe: space F3D

@@ -1,0 +1,16 @@
+{
+  "blend": "results/runs/q4-bl-t3-S4r-high/bl_t3/shot.blend",
+  "out_dir": "results/render-queue/tour",
+  "frames": "1-576",
+  "fps": 24,
+  "w": 1920,
+  "h": 1080,
+  "engine": "CYCLES",
+  "samples": 16,
+  "device": "HIP",
+  "mp4": "results/render-queue/tour/tour.mp4",
+  "camera_script": "tools/blender-tour.py",
+  "extra_args": [],
+  "audio": "",
+  "interpolate_to": 48
+}
