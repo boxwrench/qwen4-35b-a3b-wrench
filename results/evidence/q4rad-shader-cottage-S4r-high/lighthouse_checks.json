@@ -1,0 +1,59 @@
+{
+  "arm_dir": "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-shader-cottage-S4r-high/shader_cottage",
+  "html": "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-shader-cottage-S4r-high/shader_cottage/index.html",
+  "mode": "generic",
+  "checks": {
+    "one_html": true,
+    "no_console_errors": true,
+    "canvas_fills_window": true,
+    "frames_change": true,
+    "drag_orbits": true,
+    "wheel_zooms": true,
+    "frame_time": true
+  },
+  "passed": 7,
+  "total": 7,
+  "details": {
+    "html_files": [
+      "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-shader-cottage-S4r-high/shader_cottage/index.html"
+    ],
+    "url": "http://127.0.0.1:40757/index.html",
+    "chrome": "Chrome/158.0.8127.88",
+    "viewport": {
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "canvases": [
+        {
+          "w": 1280,
+          "h": 800,
+          "cw": 1280,
+          "ch": 800,
+          "left": 0,
+          "top": 0,
+          "visible": true
+        }
+      ]
+    },
+    "frame_diff_1s": 4.836263020833333,
+    "drag_diff": 14.7607421875,
+    "zoom_diff": 5.9716796875,
+    "frame_time": {
+      "frames": 17,
+      "elapsed": 10563.400000095367,
+      "avgMs": 621.3764705938452
+    }
+  },
+  "screenshots": [
+    "scene_frame_5s.png",
+    "scene_frame_6s.png",
+    "scene_before_drag.png",
+    "scene_after_drag.png",
+    "scene_before_zoom.png",
+    "scene_after_zoom.png",
+    "scene_frame_30s.png",
+    "scene_frame_60s.png"
+  ],
+  "console_errors": [],
+  "exceptions": [],
+  "fatal": null
+}

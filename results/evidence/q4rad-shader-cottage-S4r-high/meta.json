@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-shader-cottage-S4r-high",
+  "prompt": "Make a single self-contained index.html that draws a full-screen WebGL fragment shader scene: a small cottage on a rocky coast at sunset, with an animated ocean, drifting clouds and warm glowing windows. Everything is drawn by the shader (no models, no external images or files). Make the best possible scene you can that is striking and beautiful; you can call vision to observe and adjust. The camera drifts slowly; mouse drag looks around and scroll zooms.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 923,
+  "model_s": "488.8",
+  "tool_s": "407.8",
+  "tokens": 96814,
+  "turns": 118,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

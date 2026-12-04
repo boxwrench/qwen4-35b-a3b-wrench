@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-voxel-vision-S4r-high",
+  "prompt": "create a 3d voxel pagoda, you can call vision to observe and adjust.  make the best possible scen you can that is striking and beautiful in 3d",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 423,
+  "model_s": "242.8",
+  "tool_s": "178.1",
+  "tokens": 44053,
+  "turns": 80,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

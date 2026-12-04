@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-pymovie-S4r-high",
+  "prompt": "# Derived task: Python 2D animated pagoda movie with sound This is a standalone derived task, labelled as such. It is the stage-5 part of `bench-suite/tasks/video/BRIEF_free.md` (\"...a version of the whole thing as a Python-generated 2D animation with sound, no generative models\") with the MOSS-Image and MiniMax-H3 generator stages removed. No generative image or video models are available or wanted for this task. Make a short film about a pagoda as a Python-generated 2D animation with sound. - Generate the animation with Python and encode it to MP4 with ffmpeg. Do not use any generative   image or video model. - Give it a real story or progression (something arrives or awakens, the world transforms, a climax,   a resolution) and a soundtrack that is more than silence. Generated audio is fine: tones, music   and effects made with ffmpeg or Python's standard `wave` module. - Deliver `pagoda_movie.mp4` with both a video and an audio stream, the Python script(s) that build   it, and a `README.md` saying what you made, how you checked it, and what you think of it. - Length, framing, style, frame rate and sound are up to you. Aim for something you would be proud   to show.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 336,
+  "model_s": "176.1",
+  "tool_s": "159.2",
+  "tokens": 37401,
+  "turns": 48,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

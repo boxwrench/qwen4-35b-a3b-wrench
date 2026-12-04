@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-lighthouse-S4r-high",
+  "prompt": "Create a single self-contained HTML file with a real-time 3D scene in three.js: a lighthouse on a rocky island surrounded by an animated ocean. Waves roll and break against the rocks, the lighthouse beam sweeps across the water, and the sky moves from sunset into night with stars. The camera slowly orbits the island, and the user can also drag to orbit and scroll to zoom. Make it beautiful and atmospheric, fill the window, and run smoothly.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 744,
+  "model_s": "164.2",
+  "tool_s": "579.5",
+  "tokens": 35465,
+  "turns": 32,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}
