@@ -21,3 +21,10 @@ Comparison with the Inkling runs on the same briefs (one run each, different mod
 | Shader cottage (`q4-shader-cottage-S4r-high`) | Cottage with glowing windows on a rocky islet, sun glints on the sea, foam round the rocks, streaky clouds | Heavy shader (about 0.9 s per frame in software Chrome) |
 | Voxel pagoda (`q4-voxel-vision-S4r-high`) | A detailed black-and-red voxel pagoda with a gold finial, voxel cherry trees and fallen petals, orange-to-night sky, distant mountains | Very heavy scene (about 4 s per frame in software Chrome) |
 | Dusk showpiece (`q4-showpiece-S4r-high`) | Four rounded white slabs with glowing perforated bands, thin upturned eaves with bells, a ringed spire, a huge pale moon, layered ink-wash ridges in haze, cherry trees, pines, torii, stairs, lanterns, a bridge over the pond | Koi hard to see; the best of all the runs by eye |
+
+## Blender and Godot (high effort)
+
+| Task | What the picture shows | What is weak or missing |
+|---|---|---|
+| Blender dawn shot (`q4-bl-t3-S4r-high`) | A five-tier pagoda in still water with real reflections, stone lanterns, pre-dawn mist, birds, a small sun rising, a slow push-in and crane-up | Pale, slightly washed-out sky; a long blocking render (about 36 minutes) used much of the budget |
+| Godot pagoda (`q4-gd-t3-S4r-high`) | A voxel five-tier pagoda in red and dark blue with a gold finial, a pond and trees; a walker can climb it; the ending shows a title card | Plain flat-colour graphics; low frame rate in the headless session (the model's own README says so) |

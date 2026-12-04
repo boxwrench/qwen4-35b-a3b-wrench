@@ -1,0 +1,17 @@
+# Qwen4-35B-A3B on the Blender and Godot briefs (HIGH effort, the Qwen default for now; numbers from run.json, grade.log and run-profile.py)
+
+Same setup as runs-high.md (pi 1.7.0, llama.cpp Vulkan, Q4_K_M, context 131072, maxTokens 32768, temperature 1.0, vision on, `BUDGET_MODE=floor2` phases 30/70/90 floor 40 with the v1 AGENTS.md text, variant S4r), plus the starter kit for each engine and guidance_v4, like the Inkling T38 runs. One run each. Neither run hit its cap, so the retry-with-stop-fix watcher found nothing to retry. Evidence: results/evidence/<label>/.
+
+| Task (label) | Cap | Wall | Stopped at | Result | Turns | Output tokens | Screenshots viewed |
+|---|---|---|---|---|---|---|---|
+| Blender cinematic dawn shot, `bl_t3` (q4-bl-t3-S4r-high) | 5400 s | 4,811 s | 89% | Delivered `shot.mp4` (10 s, 1920x1080, 24 fps, 240 frames) plus `shot.blend`; no automatic grader exists, judged by eye | 68 | 73,360 | 27 |
+| Godot explorable pagoda, `gd_t3` (q4-gd-t3-S4r-high) | 7200 s | 4,270 s | 59% | Grader 7/7 (`grade.log`), 0 script errors | 186 | 160,693 | 13 |
+
+By eye:
+- Blender: a five-tier pagoda standing in still water with real reflections, stone lanterns, soft pre-dawn mist, birds and a small sun disc rising while the camera pushes in and cranes up. Cycles on CPU, about 12.7 s per frame (the model's README says about 34 minutes of render, with the GPU path crashing on first render). The sky is pale and a little washed out.
+- Godot: a first-person walker can climb a five-tier voxel pagoda (red and dark blue voxel tiers, gold finial, a pond, trees, day-night cycle with lanterns, fireflies and petals) and trigger an ending with a title card. Graphics are plain flat colour. The model's README says its frame rate was 1.0 fps on software GL and 7.5 fps on the R9700 under Vulkan in the headless session, and does not claim 60 fps.
+
+Inkling on the same briefs (earlier ledger rows; different model, runtime and quantisation; one run each):
+- Blender `bl_t3`: delivered at low in 3,344 s (E051) and 4,523 s with the floor clock (E059); at high with the floor clock in 4,561 s (E059); without the clock the runs hit their caps with no video (E055, E059). Its shots are flat-shaded; none shows mirrored water reflections.
+- Godot `gd_t3` with the kit at low and no clock: grader 7/7 but hit the 7,200 s cap (E054).
+Notes for the page: Qwen's Blender run spent about 36 minutes inside one blocking render command before the clock could speak again; it still finished with time to spare.

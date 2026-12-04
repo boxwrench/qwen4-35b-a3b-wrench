@@ -63,6 +63,19 @@ The same five briefs at `high` effort, caps somewhat more generous (1,800 s; 2,7
 
 High looked better on three of five briefs, even on one and worse on one, at 1.0 to 2.4 times the wall time. One run each, so a signal and not a rule. Videos and live pages for every run are on the [hosted page](https://boxwrench.github.io/qwen4-35b-a3b-wrench/).
 
+## Blender and Godot (high effort)
+
+Qwen also took the two engine tasks at `high` (now the default for Qwen), with the starter kits and the same budget clock as the Inkling T38 runs (data: [results/runs-tools.md](results/runs-tools.md)). Neither hit its cap.
+
+| Task | Wall | Result |
+|---|---|---|
+| Blender cinematic dawn shot | 4,811 s (cap 5,400 s) | Delivered a 10 s 1080p video: a pagoda in still water with real reflections, lanterns, mist and a rising sun (judged by eye; no automatic grader) |
+| Godot explorable pagoda | 4,270 s (cap 7,200 s) | Grader 7/7; a walkable voxel pagoda with a day-night cycle and an ending title card; plain flat-colour graphics |
+
+![Blender dawn shot, Qwen4 high effort](docs/assets/qwen4/blender-high.jpg)
+
+One run each. Inkling's earlier Blender and Godot runs are summarised in `results/runs-tools.md`.
+
 ## What is in this repo
 
 - `scripts/` — launchers for the server, smoke test, depth curve and bench batches.
