@@ -297,14 +297,14 @@
   <p class="planned-extra">This slot stays planned for model inference. It is not the RX 7900 XT eGPU on the Strix Halo machine, which only rendered the Blender and Unity scenes of the assisted runs and never ran the model (owner&#x27;s note, 2026-12-04).</p>
 </article><article class="machine panel machine-reference" id="machine-strix-halo">
   <header class="machine-head">
-    <h3>AMD Strix Halo (the owner&#x27;s Nimo machine)</h3>
+    <h3>AMD Strix Halo (a separate workstation)</h3>
     <p class="machine-sub">reference numbers + assisted runs · measured elsewhere</p>
   </header>
-  <p class="machine-desc">A 128 GB AMD Strix Halo (gfx1151: integrated GPU plus NPU) — the owner&#x27;s Nimo machine, where the eight creative-bench tasks below were run. It has no autonomous runs by this repo&#x27;s scripts. What it shows is (a) reference measurements copied unchanged from the owner&#x27;s other machine&#x27;s documentation and (b) a separate group of assisted task runs. Inference for both ran on the machine&#x27;s integrated GPU; the RX 7900 XT eGPU on this machine only rendered the Blender and Unity scenes — it did not run the model (owner&#x27;s note, 2026-12-04).</p>
+  <p class="machine-desc">A 128 GB AMD Strix Halo (gfx1151: integrated GPU plus NPU) — a separate AMD Strix Halo workstation, where the eight creative-bench tasks below were run. It has no autonomous runs by this repo&#x27;s scripts. What it shows is (a) reference measurements copied unchanged from the owner&#x27;s other machine&#x27;s documentation and (b) a separate group of assisted task runs. Inference for both ran on the machine&#x27;s integrated GPU; the RX 7900 XT eGPU on this machine only rendered the Blender and Unity scenes — it did not run the model (owner&#x27;s note, 2026-12-04).</p>
   <p class="planned-status"><span class="tag warn">task runs: planned</span></p><p class="planned-measure">Autonomous task runs on this machine are planned with the same task set and reasoning effort high as the R9700 runs. Until they exist, this machine shows only the reference measurements and the assisted group, and nothing here is merged into the autonomous comparisons or rankings.</p>
   <section class="ref-group" id="machine-strix-halo-ref" aria-label="Reference measurements">
     <h4>Reference measurements <span class="tag warn">measured elsewhere — not by this repo&#x27;s scripts</span></h4>
-    <p class="ref-source">Copied unchanged from the owner&#x27;s Nimo machine (a 128 GB AMD Strix Halo, gfx1151, iGPU plus NPU), from the &quot;gufo&quot; engine&#x27;s docs, measured 2026-12-03. Not measured by this repo&#x27;s scripts. (SOURCE.md)</p>
+    <p class="ref-source">Copied unchanged from a separate AMD Strix Halo workstation (a 128 GB AMD Strix Halo, gfx1151, iGPU plus NPU), from the &quot;gufo&quot; engine&#x27;s docs, measured 2026-12-03. Not measured by this repo&#x27;s scripts. (SOURCE.md)</p>
     <p class="ref-differences">Differences from the R9700 numbers, stated plainly from SOURCE.md: other engine (gufo, not llama.cpp or Radiance); other quantisation (UD-Q4_K_XL with a Q8_0 MTP sidecar); decode is greedy chat requests of 700 tokens (not sampled at temperature 1.0); prefill measured with the engine&#x27;s own bench. No coding-task runs exist for Qwen4 on this machine yet. Do not compare these numbers with the R9700 numbers as if the method were the same.</p>
     <div class="reftables"><figure class="reftable">
   <table>
@@ -334,14 +334,14 @@
   <section class="assisted-group" id="machine-strix-halo-assisted" aria-label="Assisted runs, other setup">
     <h4><span class="tag warn">assisted runs, other setup</span></h4>
     <p class="assisted-banner">Assisted runs on a different setup. A human coordinator intervened; the clips are the coordinator's. Never part of the autonomous comparisons, never ranked against the R9700 setups.</p>
-    <p class="ref-source">Eight creative-bench tasks on the owner&#x27;s Nimo machine, each with a fresh Qwen4 session, high reasoning, and GPU-only inference because FastFlowLM occupies the NPU. Qwen has no vision encoder; checks use numerical methods unless otherwise stated. The coordinator may redirect or stop unproductive work as requested. (RESULTS.md header)</p>
+    <p class="ref-source">Eight creative-bench tasks on a separate AMD Strix Halo workstation, each with a fresh Qwen4 session, high reasoning, and GPU-only inference because FastFlowLM occupies the NPU. Qwen has no vision encoder; checks use numerical methods unless otherwise stated. The coordinator may redirect or stop unproductive work as requested. (RESULTS.md header)</p>
     <ul class="assisted-caveats"><li>A human coordinator intervened in several tasks: redirects after the model exhausted its output, code fixes, and finishing renders (SUMMARY.md; per-task assistance lines quoted on each card from RESULTS.md).</li><li>The showcase clips were made by the coordinator, not by Qwen — silent screen recordings of the finished work (showcase-README.md).</li><li>Tasks 04 (Unity) and 08 (OpenSCAD) produced nothing (RESULTS.md).</li><li>Kits and the Unity version differ from the R9700 runs — Unity 6.3 on this machine, 6.0 on the R9700 runs (owner&#x27;s note, 2026-12-04).</li><li>Prompt wording of tasks 03–06 had small transcription deviations: the coordinator transcribed them and lost some backticks or apostrophes; task 07 onward used direct extraction of the original text (RESULTS.md).</li><li>Inference ran on the machine&#x27;s iGPU; the RX 7900 XT eGPU only rendered the Blender and Unity scenes — it did not run the model (owner&#x27;s note, 2026-12-04).</li><li>This group is labelled “assisted runs, other setup”: it is never merged into the autonomous-run comparisons or rankings, and Strix Halo is not ranked against the R9700 setups.</li></ul>
     <ul class="assisted-extra"><li>Independent coordinator visual review of task 01: the 6-second still shows a readable striped lighthouse, water and sky, but several rocks appear suspended in mid-air. Qwen&#x27;s numerical checks did not catch this. No model-generated visual assessment was possible. (RESULTS.md)</li><li>Task 06 coordinator rechecked seeking at 21 seconds in two fresh SwiftShader browser sessions: the PNG hashes matched. This is one timestamp, not exhaustive proof for the whole timeline. A browser 404 was logged, and the dark/cropped shots remain a visual limitation. (RESULTS.md)</li></ul>
     <div class="nimo-group">
   <h5>three.js <span class="count">2 tasks</span></h5>
   <article class="card mini nimo-card" id="nimo-01">
   <div class="card-media">
-    <video controls preload="none" playsinline poster="assets/nimo/01-lighthouse-three-js-one-html-file.jpg" aria-label="Showcase clip for assisted task 01, Lighthouse — made by the coordinator, not by Qwen"><source src="assets/nimo/01-lighthouse-three-js-one-html-file.mp4" type="video/mp4"></video>
+    <video controls preload="none" playsinline poster="assets/strix-assisted/01-lighthouse-three-js-one-html-file.jpg" aria-label="Showcase clip for assisted task 01, Lighthouse — made by the coordinator, not by Qwen"><source src="assets/strix-assisted/01-lighthouse-three-js-one-html-file.mp4" type="video/mp4"></video>
     <p class="media-note">Showcase clip made by the coordinator, not by Qwen.</p>
   </div>
   <div class="card-body">
@@ -359,12 +359,12 @@
       <p class="prompt-text">Make a single self-contained HTML file containing a real-time 3D scene in three.js: a lighthouse on a rocky island surrounded by a rolling ocean. Waves crash against the rocks, the lighthouse beam sweeps across the water, and the sky transitions from sunset to night with stars. The camera slowly orbits the island, and the user can also drag to orbit and scroll to zoom. Make it beautiful and atmospheric, fill the window, and run smoothly.
 
 Save it as lighthouse.html in the current folder.</p>
-      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/nimo/01-lighthouse-three-js-one-html-file.mp4, 1/1 page)</p>
+      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/strix-assisted/01-lighthouse-three-js-one-html-file.mp4, 1/1 page)</p>
     </details>
   </div>
 </article><article class="card mini nimo-card" id="nimo-02">
   <div class="card-media">
-    <video controls preload="none" playsinline poster="assets/nimo/02-voxel-pagoda-one-line-three-js.jpg" aria-label="Showcase clip for assisted task 02, Voxel pagoda (one line) — made by the coordinator, not by Qwen"><source src="assets/nimo/02-voxel-pagoda-one-line-three-js.mp4" type="video/mp4"></video>
+    <video controls preload="none" playsinline poster="assets/strix-assisted/02-voxel-pagoda-one-line-three-js.jpg" aria-label="Showcase clip for assisted task 02, Voxel pagoda (one line) — made by the coordinator, not by Qwen"><source src="assets/strix-assisted/02-voxel-pagoda-one-line-three-js.mp4" type="video/mp4"></video>
     <p class="media-note">Showcase clip made by the coordinator, not by Qwen.</p>
   </div>
   <div class="card-body">
@@ -380,7 +380,7 @@ Save it as lighthouse.html in the current folder.</p>
     <details class="prompt-details">
       <summary>The prompt</summary>
       <p class="prompt-text">create a 3d voxel pagoda. make the best possible scen you can that is striking and beautiful in 3d</p>
-      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/nimo/02-voxel-pagoda-one-line-three-js.mp4, 1/1 page); quoted exactly, including the original&#x27;s lowercase and spelling</p>
+      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/strix-assisted/02-voxel-pagoda-one-line-three-js.mp4, 1/1 page); quoted exactly, including the original&#x27;s lowercase and spelling</p>
     </details>
   </div>
 </article>
@@ -388,7 +388,7 @@ Save it as lighthouse.html in the current folder.</p>
   <h5>Blender <span class="count">2 tasks</span></h5>
   <article class="card mini nimo-card" id="nimo-03">
   <div class="card-media">
-    <video controls preload="none" playsinline poster="assets/nimo/03-blender-pagoda-at-golden-hour-blender-kit.jpg" aria-label="Showcase clip for assisted task 03, Blender pagoda at golden hour — made by the coordinator, not by Qwen"><source src="assets/nimo/03-blender-pagoda-at-golden-hour-blender-kit.mp4" type="video/mp4"></video>
+    <video controls preload="none" playsinline poster="assets/strix-assisted/03-blender-pagoda-at-golden-hour-blender-kit.jpg" aria-label="Showcase clip for assisted task 03, Blender pagoda at golden hour — made by the coordinator, not by Qwen"><source src="assets/strix-assisted/03-blender-pagoda-at-golden-hour-blender-kit.mp4" type="video/mp4"></video>
     <p class="media-note">Showcase clip made by the coordinator, not by Qwen.</p>
   </div>
   <div class="card-body">
@@ -414,12 +414,12 @@ Deliver into this folder:
 - README.md: what you built, and an honest note about what went well and what didn&#x27;t.
 
 Read AGENTS.md first: it explains the kit and tools. CPU render only.</p>
-      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/nimo/03-blender-pagoda-at-golden-hour-blender-kit.mp4); prompt wording of this task was transcribed by the coordinator and lost some apostrophes or backticks (RESULTS.md)</p>
+      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/strix-assisted/03-blender-pagoda-at-golden-hour-blender-kit.mp4); prompt wording of this task was transcribed by the coordinator and lost some apostrophes or backticks (RESULTS.md)</p>
     </details>
   </div>
 </article><article class="card mini nimo-card" id="nimo-05">
   <div class="card-media">
-    <video controls preload="none" playsinline poster="assets/nimo/05-blender-pagoda-at-dawn-cinematic-shot-no-kit.jpg" aria-label="Showcase clip for assisted task 05, Blender dawn film — made by the coordinator, not by Qwen"><source src="assets/nimo/05-blender-pagoda-at-dawn-cinematic-shot-no-kit.mp4" type="video/mp4"></video>
+    <video controls preload="none" playsinline poster="assets/strix-assisted/05-blender-pagoda-at-dawn-cinematic-shot-no-kit.jpg" aria-label="Showcase clip for assisted task 05, Blender dawn film — made by the coordinator, not by Qwen"><source src="assets/strix-assisted/05-blender-pagoda-at-dawn-cinematic-shot-no-kit.mp4" type="video/mp4"></video>
     <p class="media-note">Showcase clip made by the coordinator, not by Qwen.</p>
   </div>
   <div class="card-body">
@@ -443,7 +443,7 @@ your call, but the whole render must finish within 90 minutes on this machine. P
 - Check your work: render stills at key frames and look at them (vision tools are available), and fix what doesn&#x27;t read.
 
 Deliver `shot.blend`, the script(s), `shot.mp4`, a poster frame, and `README.md`: the shot plan (time → camera → light → event), how to re-render, the render time, and an honest note on what worked and what didn&#x27;t.</p>
-      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/nimo/05-blender-pagoda-at-dawn-cinematic-shot-no-kit.mp4); prompt wording of this task was transcribed by the coordinator and lost some apostrophes or backticks (RESULTS.md)</p>
+      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/strix-assisted/05-blender-pagoda-at-dawn-cinematic-shot-no-kit.mp4); prompt wording of this task was transcribed by the coordinator and lost some apostrophes or backticks (RESULTS.md)</p>
     </details>
   </div>
 </article>
@@ -451,7 +451,7 @@ Deliver `shot.blend`, the script(s), `shot.mp4`, a poster frame, and `README.md`
   <h5>Unity <span class="count">1 task</span></h5>
   <article class="card mini nimo-card" id="nimo-04">
   <div class="card-media">
-    <video controls preload="none" playsinline poster="assets/nimo/04-unity-pagoda-garden-unity-kit.jpg" aria-label="Showcase clip for assisted task 04, Unity pagoda garden — made by the coordinator, not by Qwen"><source src="assets/nimo/04-unity-pagoda-garden-unity-kit.mp4" type="video/mp4"></video>
+    <video controls preload="none" playsinline poster="assets/strix-assisted/04-unity-pagoda-garden-unity-kit.jpg" aria-label="Showcase clip for assisted task 04, Unity pagoda garden — made by the coordinator, not by Qwen"><source src="assets/strix-assisted/04-unity-pagoda-garden-unity-kit.mp4" type="video/mp4"></video>
     <p class="media-note">Showcase clip made by the coordinator, not by Qwen.</p>
   </div>
   <div class="card-body">
@@ -466,8 +466,8 @@ Deliver `shot.blend`, the script(s), `shot.mp4`, a poster frame, and `README.md`
     <p class="eyeball"><b>Coordinator</b>: none recorded; the task produced no scene (RESULTS.md).</p>
     <details class="prompt-details">
       <summary>The prompt</summary>
-      <p class="prompt-text">The clip&#x27;s side panel shows only the kit-usage part of the prompt, in two pages. Page 1: “- Driving the editor. The kit&#x27;s AGENTS.md describes MCP tools. If your harness can call the Unity MCP server, add it as a stdio server: ~/ernie/tools/unity-mcp &lt;full path to project&gt;. Otherwise use the CLI that does the same: | AGENTS.md says | CLI equivalent | | script_eval with code: &quot;...&quot; | unity command script eval --code &#x27;...&#x27; | | script recompile | unity command script recompile | | capture game_view with {&quot;output-path&quot;: &quot;Captures/x.png&quot;} |”. Page 2: “unity command capture game_view --output-path Captures/x.png | | console get with {&quot;level&quot;: &quot;error&quot;} | unity command console get --level error | | editor_playmode | unity command editor.playmode | Keep UNITY_PROJECT_PATH set so the CLI can find the editor. After a recompile the editor takes 10–30 s to reload; if you see &#x27;No Pipeline instance found&#x27; in that window, wait and retry. - When done: save the scene, then close the editor: unity close project and systemctl --user stop unity-qwen.” The full garden brief is in this repo at docs/assets/nimo/prompt_unity_pagoda.txt (copied unchanged from ember/ref/nimo-unity/prompt_unity_pagoda.txt); it describes the explorable pagoda garden the run was meant to build.</p>
-      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/nimo/04-unity-pagoda-garden-unity-kit.mp4); full brief: docs/assets/nimo/prompt_unity_pagoda.txt</p>
+      <p class="prompt-text">The clip&#x27;s side panel shows only the kit-usage part of the prompt, in two pages. Page 1: “- Driving the editor. The kit&#x27;s AGENTS.md describes MCP tools. If your harness can call the Unity MCP server, add it as a stdio server: ~/ernie/tools/unity-mcp &lt;full path to project&gt;. Otherwise use the CLI that does the same: | AGENTS.md says | CLI equivalent | | script_eval with code: &quot;...&quot; | unity command script eval --code &#x27;...&#x27; | | script recompile | unity command script recompile | | capture game_view with {&quot;output-path&quot;: &quot;Captures/x.png&quot;} |”. Page 2: “unity command capture game_view --output-path Captures/x.png | | console get with {&quot;level&quot;: &quot;error&quot;} | unity command console get --level error | | editor_playmode | unity command editor.playmode | Keep UNITY_PROJECT_PATH set so the CLI can find the editor. After a recompile the editor takes 10–30 s to reload; if you see &#x27;No Pipeline instance found&#x27; in that window, wait and retry. - When done: save the scene, then close the editor: unity close project and systemctl --user stop unity-qwen.” The full garden brief is in this repo at docs/assets/strix-assisted/prompt_unity_pagoda.txt (copied unchanged from ember/ref/nimo-unity/prompt_unity_pagoda.txt); it describes the explorable pagoda garden the run was meant to build.</p>
+      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/strix-assisted/04-unity-pagoda-garden-unity-kit.mp4); full brief: docs/assets/strix-assisted/prompt_unity_pagoda.txt</p>
     </details>
   </div>
 </article>
@@ -475,7 +475,7 @@ Deliver `shot.blend`, the script(s), `shot.mp4`, a poster frame, and `README.md`
   <h5>voxel film <span class="count">1 task</span></h5>
   <article class="card mini nimo-card" id="nimo-06">
   <div class="card-media">
-    <video controls preload="none" playsinline poster="assets/nimo/06-voxel-film-three-js-no-kit.jpg" aria-label="Showcase clip for assisted task 06, Voxel film — made by the coordinator, not by Qwen"><source src="assets/nimo/06-voxel-film-three-js-no-kit.mp4" type="video/mp4"></video>
+    <video controls preload="none" playsinline poster="assets/strix-assisted/06-voxel-film-three-js-no-kit.jpg" aria-label="Showcase clip for assisted task 06, Voxel film — made by the coordinator, not by Qwen"><source src="assets/strix-assisted/06-voxel-film-three-js-no-kit.mp4" type="video/mp4"></video>
     <p class="media-note">Showcase clip made by the coordinator, not by Qwen.</p>
   </div>
   <div class="card-body">
@@ -501,7 +501,7 @@ Requirements:
 - Check your work as you go: render keyframes from the timeline and look at them (you can use the vision tools), and fix what doesn&#x27;t read.
 
 Plan the story and the shot list before you build. Write `README.md` with the beat sheet (time → event → camera), how to watch and re-render it, and an honest note on what turned out well and what didn&#x27;t.</p>
-      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/nimo/06-voxel-film-three-js-no-kit.mp4); prompt wording of this task was transcribed by the coordinator and lost some apostrophes or backticks (RESULTS.md)</p>
+      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/strix-assisted/06-voxel-film-three-js-no-kit.mp4); prompt wording of this task was transcribed by the coordinator and lost some apostrophes or backticks (RESULTS.md)</p>
     </details>
   </div>
 </article>
@@ -509,7 +509,7 @@ Plan the story and the shot list before you build. Write `README.md` with the be
   <h5>kaiju film <span class="count">1 task</span></h5>
   <article class="card mini nimo-card" id="nimo-07">
   <div class="card-media">
-    <video controls preload="none" playsinline poster="assets/nimo/07-kaiju-film-three-js-studio-kit.jpg" aria-label="Showcase clip for assisted task 07, Kaiju film — made by the coordinator, not by Qwen"><source src="assets/nimo/07-kaiju-film-three-js-studio-kit.mp4" type="video/mp4"></video>
+    <video controls preload="none" playsinline poster="assets/strix-assisted/07-kaiju-film-three-js-studio-kit.jpg" aria-label="Showcase clip for assisted task 07, Kaiju film — made by the coordinator, not by Qwen"><source src="assets/strix-assisted/07-kaiju-film-three-js-studio-kit.mp4" type="video/mp4"></video>
     <p class="media-note">Showcase clip made by the coordinator, not by Qwen.</p>
   </div>
   <div class="card-body">
@@ -536,7 +536,7 @@ Requirements:
 - README.md with the beat sheet (time → event → camera), how to watch and re-render it, and an honest note on what turned out well and what didn&#x27;t.
 
 Read AGENTS.md first: it explains the studio, the tools and how to work here.</p>
-      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/nimo/07-kaiju-film-three-js-studio-kit.mp4)</p>
+      <p class="prompt-source">transcribed from the showcase clip&#x27;s side panel (docs/assets/strix-assisted/07-kaiju-film-three-js-studio-kit.mp4)</p>
     </details>
   </div>
 </article>
@@ -544,7 +544,7 @@ Read AGENTS.md first: it explains the studio, the tools and how to work here.</p
   <h5>OpenSCAD <span class="count">1 task</span></h5>
   <article class="card mini nimo-card" id="nimo-08">
   <div class="card-media">
-    <video controls preload="none" playsinline poster="assets/nimo/08-printable-pagoda-openscad-no-kit.jpg" aria-label="Showcase clip for assisted task 08, Printable pagoda — made by the coordinator, not by Qwen"><source src="assets/nimo/08-printable-pagoda-openscad-no-kit.mp4" type="video/mp4"></video>
+    <video controls preload="none" playsinline poster="assets/strix-assisted/08-printable-pagoda-openscad-no-kit.jpg" aria-label="Showcase clip for assisted task 08, Printable pagoda — made by the coordinator, not by Qwen"><source src="assets/strix-assisted/08-printable-pagoda-openscad-no-kit.mp4" type="video/mp4"></video>
     <p class="media-note">Showcase clip made by the coordinator, not by Qwen.</p>
   </div>
   <div class="card-body">
@@ -568,7 +568,7 @@ Printability is the point: before you call it done, reason about each tier&#x27;
 Check your work: render the model to STL, load it in a slicer (or use OpenSCAD&#x27;s own preview) and confirm it is manifold and fits on a 220×220 mm bed; look at it from several angles and fix what doesn&#x27;t read.
 
 Deliver pagoda.scad, pagoda.stl, a few rendered views (PNG) from different angles, and README.md: the design decisions, the print settings you targeted, how to re-render, and an honest note on what worked and what didn&#x27;t. No starter code is provided.</p>
-      <p class="prompt-source">transcribed from the showcase clip&#x27;s poster (docs/assets/nimo/08-printable-pagoda-openscad-no-kit.jpg, 1/1 page)</p>
+      <p class="prompt-source">transcribed from the showcase clip&#x27;s poster (docs/assets/strix-assisted/08-printable-pagoda-openscad-no-kit.jpg, 1/1 page)</p>
     </details>
   </div>
 </article>

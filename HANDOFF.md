@@ -71,7 +71,7 @@ Overlay: `scripts/overlay-meta.py <label> --model ... --engine ... --gpus ... --
 
 ## Status 2026-12-04 midday (admin catch-up)
 
-Done and pushed: README headlines the latest data; Unity v2 (Radiance, live bridge, visual kit) replaced the first Unity run on the page; runs log page (docs/runs.html, built by scripts/build-runs-log.py); prompt library for Unity and Godot scenes (prompts/, make-brief.sh formats UN and GD); Strix Halo reference numbers and the assisted Nimo bench copied unchanged (results/reference/).
+Done and pushed: README headlines the latest data; Unity v2 (Radiance, live bridge, visual kit) replaced the first Unity run on the page; runs log page (docs/runs.html, built by scripts/build-runs-log.py); prompt library for Unity and Godot scenes (prompts/, make-brief.sh formats UN and GD); Strix Halo reference numbers and the assisted Strix Halo workstation bench copied unchanged (results/reference/).
 Godot visual kit tested (10/10 checks, bugs fixed). Unity walkthrough tool written, test running on a copy of the Unity v2 project.
 Qwen designs the new site in results/site-v3/work (plan, build, hardware, unity, review passes); NOT yet public. After review by eye: copy work/docs over docs/ (keep docs/classic.html), commit, push.
 Queue: walkthrough test then add to run_pi finisher (ref patch); GPU render test (stop Radiance); Iteration 1 space film L0/L1/L2; Iteration 3 Unity scenes; Iteration 4 Godot scenes; Q6/Q8 quant test; harness adapters when published (pi at step ~181/300 at 10:11).

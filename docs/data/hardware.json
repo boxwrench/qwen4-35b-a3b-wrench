@@ -228,9 +228,9 @@
   },
   {
    "id": "machine-strix-halo",
-   "name": "AMD Strix Halo (the owner's Nimo machine)",
+   "name": "AMD Strix Halo (a separate workstation)",
    "sub": "reference numbers + assisted runs · measured elsewhere",
-   "description": "A 128 GB AMD Strix Halo (gfx1151: integrated GPU plus NPU) — the owner's Nimo machine, where the eight creative-bench tasks below were run. It has no autonomous runs by this repo's scripts. What it shows is (a) reference measurements copied unchanged from the owner's other machine's documentation and (b) a separate group of assisted task runs. Inference for both ran on the machine's integrated GPU; the RX 7900 XT eGPU on this machine only rendered the Blender and Unity scenes — it did not run the model (owner's note, 2026-12-04).",
+   "description": "A 128 GB AMD Strix Halo (gfx1151: integrated GPU plus NPU) — a separate AMD Strix Halo workstation, where the eight creative-bench tasks below were run. It has no autonomous runs by this repo's scripts. What it shows is (a) reference measurements copied unchanged from the owner's other machine's documentation and (b) a separate group of assisted task runs. Inference for both ran on the machine's integrated GPU; the RX 7900 XT eGPU on this machine only rendered the Blender and Unity scenes — it did not run the model (owner's note, 2026-12-04).",
    "status": "reference",
    "engines": [
     "gufo (reference numbers only; a different engine than the R9700 machines)"
@@ -249,7 +249,7 @@
      "SOURCE.md"
     ],
     "badge": "measured elsewhere — not by this repo's scripts",
-    "source_note": "Copied unchanged from the owner's Nimo machine (a 128 GB AMD Strix Halo, gfx1151, iGPU plus NPU), from the \"gufo\" engine's docs, measured 2026-12-03. Not measured by this repo's scripts. (SOURCE.md)",
+    "source_note": "Copied unchanged from a separate AMD Strix Halo workstation (a 128 GB AMD Strix Halo, gfx1151, iGPU plus NPU), from the \"gufo\" engine's docs, measured 2026-12-03. Not measured by this repo's scripts. (SOURCE.md)",
     "differences": "Differences from the R9700 numbers, stated plainly from SOURCE.md: other engine (gufo, not llama.cpp or Radiance); other quantisation (UD-Q4_K_XL with a Q8_0 MTP sidecar); decode is greedy chat requests of 700 tokens (not sampled at temperature 1.0); prefill measured with the engine's own bench. No coding-task runs exist for Qwen4 on this machine yet. Do not compare these numbers with the R9700 numbers as if the method were the same.",
     "chart_note": "These numbers are kept off the speed chart on purpose. The chart's machines share one method (llama.cpp / Radiance, same task set, sampled decode); these are a different engine, quantisation and decode (greedy chat, 700 tokens, MTP sidecar), at context depths the chart does not cover. A shared axis would claim the same method, so they stay in a separate table below (SOURCE.md).",
     "tables": [
@@ -367,7 +367,7 @@
     "label": "assisted runs, other setup",
     "dir": "results/reference/strix-halo-tasks",
     "tasks_file": "docs/data/nimo-tasks.json",
-    "group_note": "Eight creative-bench tasks on the owner's Nimo machine, each with a fresh Qwen4 session, high reasoning, and GPU-only inference because FastFlowLM occupies the NPU. Qwen has no vision encoder; checks use numerical methods unless otherwise stated. The coordinator may redirect or stop unproductive work as requested. (RESULTS.md header)",
+    "group_note": "Eight creative-bench tasks on a separate AMD Strix Halo workstation, each with a fresh Qwen4 session, high reasoning, and GPU-only inference because FastFlowLM occupies the NPU. Qwen has no vision encoder; checks use numerical methods unless otherwise stated. The coordinator may redirect or stop unproductive work as requested. (RESULTS.md header)",
     "caveats": [
      "A human coordinator intervened in several tasks: redirects after the model exhausted its output, code fixes, and finishing renders (SUMMARY.md; per-task assistance lines quoted on each card from RESULTS.md).",
      "The showcase clips were made by the coordinator, not by Qwen — silent screen recordings of the finished work (showcase-README.md).",

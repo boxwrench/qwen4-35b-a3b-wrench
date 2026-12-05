@@ -58,7 +58,7 @@ One run each, high reasoning, pi, same briefs and clock as the llama.cpp high ru
 
 Notes: the lighthouse frame time was 90.2 ms per frame in software Chrome; the cottage frame time was 621.4 ms per frame. Data: [results/optimizations/NOTES.md](results/optimizations/NOTES.md), evidence folders [results/evidence/q4rad-lighthouse-S4r-high/meta.json](results/evidence/q4rad-lighthouse-S4r-high/meta.json), [results/evidence/q4rad-shader-cottage-S4r-high/meta.json](results/evidence/q4rad-shader-cottage-S4r-high/meta.json), [results/evidence/q4rad-showpiece-S4r-high/meta.json](results/evidence/q4rad-showpiece-S4r-high/meta.json), [results/evidence/q4rad-voxel-vision-S4r-high/meta.json](results/evidence/q4rad-voxel-vision-S4r-high/meta.json), [results/evidence/q4rad-pymovie-S4r-high/meta.json](results/evidence/q4rad-pymovie-S4r-high/meta.json).
 
-### Strix Halo reference measurements (owner's Nimo machine, 2026-12-03)
+### Strix Halo reference measurements (separate AMD Strix Halo workstation, 2026-12-03)
 
 The numbers below were measured on a 128 GB AMD Strix Halo (gfx1151, iGPU plus NPU) with the gufo engine and the UD-Q4_K_XL quantisation plus a Q8_0 MTP sidecar, by 700-token greedy chat requests, not by this repo's scripts. Prefill was measured with the engine's own bench. They are not comparable to the R9700 numbers as if the method were the same. Source notes: [results/reference/strix-halo/SOURCE.md](results/reference/strix-halo/SOURCE.md) and [results/reference/strix-halo/BENCHMARKS.md](results/reference/strix-halo/BENCHMARKS.md).
 
@@ -103,7 +103,7 @@ The redesigned results page is live (2026-12-04): it was planned, built and revi
 |---|---|---|---|
 | Single R9700 | llama.cpp Vulkan | Q4_K_M | Populated (speed, low and high task runs, engine tasks) |
 | Two R9700 | Radiance 2.5.0, tp 2, DFlash2 drafter | iq8r int8 (round-to-nearest) | Populated (speed, quality batch, Unity v2) |
-| Strix Halo reference (owner's Nimo machine, 128 GB) | gufo, iGPU plus NPU | UD-Q4_K_XL plus Q8_0 MTP sidecar | Reference measurements only, plus assisted group; no autonomous task runs |
+| Strix Halo reference (separate AMD Strix Halo workstation, 128 GB) | gufo, iGPU plus NPU | UD-Q4_K_XL plus Q8_0 MTP sidecar | Reference measurements only, plus assisted group; no autonomous task runs |
 | RX 7900 XT | not chosen | not chosen | Planned, nothing measured |
 
 ## Limits
