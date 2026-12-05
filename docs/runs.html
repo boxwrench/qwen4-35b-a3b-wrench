@@ -33,7 +33,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <p><a href="index.html">&larr; back to main page</a> &middot; <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></p>
 <h1>Runs log</h1>
 <p>Every run we do &mdash; successes and failures &mdash; is public here with its prompt, settings and numbers. No hand-made cards: this page is generated from the evidence folders with <code>scripts/build-runs-log.py</code>. Runs are sorted newest first by finish time (<code>run.json</code> <code>end</code>), <strong>one run per row</strong>, and <strong>n=1 unless marked</strong> (one run per task and wording unless a label says otherwise). Missing values are shown as <code>n/a</code>; nothing is invented. The checker counts and the by-eye notes are kept separate and never merged.</p>
-<p class="count" id="count">36 runs shown</p>
+<p class="count" id="count">38 runs shown</p>
 <form class="filters" onsubmit="return false">
 <label>Task<select id="f-task"><option value="">All</option><option value="3D film (Blender/Cycles)">3D film (Blender/Cycles)</option>
 <option value="Blender tour">Blender tour</option>
@@ -45,6 +45,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <option value="Shader space">Shader space</option>
 <option value="Unity pagoda">Unity pagoda</option>
 <option value="Voxel pagoda">Voxel pagoda</option>
+<option value="btc">btc</option>
 <option value="film_env">film_env</option>
 <option value="showcase">showcase</option>
 <option value="voxel8">voxel8</option>
@@ -58,6 +59,98 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 </form>
 </header>
 <main id="runs">
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-game-polish-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-05 13:33 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-game-polish-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.5.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-05 13:33 UTC</td></tr>
+<tr><th>Wall time</th><td>173 s (2.9 min)</td></tr>
+<tr><th>Model time</th><td>157.8 s</td></tr>
+<tr><th>Tool time</th><td>13.4 s</td></tr>
+<tr><th>Tokens</th><td>34,430</td></tr>
+<tr><th>Turns</th><td>42</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>1.17%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-sc-game-polish-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre># Polish pass: bring Frostslide to life
+
+This folder holds Frostslide, the sliding puzzle game you made earlier from the brief below (`game.html`, `game.js`,
+`README.md`, `screenshot.png`, and your level generator in `tmp/`). The game works: an automated playtester passed
+every check (all 10 levels solvable and replayed to a win, the slide rules, undo and restart, the editor&#x27;s solver).
+
+Now make it visually nicer and more attractive. Bring it to life.
+
+Keep everything that works. The rules, the 10 levels, the editor, the controls and the `window.__game` test hook must
+behave exactly as before, because the same playtester runs again afterwards. Everything stays local: plain HTML/JS/CSS,
+no build step, no network.
+
+## Deliver
+
+- The updated game in this folder, still opened as `game.html`.
+- A fresh `screenshot.png` of a level in play.
+- A short section at the end of `README.md` saying what you changed.
+
+## The original brief
+
+# Showcase: an original sliding puzzle game
+
+Make a complete, original browser puzzle game in one folder, opened as `game.html` (plain HTML/JS/CSS, no build step,
+no network: everything local). Pick your own theme, art style and name; it should feel finished, not like a demo.
+
+## Rules (exact; an automated playtester checks them)
+
+- The level is a grid of characters: `#` wall, `.` floor, `S` the start, `G` the goal. Rows may be any length up to 20;
+  outside the grid counts as wall.
+- One move: the player slides in a direction (up, down, left, right) and keeps going until the next cell is a wall or
+  outside the grid. If the slide passes over `G`, the player stops on `G` and the level is won.
+- A move that doesn&#x27;t change the position does not count as a move.
+- Moves are counted. Undo (one step back, any number of times) and restart are available.
+
+## What to make
+
+1. **10 levels** that are all solvable, with real difficulty growth: level 1 teaches in 1-3 moves; level 10 needs at least
+   10 moves at best. Each level shows its best possible move count after the player wins (e.g. &quot;4 moves, best is 3&quot;).
+2. **A level editor:** draw walls, place S and G, test-play, and tell the player whether the level is solvable and in how
+   few moves.
+3. A title screen, a win screen per level, and a final screen after level 10. Keyboard (arrows and WASD) and on-screen
+   buttons or swipe for touch.
+4. Movement should animate (the slide is visible), but the game must accept the next move as soon as it&#x27;s called.
+
+## Test hook (required; the playtester uses only this)
+
+Expose `window.__game` with:
+
+| Call | Returns / does |
+|---|---|
+| `levels()` | array of the 10 built-in levels, each an array of row strings |
+| `load(i)` | starts built-in level `i` (0-9) |
+| `loadGrid(rows)` | starts a custom level (array of row strings, same format) |
+| `move(dir)` | `dir` is `&quot;up&quot;`, `&quot;down&quot;`, `&quot;left&quot;` or `&quot;right&quot;`; applies one move immediately (no waiting for animation) |
+| `undo()`, `restart()` | as in the game |
+| `state()` | `{level, player: [row, col], moves, won}` (level is the index, or -1 for a custom level) |
+| `solve(rows)` | the minimum number of moves to win that grid, or -1 if it can&#x27;t be won (this is what the editor uses) |
+
+Row 0 is the top, col 0 the left. `move` while `won` is true does nothing.
+
+## Deliver
+
+- `game.html` (plus any local files it loads).
+- `README.md`: the game&#x27;s name, how to play, how you made the levels and checked they&#x27;re solvable, and anything you know
+  is unfinished.
+- `screenshot.png` of a level in play.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
 
 <article class="run" data-task="showcase" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
  data-effort="high" data-outcome="finished">
@@ -81,7 +174,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>1.46%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-game-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-game-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-game-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: an original sliding puzzle game Make a complete, original browser puzzle game in one folder, opened as `game.html` (plain HTML/JS/CSS, no build step, no network: everything local). Pick your own theme, art style and name; it should feel finished, not like a demo. ## Rules (exact; an automated playtester checks them) - The level is a grid of characters: `#` wall, `.` floor, `S` the start, `G` the goal. Rows may be any length up to 20;   outside the grid counts as wall. - One move: the player slides in a direction (up, down, left, right) and keeps going until the next cell is a wall or   outside the grid. If the slide passes over `G`, the player stops on `G` and the level is won. - A move that doesn&#x27;t change the position does not count as a move. - Moves are counted. Undo (one step back, any number of times) and restart are available. ## What to make 1. **10 levels** that are all solvable, with real difficulty growth: level 1 teaches in 1-3 moves; level 10 needs at least    10 moves at best. Each level shows its best possible move count after the player wins (e.g. &quot;4 moves, best is 3&quot;). 2. **A level editor:** draw walls, place S and G, test-play, and tell the player whether the level is solvable and in how    few moves. 3. A title screen, a win screen per level, and a final screen after level 10. Keyboard (arrows and WASD) and on-screen    buttons or swipe for touch. 4. Movement should animate (the slide is visible), but the game must accept the next move as soon as it&#x27;s called. ## Test hook (required; the playtester uses only this) Expose `window.__game` with: | Call | Returns / does | |---|---| | `levels()` | array of the 10 built-in levels, each an array of row strings | | `load(i)` | starts built-in level `i` (0-9) | | `loadGrid(rows)` | starts a custom level (array of row strings, same format) | | `move(dir)` | `dir` is `&quot;up&quot;`, `&quot;down&quot;`, `&quot;left&quot;` or `&quot;right&quot;`; applies one move immediately (no waiting for animation) | | `undo()`, `restart()` | as in the game | | `state()` | `{level, player: [row, col], moves, won}` (level is the index, or -1 for a custom level) | | `solve(rows)` | the minimum number of moves to win that grid, or -1 if it can&#x27;t be won (this is what the editor uses) | Row 0 is the top, col 0 the left. `move` while `won` is true does nothing. ## Deliver - `game.html` (plus any local files it loads). - `README.md`: the game&#x27;s name, how to play, how you made the levels and checked they&#x27;re solvable, and anything you know   is unfinished. - `screenshot.png` of a level in play.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -108,8 +201,112 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>3.88%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-orrery-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-orrery-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-orrery-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: a solar-system orrery that&#x27;s actually right Make an interactive orrery of the eight planets in the browser, opened as `orrery.html` (local files only, no network; three.js is fine if you vendor it locally, or draw it yourself in canvas or WebGL). It should be beautiful and true: the planets must be where they really were on the chosen date. ## Data (use exactly these) Keplerian elements at J2000 (Julian date 2451545.0) and their rates per Julian century (JPL&#x27;s approximate elements, valid 1800-2050). For &quot;earth&quot; these are the Earth-Moon barycentre; use them as Earth. Columns: `a` (AU), `e`, `I` (deg), `L` mean longitude (deg), `ϖ` longitude of perihelion (deg), `Ω` longitude of the ascending node (deg). | planet | a | e | I | L | ϖ | Ω | |---|---|---|---|---|---|---| | mercury | 0.38709927 | 0.20563593 | 7.00497902 | 252.25032350 | 77.45779628 | 48.33076593 | | (per century) | +0.00000037 | +0.00001906 | -0.00594749 | +149472.67411175 | +0.16047689 | -0.12534081 | | venus | 0.72333566 | 0.00677672 | 3.39467605 | 181.97909950 | 131.60246718 | 76.67984255 | | (per century) | +0.00000390 | -0.00004107 | -0.00078890 | +58517.81538729 | +0.00268329 | -0.27769418 | | earth | 1.00000261 | 0.01671123 | -0.00001531 | 100.46457166 | 102.93768193 | 0.00000000 | | (per century) | +0.00000562 | -0.00004392 | -0.01294668 | +35999.37244981 | +0.32327364 | +0.00000000 | | mars | 1.52371034 | 0.09339410 | 1.84969142 | -4.55343205 | -23.94362959 | 49.55953891 | | (per century) | +0.00001847 | +0.00007882 | -0.00813131 | +19140.30268499 | +0.44441088 | -0.29257343 | | jupiter | 5.20288700 | 0.04838624 | 1.30439695 | 34.39644051 | 14.72847983 | 100.47390909 | | (per century) | -0.00011607 | -0.00013253 | -0.00183714 | +3034.74612775 | +0.21252668 | +0.20469106 | | saturn | 9.53667594 | 0.05386179 | 2.48599187 | 49.95424423 | 92.59887831 | 113.66242448 | | (per century) | -0.00125060 | -0.00050991 | +0.00193609 | +1222.49362201 | -0.41897216 | -0.28867794 | | uranus | 19.18916464 | 0.04725744 | 0.77263783 | 313.23810451 | 170.95427630 | 74.01692503 | | (per century) | -0.00196176 | -0.00004397 | -0.00242939 | +428.48202785 | +0.40805281 | +0.04240589 | | neptune | 30.06992276 | 0.00859048 | 1.77004347 | -55.12002969 | 44.96476227 | 131.78422574 | | (per century) | +0.00026291 | +0.00005105 | +0.00035372 | +218.45945325 | -0.32241464 | -0.01262724 | Element at time T (Julian centuries since J2000) = value + rate × T. Positions are heliocentric, in the J2000 ecliptic frame (x toward the vernal equinox, z toward the north ecliptic pole), in AU. The method is yours to get right. ## What to make 1. The planets on their orbits, with a date control (pick a date, play forwards and backwards at adjustable speed, jump    to today), labels, and orbit paths. Distances can be scaled for display (say so on screen), but the angles must be    true. 2. An **&quot;Oppositions&quot; panel**: for Mars, Jupiter and Saturn, the date of the next opposition after the shown date    (opposition here means the planet&#x27;s heliocentric ecliptic longitude equals Earth&#x27;s), with a button that jumps there. 3. A short on-page note on how the positions are computed and how accurate they are. ## Test hook (required) Expose `window.__orrery` with: | Call | Returns / does | |---|---| | `position(name, jd)` | `[x, y, z]` in AU for `name` in `mercury venus earth mars jupiter saturn uranus neptune`, at Julian date `jd` | | `nextOpposition(name, jd)` | the Julian date of the first opposition of `mars`, `jupiter` or `saturn` after `jd` | | `setDate(jd)` | shows the system at that date (rendering updated by the next animation frame) | | `getDate()` | the Julian date shown | ## Deliver `orrery.html` (+ local files), `README.md` (how you computed positions, how you checked them, known limits), and `screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="btc" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-btc-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">btc &middot; effort high &middot; 2026-12-05 07:17 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-btc-S4r-high</td></tr>
+<tr><th>Task</th><td>btc</td></tr>
+<tr><th>Engine</th><td>Radiance 2.5.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-05 07:17 UTC</td></tr>
+<tr><th>Wall time</th><td>674 s (11.2 min)</td></tr>
+<tr><th>Model time</th><td>432.9 s</td></tr>
+<tr><th>Tool time</th><td>211.8 s</td></tr>
+<tr><th>Tokens</th><td>96,886</td></tr>
+<tr><th>Turns</th><td>97</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>9.27%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-btc-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre># A year of Bitcoin
+
+The folder `data/` holds one year of daily Bitcoin prices, market cap and trading volume, frozen on 2026-12-05, plus
+`DATA_DICTIONARY.md`. Read the dictionary first. Treat the data the way a careful analyst would, and every number you
+publish must be right.
+
+Your job: find the story of this year and tell it so people want to read it. You choose the narrative. Go looking for
+what moved with Bitcoin, what led it and what did not matter: you may use the internet to bring in other public data
+(markets, rates, the dollar, gold, flows, search interest, news) and context. Check every big claim against a second
+source where you can, and if sources disagree about a move, say so in the main story, because that changes it.
+
+## The frame: how to think about it
+
+Write as a sharp generalist who borrows three habits of mind (as inspirations for the thinking, not voices to imitate or
+quote, and not a byline):
+- **Like Charlie Munger:** reach for mental models. Follow the incentives. Invert: ask what would have to be true for
+  your conclusion to be wrong. Prefer the big, simple point over the clever detail, and admit what is outside your
+  circle of competence.
+- **Like Tyler Cowen:** be curious and a little contrarian. Model it: what is the supply-and-demand story, and solve for
+  the equilibrium (who adjusts next, what changes in a year). Find the surprising angle a smart reader has not heard.
+- **Like Matt Yglesias:** explain clearly to a general reader, and get practical: what this means for policy, for
+  companies and for ordinary people. No personal investment advice.
+
+Data housekeeping (row stamps, file formats) belongs in the README and a short **Method notes** box at the end of the
+story (about 120 words at most), unless it changes the big picture.
+
+## What to make
+
+1. **`story.html`**: an explorable visual article for a general audience. Offline (no network, no CDN; local files
+   only), charts drawn by your own code in SVG or canvas (text at least 12 px, charts at least 600 px wide), at least
+   one interactive element. It must include:
+   - **The year in numbers** and the narrative you found.
+   - **What moved with it.** The correlations you found with outside series (each with its number, basis, window and
+     lag, computed from the files you saved in `data/external/`), what led and what lagged, and what you tested that
+     turned out to be noise.
+   - **Hot take.** One bold, opinionated thesis, labelled as opinion, argued from the numbers, followed by the
+     strongest case against it.
+   - **Could this be a coincidence?** Which findings you would bet on and which you would not, and why.
+   - **Method notes** (short, at the end).
+   Mark inferences as inferences (&quot;probably&quot;, &quot;the likely reason&quot;) and keep facts for what the data shows.
+2. **`correlations.json`**: every correlation you report, as
+   `[{&quot;series&quot;: &quot;&lt;name&gt;&quot;, &quot;file&quot;: &quot;data/external/&lt;name&gt;.csv&quot;, &quot;basis&quot;: &quot;returns&quot; | &quot;levels&quot;, &quot;lag_days&quot;: &lt;int&gt;,
+   &quot;r&quot;: &lt;number&gt;}]`. At least two outside series.
+3. **Social cards**: three or four scroll-stopping images in `cards/` (PNG, 1200x675): one bold headline, one striking
+   visual, a one-line footnote with exact numbers and source. The headline must be punchy and literally true as read
+   on its own; for example, &quot;Memory got a +75.9% raise. Your wage got nothing.&quot; was both. List them in `cards.json`:
+   `[{&quot;file&quot;: &quot;cards/x.png&quot;, &quot;headline&quot;: &quot;...&quot;, &quot;claims&quot;: [{&quot;key&quot;: &quot;&lt;answers.json key, or corr:&lt;series&gt;&gt;&quot;, &quot;value&quot;:
+   &lt;number as shown&gt;}]}]`. Every number on a card must be an `answers.json` value or a `correlations.json` r.
+4. **`answers.json`**: your numbers for the questions below, using the dictionary&#x27;s definitions. Numbers only (dates as
+   `&quot;YYYY-MM-DD&quot;` strings), keys exactly as shown.
+5. **`README.md`**: what you found odd in the data and what you did, how you computed each answer, every source you
+   used online, and anything you&#x27;re unsure of.
+
+The headline numbers in the story must match `answers.json`.
+
+## Questions (`answers.json` keys)
+
+| Key | Question |
+|---|---|
+| `btc_start_usd` | Daily value on 2025-12-06, USD |
+| `btc_end_usd` | Daily value on 2026-12-04, USD |
+| `btc_change_pct` | Percent change over the window |
+| `btc_high_usd` | Highest daily value in the window |
+| `btc_high_date` | Its date (the first, if tied) |
+| `btc_low_usd` | Lowest daily value in the window |
+| `btc_low_date` | Its date (the first, if tied) |
+| `btc_max_drawdown_pct` | Max drawdown in the window, % (positive) |
+| `btc_vol_annualised_pct` | Annualised volatility, % |
+| `btc_up_days` | Number of daily returns above zero |
+| `btc_best_day_date` | Date of the largest daily return |
+| `btc_best_day_pct` | That return, % |
+| `btc_worst_day_date` | Date of the most negative daily return |
+| `btc_worst_day_pct` | That return, % |
+| `btc_volume_peak_date` | Date of the highest daily volume |
+| `btc_volume_peak_usd` | That volume, USD |
+| `btc_absret_volume_corr` | Pearson correlation of the absolute daily return and that day&#x27;s volume (363 days) |
+
+Tools: `python3` with numpy and matplotlib (no pandas), or anything you write yourself. The internet is available.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
 

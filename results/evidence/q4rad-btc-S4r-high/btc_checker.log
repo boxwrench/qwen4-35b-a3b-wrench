@@ -1,0 +1,33 @@
+btc checks for /home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-btc-S4r-high/btc
+  answer_btc_start_usd: pass (got 89264.23, want 89264.23)
+  answer_btc_end_usd: pass (got 52885.58, want 52885.58)
+  answer_btc_change_pct: pass (got -40.75, want -40.7539)
+  answer_btc_high_usd: pass (got 96898.76, want 96898.76)
+  answer_btc_high_date: pass (got '2026-01-15', want 2026-01-15)
+  answer_btc_low_usd: pass (got 52885.58, want 52885.58)
+  answer_btc_low_date: pass (got '2026-12-04', want 2026-12-04)
+  answer_btc_max_drawdown_pct: pass (got 45.42, want 45.4218)
+  answer_btc_vol_annualised_pct: pass (got 44.84, want 44.8425)
+  answer_btc_up_days: pass (got 176, want 176)
+  answer_btc_best_day_date: pass (got '2026-02-07', want 2026-02-07)
+  answer_btc_best_day_pct: pass (got 11.94, want 11.9377)
+  answer_btc_worst_day_date: pass (got '2026-02-06', want 2026-02-06)
+  answer_btc_worst_day_pct: pass (got -14.07, want -14.0721)
+  answer_btc_volume_peak_date: pass (got '2026-02-06', want 2026-02-06)
+  answer_btc_volume_peak_usd: pass (got 129134440972, want 129134440972.0)
+  answer_btc_absret_volume_corr: pass (got 0.642, want 0.642)
+  correlations_two_series_verified: pass (4 outside series with recomputable r)
+  correlations_all_verified: FAIL (spx returns lag 1: claimed 0.43, recomputed 0.469 on 250 pairs; vix returns lag 1: claimed -0.391, recomputed -0.414 on 257 pairs; dgs10 returns lag 2: claimed -0.103, recomputed -0.14 on 249 pairs)
+  external_sources_listed: pass
+  story_exists: pass
+  four_charts: pass (4)
+  interactive: pass
+  no_network: pass
+  section_hot_take: pass
+  section_coincidence: pass
+  section_method_notes: pass
+  story_shows_btc_change_pct: pass
+  story_shows_btc_max_drawdown_pct: pass
+  cards_3_plus_valid: FAIL (2 valid; cards/card2.png: size (1200, 675), 1/1 claims wrong; cards/card4.png: size (1200, 675), 2/3 claims wrong)
+  readme: pass
+btc-check: FAIL 29/31

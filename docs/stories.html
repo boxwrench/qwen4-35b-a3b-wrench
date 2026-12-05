@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qwen's data stories</title>
+<meta name="description" content="Data stories written by Qwen4-35B-A3B from frozen public data, with the checker result and our notes, for readers to judge.">
+<style>
+:root{--bg:#0f1115;--fg:#e8eaf0;--mut:#9aa3b2;--card:#171a21;--line:#2a2f3a;--acc:#ff9d3c;--link:#6aa9ff}
+@media(prefers-color-scheme:light){:root{--bg:#f6f7f9;--fg:#15171c;--mut:#566070;--card:#fff;--line:#dde1e8;--acc:#c2410c;--link:#1d5fd1}}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto}a{color:var(--link)}h1{margin:.4em 0 .2em;font-size:clamp(1.6rem,4vw,2.3rem)}
+.lede{color:var(--mut);max-width:70ch}.story{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:24px 0}
+.kick{margin:0;color:var(--mut);font:12px/1.4 ui-monospace,monospace;word-break:break-all}.story h2{margin:.2em 0;font-size:clamp(1.3rem,3vw,1.7rem)}
+.facts{color:var(--mut);margin:.2em 0 1em}h3{font-size:.95rem;margin:1em 0 .3em;color:var(--acc)}ul{padding-left:1.2em;margin:.3em 0}li{margin:.3em 0}
+.two{display:grid;grid-template-columns:1fr;gap:20px}@media(min-width:860px){.two{grid-template-columns:1.1fr 1fr}}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#111;text-decoration:none;font-weight:600}
+.btn.ghost{background:transparent;color:var(--link);border:1px solid var(--line);font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.cards img{width:100%;border-radius:6px;border:1px solid var(--line);display:block}
+</style></head><body><main>
+<p><a href="index.html">← Results page</a> · <a href="runs.html">Runs log</a> · <a href="all.html">All runs (videos)</a></p>
+<h1>Qwen's data stories</h1>
+<p class="lede">Qwen4-35B-A3B was given frozen public data and asked to write an explorable article, with exact answers our checker can verify. It works offline and draws every chart with its own code. These are published as they came out of one run each, with the checker result and our notes. Read them and judge for yourself.</p>
+<article class="story">
+  <p class="kick">q4rad-btc-S4r-high</p>
+  <h2>The Year Bitcoin Stopped Being Gold</h2>
+  <p class="facts">checker 29/31 · 674 s of work · 96,886 tokens written · Radiance, 2x R9700, high reasoning · one run</p>
+  <p><a class="btn" href="assets/live-evidence/q4rad-btc-S4r-high/index.html">Read the story →</a>
+     <a class="btn ghost" href="https://github.com/boxwrench/qwen4-35b-a3b-wrench/tree/main/results/evidence/q4rad-btc-S4r-high">Evidence (README, answers, checker)</a></p>
+  <div class="two"><div class="media"><video controls preload="none" playsinline poster="assets/runs/q4rad-btc-S4r-high/video-poster.jpg" aria-label="Scrolling through the story"><source src="assets/runs/q4rad-btc-S4r-high/video.mp4" type="video/mp4"></video></div>
+  <div><h3>What we asked</h3><p>One year of daily Bitcoin prices (CoinGecko, frozen 2026-12-05), 17 questions with exact answers, and a free hand: tell the year&#x27;s story, look for correlations with anything you can fetch, make a hot take, argue against it, and make share cards whose numbers must be right.</p>
+  <h3>Checker</h3><p>29/31 on our checker; failed: three lagged correlations don&#x27;t match our recomputation, and only 2 of its 4 share cards check out.</p>
+  <h3>Our notes</h3><ul><li>All 17 answers are exact, and the story&#x27;s headline numbers match them.</li><li>It fetched six outside series itself (S&amp;P 500, VIX, gold, the broad dollar, oil, the 10-year yield) and listed the sources.</li><li>Its headline link, yesterday&#x27;s S&amp;P 500 against today&#x27;s Bitcoin (r = +0.43), needs care. CoinGecko stamps each daily value at 00:00 UTC, which is close to the previous day&#x27;s close, so part of that one-day lag may be a timestamp effect rather than a lead. Qwen noticed that the two Bitcoin sources disagree by a day, but did not connect it to this result.</li><li>Three of its lagged correlations differ from our recomputation (+0.43 recomputes as +0.47, -0.39 as -0.41), because it paired days differently; two share cards carry those figures, so the checker marks them wrong.</li></ul></div></div>
+  <h3>Share cards it made</h3><div class="cards"><a href="assets/stories/q4rad-btc-S4r-high/card1.png"><img loading="lazy" src="assets/stories/q4rad-btc-S4r-high/card1.png" alt="Share card 1"></a><a href="assets/stories/q4rad-btc-S4r-high/card2.png"><img loading="lazy" src="assets/stories/q4rad-btc-S4r-high/card2.png" alt="Share card 2"></a><a href="assets/stories/q4rad-btc-S4r-high/card3.png"><img loading="lazy" src="assets/stories/q4rad-btc-S4r-high/card3.png" alt="Share card 3"></a><a href="assets/stories/q4rad-btc-S4r-high/card4.png"><img loading="lazy" src="assets/stories/q4rad-btc-S4r-high/card4.png" alt="Share card 4"></a></div>
+</article>
+<article class="story">
+  <p class="kick">q4rad-wtf-S4r-high</p>
+  <h2>The WTF Index: Bitcoin crashed, memory prices jumped, and wages didn’t move</h2>
+  <p class="facts">checker 27/27 · 187 s of work · 37,865 tokens written · Radiance, 2x R9700, high reasoning · one run</p>
+  <p><a class="btn" href="assets/live-evidence/q4rad-wtf-S4r-high/index.html">Read the story →</a>
+     <a class="btn ghost" href="https://github.com/boxwrench/qwen4-35b-a3b-wrench/tree/main/results/evidence/q4rad-wtf-S4r-high">Evidence (README, answers, checker)</a></p>
+  <div class="two"><div class="media"><video controls preload="none" playsinline poster="assets/runs/q4rad-wtf-S4r-high/video-poster.jpg" aria-label="Scrolling through the story"><source src="assets/runs/q4rad-wtf-S4r-high/video.mp4" type="video/mp4"></video></div>
+  <div><h3>What we asked</h3><p>The WTF index: daily Bitcoin, daily DDR5 memory prices from two trackers and monthly US real wages, June to December 2026, combined into one index (simple average, each rebased to 100). 18 questions with exact answers and an explorable article.</p>
+  <h3>Checker</h3><p>27/27 on our checker, nothing failed.</p>
+  <h3>Our notes</h3><ul><li>All 18 answers are exact, and it found a gap in one memory tracker that we had missed.</li><li>A careful but plain read: it reports what each series did and doesn&#x27;t look much for links between them. We later dropped the three-series index and restarted with Bitcoin alone (the story above).</li></ul></div></div>
+  
+</article>
+</main></body></html>

@@ -148,5 +148,17 @@
   22.3,
   "The ERNIE suite's showcase game, brief verbatim: an original ice-slide puzzle with 10 levels and an editor. Qwen named it Frostslide. Hidden grader 14/14: every level solvable and replayed through the hook, slide physics, undo and restart, the editor's solver. Video: our player solves levels 1 to 6 in the proven minimum.",
   "ERNIE suite showcase/tasks/game.md; hidden grader check_game.py"
+ ],
+ "showcase_game-polish": [
+  "Frostslide polish pass",
+  22.4,
+  "Qwen's own Frostslide game handed back with one instruction: it works, now make it visually nicer and bring it to life. In 173 s it added a starfield and aurora, bevelled ice blocks, a rotating beacon, a motion trail with squash and stretch, snow puffs on impact and a sparkle burst on a win. The same hidden playtester passed it 14/14 again, so nothing broke. Video: the same six levels and moves as the first build.",
+  "showcase-polish/tasks/game_polish.md (results/briefs/q4rad-sc-game-polish-S4r-high.txt); hidden grader check_game.py, unchanged"
+ ],
+ "btc": [
+  "Bitcoin data story",
+  21.3,
+  "Owner's data task (2026-12-05): a year of daily Bitcoin prices, and Qwen tells the story and looks for correlations itself (it fetched the S&P 500, VIX, gold, the dollar, oil and the 10-year yield). It wrote “The Year Bitcoin Stopped Being Gold”: four charts, a lag slider, a hot take, a case against itself and four share cards. Our checker: 29/31, with all 17 answers exact; the misses are three lagged correlations that differ from our recomputation (its +0.43 recomputes as +0.47; it paired days differently) and two share cards that carry those figures.",
+  "bench/btc/task.md; check: bench-suite-local/wtf/check_btc.py (Inkling repo)"
  ]
 }

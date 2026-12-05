@@ -1,0 +1,12 @@
+[
+  {"series": "spx", "file": "data/external/spx.csv", "basis": "returns", "lag_days": 1, "r": 0.43},
+  {"series": "vix", "file": "data/external/vix.csv", "basis": "returns", "lag_days": 1, "r": -0.391},
+  {"series": "gold", "file": "data/external/gold.csv", "basis": "returns", "lag_days": 1, "r": 0.229},
+  {"series": "dxy", "file": "data/external/dxy.csv", "basis": "returns", "lag_days": 1, "r": -0.223},
+  {"series": "gold", "file": "data/external/gold.csv", "basis": "levels", "lag_days": 0, "r": 0.198},
+  {"series": "spx", "file": "data/external/spx.csv", "basis": "levels", "lag_days": 0, "r": -0.095},
+  {"series": "wti", "file": "data/external/wti.csv", "basis": "returns", "lag_days": 1, "r": -0.114},
+  {"series": "wti", "file": "data/external/wti.csv", "basis": "levels", "lag_days": 0, "r": -0.16},
+  {"series": "dgs10", "file": "data/external/dgs10.csv", "basis": "returns", "lag_days": 2, "r": -0.103},
+  {"series": "spx", "file": "data/external/spx.csv", "basis": "returns", "lag_days": 0, "r": 0.008}
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "file": "cards/card1.png",
+    "headline": "Bitcoin fell 40.75% this year. It finished at the year's low.",
+    "claims": [
+      {
+        "key": "btc_change_pct",
+        "value": -40.75
+      },
+      {
+        "key": "btc_start_usd",
+        "value": 89264.23
+      },
+      {
+        "key": "btc_end_usd",
+        "value": 52885.58
+      }
+    ]
+  },
+  {
+    "file": "cards/card2.png",
+    "headline": "Yesterday's S&P 500 predicts tomorrow's Bitcoin: r = +0.43.",
+    "claims": [
+      {
+        "key": "corr:spx",
+        "value": 0.43
+      }
+    ]
+  },
+  {
+    "file": "cards/card3.png",
+    "headline": "Worst day: -14.07%. Next day: +11.94%.",
+    "claims": [
+      {
+        "key": "btc_worst_day_pct",
+        "value": -14.07
+      },
+      {
+        "key": "btc_best_day_pct",
+        "value": 11.94
+      },
+      {
+        "key": "btc_volume_peak_usd",
+        "value": 129134440972
+      }
+    ]
+  },
+  {
+    "file": "cards/card4.png",
+    "headline": "Bitcoin's correlation with gold in 2026: +0.198.",
+    "claims": [
+      {
+        "key": "corr:gold",
+        "value": 0.198
+      },
+      {
+        "key": "corr:spx",
+        "value": 0.43
+      },
+      {
+        "key": "corr:vix",
+        "value": -0.391
+      }
+    ]
+  }
+]

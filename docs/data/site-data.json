@@ -1,5 +1,28 @@
 [
   {
+    "label": "q4rad-sc-game-polish-S4r-high",
+    "arm": "showcase_game-polish",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 173,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "1%",
+    "checker": "checker 14/14",
+    "tokens": 34430,
+    "turns": 42,
+    "arm_name": "Frostslide polish pass",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-sc-game-polish-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-sc-game-polish-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "showcase_checks.json"
+  },
+  {
     "label": "q4rad-sc-game-S4r-high",
     "arm": "showcase_game",
     "effort": "high",
@@ -44,6 +67,29 @@
     "eye": null,
     "notes": [],
     "checker_src": "showcase_checks.json"
+  },
+  {
+    "label": "q4rad-btc-S4r-high",
+    "arm": "btc",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 674,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "9%",
+    "checker": "checker 29/31 (FAIL)",
+    "tokens": 96886,
+    "turns": 97,
+    "arm_name": "Bitcoin data story",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-btc-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-btc-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "btc_checker.log"
   },
   {
     "label": "q4rad-wtf-S4r-high",

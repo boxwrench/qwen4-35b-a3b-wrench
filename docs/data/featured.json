@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-04",
- "lead_count": 13,
+ "lead_count": 15,
  "new_window_days": 14,
  "featured": [
   {
@@ -45,26 +45,36 @@
   },
   {
    "rank": 9,
+   "label": "q4rad-sc-game-polish-S4r-high",
+   "reason": "Owner request 2026-12-05: Qwen polished its own Frostslide (“it works; make it nicer, bring it to life”). Hidden playtester 14/14 again after 173 s; by eye: starfield and aurora, bevelled ice, a rotating beacon, a sliding trail with squash and stretch, snow puffs and a win burst."
+  },
+  {
+   "rank": 10,
    "label": "q4rad-wtf-S4r-high",
    "reason": "The WTF index data story: 27/27 on our checker (all 18 answers exact), four charts, a date slider, and an honest README; 187 s."
   },
   {
-   "rank": 10,
+   "rank": 11,
+   "label": "q4rad-btc-S4r-high",
+   "reason": "The Bitcoin data story, shipped for readers to judge: our checker 29/31: all 17 answers exact; three lagged correlations differ from our recomputation (its +0.43 recomputes as +0.47, a pairing difference), and two share cards carry those figures. Its headline link, yesterday's S&P 500 against today's Bitcoin, may be a timestamp effect: CoinGecko stamps each day at 00:00 UTC."
+  },
+  {
+   "rank": 12,
    "label": "q4rad-unity-v2-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04, by eye: the run's own 1280x720 stills (docs/assets/qwen4/unity-turntable.jpg, unity-torii.jpg, unity-pond.jpg, unity-steps.jpg) — lit windows on every tier, glowing eave lanterns with bloom, a pond that mirrors the lantern light — clearly above the first Unity run (stylised primitives, no real reflections or shadows; results/runs-tools.md) and the Blender shot (pale, washed-out sky; results/runs-tools.md)."
   },
   {
-   "rank": 11,
+   "rank": 13,
    "label": "q4-bl-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md, by eye: a five-tier pagoda in still water with real reflections, mist, birds and a rising sun; no automatic grader exists, judged by eye."
   },
   {
-   "rank": 12,
+   "rank": 14,
    "label": "q4-film3d-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. Checker 9/9 (results/evidence/q4-film3d-S4r-high/pymovie3d_checker.log) and results/runs-tools.md, by eye: a clean low-poly 3D film in six shots with a generated soundtrack."
   },
   {
-   "rank": 13,
+   "rank": 15,
    "label": "q4-gd-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md: grader 7/7 with 0 script errors, and by eye a walker can climb the voxel pagoda to a title-card ending."
   }

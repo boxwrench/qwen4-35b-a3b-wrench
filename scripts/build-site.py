@@ -1399,6 +1399,23 @@ def desert_html():
 </section>'''
 
 
+def game_polish_html():
+    """Frostslide before/after: the first build and Qwen's polish pass, same levels and moves (docs/assets/game/polish.mp4)."""
+    if not (DOCS / "assets" / "game" / "polish.mp4").is_file():
+        return ""
+    return '''<section class="lead game-polish" id="game-polish" aria-label="Frostslide polish pass">
+  <p class="kicker">Showcase game · can Qwen polish its own working game? · Radiance · 2x R9700 · high reasoning</p>
+  <figure class="lead-hero panel">
+    <div class="lead-media"><video controls preload="none" playsinline poster="assets/game/polish-poster.jpg" aria-label="Frostslide before and after the polish pass, side by side"><source src="assets/game/polish.mp4" type="video/mp4"></video></div>
+    <figcaption class="lead-cap">
+      <span class="lead-title">Frostslide, before and after: which would you rather play?</span>
+      <span class="lead-nums">first build 216 s · polish pass 173 s more · hidden playtester 14/14 both times · one run each</span>
+      <span class="lead-reason">We handed Qwen its own game with one instruction: it works, now make it visually nicer and bring it to life. Both halves play the same six levels with the same moves through the game's test hook. Brief: results/briefs/q4rad-sc-game-polish-S4r-high.txt; both versions are playable from their cards below.</span>
+    </figcaption>
+  </figure>
+</section>'''
+
+
 def voxel8_html():
     """Full-width 8-World Voxel section under the lead (grid video of all eight worlds)."""
     grid = DOCS / "assets" / "voxel8" / "grid.mp4"
@@ -1548,6 +1565,7 @@ def build_page(runs, featured, today, machines):
     lead = lead_html(featured, runs_by_label)
     voxel8 = voxel8_html()
     desert = desert_html()
+    game_polish = game_polish_html()
 
     # machines view — every panel comes from docs/data/hardware.json, in the
     # order the file lists them; planned machines render as designed empty
@@ -1613,6 +1631,7 @@ def build_page(runs, featured, today, machines):
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
+      <a href="stories.html">Data stories</a>
       <a href="all.html">All runs (videos)</a>
       <a href="classic.html">Classic page</a>
       <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">This repo</a>
@@ -1624,6 +1643,7 @@ def build_page(runs, featured, today, machines):
 <main class="wrap">
 {lead}
 {desert}
+{game_polish}
 {voxel8}
 
 <div class="switchrow">

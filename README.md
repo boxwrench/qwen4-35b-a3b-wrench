@@ -38,6 +38,14 @@ We leave the verdict open: L2 shows the concrete cues most visibly, L1 has the s
 
 One three.js page on Radiance (high): an orthographic isometric glass tank on a turntable with sand, rippling light, rocks, plants, a sunken column, bubbles and schools of colourful fish. Browser check 7/7 in 623 s. Prompt: `prompts/base/fish-tank-iso.txt`.
 
+### Graded showcase tasks: orrery and game, then a polish pass
+
+Two tasks from a showcase suite with hidden graders, briefs verbatim (Radiance, high, one run each). **Orrery:** 21/21 in 426 s; planet positions match the reference to about 3e-16 AU. **Frostslide** (an original ice-slide puzzle with 10 levels and an editor): 14/14 in 216 s. Then we handed Qwen its own game with one instruction, that it works and should look nicer and come to life (`results/briefs/q4rad-sc-game-polish-S4r-high.txt`). In 173 s it added a starfield and aurora, bevelled ice, a rotating beacon, a sliding trail with squash and stretch, snow puffs and a win burst. The same hidden playtester passed it 14/14 again. The before/after video `docs/assets/game/polish.mp4` plays the same six levels with the same moves and asks which you would rather play. No transcript referenced the hidden graders.
+
+### Data stories (new page: `docs/stories.html`)
+
+Qwen's data articles, published as they came out with the checker result and our notes, for readers to judge. **The Year Bitcoin Stopped Being Gold** (one year of daily Bitcoin prices; it fetched six outside series itself): 29/31 in 674 s, all 17 answers exact. Its headline link, yesterday's S&P 500 against today's Bitcoin (r = +0.43), may be partly a timestamp effect, since CoinGecko stamps each day at 00:00 UTC. Three lagged correlations differ from our recomputation, and two share cards carry those figures. **The WTF index** (Bitcoin, DDR5 memory, real wages): 27/27 in 187 s.
+
 ## Earlier — 2026-12-04 (and just before)
 
 ### Radiance on two R9700s — 2026-12-04

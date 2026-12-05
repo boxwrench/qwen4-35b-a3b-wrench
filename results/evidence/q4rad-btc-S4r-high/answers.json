@@ -1,0 +1,19 @@
+{
+  "btc_start_usd": 89264.23,
+  "btc_end_usd": 52885.58,
+  "btc_change_pct": -40.75,
+  "btc_high_usd": 96898.76,
+  "btc_high_date": "2026-01-15",
+  "btc_low_usd": 52885.58,
+  "btc_low_date": "2026-12-04",
+  "btc_max_drawdown_pct": 45.42,
+  "btc_vol_annualised_pct": 44.84,
+  "btc_up_days": 176,
+  "btc_best_day_date": "2026-02-07",
+  "btc_best_day_pct": 11.94,
+  "btc_worst_day_date": "2026-02-06",
+  "btc_worst_day_pct": -14.07,
+  "btc_volume_peak_date": "2026-02-06",
+  "btc_volume_peak_usd": 129134440972,
+  "btc_absret_volume_corr": 0.642
+}

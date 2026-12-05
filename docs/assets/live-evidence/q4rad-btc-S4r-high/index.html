@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Year Bitcoin Stopped Being Gold</title>
+<style>
+  :root{
+    --bg:#0e1117; --panel:#161b24; --ink:#e8e6e1; --dim:#9aa4b2;
+    --accent:#f7931a; --red:#e5484d; --green:#3dd68c; --blue:#4ea1ff; --line:#2a3140;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.6 Georgia,"Times New Roman",serif;}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 20px 80px;}
+  h1{font-size:40px;line-height:1.15;margin:8px 0 4px;letter-spacing:-.5px;}
+  h2{font-size:26px;margin:56px 0 8px;border-bottom:2px solid var(--line);padding-bottom:8px;}
+  h3{font-size:19px;margin:28px 0 6px;}
+  .deck{font-size:19px;color:var(--dim);font-style:italic;margin:0 0 8px;}
+  .kicker{color:var(--accent);font:bold 13px/1 Verdana,sans-serif;letter-spacing:2px;text-transform:uppercase;}
+  p{margin:12px 0;}
+  .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:20px 0;}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .stat .v{font:bold 26px/1.2 Verdana,sans-serif;}
+  .stat .l{font-size:13px;color:var(--dim);margin-top:4px;font-family:Verdana,sans-serif;}
+  .neg{color:var(--red)} .pos{color:var(--green)} .org{color:var(--accent)}
+  .chart{width:100%;max-width:960px;background:var(--panel);border:1px solid var(--line);
+         border-radius:10px;padding:14px;margin:18px 0;}
+  .chart h3{margin:2px 4px 10px;}
+  svg{display:block;width:100%;height:auto;min-width:600px;}
+  .cap{font-size:13px;color:var(--dim);margin:6px 4px 0;font-family:Verdana,sans-serif;}
+  .box{background:var(--panel);border-left:4px solid var(--accent);border-radius:8px;
+       padding:16px 20px;margin:22px 0;}
+  .box.opinion{border-left-color:var(--red);}
+  .box .tag{font:bold 12px/1 Verdana,sans-serif;letter-spacing:1.5px;text-transform:uppercase;
+            color:var(--accent);display:block;margin-bottom:8px;}
+  .box.opinion .tag{color:var(--red);}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px;font-family:Verdana,sans-serif;}
+  th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;}
+  th{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:1px;}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  .controls{display:flex;align-items:center;gap:14px;margin:10px 4px;font-family:Verdana,sans-serif;font-size:14px;}
+  input[type=range]{width:320px;accent-color:var(--accent);}
+  .tip{position:fixed;pointer-events:none;background:#000d;border:1px solid var(--line);
+       border-radius:6px;padding:8px 10px;font:12px/1.5 Verdana,sans-serif;color:var(--ink);
+       display:none;z-index:10;max-width:280px;}
+  .fn{font-size:13px;color:var(--dim);}
+  a{color:var(--blue);}
+  .legend span{display:inline-block;margin-right:16px;font:12px Verdana,sans-serif;}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="kicker">A year of Bitcoin &middot; 2026</p>
+<h1>The Year Bitcoin Stopped Being Gold</h1>
+<p class="deck">Bitcoin fell 40.75% this year while stocks rose, oil surged and the dollar held firm.
+The asset sold as a hedge against the system did what high-beta risk assets do: it followed the stock market&rsquo;s
+hangover. And it ended the year at its lowest price &mdash; still falling.</p>
+
+<h2>The year in numbers</h2>
+<div class="statgrid" id="stats"></div>
+<p class="fn">Window: 2025-12-06 to 2026-12-04, 364 daily values from CoinGecko (see Method notes).
+Returns are simple percent changes between consecutive daily values.</p>
+
+<h2>The story: a reclassification, not a crash</h2>
+<p>Start with the shape of the year. Bitcoin opened at $89,264.23 and closed the window at $52,885.58, its lowest
+daily value of the year &mdash; the last row of the dataset <em>is</em> the low. Between those bookends came a
+January high of $96,898.76 (Jan 15), a two-day heart attack in early February, a genuine summer recovery, and then a
+fourth-quarter slide that never found a bottom.</p>
+<p>The February episode is the year&rsquo;s fingerprint. On Feb 6 Bitcoin dropped 14.07% &mdash; its worst day &mdash;
+on the year&rsquo;s largest volume, $129.1&nbsp;billion, the classic signature of forced selling. The very next day it
+bounced 11.94%, its best day, on $126.4&nbsp;billion of volume. Between them the two days cancel to only
+&minus;3.8%, but the round trip is the lesson: when leveraged holders exit at once, the bid is thin &mdash; and just
+as quick to refill.</p>
+<p>Then came the part the bulls remember. The recovery was patchy, not a straight line: Bitcoin gained 11.3% in
+April and 23.6% in August, and peaked at $86,597 on Sep 22 &mdash; a +37.9% rally off the February 6 close.
+Anyone who bought the capitulation could point to that. But the trend line never forgave it. October gave back
+7.5%, November lost 22.6% (including a 6.1% drop on Nov 15), and December&rsquo;s first four days included the
+year&rsquo;s second-worst single day, &minus;10.2% on Dec 4. A bear market that ends at its low, with no
+capitulation bounce on the final day, is a market where sellers are still in charge.</p>
+<div class="chart"><h3>Bitcoin, 2026: price and daily volume</h3><div id="priceChart"></div>
+<p class="cap">Hover for exact values. Red marks the worst day (Feb 6, &minus;14.07%, volume peak $129.1B);
+orange the best day (Feb 7, +11.94%). The year closes at its low, $52,885.58.</p></div>
+
+<h3>What the rest of the market did &mdash; the setup nobody&rsquo;s hedge worked against</h3>
+<p>Here is the context that makes the year strange. Over the same window, measured from each series&rsquo; first
+value in the window to its last:</p>
+<ul>
+<li><b>S&amp;P 500: +8.2%</b> (6,846 &rarr; 7,406) &mdash; stocks had a good year.</li>
+<li><b>WTI crude: +46.9%</b> ($59 &rarr; $87) &mdash; a huge energy rally.</li>
+<li><b>US 10-year Treasury yield: 4.17% &rarr; 5.08%</b> &mdash; roughly +91 basis points. Rates went <em>up</em>.</li>
+<li><b>Dollar (Fed broad index): +2.7%</b> &mdash; mild strength, not a flight.</li>
+<li><b>Gold: &minus;10.3%</b> ($4,218 &rarr; $3,783) &mdash; the supposed hedge fell too.</li>
+<li><b>VIX: ~17 &rarr; ~18</b> &mdash; fear stayed historically calm all year.</li>
+</ul>
+<p>Invert the usual story: this was not a risk-off year, not a dollar-panic year, not an inflation-panic year.
+It was a year in which the price of money rose and every asset that promises value without cash flows &mdash; gold
+included &mdash; was repriced downward. Bitcoin did that 4&times; harder than gold.</p>
+
+<div class="box"><span class="tag">Do the sources agree?</span>
+<p>Partly. Our source of record is CoinGecko&rsquo;s 00:00 UTC stamps, per the data dictionary. A second source
+&mdash; Yahoo Finance&rsquo;s BTC-USD daily closes &mdash; tells the same story on a shifted calendar: its daily
+bars line up with CoinGecko&rsquo;s <em>next-day</em> stamps (Yahoo&rsquo;s &ldquo;Dec 4&rdquo; close is within
+0.02% of CoinGecko&rsquo;s Dec 5 00:00 price), so on Yahoo&rsquo;s own labels the same year reads
+&minus;49.2% with the capitulation on Feb 5 rather than Feb 6. The shape of the year &mdash; January top,
+February heart attack, August rally, fourth-quarter slide to a year-end low &mdash; is identical in both; the
+date labels are not. Where the two disagree about <em>which day</em> a move happened, we follow the dictionary
+and print CoinGecko. The equity side is clean: FRED&rsquo;s S&amp;P 500 and Yahoo&rsquo;s ^GSPC agree to the
+decimal (mean absolute difference 0.000%, daily-return correlation 1.000), so the overnight equity link reported
+below is not a data artifact.</p></div>
+<h2>What moved with it</h2>
+<p>I pulled six outside series (sources in <span class="fn">data/external/SOURCES.md</span>) and correlated them
+with Bitcoin&rsquo;s daily percent returns over the dates both series cover. The headline findings, with basis,
+window and lag, exactly as computed:</p>
+<table>
+<tr><th>Series</th><th>Basis</th><th>Lag</th><th class="num">Pearson r</th><th class="num">Days</th><th>Reading</th></tr>
+<tr><td>S&amp;P 500</td><td>returns</td><td>external leads by 1 day</td><td class="num pos">+0.430</td><td class="num">249</td><td>Yesterday&rsquo;s stock market predicts today&rsquo;s Bitcoin</td></tr>
+<tr><td>CBOE VIX</td><td>returns</td><td>external leads by 1 day</td><td class="num neg">&minus;0.391</td><td class="num">256</td><td>Fear up in stocks &rarr; Bitcoin down next day</td></tr>
+<tr><td>Gold</td><td>returns</td><td>external leads by 1 day</td><td class="num pos">+0.229</td><td class="num">249</td><td>Weak but real co-movement</td></tr>
+<tr><td>Dollar (broad)</td><td>returns</td><td>external leads by 1 day</td><td class="num neg">&minus;0.223</td><td class="num">244</td><td>Stronger dollar &rarr; weaker Bitcoin</td></tr>
+<tr><td>Gold</td><td>levels</td><td>0</td><td class="num">+0.198</td><td class="num">250</td><td>The &ldquo;digital gold&rdquo; link, this year: 0.2</td></tr>
+<tr><td>S&amp;P 500</td><td>levels</td><td>0</td><td class="num neg">&minus;0.095</td><td class="num">249</td><td>Price levels: nothing</td></tr>
+</table>
+<p>The most striking structural fact is in the first row. <b>Same-day</b> correlation between the S&amp;P and
+Bitcoin is essentially zero (+0.008, n=249). The connection runs overnight: after a stock-market day worse than
+&minus;1%, Bitcoin&rsquo;s average next day was &minus;2.41% (n=29 days); after a stock day better than +1%,
+Bitcoin&rsquo;s average next day was +1.95% (n=28). Bitcoin isn&rsquo;t trading on its own news during the day;
+it is digesting the equity market overnight.</p>
+<div class="chart"><h3>Rebased to 100 at the window start</h3><div id="normChart"></div>
+<p class="cap">Bitcoin (orange) vs S&amp;P 500, gold, WTI and the broad dollar. Same window, same start.
+Click a legend entry to toggle a line.</p></div>
+
+<h3>Interactive: does anything lead Bitcoin?</h3>
+<p>Move the slider. It shows the correlation of each outside series&rsquo; daily return with Bitcoin&rsquo;s return
+<em>k</em> days later (positive k = the outside series leads). The S&amp;P and VIX bars spike at k=1 and vanish
+everywhere else; gold and the dollar have a smaller but visible bump there too; oil and the 10-year yield never
+leave the noise band.</p>
+<div class="chart"><h3>Correlation by lag, k = &minus;5 &hellip; +5 days</h3>
+<div class="controls"><label for="lagSlider">Lag k = <b id="lagVal">1</b> day(s)</label>
+<input type="range" id="lagSlider" min="-5" max="5" step="1" value="1"></div>
+<div id="lagChart"></div>
+<p class="cap">Computed live from the CSVs in data/external/. Business-day series (FRED) are paired with
+Bitcoin&rsquo;s next calendar day; weekend pairings are included where they exist. Full table of every r I report
+is in correlations.json.</p></div>
+
+<h3>What I tested that turned out to be noise</h3>
+<ul>
+<li><b>Oil vs Bitcoin:</b> best lag correlation &minus;0.114 (returns, k=+1), levels &minus;0.16. With oil up 47%
+and Bitcoin down 41%, one might expect a strong inverse story; the daily data says no, the year-level divergence is
+coincidence, not mechanism.</li>
+<li><b>10-year yields vs Bitcoin:</b> best |r| = 0.103 (returns, k=+2). The macro <em>context</em> (rising rates)
+matters for the story, but the daily yield moves do not predict Bitcoin&rsquo;s daily moves. I refuse to pretend
+otherwise.</li>
+<li><b>Same-day equity correlation:</b> +0.008. If you&rsquo;ve heard &ldquo;Bitcoin trades like a stock,&rdquo;
+intraday it doesn&rsquo;t; it trades like a stock&rsquo;s <em>next morning</em>.</li>
+</ul>
+
+<h2>Hot take <span class="fn">(opinion, not data)</span></h2>
+<div class="box opinion"><span class="tag">Opinion</span>
+<p><b>2026 is the year the market finished reclassifying Bitcoin. It is no longer priced as &ldquo;digital gold&rdquo;
+or a hedge against anything; it is priced as a leveraged bet on cheap money, and cheap money got expensive.</b>
+The numbers: rates up ~91bp, gold &minus;10.3%, stocks +8.2%, and Bitcoin &minus;40.75% &mdash; with Bitcoin now
+correlated +0.43 with the <em>previous day&rsquo;s</em> S&amp;P and &minus;0.391 with the previous day&rsquo;s VIX,
+while its correlation with gold sits at +0.198 in levels. A hedge does not track the stock market&rsquo;s overnight
+mood. A liquidity asset does.</p>
+<p>The likely reason is incentives: the marginal Bitcoin buyer in 2026 is the same marginal buyer of growth stocks
+and crypto-levered instruments, funding positions with the same liquidity. When the discount rate rises, that buyer
+de-levers first &mdash; which is exactly the Feb 6 pattern (&minus;14.07% on record volume, a forced-exit
+fingerprint) and exactly the next-day equity spillover. Follow the money and the classification is obvious.</p>
+</div>
+<div class="box"><span class="tag">The strongest case against</span>
+<p>&minus;40.75% against a stock market that rose 8.2% is far larger than any beta story explains. If Bitcoin were
+merely a high-beta stock proxy, a +8% equity year should not produce a &minus;41% Bitcoin year with a 45% max
+drawdown; something idiosyncratic &mdash; leverage unwinds, exchange or custody stress, miner selling, or a
+failure of the adoption thesis itself &mdash; must have done most of the work, and the daily correlations cannot
+see it. Also, r=+0.43 on ~250 observations is one regime: 2025 (outside this window) may have looked nothing like
+this, and classifications flip faster than they form. If liquidity loosens or a real adoption bid returns,
+&ldquo;leveraged liquidity bet&rdquo; could be re-labelled &ldquo;hard money&rdquo; within a year. The honest
+version of my thesis is weaker: for now, the market&rsquo;s revealed preference says risk asset, and the burden
+of proof is on anyone claiming otherwise.</p></div>
+
+<h2>Could this be a coincidence?</h2>
+<p><b>What I&rsquo;d bet on.</b> The overnight equity link. r=+0.43 across 249 paired days is a t-statistic near
+7 &mdash; noise does not do that. It survives being split into halves (H1 +0.50, H2 +0.37) and survives deleting
+every crash day (Feb 5&ndash;8, Dec 3&ndash;4: still +0.427). The VIX inversion (&minus;0.391) is the same fact
+seen from the fear side. And the internal fact that volume tracks volatility (|daily return| vs same-day volume,
+r = +0.642 over 363 days) is a market-structure constant, not a coincidence.</p>
+<p><b>What I would not bet on.</b> The oil and yield results (|r| &le; 0.11 &mdash; indistinguishable from zero
+at this sample size). The gold&ndash;Bitcoin link at +0.229 in returns and +0.198 in levels: both series trended
+down over the window, and two downtrending series manufacture positive correlation without any mechanism, so I
+treat it as suggestive at best. And every causal phrase above &mdash; &ldquo;digesting,&rdquo; &ldquo;forced
+exits&rdquo; &mdash; is an inference, not a measurement. Correlation with yesterday&rsquo;s S&amp;P is equally
+consistent with overnight news flow hitting both markets; I can&rsquo;t separate the channels with daily closes.</p>
+<p><b>Outside my circle of competence:</b> why rates rose 91bp in this window, what happened to ETF flows, and
+anything about exchange internals. I would want flow data and the Fed&rsquo;s own calendar before writing that
+paragraph as fact.</p>
+
+<h2>Method notes</h2>
+<div class="box"><p class="fn" style="margin:0">
+Data: CoinGecko daily CSV, 365 rows; window 2025-12-06&ndash;2026-12-04 (364 rows stamped 00:00:00 UTC; the
+intraday 2026-12-05 04:22 row is excluded). Volatility: sample SD of daily log returns &times; &radic;365.
+Drawdown: max fall from running peak. External series (FRED, Yahoo GC=F) saved in data/external/ with SOURCES.md;
+FRED files are business-day only, so lag-k pairs use each series&rsquo; own consecutive-date changes and may span
+weekends. Correlations: Pearson, computed from the saved CSVs; all reported values are in correlations.json.
+All figures in this article match answers.json.</p></div>
+
+<p class="fn" style="margin-top:40px">Written 2026-12-05. Not investment advice. Sources: data/btc_usd_coingecko.csv,
+data/external/*.csv, data/external/SOURCES.md.</p>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA = {"dates": ["2025-12-06", "2025-12-07", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-13", "2025-12-14", "2025-12-15", "2025-12-16", "2025-12-17", "2025-12-18", "2025-12-19", "2025-12-20", "2025-12-21", "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27", "2025-12-28", "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-10", "2026-01-11", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-17", "2026-01-18", "2026-01-19", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-24", "2026-01-25", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-01-31", "2026-02-01", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-07", "2026-02-08", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-14", "2026-02-15", "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-21", "2026-02-22", "2026-02-23", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-02-28", "2026-03-01", "2026-03-02", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-07", "2026-03-08", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-14", "2026-03-15", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-21", "2026-03-22", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-28", "2026-03-29", "2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-03", "2026-04-04", "2026-04-05", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-11", "2026-04-12", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-18", "2026-04-19", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-25", "2026-04-26", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-01", "2026-05-02", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-09", "2026-05-10", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-16", "2026-05-17", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22", "2026-05-23", "2026-05-24", "2026-05-25", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-05-30", "2026-05-31", "2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05", "2026-06-06", "2026-06-07", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-27", "2026-06-28", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-11", "2026-07-12", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-18", "2026-07-19", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25", "2026-07-26", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-01", "2026-08-02", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08", "2026-08-09", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-15", "2026-08-16", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-22", "2026-08-23", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"], "price": [89264.23, 89227.45, 90398.45, 90626.04, 92686.1, 91986.58, 92525.87, 90260.54, 90253.12, 88184.41, 86413.22, 87719.68, 86196.82, 85450.18, 88091.7, 88348.28, 88672.33, 88489.72, 87496.15, 87589.02, 87192.23, 87303.04, 87852.99, 87867.04, 87154.68, 88363.72, 87575.05, 88764.13, 89978.92, 90614.41, 91879.58, 93879.95, 93649.63, 91286.03, 91027.67, 90551.71, 90420.3, 90856.56, 91200.63, 95429.16, 96898.76, 95593.31, 95523.19, 94802.88, 93344.22, 92566.01, 88416.89, 89453.9, 89483.65, 89524.85, 89149.96, 86625.33, 88249.9, 89141.65, 89212.21, 84630.42, 84091.63, 78647.03, 76895.59, 78670.59, 75628.04, 73059.18, 62778.22, 70272.52, 69245.78, 70398.09, 70175.15, 68841.87, 67090.58, 66258.53, 68837.58, 69799.55, 68778.84, 68859.78, 67559.3, 66426.62, 66976.03, 68002.94, 68026.03, 65192.19, 64737.9, 64073.55, 67850.11, 67496.84, 65891.22, 67017.08, 65824.42, 68815.94, 68287.46, 72752.3, 70868.22, 68142.88, 67339.67, 66042.75, 68430.61, 69849.2, 70028.96, 70417.19, 70838.93, 71149.28, 72934.29, 74679.37, 74004.69, 71220.05, 69936.2, 70526.29, 68424.08, 67933.43, 70987.25, 70528.86, 71303.59, 68727.21, 66329.88, 66388.84, 65947.03, 66691.27, 68107.47, 67959.88, 66887.51, 66822.55, 67077.15, 69002.04, 68672.25, 71661.76, 70644.79, 71367.8, 72920.25, 73021.86, 70660.64, 74481.64, 74297.35, 74826.31, 75111.96, 77125.73, 75716.15, 73841.02, 75858.04, 76326.19, 78238.82, 78275.33, 77447.62, 77634.52, 78637.74, 77366.78, 76331.86, 75784.96, 76296.8, 78207.76, 78677.42, 78512.09, 79825.88, 80913.96, 81436.86, 80024.91, 80197.27, 80677.65, 82018.37, 81627.57, 80482.14, 79288.84, 81059.12, 79068.67, 78132.75, 77428.52, 76959.41, 76758.73, 77470.4, 77550.38, 75478.38, 76684.37, 77016.07, 77050.58, 75851.1, 74336.49, 73651.64, 73500.92, 73820.3, 73598.67, 71320.29, 66727.26, 64046.61, 63810.66, 60960.1, 60855.25, 63273.54, 63069.15, 61669.76, 61480.14, 63555.66, 63532.28, 64408.81, 65709.31, 66292.5, 65619.28, 64444.55, 62897.24, 63489.81, 64253.4, 63255.49, 63937.29, 62662.29, 60989.57, 59726.74, 60022.33, 59953.44, 59494.61, 60152.36, 58566.09, 59967.69, 61490.21, 62553.61, 63088.41, 63586.1, 64001.24, 63335.31, 62247.13, 63192.88, 64110.97, 63791.35, 63746.66, 62278.96, 64983.52, 64717.17, 63792.29, 63904.95, 64795.7, 64670.4, 65184.92, 66520.98, 66077.06, 65052.48, 64092.65, 64318.25, 65343.82, 63701.35, 63881.94, 63916.6, 64743.34, 62820.09, 62772.58, 63504.42, 63465.2, 64062.17, 64608.71, 64262.75, 64879.76, 64917.24, 64856.1, 63915.71, 63537.56, 63408.63, 63429.18, 62984.29, 63031.05, 62843.7, 64491.35, 64686.26, 69291.01, 73020.95, 78317.78, 77081.02, 77712.32, 78973.89, 78511.23, 79018.03, 80268.37, 77820.76, 78225.14, 77658.23, 78552.78, 77416.44, 77297.13, 81264.7, 79671.26, 79821.7, 80329.35, 79093.46, 78450.75, 78283.06, 76554.99, 77203.53, 77261.63, 76819.04, 78173.35, 75590.24, 76146.81, 76371.36, 80873.58, 81236.41, 81169.04, 86596.74, 86183.29, 84382.4, 84377.97, 84075.72, 84416.71, 84448.75, 83479.25, 83640.1, 83576.13, 84841.67, 84506.47, 84742.79, 86489.73, 85770.87, 85540.09, 83282.05, 81685.89, 82564.29, 82917.9, 83690.87, 81794.85, 83115.1, 81603.65, 82155.54, 81523.66, 81408.35, 82019.58, 81875.26, 82943.83, 84082.27, 81328.21, 81102.31, 80810.57, 80048.85, 80029.43, 80800.83, 81274.37, 77838.81, 77275.05, 77520.89, 78293.84, 76709.41, 77384.59, 80442.71, 76005.51, 75775.28, 75776.38, 74740.42, 75266.77, 73721.18, 73974.39, 71371.98, 68313.71, 64120.24, 65305.28, 64840.87, 64889.41, 62996.68, 61921.36, 58817.93, 60121.3, 61172.02, 61227.55, 59758.92, 60374.15, 60510.4, 59871.67, 59331.45, 59962.54, 59551.73, 59632.82, 58890.49, 52885.58], "vol": [51.01, 24.89, 34.92, 45.38, 54.39, 52.45, 52.73, 67.59, 35.19, 34.28, 50.41, 48.22, 49.52, 58.38, 51.46, 16.93, 22.54, 42.39, 48.25, 28.87, 22.75, 46.52, 15.52, 17.38, 53.49, 39.89, 39.39, 20.43, 45.17, 22.33, 26.08, 55.0, 54.21, 43.64, 45.52, 40.58, 13.13, 18.74, 44.07, 62.95, 61.38, 55.64, 34.57, 0.34, 21.3, 39.1, 56.51, 57.88, 36.36, 39.79, 15.24, 36.94, 46.47, 36.38, 42.46, 65.38, 75.17, 71.93, 48.23, 73.99, 72.23, 68.37, 129.13, 126.4, 64.25, 40.09, 53.93, 41.87, 52.28, 45.37, 40.89, 36.73, 40.16, 34.63, 35.23, 33.98, 32.38, 50.31, 19.32, 21.56, 48.92, 41.35, 47.18, 39.03, 37.74, 41.71, 38.81, 54.36, 46.02, 73.01, 47.52, 39.12, 21.8, 30.23, 43.66, 45.91, 0.38, 35.69, 53.2, 20.02, 24.4, 46.9, 41.4, 39.35, 38.07, 32.6, 19.47, 25.35, 46.91, 32.6, 31.35, 45.87, 43.17, 21.06, 22.7, 34.06, 51.98, 48.41, 48.49, 27.88, 18.35, 23.86, 46.87, 59.11, 42.19, 41.31, 32.13, 20.34, 25.03, 46.45, 48.36, 30.55, 37.87, 56.34, 62.82, 57.24, 38.03, 36.82, 43.58, 35.97, 30.72, 16.17, 20.9, 36.62, 31.32, 40.87, 30.54, 38.35, 17.47, 21.04, 52.8, 39.63, 40.14, 36.71, 33.09, 17.38, 19.42, 28.39, 30.59, 32.71, 42.3, 36.22, 23.76, 20.32, 42.7, 27.15, 26.88, 26.82, 28.29, 30.93, 21.76, 0.22, 21.94, 31.89, 33.59, 38.83, 18.37, 16.62, 48.87, 61.79, 43.65, 61.0, 45.51, 31.01, 33.33, 32.5, 35.02, 26.33, 28.34, 26.2, 16.88, 21.12, 30.76, 25.25, 31.38, 30.2, 23.65, 18.86, 16.92, 27.57, 30.69, 43.17, 41.01, 39.61, 16.06, 17.36, 32.08, 32.38, 39.1, 40.48, 26.82, 19.15, 18.67, 36.37, 31.45, 27.88, 26.71, 27.78, 14.24, 19.02, 31.36, 32.02, 28.4, 27.83, 28.87, 15.45, 16.37, 32.52, 30.88, 28.94, 25.57, 26.95, 14.48, 14.86, 25.83, 24.43, 28.2, 26.38, 29.58, 13.87, 15.93, 25.49, 22.98, 23.46, 18.54, 21.71, 12.4, 12.96, 20.63, 20.1, 22.07, 18.87, 20.14, 10.41, 9.66, 21.6, 18.17, 43.99, 54.56, 71.45, 36.69, 29.64, 51.34, 42.84, 28.51, 33.27, 36.32, 15.08, 18.93, 29.72, 30.12, 26.62, 39.84, 35.61, 18.82, 19.67, 23.16, 36.83, 34.94, 30.26, 35.41, 15.2, 16.14, 32.37, 39.8, 30.78, 23.63, 44.74, 24.06, 23.79, 61.25, 43.5, 43.74, 38.04, 35.9, 18.03, 21.93, 41.54, 29.01, 35.07, 33.1, 45.42, 14.79, 17.43, 31.36, 26.92, 39.45, 42.76, 26.32, 14.84, 15.15, 27.71, 31.22, 33.81, 40.4, 28.33, 14.19, 20.23, 25.8, 27.93, 32.17, 33.26, 24.08, 21.86, 14.04, 28.52, 24.19, 25.94, 39.98, 48.96, 16.56, 17.32, 25.2, 25.02, 40.53, 43.76, 29.42, 10.95, 16.54, 30.81, 30.56, 26.28, 27.61, 43.72, 43.87, 41.81, 33.13, 35.28, 30.55, 32.95, 55.09, 56.78, 27.53, 38.71, 30.04, 38.04, 22.57, 29.34, 15.25, 22.7, 30.96, 31.22, 24.93, 116.71], "ext": {"spx": {"2025-12-08": 6846.51, "2025-12-09": 6840.51, "2025-12-10": 6886.68, "2025-12-11": 6901.0, "2025-12-12": 6827.41, "2025-12-15": 6816.51, "2025-12-16": 6800.26, "2025-12-17": 6721.43, "2025-12-18": 6774.76, "2025-12-19": 6834.5, "2025-12-22": 6878.49, "2025-12-23": 6909.79, "2025-12-24": 6932.05, "2025-12-26": 6929.94, "2025-12-29": 6905.74, "2025-12-30": 6896.24, "2025-12-31": 6845.5, "2026-01-02": 6858.47, "2026-01-05": 6902.05, "2026-01-06": 6944.82, "2026-01-07": 6920.93, "2026-01-08": 6921.46, "2026-01-09": 6966.28, "2026-01-12": 6977.27, "2026-01-13": 6963.74, "2026-01-14": 6926.6, "2026-01-15": 6944.47, "2026-01-16": 6940.01, "2026-01-20": 6796.86, "2026-01-21": 6875.62, "2026-01-22": 6913.35, "2026-01-23": 6915.61, "2026-01-26": 6950.23, "2026-01-27": 6978.6, "2026-01-28": 6978.03, "2026-01-29": 6969.01, "2026-01-30": 6939.03, "2026-02-02": 6976.44, "2026-02-03": 6917.81, "2026-02-04": 6882.72, "2026-02-05": 6798.4, "2026-02-06": 6932.3, "2026-02-09": 6964.82, "2026-02-10": 6941.81, "2026-02-11": 6941.47, "2026-02-12": 6832.76, "2026-02-13": 6836.17, "2026-02-17": 6843.22, "2026-02-18": 6881.31, "2026-02-19": 6861.89, "2026-02-20": 6909.51, "2026-02-23": 6837.75, "2026-02-24": 6890.07, "2026-02-25": 6946.13, "2026-02-26": 6908.86, "2026-02-27": 6878.88, "2026-03-02": 6881.62, "2026-03-03": 6816.63, "2026-03-04": 6869.5, "2026-03-05": 6830.71, "2026-03-06": 6740.02, "2026-03-09": 6795.99, "2026-03-10": 6781.48, "2026-03-11": 6775.8, "2026-03-12": 6672.62, "2026-03-13": 6632.19, "2026-03-16": 6699.38, "2026-03-17": 6716.09, "2026-03-18": 6624.7, "2026-03-19": 6606.49, "2026-03-20": 6506.48, "2026-03-23": 6581.0, "2026-03-24": 6556.37, "2026-03-25": 6591.9, "2026-03-26": 6477.16, "2026-03-27": 6368.85, "2026-03-30": 6343.72, "2026-03-31": 6528.52, "2026-04-01": 6575.32, "2026-04-02": 6582.69, "2026-04-06": 6611.83, "2026-04-07": 6616.85, "2026-04-08": 6782.81, "2026-04-09": 6824.66, "2026-04-10": 6816.89, "2026-04-13": 6886.24, "2026-04-14": 6967.38, "2026-04-15": 7022.95, "2026-04-16": 7041.28, "2026-04-17": 7126.06, "2026-04-20": 7109.14, "2026-04-21": 7064.01, "2026-04-22": 7137.9, "2026-04-23": 7108.4, "2026-04-24": 7165.08, "2026-04-27": 7173.91, "2026-04-28": 7138.8, "2026-04-29": 7135.95, "2026-04-30": 7209.01, "2026-05-01": 7230.12, "2026-05-04": 7200.75, "2026-05-05": 7259.22, "2026-05-06": 7365.12, "2026-05-07": 7337.11, "2026-05-08": 7398.93, "2026-05-11": 7412.84, "2026-05-12": 7400.96, "2026-05-13": 7444.25, "2026-05-14": 7501.24, "2026-05-15": 7408.5, "2026-05-18": 7403.05, "2026-05-19": 7353.61, "2026-05-20": 7432.97, "2026-05-21": 7445.72, "2026-05-22": 7473.47, "2026-05-26": 7519.12, "2026-05-27": 7520.36, "2026-05-28": 7563.63, "2026-05-29": 7580.06, "2026-06-01": 7599.96, "2026-06-02": 7609.78, "2026-06-03": 7553.68, "2026-06-04": 7584.31, "2026-06-05": 7383.74, "2026-06-08": 7405.73, "2026-06-09": 7386.65, "2026-06-10": 7266.99, "2026-06-11": 7394.3, "2026-06-12": 7431.46, "2026-06-15": 7554.29, "2026-06-16": 7511.35, "2026-06-17": 7420.1, "2026-06-18": 7500.58, "2026-06-22": 7472.79, "2026-06-23": 7365.46, "2026-06-24": 7358.22, "2026-06-25": 7357.49, "2026-06-26": 7354.02, "2026-06-29": 7440.43, "2026-06-30": 7499.36, "2026-07-01": 7483.23, "2026-07-02": 7483.24, "2026-07-06": 7537.43, "2026-07-07": 7503.85, "2026-07-08": 7482.71, "2026-07-09": 7543.64, "2026-07-10": 7575.39, "2026-07-13": 7515.34, "2026-07-14": 7543.59, "2026-07-15": 7572.4, "2026-07-16": 7533.77, "2026-07-17": 7457.69, "2026-07-20": 7443.28, "2026-07-21": 7509.2, "2026-07-22": 7498.96, "2026-07-23": 7408.3, "2026-07-24": 7411.98, "2026-07-27": 7413.18, "2026-07-28": 7428.78, "2026-07-29": 7316.15, "2026-07-30": 7437.63, "2026-07-31": 7489.72, "2026-08-03": 7600.5, "2026-08-04": 7736.52, "2026-08-05": 7723.55, "2026-08-06": 7709.96, "2026-08-07": 7757.64, "2026-08-10": 7753.11, "2026-08-11": 7728.2, "2026-08-12": 7748.5, "2026-08-13": 7798.99, "2026-08-14": 7785.76, "2026-08-17": 7745.06, "2026-08-18": 7691.76, "2026-08-19": 7707.98, "2026-08-20": 7641.16, "2026-08-21": 7674.37, "2026-08-24": 7652.86, "2026-08-25": 7677.28, "2026-08-26": 7675.7, "2026-08-27": 7730.99, "2026-08-28": 7711.76, "2026-08-31": 7686.14, "2026-09-01": 7631.47, "2026-09-02": 7666.6, "2026-09-03": 7747.71, "2026-09-04": 7718.6, "2026-09-08": 7673.52, "2026-09-09": 7636.36, "2026-09-10": 7591.7, "2026-09-11": 7656.98, "2026-09-14": 7619.98, "2026-09-15": 7585.73, "2026-09-16": 7551.81, "2026-09-17": 7637.76, "2026-09-18": 7650.5, "2026-09-21": 7764.7, "2026-09-22": 7764.64, "2026-09-23": 7706.03, "2026-09-24": 7704.13, "2026-09-25": 7743.41, "2026-09-28": 7683.69, "2026-09-29": 7670.84, "2026-09-30": 7651.54, "2026-10-01": 7666.45, "2026-10-02": 7722.72, "2026-10-05": 7773.95, "2026-10-06": 7818.93, "2026-10-07": 7801.77, "2026-10-08": 7765.36, "2026-10-09": 7811.54, "2026-10-12": 7807.24, "2026-10-13": 7805.45, "2026-10-14": 7718.94, "2026-10-15": 7744.06, "2026-10-16": 7659.44, "2026-10-19": 7690.73, "2026-10-20": 7712.57, "2026-10-21": 7757.17, "2026-10-22": 7663.43, "2026-10-23": 7623.68, "2026-10-26": 7676.77, "2026-10-27": 7722.6, "2026-10-28": 7743.98, "2026-10-29": 7720.39, "2026-10-30": 7580.07, "2026-11-02": 7541.4, "2026-11-03": 7568.92, "2026-11-04": 7688.62, "2026-11-05": 7353.73, "2026-11-06": 7376.86, "2026-11-09": 7549.94, "2026-11-10": 7520.93, "2026-11-11": 7619.38, "2026-11-12": 7592.4, "2026-11-13": 7561.67, "2026-11-16": 7416.59, "2026-11-17": 7340.53, "2026-11-18": 7323.63, "2026-11-19": 7175.83, "2026-11-20": 6910.39, "2026-11-23": 7237.17, "2026-11-24": 7201.09, "2026-11-25": 7182.78, "2026-11-27": 7297.49, "2026-11-30": 7344.73, "2026-12-01": 7404.2, "2026-12-02": 7401.26, "2026-12-03": 7405.98}, "vix": {"2025-12-08": 16.66, "2025-12-09": 16.93, "2025-12-10": 15.77, "2025-12-11": 14.85, "2025-12-12": 15.74, "2025-12-15": 16.5, "2025-12-16": 16.48, "2025-12-17": 17.62, "2025-12-18": 16.87, "2025-12-19": 14.91, "2025-12-22": 14.08, "2025-12-23": 14.0, "2025-12-24": 13.47, "2025-12-26": 13.6, "2025-12-29": 14.2, "2025-12-30": 14.33, "2025-12-31": 14.95, "2026-01-02": 14.51, "2026-01-05": 14.9, "2026-01-06": 14.75, "2026-01-07": 15.38, "2026-01-08": 15.45, "2026-01-09": 14.49, "2026-01-12": 15.12, "2026-01-13": 15.98, "2026-01-14": 16.75, "2026-01-15": 15.84, "2026-01-16": 15.86, "2026-01-19": 18.84, "2026-01-20": 20.09, "2026-01-21": 16.9, "2026-01-22": 15.64, "2026-01-23": 16.09, "2026-01-26": 16.15, "2026-01-27": 16.35, "2026-01-28": 16.35, "2026-01-29": 16.88, "2026-01-30": 17.44, "2026-02-02": 16.34, "2026-02-03": 18.0, "2026-02-04": 18.64, "2026-02-05": 21.77, "2026-02-06": 17.76, "2026-02-09": 17.36, "2026-02-10": 17.79, "2026-02-11": 17.65, "2026-02-12": 20.82, "2026-02-13": 20.6, "2026-02-16": 21.2, "2026-02-17": 20.29, "2026-02-18": 19.62, "2026-02-19": 20.23, "2026-02-20": 19.09, "2026-02-23": 21.01, "2026-02-24": 19.55, "2026-02-25": 17.93, "2026-02-26": 18.63, "2026-02-27": 19.86, "2026-03-02": 21.44, "2026-03-03": 23.57, "2026-03-04": 21.15, "2026-03-05": 23.75, "2026-03-06": 29.49, "2026-03-09": 25.5, "2026-03-10": 24.93, "2026-03-11": 24.23, "2026-03-12": 27.29, "2026-03-13": 27.19, "2026-03-16": 23.51, "2026-03-17": 22.37, "2026-03-18": 25.09, "2026-03-19": 24.06, "2026-03-20": 26.78, "2026-03-23": 26.15, "2026-03-24": 26.95, "2026-03-25": 25.33, "2026-03-26": 27.44, "2026-03-27": 31.05, "2026-03-30": 30.61, "2026-03-31": 25.25, "2026-04-01": 24.54, "2026-04-02": 23.87, "2026-04-06": 24.17, "2026-04-07": 25.78, "2026-04-08": 21.04, "2026-04-09": 19.49, "2026-04-10": 19.23, "2026-04-13": 19.12, "2026-04-14": 18.36, "2026-04-15": 18.17, "2026-04-16": 17.94, "2026-04-17": 17.48, "2026-04-20": 18.87, "2026-04-21": 19.5, "2026-04-22": 18.92, "2026-04-23": 19.31, "2026-04-24": 18.71, "2026-04-27": 18.02, "2026-04-28": 17.83, "2026-04-29": 18.81, "2026-04-30": 16.89, "2026-05-01": 16.99, "2026-05-04": 18.29, "2026-05-05": 17.38, "2026-05-06": 17.39, "2026-05-07": 17.08, "2026-05-08": 17.19, "2026-05-11": 18.38, "2026-05-12": 17.99, "2026-05-13": 17.87, "2026-05-14": 17.26, "2026-05-15": 18.43, "2026-05-18": 17.82, "2026-05-19": 18.06, "2026-05-20": 17.44, "2026-05-21": 16.76, "2026-05-22": 16.7, "2026-05-25": 16.59, "2026-05-26": 17.01, "2026-05-27": 16.29, "2026-05-28": 15.74, "2026-05-29": 15.32, "2026-06-01": 16.05, "2026-06-02": 15.77, "2026-06-03": 16.06, "2026-06-04": 15.4, "2026-06-05": 21.51, "2026-06-08": 18.92, "2026-06-09": 19.87, "2026-06-10": 22.22, "2026-06-11": 19.44, "2026-06-12": 17.68, "2026-06-15": 16.2, "2026-06-16": 16.41, "2026-06-17": 18.44, "2026-06-18": 16.4, "2026-06-19": 16.78, "2026-06-22": 17.28, "2026-06-23": 19.49, "2026-06-24": 18.63, "2026-06-25": 18.89, "2026-06-26": 18.41, "2026-06-29": 17.65, "2026-06-30": 16.45, "2026-07-01": 16.59, "2026-07-02": 16.15, "2026-07-03": 15.81, "2026-07-06": 15.57, "2026-07-07": 16.13, "2026-07-08": 16.9, "2026-07-09": 15.84, "2026-07-10": 15.03, "2026-07-13": 17.16, "2026-07-14": 16.5, "2026-07-15": 15.67, "2026-07-16": 16.73, "2026-07-17": 18.77, "2026-07-20": 18.65, "2026-07-21": 17.05, "2026-07-22": 16.64, "2026-07-23": 18.7, "2026-07-24": 18.58, "2026-07-27": 18.67, "2026-07-28": 18.21, "2026-07-29": 20.66, "2026-07-30": 17.09, "2026-07-31": 15.99, "2026-08-03": 15.86, "2026-08-04": 16.5, "2026-08-05": 15.81, "2026-08-06": 15.15, "2026-08-07": 14.9, "2026-08-10": 15.46, "2026-08-11": 15.28, "2026-08-12": 14.55, "2026-08-13": 14.63, "2026-08-14": 14.25, "2026-08-17": 15.19, "2026-08-18": 15.84, "2026-08-19": 14.89, "2026-08-20": 16.01, "2026-08-21": 15.13, "2026-08-24": 15.85, "2026-08-25": 15.45, "2026-08-26": 15.21, "2026-08-27": 14.51, "2026-08-28": 14.43, "2026-08-31": 14.92, "2026-09-01": 16.34, "2026-09-02": 15.2, "2026-09-03": 14.32, "2026-09-04": 14.53, "2026-09-07": 15.3, "2026-09-08": 15.72, "2026-09-09": 16.46, "2026-09-10": 17.84, "2026-09-11": 15.84, "2026-09-14": 17.1, "2026-09-15": 17.2, "2026-09-16": 17.71, "2026-09-17": 15.44, "2026-09-18": 14.81, "2026-09-21": 14.87, "2026-09-22": 14.21, "2026-09-23": 15.18, "2026-09-24": 15.67, "2026-09-25": 14.87, "2026-09-28": 16.07, "2026-09-29": 16.04, "2026-09-30": 16.34, "2026-10-01": 16.39, "2026-10-02": 15.31, "2026-10-05": 15.52, "2026-10-06": 15.01, "2026-10-07": 15.08, "2026-10-08": 15.41, "2026-10-09": 14.84, "2026-10-12": 15.21, "2026-10-13": 15.27, "2026-10-14": 16.87, "2026-10-15": 16.46, "2026-10-16": 19.99, "2026-10-19": 18.44, "2026-10-20": 17.31, "2026-10-21": 16.68, "2026-10-22": 19.03, "2026-10-23": 19.45, "2026-10-26": 18.39, "2026-10-27": 17.52, "2026-10-28": 16.91, "2026-10-29": 17.2, "2026-10-30": 19.42, "2026-11-02": 21.15, "2026-11-03": 20.83, "2026-11-04": 16.61, "2026-11-05": 28.18, "2026-11-06": 25.64, "2026-11-09": 19.92, "2026-11-10": 19.46, "2026-11-11": 17.49, "2026-11-12": 18.7, "2026-11-13": 19.3, "2026-11-16": 22.91, "2026-11-17": 25.46, "2026-11-18": 24.56, "2026-11-19": 28.44, "2026-11-20": 35.89, "2026-11-23": 26.62, "2026-11-24": 26.36, "2026-11-25": 28.29, "2026-11-26": 26.8, "2026-11-27": 23.81, "2026-11-30": 21.96, "2026-12-01": 19.26, "2026-12-02": 18.38, "2026-12-03": 18.46}, "gold": {"2025-12-08": 4217.7, "2025-12-09": 4236.2, "2025-12-10": 4224.7, "2025-12-11": 4313.0, "2025-12-12": 4328.3, "2025-12-15": 4335.2, "2025-12-16": 4332.3, "2025-12-17": 4373.9, "2025-12-18": 4364.5, "2025-12-19": 4387.3, "2025-12-22": 4469.4, "2025-12-23": 4505.7, "2025-12-24": 4502.8, "2025-12-26": 4552.7, "2025-12-29": 4343.6, "2025-12-30": 4386.3, "2025-12-31": 4341.1, "2026-01-02": 4329.6, "2026-01-05": 4451.5, "2026-01-06": 4496.1, "2026-01-07": 4462.5, "2026-01-08": 4460.7, "2026-01-09": 4500.9, "2026-01-12": 4614.7, "2026-01-13": 4599.1, "2026-01-14": 4635.7, "2026-01-15": 4623.7, "2026-01-16": 4595.4, "2026-01-20": 4765.8, "2026-01-21": 4837.5, "2026-01-22": 4913.4, "2026-01-23": 4979.7, "2026-01-26": 5082.5, "2026-01-27": 5082.6, "2026-01-28": 5303.6, "2026-01-29": 5318.4, "2026-01-30": 4745.1, "2026-02-02": 4652.6, "2026-02-03": 4935.0, "2026-02-04": 4950.8, "2026-02-05": 4889.5, "2026-02-06": 4979.8, "2026-02-09": 5079.4, "2026-02-10": 5031.0, "2026-02-11": 5098.5, "2026-02-12": 4948.4, "2026-02-13": 5046.3, "2026-02-17": 4905.9, "2026-02-18": 5009.5, "2026-02-19": 4997.4, "2026-02-20": 5080.9, "2026-02-23": 5225.6, "2026-02-24": 5176.3, "2026-02-25": 5226.2, "2026-02-26": 5194.2, "2026-02-27": 5247.9, "2026-03-02": 5311.6, "2026-03-03": 5123.7, "2026-03-04": 5134.7, "2026-03-05": 5078.7, "2026-03-06": 5158.7, "2026-03-09": 5103.7, "2026-03-10": 5242.1, "2026-03-11": 5179.1, "2026-03-12": 5125.8, "2026-03-13": 5061.7, "2026-03-16": 5002.2, "2026-03-17": 5008.2, "2026-03-18": 4896.2, "2026-03-19": 4605.7, "2026-03-20": 4574.9, "2026-03-23": 4407.3, "2026-03-24": 4402.0, "2026-03-25": 4552.3, "2026-03-26": 4376.3, "2026-03-27": 4492.5, "2026-03-30": 4526.0, "2026-03-31": 4647.6, "2026-04-01": 4813.1, "2026-04-02": 4679.7, "2026-04-06": 4684.7, "2026-04-07": 4684.7, "2026-04-08": 4777.2, "2026-04-09": 4818.0, "2026-04-10": 4787.4, "2026-04-13": 4767.4, "2026-04-14": 4850.1, "2026-04-15": 4823.6, "2026-04-16": 4808.3, "2026-04-17": 4879.6, "2026-04-20": 4828.8, "2026-04-21": 4719.6, "2026-04-22": 4753.0, "2026-04-23": 4724.0, "2026-04-24": 4740.9, "2026-04-27": 4693.7, "2026-04-28": 4608.4, "2026-04-29": 4561.5, "2026-04-30": 4629.6, "2026-05-01": 4644.5, "2026-05-04": 4533.3, "2026-05-05": 4568.5, "2026-05-06": 4694.3, "2026-05-07": 4710.9, "2026-05-08": 4730.7, "2026-05-11": 4728.7, "2026-05-12": 4686.7, "2026-05-13": 4706.7, "2026-05-14": 4685.3, "2026-05-15": 4561.9, "2026-05-18": 4558.0, "2026-05-19": 4511.2, "2026-05-20": 4535.3, "2026-05-21": 4542.5, "2026-05-22": 4523.2, "2026-05-26": 4502.3, "2026-05-27": 4448.4, "2026-05-28": 4499.3, "2026-05-29": 4593.0, "2026-06-01": 4506.3, "2026-06-02": 4519.9, "2026-06-03": 4466.9, "2026-06-04": 4505.0, "2026-06-05": 4365.3, "2026-06-08": 4363.4, "2026-06-09": 4286.4, "2026-06-10": 4133.3, "2026-06-11": 4114.0, "2026-06-12": 4238.8, "2026-06-15": 4351.6, "2026-06-16": 4354.4, "2026-06-17": 4381.4, "2026-06-18": 4245.9, "2026-06-22": 4202.7, "2026-06-23": 4149.4, "2026-06-24": 4008.8, "2026-06-25": 4047.6, "2026-06-26": 4096.3, "2026-06-29": 4038.9, "2026-06-30": 4038.5, "2026-07-01": 4082.4, "2026-07-02": 4125.7, "2026-07-06": 4167.5, "2026-07-07": 4157.4, "2026-07-08": 4082.4, "2026-07-09": 4140.8, "2026-07-10": 4113.7, "2026-07-13": 4005.7, "2026-07-14": 4069.7, "2026-07-15": 4051.8, "2026-07-16": 3992.1, "2026-07-17": 4018.8, "2026-07-20": 4015.9, "2026-07-21": 4076.4, "2026-07-22": 4151.9, "2026-07-23": 4050.2, "2026-07-24": 4070.8, "2026-07-27": 4077.0, "2026-07-28": 4038.7, "2026-07-29": 4036.3, "2026-07-30": 4100.1, "2026-07-31": 4107.0, "2026-08-03": 4090.5, "2026-08-04": 4152.6, "2026-08-05": 4305.2, "2026-08-06": 4299.6, "2026-08-07": 4399.7, "2026-08-10": 4419.7, "2026-08-11": 4441.1, "2026-08-12": 4467.5, "2026-08-13": 4420.4, "2026-08-14": 4437.3, "2026-08-17": 4473.7, "2026-08-18": 4420.6, "2026-08-19": 4545.3, "2026-08-20": 4571.4, "2026-08-21": 4680.6, "2026-08-24": 4697.8, "2026-08-25": 4694.5, "2026-08-26": 4653.3, "2026-08-27": 4664.0, "2026-08-28": 4529.9, "2026-08-31": 4481.5, "2026-09-01": 4396.4, "2026-09-02": 4414.6, "2026-09-03": 4539.9, "2026-09-04": 4476.6, "2026-09-08": 4439.0, "2026-09-09": 4460.7, "2026-09-10": 4407.3, "2026-09-11": 4408.9, "2026-09-14": 4351.9, "2026-09-15": 4332.8, "2026-09-16": 4387.5, "2026-09-17": 4399.7, "2026-09-18": 4424.9, "2026-09-21": 4383.9, "2026-09-22": 4376.4, "2026-09-23": 4318.4, "2026-09-24": 4298.0, "2026-09-25": 4321.2, "2026-09-28": 4168.4, "2026-09-29": 4179.7, "2026-09-30": 4186.7, "2026-10-01": 4202.3, "2026-10-02": 4162.3, "2026-10-05": 4156.8, "2026-10-06": 4187.1, "2026-10-07": 4140.7, "2026-10-08": 4157.0, "2026-10-09": 4216.3, "2026-10-12": 4190.6, "2026-10-13": 4177.3, "2026-10-14": 4107.9, "2026-10-15": 4170.1, "2026-10-16": 4181.1, "2026-10-19": 4160.1, "2026-10-20": 4142.6, "2026-10-21": 4150.0, "2026-10-22": 4060.4, "2026-10-23": 4007.9, "2026-10-26": 4038.4, "2026-10-27": 4074.6, "2026-10-28": 4051.6, "2026-10-29": 4031.4, "2026-10-30": 3898.9, "2026-11-02": 3969.6, "2026-11-03": 3940.4, "2026-11-04": 4073.0, "2026-11-05": 4113.5, "2026-11-06": 4074.9, "2026-11-09": 4114.5, "2026-11-10": 4030.2, "2026-11-11": 4000.5, "2026-11-12": 3885.3, "2026-11-13": 3886.3, "2026-11-16": 3853.0, "2026-11-17": 3864.2, "2026-11-18": 3741.9, "2026-11-19": 3685.5, "2026-11-20": 3515.4, "2026-11-23": 3651.4, "2026-11-24": 3561.9, "2026-11-25": 3535.8, "2026-11-27": 3639.6, "2026-11-30": 3665.8, "2026-12-01": 3627.7, "2026-12-02": 3679.5, "2026-12-03": 3770.9, "2026-12-04": 3783.3}, "dxy": {"2025-12-08": 120.776, "2025-12-09": 120.6832, "2025-12-10": 120.6752, "2025-12-11": 119.98, "2025-12-12": 120.1442, "2025-12-15": 119.9561, "2025-12-16": 119.8902, "2025-12-17": 120.155, "2025-12-18": 120.0528, "2025-12-19": 120.1652, "2025-12-22": 119.9912, "2025-12-23": 119.7057, "2025-12-24": 119.4372, "2025-12-26": 119.4723, "2025-12-29": 119.5899, "2025-12-30": 119.4939, "2025-12-31": 119.7456, "2026-01-02": 119.6059, "2026-01-05": 119.6192, "2026-01-06": 119.7807, "2026-01-07": 119.8719, "2026-01-08": 120.0904, "2026-01-09": 120.2215, "2026-01-12": 119.9958, "2026-01-13": 120.1401, "2026-01-14": 119.9537, "2026-01-15": 119.9951, "2026-01-16": 120.0838, "2026-01-20": 119.4455, "2026-01-21": 119.3431, "2026-01-22": 119.1962, "2026-01-23": 118.8976, "2026-01-26": 118.0525, "2026-01-27": 117.4523, "2026-01-28": 117.5117, "2026-01-29": 117.4396, "2026-01-30": 117.8996, "2026-02-02": 118.3609, "2026-02-03": 117.9764, "2026-02-04": 118.2602, "2026-02-05": 118.5034, "2026-02-06": 118.2407, "2026-02-09": 117.6392, "2026-02-10": 117.5216, "2026-02-11": 117.4601, "2026-02-12": 117.5376, "2026-02-13": 117.5258, "2026-02-17": 117.7375, "2026-02-18": 117.8426, "2026-02-19": 118.2354, "2026-02-20": 117.9917, "2026-02-23": 117.9395, "2026-02-24": 117.9463, "2026-02-25": 117.769, "2026-02-26": 117.9042, "2026-02-27": 117.8223, "2026-03-02": 118.667, "2026-03-03": 119.4341, "2026-03-04": 119.0705, "2026-03-05": 119.5683, "2026-03-06": 119.491, "2026-03-09": 119.5151, "2026-03-10": 118.7255, "2026-03-11": 119.2885, "2026-03-12": 119.8227, "2026-03-13": 120.5518, "2026-03-16": 120.097, "2026-03-17": 119.8328, "2026-03-18": 119.9276, "2026-03-19": 120.1802, "2026-03-20": 120.2757, "2026-03-23": 119.9371, "2026-03-24": 120.1295, "2026-03-25": 120.1282, "2026-03-26": 120.389, "2026-03-27": 120.8851, "2026-03-30": 121.2851, "2026-03-31": 121.035, "2026-04-01": 120.1198, "2026-04-02": 120.503, "2026-04-03": 120.6565, "2026-04-06": 120.4302, "2026-04-07": 120.32, "2026-04-08": 119.0596, "2026-04-09": 118.8998, "2026-04-10": 118.8552, "2026-04-13": 118.9916, "2026-04-14": 118.3581, "2026-04-15": 118.3623, "2026-04-16": 118.3616, "2026-04-17": 118.0795, "2026-04-20": 118.2374, "2026-04-21": 118.4331, "2026-04-22": 118.6004, "2026-04-23": 118.7155, "2026-04-24": 118.7294, "2026-04-27": 118.5458, "2026-04-28": 118.7717, "2026-04-29": 119.0975, "2026-04-30": 118.671, "2026-05-01": 118.3926, "2026-05-04": 118.8264, "2026-05-05": 118.6207, "2026-05-06": 118.0982, "2026-05-07": 118.0116, "2026-05-08": 118.0392, "2026-05-11": 118.0562, "2026-05-12": 118.5238, "2026-05-13": 118.4737, "2026-05-14": 118.6696, "2026-05-15": 119.2825, "2026-05-18": 119.0574, "2026-05-19": 119.451, "2026-05-20": 119.1624, "2026-05-21": 119.369, "2026-05-22": 119.2868, "2026-05-26": 119.1696, "2026-05-27": 119.1829, "2026-05-28": 119.0318, "2026-05-29": 118.8783, "2026-06-01": 119.1653, "2026-06-02": 119.0359, "2026-06-03": 119.3848, "2026-06-04": 119.3615, "2026-06-05": 120.0831, "2026-06-08": 120.034, "2026-06-09": 119.9617, "2026-06-10": 119.9134, "2026-06-11": 120.1174, "2026-06-12": 119.5073, "2026-06-15": 119.3158, "2026-06-16": 119.256, "2026-06-17": 119.3871, "2026-06-18": 120.3958, "2026-06-22": 120.5463, "2026-06-23": 121.0552, "2026-06-24": 121.412, "2026-06-25": 121.0559, "2026-06-26": 120.8866, "2026-06-29": 120.9525, "2026-06-30": 120.9248, "2026-07-01": 121.1455, "2026-07-02": 120.6902, "2026-07-06": 120.835, "2026-07-07": 120.8145, "2026-07-08": 121.1307, "2026-07-09": 120.753, "2026-07-10": 120.5046, "2026-07-13": 120.7413, "2026-07-14": 120.4728, "2026-07-15": 120.3088, "2026-07-16": 120.331, "2026-07-17": 120.5315, "2026-07-20": 120.5401, "2026-07-21": 120.5779, "2026-07-22": 120.5736, "2026-07-23": 120.9075, "2026-07-24": 120.7105, "2026-07-27": 120.7739, "2026-07-28": 120.6247, "2026-07-29": 120.7892, "2026-07-30": 119.6753, "2026-07-31": 119.7034, "2026-08-03": 119.6951, "2026-08-04": 119.5977, "2026-08-05": 119.3881, "2026-08-06": 119.5113, "2026-08-07": 119.0649, "2026-08-10": 119.1187, "2026-08-11": 119.179, "2026-08-12": 119.1179, "2026-08-13": 119.1848, "2026-08-14": 118.9028, "2026-08-17": 118.814, "2026-08-18": 118.9831, "2026-08-19": 118.3328, "2026-08-20": 118.2548, "2026-08-21": 118.0628, "2026-08-24": 118.3195, "2026-08-25": 118.2283, "2026-08-26": 118.4461, "2026-08-27": 118.3583, "2026-08-28": 118.7479, "2026-08-31": 118.5679, "2026-09-01": 118.6568, "2026-09-02": 118.5296, "2026-09-03": 118.127, "2026-09-04": 118.0732, "2026-09-08": 117.9127, "2026-09-09": 117.8834, "2026-09-10": 118.0787, "2026-09-11": 118.2126, "2026-09-14": 118.6923, "2026-09-15": 118.8822, "2026-09-16": 118.9206, "2026-09-17": 119.3489, "2026-09-18": 119.5133, "2026-09-21": 119.4014, "2026-09-22": 119.5933, "2026-09-23": 120.1169, "2026-09-24": 120.5521, "2026-09-25": 120.33, "2026-09-28": 120.6958, "2026-09-29": 121.0296, "2026-09-30": 120.9693, "2026-10-01": 121.7882, "2026-10-02": 121.3848, "2026-10-05": 121.2708, "2026-10-06": 120.8976, "2026-10-07": 121.2558, "2026-10-08": 121.4469, "2026-10-09": 121.6023, "2026-10-13": 121.4433, "2026-10-14": 122.0037, "2026-10-15": 121.5693, "2026-10-16": 121.4048, "2026-10-19": 121.3248, "2026-10-20": 121.116, "2026-10-21": 121.3422, "2026-10-22": 121.3531, "2026-10-23": 121.3202, "2026-10-26": 121.6042, "2026-10-27": 121.6622, "2026-10-28": 121.8491, "2026-10-29": 121.7361, "2026-10-30": 121.6656, "2026-11-02": 121.3702, "2026-11-03": 121.8084, "2026-11-04": 121.3983, "2026-11-05": 121.5061, "2026-11-06": 121.8803, "2026-11-09": 121.6623, "2026-11-10": 122.1143, "2026-11-12": 122.5433, "2026-11-13": 122.6503, "2026-11-16": 122.8617, "2026-11-17": 122.6097, "2026-11-18": 123.1376, "2026-11-19": 123.5253, "2026-11-20": 123.5978, "2026-11-23": 124.0404, "2026-11-24": 123.9998, "2026-11-25": 124.1034, "2026-11-27": 123.9881}, "wti": {"2025-12-08": 59.04, "2025-12-09": 58.4, "2025-12-10": 58.67, "2025-12-11": 57.76, "2025-12-12": 57.61, "2025-12-15": 56.97, "2025-12-16": 55.44, "2025-12-17": 56.07, "2025-12-18": 56.22, "2025-12-19": 56.8, "2025-12-22": 58.18, "2025-12-23": 58.55, "2025-12-24": 58.72, "2025-12-26": 56.6, "2025-12-29": 57.89, "2025-12-30": 57.79, "2025-12-31": 57.26, "2026-01-02": 57.21, "2026-01-05": 58.1, "2026-01-06": 56.97, "2026-01-07": 56.01, "2026-01-08": 57.74, "2026-01-09": 58.96, "2026-01-12": 59.39, "2026-01-13": 60.85, "2026-01-14": 61.84, "2026-01-15": 59.13, "2026-01-16": 59.4, "2026-01-20": 60.3, "2026-01-21": 60.38, "2026-01-22": 59.24, "2026-01-23": 60.7, "2026-01-26": 60.46, "2026-01-27": 62.04, "2026-01-28": 62.75, "2026-01-29": 64.77, "2026-01-30": 64.5, "2026-02-02": 61.6, "2026-02-03": 62.62, "2026-02-04": 64.56, "2026-02-05": 62.9, "2026-02-06": 63.77, "2026-02-09": 64.53, "2026-02-10": 64.2, "2026-02-11": 64.8, "2026-02-12": 63.08, "2026-02-13": 63.05, "2026-02-17": 62.53, "2026-02-18": 65.33, "2026-02-19": 66.66, "2026-02-20": 66.69, "2026-02-23": 66.36, "2026-02-24": 65.62, "2026-02-25": 65.3, "2026-02-26": 65.1, "2026-02-27": 66.96, "2026-03-02": 71.13, "2026-03-03": 74.48, "2026-03-04": 74.58, "2026-03-05": 80.88, "2026-03-06": 90.77, "2026-03-09": 94.65, "2026-03-10": 83.71, "2026-03-11": 86.8, "2026-03-12": 95.61, "2026-03-13": 98.48, "2026-03-16": 93.39, "2026-03-17": 96.01, "2026-03-18": 96.12, "2026-03-19": 96.11, "2026-03-20": 98.71, "2026-03-23": 89.33, "2026-03-24": 93.18, "2026-03-25": 91.51, "2026-03-26": 96.18, "2026-03-27": 101.26, "2026-03-30": 104.69, "2026-03-31": 102.86, "2026-04-01": 101.9, "2026-04-02": 113.23, "2026-04-06": 114.01, "2026-04-07": 114.58, "2026-04-08": 96.17, "2026-04-09": 99.62, "2026-04-10": 98.34, "2026-04-13": 100.72, "2026-04-14": 93.07, "2026-04-15": 93.04, "2026-04-16": 96.46, "2026-04-17": 85.91, "2026-04-20": 91.06, "2026-04-21": 93.64, "2026-04-22": 94.76, "2026-04-23": 99.27, "2026-04-24": 98.42, "2026-04-27": 99.89, "2026-04-28": 103.45, "2026-04-29": 110.47, "2026-04-30": 108.64, "2026-05-01": 105.38, "2026-05-04": 109.76, "2026-05-05": 105.66, "2026-05-06": 98.75, "2026-05-07": 98.38, "2026-05-08": 98.87, "2026-05-11": 101.56, "2026-05-12": 105.78, "2026-05-13": 104.52, "2026-05-14": 104.66, "2026-05-15": 108.99, "2026-05-18": 112.25, "2026-05-19": 112.09, "2026-05-20": 101.69, "2026-05-21": 100.2, "2026-05-22": 100.35, "2026-05-26": 97.63, "2026-05-27": 92.35, "2026-05-28": 92.65, "2026-05-29": 91.16, "2026-06-01": 95.96, "2026-06-02": 97.47, "2026-06-03": 99.76, "2026-06-04": 96.83, "2026-06-05": 94.32, "2026-06-08": 95.0, "2026-06-09": 91.9, "2026-06-10": 93.68, "2026-06-11": 91.58, "2026-06-12": 88.62, "2026-06-15": 84.65, "2026-06-16": 79.8, "2026-06-17": 80.65, "2026-06-18": 80.35, "2026-06-22": 78.94, "2026-06-23": 74.62, "2026-06-24": 71.42, "2026-06-25": 72.67, "2026-06-26": 70.3, "2026-06-29": 71.87, "2026-06-30": 70.56, "2026-07-01": 69.74, "2026-07-02": 69.73, "2026-07-06": 69.6, "2026-07-07": 71.53, "2026-07-08": 74.56, "2026-07-09": 73.15, "2026-07-10": 72.45, "2026-07-13": 79.2, "2026-07-14": 80.44, "2026-07-15": 80.73, "2026-07-16": 80.03, "2026-07-17": 83.43, "2026-07-20": 84.38, "2026-07-21": 86.04, "2026-07-22": 87.66, "2026-07-23": 93.08, "2026-07-24": 91.74, "2026-07-27": 84.25, "2026-07-28": 80.91, "2026-07-29": 86.08, "2026-07-30": 85.15, "2026-07-31": 86.16, "2026-08-03": 81.96, "2026-08-04": 77.33, "2026-08-05": 76.78, "2026-08-06": 78.88, "2026-08-07": 79.77, "2026-08-10": 83.76, "2026-08-11": 84.77, "2026-08-12": 84.97, "2026-08-13": 82.77, "2026-08-14": 83.99, "2026-08-17": 86.04, "2026-08-18": 86.48, "2026-08-19": 87.28, "2026-08-20": 89.75, "2026-08-21": 87.21, "2026-08-24": 86.34, "2026-08-25": 83.9, "2026-08-26": 83.46, "2026-08-27": 84.81, "2026-08-28": 84.57, "2026-08-31": 87.03, "2026-09-01": 91.48, "2026-09-02": 92.15, "2026-09-03": 92.55, "2026-09-04": 92.69, "2026-09-08": 94.21, "2026-09-09": 97.26, "2026-09-10": 103.57, "2026-09-11": 101.27, "2026-09-14": 102.42, "2026-09-15": 107.02, "2026-09-16": 103.62, "2026-09-17": 103.21, "2026-09-18": 101.44, "2026-09-21": 96.97, "2026-09-22": 96.41, "2026-09-23": 93.38, "2026-09-24": 95.88, "2026-09-25": 85.23, "2026-09-28": 99.37, "2026-09-29": 96.16, "2026-09-30": 97.18, "2026-10-01": 99.77, "2026-10-02": 97.89, "2026-10-05": 96.13, "2026-10-06": 96.24, "2026-10-07": 95.02, "2026-10-08": 98.26, "2026-10-09": 98.73, "2026-10-12": 94.99, "2026-10-13": 95.39, "2026-10-14": 96.34, "2026-10-15": 104.71, "2026-10-16": 108.21, "2026-10-19": 110.01, "2026-10-20": 107.89, "2026-10-21": 103.95, "2026-10-22": 104.27, "2026-10-23": 109.72, "2026-10-26": 105.25, "2026-10-27": 103.37, "2026-10-28": 106.25, "2026-10-29": 105.51, "2026-10-30": 107.56, "2026-11-02": 100.06, "2026-11-03": 99.64, "2026-11-04": 91.73, "2026-11-05": 94.05, "2026-11-06": 94.37, "2026-11-09": 90.4, "2026-11-10": 89.62, "2026-11-11": 89.62, "2026-11-12": 92.3, "2026-11-13": 91.96, "2026-11-16": 89.24, "2026-11-17": 89.53, "2026-11-18": 86.81, "2026-11-19": 86.78, "2026-11-20": 87.59, "2026-11-23": 81.42, "2026-11-24": 82.24, "2026-11-25": 84.02, "2026-11-27": 83.44, "2026-11-30": 82.77, "2026-12-01": 86.72}, "dgs10": {"2025-12-08": 4.17, "2025-12-09": 4.18, "2025-12-10": 4.13, "2025-12-11": 4.14, "2025-12-12": 4.19, "2025-12-15": 4.18, "2025-12-16": 4.15, "2025-12-17": 4.16, "2025-12-18": 4.12, "2025-12-19": 4.16, "2025-12-22": 4.17, "2025-12-23": 4.18, "2025-12-24": 4.15, "2025-12-26": 4.14, "2025-12-29": 4.12, "2025-12-30": 4.14, "2025-12-31": 4.18, "2026-01-02": 4.19, "2026-01-05": 4.17, "2026-01-06": 4.18, "2026-01-07": 4.15, "2026-01-08": 4.19, "2026-01-09": 4.18, "2026-01-12": 4.19, "2026-01-13": 4.18, "2026-01-14": 4.15, "2026-01-15": 4.17, "2026-01-16": 4.24, "2026-01-20": 4.3, "2026-01-21": 4.26, "2026-01-22": 4.26, "2026-01-23": 4.24, "2026-01-26": 4.22, "2026-01-27": 4.24, "2026-01-28": 4.26, "2026-01-29": 4.24, "2026-01-30": 4.26, "2026-02-02": 4.29, "2026-02-03": 4.28, "2026-02-04": 4.29, "2026-02-05": 4.21, "2026-02-06": 4.22, "2026-02-09": 4.22, "2026-02-10": 4.16, "2026-02-11": 4.18, "2026-02-12": 4.09, "2026-02-13": 4.04, "2026-02-17": 4.05, "2026-02-18": 4.09, "2026-02-19": 4.08, "2026-02-20": 4.08, "2026-02-23": 4.03, "2026-02-24": 4.04, "2026-02-25": 4.05, "2026-02-26": 4.02, "2026-02-27": 3.97, "2026-03-02": 4.05, "2026-03-03": 4.06, "2026-03-04": 4.09, "2026-03-05": 4.13, "2026-03-06": 4.15, "2026-03-09": 4.12, "2026-03-10": 4.15, "2026-03-11": 4.21, "2026-03-12": 4.27, "2026-03-13": 4.28, "2026-03-16": 4.23, "2026-03-17": 4.2, "2026-03-18": 4.26, "2026-03-19": 4.25, "2026-03-20": 4.39, "2026-03-23": 4.34, "2026-03-24": 4.39, "2026-03-25": 4.33, "2026-03-26": 4.42, "2026-03-27": 4.44, "2026-03-30": 4.35, "2026-03-31": 4.3, "2026-04-01": 4.33, "2026-04-02": 4.31, "2026-04-03": 4.35, "2026-04-06": 4.34, "2026-04-07": 4.33, "2026-04-08": 4.29, "2026-04-09": 4.29, "2026-04-10": 4.31, "2026-04-13": 4.3, "2026-04-14": 4.26, "2026-04-15": 4.29, "2026-04-16": 4.32, "2026-04-17": 4.26, "2026-04-20": 4.26, "2026-04-21": 4.3, "2026-04-22": 4.3, "2026-04-23": 4.34, "2026-04-24": 4.31, "2026-04-27": 4.35, "2026-04-28": 4.36, "2026-04-29": 4.42, "2026-04-30": 4.4, "2026-05-01": 4.39, "2026-05-04": 4.45, "2026-05-05": 4.43, "2026-05-06": 4.36, "2026-05-07": 4.41, "2026-05-08": 4.38, "2026-05-11": 4.42, "2026-05-12": 4.46, "2026-05-13": 4.46, "2026-05-14": 4.47, "2026-05-15": 4.59, "2026-05-18": 4.61, "2026-05-19": 4.67, "2026-05-20": 4.57, "2026-05-21": 4.57, "2026-05-22": 4.56, "2026-05-26": 4.5, "2026-05-27": 4.48, "2026-05-28": 4.45, "2026-05-29": 4.45, "2026-06-01": 4.47, "2026-06-02": 4.46, "2026-06-03": 4.49, "2026-06-04": 4.47, "2026-06-05": 4.55, "2026-06-08": 4.56, "2026-06-09": 4.53, "2026-06-10": 4.55, "2026-06-11": 4.45, "2026-06-12": 4.48, "2026-06-15": 4.47, "2026-06-16": 4.43, "2026-06-17": 4.49, "2026-06-18": 4.46, "2026-06-22": 4.51, "2026-06-23": 4.5, "2026-06-24": 4.41, "2026-06-25": 4.4, "2026-06-26": 4.38, "2026-06-29": 4.38, "2026-06-30": 4.44, "2026-07-01": 4.48, "2026-07-02": 4.49, "2026-07-06": 4.48, "2026-07-07": 4.55, "2026-07-08": 4.56, "2026-07-09": 4.54, "2026-07-10": 4.56, "2026-07-13": 4.62, "2026-07-14": 4.58, "2026-07-15": 4.55, "2026-07-16": 4.57, "2026-07-17": 4.55, "2026-07-20": 4.6, "2026-07-21": 4.63, "2026-07-22": 4.67, "2026-07-23": 4.71, "2026-07-24": 4.69, "2026-07-27": 4.65, "2026-07-28": 4.61, "2026-07-29": 4.67, "2026-07-30": 4.68, "2026-07-31": 4.75, "2026-08-03": 4.7, "2026-08-04": 4.63, "2026-08-05": 4.63, "2026-08-06": 4.69, "2026-08-07": 4.65, "2026-08-10": 4.72, "2026-08-11": 4.7, "2026-08-12": 4.68, "2026-08-13": 4.63, "2026-08-14": 4.68, "2026-08-17": 4.72, "2026-08-18": 4.71, "2026-08-19": 4.65, "2026-08-20": 4.69, "2026-08-21": 4.74, "2026-08-24": 4.7, "2026-08-25": 4.64, "2026-08-26": 4.66, "2026-08-27": 4.67, "2026-08-28": 4.73, "2026-08-31": 4.75, "2026-09-01": 4.79, "2026-09-02": 4.79, "2026-09-03": 4.77, "2026-09-04": 4.78, "2026-09-08": 4.8, "2026-09-09": 4.83, "2026-09-10": 4.95, "2026-09-11": 4.96, "2026-09-14": 4.97, "2026-09-15": 5.0, "2026-09-16": 5.01, "2026-09-17": 4.94, "2026-09-18": 5.01, "2026-09-21": 4.96, "2026-09-22": 4.96, "2026-09-23": 5.11, "2026-09-24": 5.18, "2026-09-25": 5.17, "2026-09-28": 5.24, "2026-09-29": 5.26, "2026-09-30": 5.29, "2026-10-01": 5.24, "2026-10-02": 5.28, "2026-10-05": 5.31, "2026-10-06": 5.27, "2026-10-07": 5.28, "2026-10-08": 5.22, "2026-10-09": 5.24, "2026-10-13": 5.21, "2026-10-14": 5.19, "2026-10-15": 5.1, "2026-10-16": 5.09, "2026-10-19": 5.15, "2026-10-20": 5.12, "2026-10-21": 5.13, "2026-10-22": 4.96, "2026-10-23": 5.0, "2026-10-26": 5.0, "2026-10-27": 4.99, "2026-10-28": 5.05, "2026-10-29": 4.98, "2026-10-30": 4.94, "2026-11-02": 4.91, "2026-11-03": 4.95, "2026-11-04": 4.9, "2026-11-05": 4.84, "2026-11-06": 4.86, "2026-11-09": 4.88, "2026-11-10": 4.98, "2026-11-12": 5.1, "2026-11-13": 5.15, "2026-11-16": 5.12, "2026-11-17": 5.1, "2026-11-18": 5.07, "2026-11-19": 5.04, "2026-11-20": 4.92, "2026-11-23": 4.92, "2026-11-24": 4.91, "2026-11-25": 4.85, "2026-11-27": 4.94, "2026-11-30": 4.93, "2026-12-01": 5.06, "2026-12-02": 5.07, "2026-12-03": 5.08}}};
+const $ = id => document.getElementById(id);
+
+/* ---------- stats grid ---------- */
+const A = {
+ start:89264.23, end:52885.58, chg:-40.75, high:96898.76, highD:"2026-01-15",
+ low:52885.58, lowD:"2026-12-04", mdd:45.42, vol:44.84, up:176,
+ best:{d:"2026-02-07",p:11.94}, worst:{d:"2026-02-06",p:-14.07},
+ vpeak:{d:"2026-02-06",v:129134440972}, avcorr:0.642
+};
+const fmt$ = x => "$"+x.toLocaleString("en-US",{maximumFractionDigits:0});
+const stats = [
+ ["$89,264.23 &rarr; $52,885.58", "Start (2025-12-06) &rarr; end (2026-12-04)", ""],
+ [(A.chg>0?"+":"")+A.chg.toFixed(2)+"%", "Change over the window", A.chg>0?"pos":"neg"],
+ ["$96,898.76", "High &mdash; "+A.highD, "org"],
+ ["$52,885.58", "Low &mdash; "+A.lowD+" (the final day)", "neg"],
+ ["&minus;"+A.mdd.toFixed(2)+"%", "Max drawdown", "neg"],
+ [A.vol.toFixed(2)+"%", "Annualised volatility (&radic;365, log returns)", ""],
+ [A.up+" / 363", "Up days vs down-or-flat days", ""],
+ ["+"+A.best.p.toFixed(2)+"%", "Best day &mdash; "+A.best.d+" ($126,396,906,616 volume)", "pos"],
+ [A.worst.p.toFixed(2)+"%", "Worst day &mdash; "+A.worst.d+" ("+fmt$(A.vpeak.v)+" volume)", "neg"],
+ [A.avcorr.toFixed(3), "Correlation: |daily return| vs that day&rsquo;s volume (363 days)", "org"],
+];
+$("stats").innerHTML = stats.map(([v,l,c]) =>
+ `<div class="stat"><div class="v ${c}">${v}</div><div class="l">${l}</div></div>`).join("");
+
+/* ---------- helpers ---------- */
+const W=920, H=380, M={l:58,r:16,t:14,b:34};
+function xsc(i,n){ return M.l + i/(n-1)*(W-M.l-M.r); }
+function svgEl(w,h,inner){ return `<svg viewBox="0 0 ${w} ${h}" role="img">${inner}</svg>`; }
+function gridY(min,max,fmt){
+  let g="";
+  for(let i=0;i<=4;i++){
+    const v=min+(max-min)*i/4, y=M.t+(1-i/4)*(H-M.t-M.b);
+    g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y}" y2="${y}" stroke="#2a3140"/>`+
+       `<text x="${M.l-8}" y="${y+4}" fill="#9aa4b2" font-size="12" text-anchor="end" font-family="Verdana">${fmt(v)}</text>`;
+  }
+  return g;
+}
+function months(xdates){
+  let g="", last=null;
+  xdates.forEach((d,i)=>{ const m=d.slice(0,7);
+    if(m!==last){ last=m;
+      g+=`<line x1="${xsc(i,xdates.length)}" x2="${xsc(i,xdates.length)}" y1="${M.t}" y2="${H-M.b}" stroke="#202634"/>`+
+         `<text x="${xsc(i,xdates.length)+3}" y="${H-12}" fill="#9aa4b2" font-size="12" font-family="Verdana">${m.slice(2)}</text>`;}});
+  return g;
+}
+
+/* ---------- price + volume chart ---------- */
+(function(){
+  const n=DATA.dates.length, p=DATA.price, v=DATA.vol;
+  const pmin=Math.min(...p)*0.95, pmax=Math.max(...p)*1.03;
+  const vmax=Math.max(...v);
+  const yP=x=>M.t+(1-(x-pmin)/(pmax-pmin))*(H-M.t-M.b);
+  const yV=x=>H-M.b-(x/vmax)*(H-M.t-M.b)*0.35;
+  let path="";
+  p.forEach((x,i)=>{ path+=(i?"L":"M")+xsc(i,n).toFixed(1)+" "+yP(x).toFixed(1); });
+  let bars="";
+  v.forEach((x,i)=>{ bars+=`<rect x="${(xsc(i,n)-1.1).toFixed(1)}" y="${yV(x).toFixed(1)}" width="2.2" height="${(H-M.b-yV(x)).toFixed(1)}" fill="#4ea1ff" opacity="0.45"/>`; });
+  const mark=(d,color,label,dy)=>{
+    const i=DATA.dates.indexOf(d); if(i<0)return"";
+    const anchor = i>n-30?"end":"middle", tx = i>n-30?xsc(i,n)-10:xsc(i,n);
+    return `<circle cx="${xsc(i,n)}" cy="${yP(p[i])}" r="5" fill="${color}" stroke="#0e1117"/>`+
+           `<text x="${tx}" y="${yP(p[i])+dy}" fill="${color}" font-size="12" font-family="Verdana" text-anchor="${anchor}">${label}</text>`;};
+  const inner = gridY(pmin,pmax,x=>"$"+Math.round(x/1000)+"k") + months(DATA.dates) + bars +
+    `<path d="${path}" fill="none" stroke="#f7931a" stroke-width="2"/>` +
+    mark("2026-02-06","#e5484d","worst day &minus;14.1%",22) +
+    mark("2026-02-07","#3dd68c","best +11.9%",-12) +
+    mark("2026-12-04","#e5484d","year low $52,885.58",22) +
+    `<line id="cross" x1="0" x2="0" y1="${M.t}" y2="${H-M.b}" stroke="#e8e6e1" opacity="0.35" visibility="hidden"/>`;
+  $("priceChart").innerHTML = svgEl(W,H,inner);
+  const svg=$("priceChart").querySelector("svg"), cross=$("cross"), tip=$("tip");
+  svg.addEventListener("mousemove",e=>{
+    const r=svg.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width*W;
+    let i=Math.round((x-M.l)/(W-M.l-M.r)*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    cross.setAttribute("x1",xsc(i,n)); cross.setAttribute("x2",xsc(i,n)); cross.setAttribute("visibility","visible");
+    tip.style.display="block";
+    tip.style.left=Math.min(e.clientX+14,window.innerWidth-290)+"px";
+    tip.style.top=(e.clientY+10)+"px";
+    tip.innerHTML=`<b>${DATA.dates[i]}</b><br>Price: ${fmt$(p[i])}<br>Volume: $${v[i].toFixed(1)}B`;
+  });
+  svg.addEventListener("mouseleave",()=>{tip.style.display="none";cross.setAttribute("visibility","hidden");});
+})();
+
+/* ---------- normalized comparison ---------- */
+const NORM = [
+ {k:"btc", name:"Bitcoin", color:"#f7931a", w:3},
+ {k:"spx", name:"S&P 500", color:"#3dd68c", w:2},
+ {k:"gold",name:"Gold", color:"#e8c547", w:2},
+ {k:"wti", name:"WTI oil", color:"#e5484d", w:2},
+ {k:"dxy", name:"Dollar (broad)", color:"#4ea1ff", w:2},
+];
+const normOn = {}; NORM.forEach(s=>normOn[s.k]=true);
+function drawNorm(){
+  const series={btc:DATA.price};
+  NORM.filter(s=>s.k!=="btc").forEach(s=>{
+    const e=DATA.ext[s.k]; const ds=Object.keys(e).sort();
+    series[s.k]=ds.map(d=>e[d]); series[s.k+"__dates"]=ds;
+  });
+  let all=[];
+  NORM.forEach(s=>{ const arr=series[s.k]; if(!arr)return;
+    const reb=arr.map(x=>x/arr[0]*100); all=all.concat(reb);
+    s._reb=reb; });
+  const mn=Math.min(...all)*0.97, mx=Math.max(...all)*1.03;
+  const y=x=>M.t+(1-(x-mn)/(mx-mn))*(H-M.t-M.b);
+  let inner=gridY(mn,mx,x=>x.toFixed(0))+months(DATA.dates);
+  NORM.forEach(s=>{
+    if(!normOn[s.k]||!s._reb)return;
+    const dates = s.k==="btc"?DATA.dates:series[s.k+"__dates"];
+    const n=dates.length;
+    let path="";
+    s._reb.forEach((x,i)=>{ path+=(i?"L":"M")+(M.l+i/(n-1)*(W-M.l-M.r)).toFixed(1)+" "+y(x).toFixed(1); });
+    inner+=`<path d="${path}" fill="none" stroke="${s.color}" stroke-width="${s.w}"/>`;
+  });
+  inner+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y(100)}" y2="${y(100)}" stroke="#9aa4b2" stroke-dasharray="4 4" opacity="0.5"/>`;
+  $("normChart").innerHTML = svgEl(W,H,inner)+
+    `<div class="legend">`+NORM.map(s=>
+      `<span style="cursor:pointer;opacity:${normOn[s.k]?1:0.35}" data-k="${s.k}"><span class="swatch" style="background:${s.color}"></span>${s.name}</span>`).join("")+`</div>`;
+  $("normChart").querySelectorAll(".legend span").forEach(el=>{
+    el.onclick=()=>{ normOn[el.dataset.k]=!normOn[el.dataset.k]; drawNorm(); };
+  });
+}
+drawNorm();
+
+/* ---------- lag explorer (computed live, same method as correlations.json) ---------- */
+function pearson(a,b){const n=a.length,ma=a.reduce((s,x)=>s+x,0)/n,mb=b.reduce((s,x)=>s+x,0)/n;
+  let c=0,sa=0,sb=0;for(let i=0;i<n;i++){c+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)**2;sb+=(b[i]-mb)**2;}
+  return sa&&sb?c/Math.sqrt(sa*sb):0;}
+function addD(d,k){const t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+k);return t.toISOString().slice(0,10);}
+const btcRet={}; DATA.dates.forEach((d,i)=>{ if(i)btcRet[d]=(DATA.price[i]/DATA.price[i-1]-1)*100; });
+function extRets(obj){const ds=Object.keys(obj).sort(),o={};
+  for(let i=1;i<ds.length;i++)o[ds[i]]=(obj[ds[i]]/obj[ds[i-1]]-1)*100; return o;}
+const LAGS=[["spx","S&P 500","#3dd68c"],["vix","VIX","#e5484d"],["gold","Gold","#e8c547"],["dxy","Dollar","#4ea1ff"],["wti","Oil","#b07a2a"],["dgs10","10Y yield","#9aa4b2"]];
+const lagData=LAGS.map(([k,name,color])=>{
+  const r=extRets(DATA.ext[k]);
+  const arr=[];
+  for(let kk=-5;kk<=5;kk++){
+    const pairs=[];for(const d in r){const d2=addD(d,kk);if(btcRet[d2]!==undefined)pairs.push([r[d],btcRet[d2]]);}
+    arr.push(pairs.length>50?pearson(pairs.map(p=>p[0]),pairs.map(p=>p[1])):NaN);
+  }
+  return {k,name,color,arr};
+});
+function drawLag(kk){
+  const idx=kk+5, vals=lagData.map(s=>s.arr[idx]);
+  const lo=-0.6,hi=0.6, midY=M.t+(H-M.t-M.b)/2;
+  const y=v=>midY-(v/(hi-lo))*(H-M.t-M.b)/2*2*( (hi-lo)/2 )/(hi-lo) * ( (hi-lo) ) ; // placeholder replaced below
+  const scale=(H-M.t-M.b)/2/(Math.max(hi,Math.abs(Math.max(...vals)),Math.abs(Math.min(...vals))));
+  const Y=v=>midY-v*scale;
+  const bw=(W-M.l-M.r)/lagData.length*0.7;
+  let inner=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#9aa4b2"/>`;
+  inner+=`<text x="${M.l-8}" y="${Y(0)+4}" fill="#9aa4b2" font-size="12" text-anchor="end" font-family="Verdana">0</text>`;
+  inner+=`<text x="${M.l-8}" y="${Y(0.4)+4}" fill="#9aa4b2" font-size="12" text-anchor="end" font-family="Verdana">+0.4</text>`;
+  inner+=`<text x="${M.l-8}" y="${Y(-0.4)+4}" fill="#9aa4b2" font-size="12" text-anchor="end" font-family="Verdana">&minus;0.4</text>`;
+  lagData.forEach((s,i)=>{
+    const v=s.arr[idx], x=M.l+(i+0.5)*(W-M.l-M.r)/lagData.length;
+    const y0=Y(0), y1=Y(v);
+    inner+=`<rect x="${x-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.abs(y1-y0)}" fill="${s.color}" opacity="${i===0?1:0.85}"/>`;
+    inner+=`<text x="${x}" y="${H-12}" fill="#e8e6e1" font-size="12" text-anchor="middle" font-family="Verdana">${s.name}</text>`;
+    inner+=`<text x="${x}" y="${(v>=0?y1-6:y1+14)}" fill="#e8e6e1" font-size="12" text-anchor="middle" font-family="Verdana">${isNaN(v)?"n/a":(v>0?"+":"")+v.toFixed(2)}</text>`;
+  });
+  $("lagChart").innerHTML=svgEl(W,300,inner);
+}
+/* lag chart uses its own height; rebuild with H2 */
+(function(){
+  const origDraw=drawLag;
+  drawLag=function(kk){
+    const H2=300;
+    const midY=M.t+(H2-M.t-M.b)/2;
+    const vals=lagData.map(s=>s.arr[kk+5]);
+    const lim=Math.max(0.5,Math.max(...vals.map(v=>Math.abs(v)||0))*1.15);
+    const scale=(H2-M.t-M.b)/2/lim;
+    const Y=v=>midY-v*scale;
+    const bw=(W-M.l-M.r)/lagData.length*0.7;
+    let inner=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#9aa4b2"/>`;
+    [0.4,-0.4].forEach(t=>{ inner+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#202634"/>`+
+      `<text x="${M.l-8}" y="${Y(t)+4}" fill="#9aa4b2" font-size="12" text-anchor="end" font-family="Verdana">${t>0?"+":""}${t.toFixed(1)}</text>`;});
+    lagData.forEach((s,i)=>{
+      const v=s.arr[kk+5], x=M.l+(i+0.5)*(W-M.l-M.r)/lagData.length;
+      const y0=Y(0), y1=Y(v);
+      inner+=`<rect x="${x-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.abs(y1-y0)}" fill="${s.color}" opacity="0.9"/>`;
+      inner+=`<text x="${x}" y="${H2-12}" fill="#e8e6e1" font-size="12" text-anchor="middle" font-family="Verdana">${s.name}</text>`;
+      inner+=`<text x="${x}" y="${(v>=0?y1-6:y1+14)}" fill="#e8e6e1" font-size="12" text-anchor="middle" font-family="Verdana">${(v>0?"+":"")+v.toFixed(2)}</text>`;
+    });
+    $("lagChart").innerHTML=svgEl(W,H2,inner);
+  };
+  const sl=$("lagSlider");
+  sl.oninput=()=>{ $("lagVal").textContent=sl.value; drawLag(+sl.value); };
+  drawLag(1);
+})();
+</script>
+</body>
+</html>
