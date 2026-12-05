@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The WTF Index — six months of Bitcoin, RAM and wages</title>
+<style>
+  :root{
+    --btc:#e8833a; --ddr:#3a7bd5; --rr:#8fb8e8; --wage:#2e9e6b; --wtf:#b04ac1;
+    --ink:#1c2333; --mut:#5b6472; --bg:#faf8f4; --card:#ffffff; --line:#e4e0d8;
+    --accent:#b04ac1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:17px/1.6 Georgia,'Times New Roman',serif;}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 80px}
+  .kicker{font:600 13px/1 Verdana,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  h1{font-size:44px;line-height:1.1;margin:0 0 12px;letter-spacing:-.01em}
+  h2{font-size:28px;line-height:1.2;margin:44px 0 10px}
+  .dek{font-size:20px;color:var(--mut);margin:0 0 8px}
+  .byline{font:13px Verdana,sans-serif;color:var(--mut);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+          padding:10px 0;margin:18px 0 26px}
+  p{margin:0 0 14px}
+  .num{font-family:Verdana,sans-serif;font-variant-numeric:tabular-nums}
+  .strip{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}
+  .tile{flex:1 1 180px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .tile .lab{font:11px Verdana,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .tile .big{font:700 26px Verdana,sans-serif;margin-top:4px}
+  .tile .sub{font-size:13px;color:var(--mut);margin-top:2px}
+  .up{color:#c0392b}.down{color:#1e8449}
+  .chart-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 10px;margin:22px 0}
+  .chart-title{font:600 15px Verdana,sans-serif;margin:0 0 2px}
+  .chart-sub{font-size:14px;color:var(--mut);margin:0 0 10px}
+  svg{display:block;width:100%;height:auto}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 4px;font:12px Verdana,sans-serif}
+  .legend label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+  .legend input{accent-color:var(--ink)}
+  .swatch{width:14px;height:4px;border-radius:2px;display:inline-block}
+  .readout{font:12px/1.5 Verdana,sans-serif;color:var(--mut);min-height:18px;margin:6px 0 4px}
+  .readout b{color:var(--ink)}
+  .slider-row{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+  .slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+  .slider-row .dval{font:12px Verdana,sans-serif;min-width:88px;text-align:right;color:var(--ink)}
+  .note{font-size:14px;color:var(--mut);border-left:3px solid var(--line);padding-left:12px;margin:18px 0}
+  .foot{font-size:13px;color:var(--mut);border-top:1px solid var(--line);margin-top:48px;padding-top:16px}
+  .foot a{color:var(--mut)}
+  @media (max-width:600px){h1{font-size:32px}.tile{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">A data story &middot; June&ndash;December 2026</p>
+  <h1>The WTF Index: Bitcoin crashed, memory prices jumped, and wages didn&rsquo;t move</h1>
+  <p class="dek">Three very different prices &mdash; a cryptocurrency, a computer chip and the hourly pay of American workers &mdash;
+  collided over six months into one number that somehow makes sense of the chaos.</p>
+  <p class="byline">Frozen data, downloaded 2026&#8209;12&#8209;05 &middot; window 2026&#8209;06&#8209;01 to 2026&#8209;12&#8209;04 (187 days)
+  &middot; all charts drawn in the browser from the public CSV exports listed at the bottom. No network needed.</p>
+
+  <p>The <b>WTF index</b> is deliberately simple: take Bitcoin&rsquo;s daily price, the daily price of a gigabyte of DDR5
+  memory, and the real (inflation-adjusted) hourly wage of the average American private-sector worker; rebase each to
+  100 on June&nbsp;1, 2026; average the three. It is not an economic theory. It is a thermometer &mdash; and this
+  winter&rsquo;s reading is odd: <b id="lead-idx" class="num"></b> at the end of the window, after peaking at
+  <b id="lead-max" class="num"></b> and dipping to <b id="lead-min" class="num"></b>.</p>
+
+  <div class="strip">
+    <div class="tile"><div class="lab">Bitcoin</div><div class="big num" id="t-btc"></div><div class="sub" id="t-btc2"></div></div>
+    <div class="tile"><div class="lab">DDR5 memory</div><div class="big num" id="t-ddr"></div><div class="sub" id="t-ddr2"></div></div>
+    <div class="tile"><div class="lab">Real wage (1982&ndash;84 $/hr)</div><div class="big num" id="t-wage"></div><div class="sub" id="t-wage2"></div></div>
+    <div class="tile"><div class="lab">WTF index</div><div class="big num" id="t-wtf"></div><div class="sub" id="t-wtf2"></div></div>
+  </div>
+
+  <h2>First, the crash</h2>
+  <p>Bitcoin began the window at <b class="num" id="p-btc-s"></b> and ended it at <b class="num" id="p-btc-e"></b> &mdash;
+  a fall of <b class="num" id="p-btc-c"></b>. The damage did not happen in one day. Bitcoin rallied through August and
+  September, peaking at <b class="num" id="p-btc-pk"></b> on <span class="num" id="p-btc-pkd"></span>, then bled steadily
+  through November and December. Measured from that peak, the largest drawdown was <b class="num" id="p-btc-dd"></b> &mdash;
+  the shaded area below in the &ldquo;underwater&rdquo; chart shows how deep and how long the hole was. The final day alone
+  was brutal: <b class="num" id="p-btc-lastd"></b> in a single session.</p>
+
+  <div class="chart-card">
+    <p class="chart-title">Bitcoin, USD per coin</p>
+    <p class="chart-sub">Hover for the readout. The shaded band is the drawdown from the running peak.</p>
+    <svg id="c-btc" viewBox="0 0 840 320" aria-label="Bitcoin price chart"></svg>
+    <div class="readout" id="r-btc"></div>
+  </div>
+
+  <h2>Meanwhile, memory got expensive</h2>
+  <p>DDR5 went the other way. A gigabyte cost <b class="num" id="p-ddr-s"></b> on June&nbsp;1 and
+  <b class="num" id="p-ddr-e"></b> on December&nbsp;4 &mdash; <b class="num" id="p-ddr-c"></b> over the window. The move came
+  in two jumps, not a smooth ramp: a <b class="num" id="p-ddr-j1"></b> spike on June&nbsp;20 (from about $11.17 to
+  $16.44 per GB in one day) and a second <b class="num" id="p-ddr-j2"></b> jump on September&nbsp;11. The peak of the
+  window came later still &mdash; $21.19 per GB on November&nbsp;23. Both jumps look like the
+  kind of repricing that follows a supply shock &mdash; when memory makers cut output and allocate supply, spot prices gap
+  rather than drift. The rest of the time the index barely moved: RAMList&rsquo;s per-GB price was
+  <b class="num" id="p-ddr-flat"></b> of the 186 days exactly unchanged from the day before.</p>
+
+  <div class="chart-card">
+    <p class="chart-title">DDR5 price per gigabyte &mdash; two independent trackers</p>
+    <p class="chart-sub">RAMList (solid) vs RamRadar desktop-DIMM median (dashed, starts June&nbsp;4). Toggle with the checkboxes.
+    RamRadar has no median published for July&nbsp;8&ndash;13, shown as a gap.</p>
+    <div class="legend">
+      <label><input type="checkbox" id="tg-rl" checked><span class="swatch" style="background:var(--ddr)"></span>RAMList $/GB</label>
+      <label><input type="checkbox" id="tg-rr" checked><span class="swatch" style="background:var(--rr)"></span>RamRadar median $/GB</label>
+    </div>
+    <svg id="c-ddr" viewBox="0 0 840 320" aria-label="DDR5 tracker comparison chart"></svg>
+    <div class="readout" id="r-ddr"></div>
+  </div>
+
+  <p>The two trackers disagree &mdash; and they are entitled to. They scrape different shop lists and weight products
+  differently. At the window&rsquo;s end RamRadar&rsquo;s DDR5 desktop median was <b class="num" id="p-gap"></b> versus
+  RAMList. For a buyer, the practical number may be the kit: a 32&nbsp;GB DDR5 kit had a median price of
+  <b class="num" id="p-kit"></b> on December&nbsp;4, up from <b class="num" id="p-kit-s"></b> in early June.</p>
+
+  <h2>Wages: the flat line that tells on everything else</h2>
+  <p>Real average hourly earnings &mdash; pay adjusted for inflation, in 1982&ndash;84 dollars &mdash; are the quiet
+  member of the trio. From <b class="num" id="p-w-s"></b> in June to <b class="num" id="p-w-e"></b> by October
+  (the latest month released), the change is <b class="num" id="p-w-c"></b>. While a gigabyte of memory nearly doubled
+  and Bitcoin lost more than a quarter of its value, the purchasing power of an average hour of work moved by roughly
+  nothing. That is why the wage line below looks like a ruler laid across the other two&rsquo;s turbulence.</p>
+
+  <div class="chart-card">
+    <p class="chart-title">Rebased to 100 on June&nbsp;1, 2026</p>
+    <p class="chart-sub">All three series on one scale. Drag the slider (or hover the chart) to move the marker; toggle series on and off.</p>
+    <div class="legend">
+      <label><input type="checkbox" id="tg-btc" checked><span class="swatch" style="background:var(--btc)"></span>Bitcoin</label>
+      <label><input type="checkbox" id="tg-ddr2" checked><span class="swatch" style="background:var(--ddr)"></span>DDR5 $/GB</label>
+      <label><input type="checkbox" id="tg-wage" checked><span class="swatch" style="background:var(--wage)"></span>Real wage</label>
+    </div>
+    <svg id="c-idx" viewBox="0 0 840 320" aria-label="Rebased series chart"></svg>
+    <div class="slider-row">
+      <span style="font:12px Verdana,sans-serif">2026-06-01</span>
+      <input type="range" id="slider" min="0" max="186" value="186">
+      <span style="font:12px Verdana,sans-serif">2026-12-04</span>
+      <span class="dval" id="slider-d"></span>
+    </div>
+    <div class="readout" id="r-idx"></div>
+  </div>
+
+  <h2>What the index says</h2>
+  <p>Averaging a crash, a spike and a flat line gives a number that hides as much as it shows. The WTF index rose to a
+  maximum of <b class="num" id="p-wtf-max"></b> on <span class="num" id="p-wtf-maxd"></span> &mdash; that is, the average
+  of the three rebased series stood almost 28% above its June level, carried by memory prices while Bitcoin still rallied.
+  It bottomed at <b class="num" id="p-wtf-min"></b> on <span class="num" id="p-wtf-mind"></span>, three days into the
+  window, when Bitcoin&rsquo;s early-June slide dragged the average down before memory caught up. By December&nbsp;4 it
+  stood at <b class="num" id="p-wtf-end"></b>: up over the window, but far below its autumn high, because Bitcoin&rsquo;s
+  late collapse outweighed the memory gains in a simple three-way average.</p>
+  <p>Two honest caveats. First, an equal-weighted average of wildly different assets is a mood ring, not a portfolio;
+  nobody&rsquo;s budget is one-third Bitcoin. Second, the wage series is monthly and lags &mdash; October&rsquo;s value is
+  preliminary &mdash; so the index moves day-to-day mostly on Bitcoin and memory news. Read it as a snapshot of which of
+  the three forces is loudest right now.</p>
+
+  <div class="chart-card">
+    <p class="chart-title">The WTF index (100 = June&nbsp;1, 2026)</p>
+    <p class="chart-sub">Simple average of the three rebased series. Markers show the window&rsquo;s max and min.</p>
+    <svg id="c-wtf" viewBox="0 0 840 320" aria-label="WTF index chart"></svg>
+    <div class="readout" id="r-wtf"></div>
+  </div>
+
+  <p class="note">On the very last day of the frozen data the story got worse before the file closed: Bitcoin&rsquo;s
+  00:00&nbsp;UTC stamp for December&nbsp;5 (an intraday reading, excluded from every number above per the data
+  dictionary) showed the coin near $44,000 &mdash; a further <b class="num" id="p-btc-extra"></b> down from the
+  December&nbsp;4 close. Whether that was a bottom or the start
+  of something longer, this index does not know. Neither, quite, does anyone else.</p>
+
+  <div class="foot">
+    <p><b>Sources (frozen 2026&#8209;12&#8209;05, in <span class="num">data/</span>):</b>
+    Bitcoin daily price &mdash; CoinGecko public API, <span class="num">coins/bitcoin/market_chart</span>, rows stamped 00:00:00&nbsp;UTC only;
+    DDR5 per-GB &amp; 32&nbsp;GB kit medians &mdash; RAMList RAM Price Index (<span class="num">ramlist.com/ram-price-index.csv</span>);
+    second DDR5 tracker &mdash; RamRadar (<span class="num">ramradar.app/ram-price-index/data.csv</span>), DDR5&nbsp;DIMM median;
+    real wages &mdash; US Bureau of Labor Statistics series CES0500000013 (real average hourly earnings, all private employees, 1982&ndash;84 dollars, October 2026 preliminary).<br>
+    <b>Method:</b> every figure on this page and in <span class="num">answers.json</span> is computed from those four files by
+    <span class="num">analyze.py</span>; charts are drawn by <span class="num">story.html</span>&rsquo;s own JavaScript, inline and offline.
+    The index is the simple average of each series divided by its June&nbsp;1 value &times; 100.
+    No external news sources were used for any number; context on the June and September memory jumps is interpretation,
+    not measurement.</p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"d": "2026-06-01", "btc": 73598.67, "ddr5": 11.8748, "wage": 11.3, "idx": 100.0}, {"d": "2026-06-02", "btc": 71320.29, "ddr5": 11.8748, "wage": 11.3, "idx": 98.96810635300882}, {"d": "2026-06-03", "btc": 66727.26, "ddr5": 11.8748, "wage": 11.3, "idx": 96.88789213174638}, {"d": "2026-06-04", "btc": 64046.61, "ddr5": 11.1681, "rr_ddr5": 11.8747, "wage": 11.3, "idx": 93.69005498363124}, {"d": "2026-06-05", "btc": 63810.66, "ddr5": 11.1681, "rr_ddr5": 11.7187, "wage": 11.3, "idx": 93.58319163949744}, {"d": "2026-06-06", "btc": 60960.1, "ddr5": 11.1681, "rr_ddr5": 11.8716, "wage": 11.3, "idx": 92.29215381684838}, {"d": "2026-06-07", "btc": 60855.25, "ddr5": 11.1681, "rr_ddr5": 11.7186, "wage": 11.3, "idx": 92.24466654567894}, {"d": "2026-06-08", "btc": 63273.54, "ddr5": 11.1681, "rr_ddr5": 11.8747, "wage": 11.3, "idx": 93.33992637397023}, {"d": "2026-06-09", "btc": 63069.15, "ddr5": 11.1681, "rr_ddr5": 11.8747, "wage": 11.3, "idx": 93.24735676639443}, {"d": "2026-06-10", "btc": 61669.76, "ddr5": 11.1681, "rr_ddr5": 11.8747, "wage": 11.3, "idx": 92.61356361044021}, {"d": "2026-06-11", "btc": 61480.14, "ddr5": 11.1681, "rr_ddr5": 12.0313, "wage": 11.3, "idx": 92.52768343534102}, {"d": "2026-06-12", "btc": 63555.66, "ddr5": 11.1681, "rr_ddr5": 11.9269, "wage": 11.3, "idx": 93.46770042206104}, {"d": "2026-06-13", "btc": 63532.28, "ddr5": 11.1681, "rr_ddr5": 11.8281, "wage": 11.3, "idx": 93.45711146259569}, {"d": "2026-06-14", "btc": 64408.81, "ddr5": 11.1681, "rr_ddr5": 12.1275, "wage": 11.3, "idx": 93.85409780306443}, {"d": "2026-06-15", "btc": 65709.31, "ddr5": 11.1681, "rr_ddr5": 12.2872, "wage": 11.3, "idx": 94.44310301199009}, {"d": "2026-06-16", "btc": 66292.5, "ddr5": 11.1681, "rr_ddr5": 12.057, "wage": 11.3, "idx": 94.7072336908008}, {"d": "2026-06-17", "btc": 65619.28, "ddr5": 11.1681, "rr_ddr5": 12.2813, "wage": 11.3, "idx": 94.402327818634}, {"d": "2026-06-18", "btc": 64444.55, "ddr5": 11.1681, "rr_ddr5": 12.1897, "wage": 11.3, "idx": 93.87028468977493}, {"d": "2026-06-19", "btc": 62897.24, "ddr5": 11.1681, "rr_ddr5": 12.1588, "wage": 11.3, "idx": 93.16949756957288}, {"d": "2026-06-20", "btc": 63489.81, "ddr5": 16.435, "rr_ddr5": 12.2656, "wage": 11.3, "idx": 108.22240621791828}, {"d": "2026-06-21", "btc": 64253.4, "ddr5": 16.435, "rr_ddr5": 12.4217, "wage": 11.3, "idx": 108.56824127173105}, {"d": "2026-06-22", "btc": 63255.49, "ddr5": 16.435, "rr_ddr5": 12.4369, "wage": 11.3, "idx": 108.11628111176259}, {"d": "2026-06-23", "btc": 63937.29, "ddr5": 16.4218, "rr_ddr5": 12.4059, "wage": 11.3, "idx": 108.38801966808231}, {"d": "2026-06-24", "btc": 62662.29, "ddr5": 16.4218, "rr_ddr5": 12.3434, "wage": 11.3, "idx": 107.8105635809003}, {"d": "2026-06-25", "btc": 60989.57, "ddr5": 16.2048, "rr_ddr5": 12.2655, "wage": 11.3, "idx": 106.44384436095552}, {"d": "2026-06-26", "btc": 59726.74, "ddr5": 16.2048, "rr_ddr5": 12.3434, "wage": 11.3, "idx": 105.87190014873902}, {"d": "2026-06-27", "btc": 60022.33, "ddr5": 16.2048, "rr_ddr5": 12.1873, "wage": 11.3, "idx": 106.00577485055089}, {"d": "2026-06-28", "btc": 59953.44, "ddr5": 16.2048, "rr_ddr5": 12.3281, "wage": 11.3, "idx": 105.97457410557365}, {"d": "2026-06-29", "btc": 59494.61, "ddr5": 15.9372, "rr_ddr5": 12.2578, "wage": 11.3, "idx": 105.01559636230284}, {"d": "2026-06-30", "btc": 60152.36, "ddr5": 15.8739, "rr_ddr5": 12.4988, "wage": 11.3, "idx": 105.13580856412561}, {"d": "2026-07-01", "btc": 58566.09, "ddr5": 15.8739, "rr_ddr5": 12.4995, "wage": 11.31, "idx": 104.44687472259997}, {"d": "2026-07-02", "btc": 59967.69, "ddr5": 15.6247, "rr_ddr5": 12.5, "wage": 11.31, "idx": 104.38214824911005}, {"d": "2026-07-03", "btc": 61490.21, "ddr5": 15.6247, "rr_ddr5": 12.5311, "wage": 11.31, "idx": 105.07170781135031}, {"d": "2026-07-04", "btc": 62553.61, "ddr5": 15.8122, "rr_ddr5": 12.4998, "wage": 11.31, "idx": 106.07965348728577}, {"d": "2026-07-05", "btc": 63088.41, "ddr5": 15.8122, "rr_ddr5": 12.5, "wage": 11.31, "idx": 106.32186800918768}, {"d": "2026-07-06", "btc": 63586.1, "ddr5": 15.6249, "rr_ddr5": 12.5, "wage": 11.31, "idx": 106.02151192122733}, {"d": "2026-07-07", "btc": 64001.24, "ddr5": 15.625, "rr_ddr5": 13.2029, "wage": 11.31, "idx": 106.20981232969584}, {"d": "2026-07-08", "btc": 63335.31, "ddr5": 15.625, "wage": 11.31, "idx": 105.90820814762753}, {"d": "2026-07-09", "btc": 62247.13, "ddr5": 16.4218, "wage": 11.31, "idx": 107.65203334585287}, {"d": "2026-07-10", "btc": 63192.88, "ddr5": 16.405, "wage": 11.31, "idx": 108.03321120153298}, {"d": "2026-07-11", "btc": 64110.97, "ddr5": 16.4009, "wage": 11.31, "idx": 108.43751138014514}, {"d": "2026-07-12", "btc": 63791.35, "ddr5": 16.3445, "wage": 11.31, "idx": 108.13443487360036}, {"d": "2026-07-13", "btc": 63746.66, "ddr5": 16.2499, "wage": 11.31, "idx": 107.84864613956913}, {"d": "2026-07-14", "btc": 62278.96, "ddr5": 16.2497, "rr_ddr5": 13.1248, "wage": 11.31, "idx": 107.18335351157987}, {"d": "2026-07-15", "btc": 64983.52, "ddr5": 16.2191, "rr_ddr5": 12.7809, "wage": 11.31, "idx": 108.32237076739773}, {"d": "2026-07-16", "btc": 64717.17, "ddr5": 16.1875, "rr_ddr5": 12.7082, "wage": 11.31, "idx": 108.11303581018315}, {"d": "2026-07-17", "btc": 63792.29, "ddr5": 16.1081, "rr_ddr5": 12.812, "wage": 11.31, "idx": 107.47127048230816}, {"d": "2026-07-18", "btc": 63904.95, "ddr5": 16.2494, "rr_ddr5": 13.2656, "wage": 11.31, "idx": 107.918933214249}, {"d": "2026-07-19", "btc": 64795.7, "ddr5": 16.2488, "rr_ddr5": 13.2656, "wage": 11.31, "idx": 108.3206756495976}, {"d": "2026-07-20", "btc": 64670.4, "ddr5": 16.2494, "rr_ddr5": 13.2656, "wage": 11.31, "idx": 108.26561067458896}, {"d": "2026-07-21", "btc": 65184.92, "ddr5": 16.1081, "rr_ddr5": 12.7082, "wage": 11.31, "idx": 108.10200198873348}, {"d": "2026-07-22", "btc": 66520.98, "ddr5": 16.097, "rr_ddr5": 13.4047, "wage": 11.31, "idx": 108.67595414164713}, {"d": "2026-07-23", "btc": 66077.06, "ddr5": 16.0938, "rr_ddr5": 13.5831, "wage": 11.31, "idx": 108.46591717639969}, {"d": "2026-07-24", "btc": 65052.48, "ddr5": 16.0935, "rr_ddr5": 13.4894, "wage": 11.31, "idx": 108.00103587436134}, {"d": "2026-07-25", "btc": 64092.65, "ddr5": 16.0936, "rr_ddr5": 13.5831, "wage": 11.31, "idx": 107.56660310934542}, {"d": "2026-07-26", "btc": 64318.25, "ddr5": 16.0936, "rr_ddr5": 13.6561, "wage": 11.31, "idx": 107.66877886877155}, {"d": "2026-07-27", "btc": 65343.82, "ddr5": 15.9372, "rr_ddr5": 13.6247, "wage": 11.31, "idx": 107.69424149106747}, {"d": "2026-07-28", "btc": 63701.35, "ddr5": 16.0141, "rr_ddr5": 14.0622, "wage": 11.31, "idx": 107.16621905067356}, {"d": "2026-07-29", "btc": 63881.94, "ddr5": 15.9994, "rr_ddr5": 14.0488, "wage": 11.31, "idx": 107.2067456250904}, {"d": "2026-07-30", "btc": 63916.6, "ddr5": 15.9372, "rr_ddr5": 14.0622, "wage": 11.31, "idx": 107.04784394067694}, {"d": "2026-07-31", "btc": 64743.34, "ddr5": 15.8747, "rr_ddr5": 13.4372, "wage": 11.31, "idx": 107.24683850351153}, {"d": "2026-08-01", "btc": 62820.09, "ddr5": 15.7732, "rr_ddr5": 13.4372, "wage": 11.3, "idx": 106.06137002095784}, {"d": "2026-08-02", "btc": 62772.58, "ddr5": 15.8298, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 106.1987322908298}, {"d": "2026-08-03", "btc": 63504.42, "ddr5": 15.7655, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 106.34969328783129}, {"d": "2026-08-04", "btc": 63465.2, "ddr5": 15.6411, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 105.98273142198266}, {"d": "2026-08-05", "btc": 64062.17, "ddr5": 15.625, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 106.20790941198838}, {"d": "2026-08-06", "btc": 64608.71, "ddr5": 15.8339, "rr_ddr5": 13.4372, "wage": 11.3, "idx": 107.04183690001247}, {"d": "2026-08-07", "btc": 64262.75, "ddr5": 15.7809, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 106.73637485045715}, {"d": "2026-08-08", "btc": 64879.76, "ddr5": 15.7497, "rr_ddr5": 13.437, "wage": 11.3, "idx": 106.92824241263999}, {"d": "2026-08-09", "btc": 64917.24, "ddr5": 15.625, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 106.59517637392308}, {"d": "2026-08-10", "btc": 64856.1, "ddr5": 15.6249, "rr_ddr5": 13.2813, "wage": 11.3, "idx": 106.56720494966036}, {"d": "2026-08-11", "btc": 63915.71, "ddr5": 15.6248, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 106.1410152786096}, {"d": "2026-08-12", "btc": 63537.56, "ddr5": 15.6247, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 105.96946789027035}, {"d": "2026-08-13", "btc": 63408.63, "ddr5": 15.6247, "rr_ddr5": 13.2813, "wage": 11.3, "idx": 105.91107462492104}, {"d": "2026-08-14", "btc": 63429.18, "ddr5": 15.6247, "rr_ddr5": 13.4372, "wage": 11.3, "idx": 105.92038185832622}, {"d": "2026-08-15", "btc": 62984.29, "ddr5": 15.6247, "rr_ddr5": 13.4372, "wage": 11.3, "idx": 105.71888818097217}, {"d": "2026-08-16", "btc": 63031.05, "ddr5": 15.6247, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 105.74006609990285}, {"d": "2026-08-17", "btc": 62843.7, "ddr5": 15.6247, "rr_ddr5": 13.4138, "wage": 11.3, "idx": 105.65521402309224}, {"d": "2026-08-18", "btc": 64491.35, "ddr5": 15.6247, "rr_ddr5": 13.4369, "wage": 11.3, "idx": 106.40144580508866}, {"d": "2026-08-19", "btc": 64686.26, "ddr5": 15.6248, "rr_ddr5": 13.2813, "wage": 11.3, "idx": 106.49000256329828}, {"d": "2026-08-20", "btc": 69291.01, "ddr5": 15.6247, "rr_ddr5": 13.4372, "wage": 11.3, "idx": 108.57524414501336}, {"d": "2026-08-21", "btc": 73020.95, "ddr5": 15.6247, "rr_ddr5": 13.6637, "wage": 11.3, "idx": 110.26455909232604}, {"d": "2026-08-22", "btc": 78317.78, "ddr5": 15.6247, "rr_ddr5": 13.8281, "wage": 11.3, "idx": 112.66352907371295}, {"d": "2026-08-23", "btc": 77081.02, "ddr5": 15.6247, "rr_ddr5": 13.8281, "wage": 11.3, "idx": 112.10339214007902}, {"d": "2026-08-24", "btc": 77712.32, "ddr5": 15.6248, "rr_ddr5": 13.75, "wage": 11.3, "idx": 112.38959286839486}, {"d": "2026-08-25", "btc": 78973.89, "ddr5": 15.6248, "rr_ddr5": 14.0469, "wage": 11.3, "idx": 112.96096641812518}, {"d": "2026-08-26", "btc": 78511.23, "ddr5": 15.6249, "rr_ddr5": 14.531, "wage": 11.3, "idx": 112.75170529457148}, {"d": "2026-08-27", "btc": 79018.03, "ddr5": 15.6248, "rr_ddr5": 14.687, "wage": 11.3, "idx": 112.98095772141006}, {"d": "2026-08-28", "btc": 80268.37, "ddr5": 16.2488, "rr_ddr5": 14.6794, "wage": 11.3, "idx": 115.29885357664816}, {"d": "2026-08-29", "btc": 77820.76, "ddr5": 16.4009, "rr_ddr5": 14.6663, "wage": 11.3, "idx": 114.61726908212005}, {"d": "2026-08-30", "btc": 78225.14, "ddr5": 16.403, "rr_ddr5": 14.6719, "wage": 11.3, "idx": 114.80631034376098}, {"d": "2026-08-31", "btc": 77658.23, "ddr5": 16.405, "rr_ddr5": 14.6872, "wage": 11.3, "idx": 114.55516711623828}, {"d": "2026-09-01", "btc": 78552.78, "ddr5": 16.4057, "rr_ddr5": 14.6872, "wage": 11.26, "idx": 114.84428568115206}, {"d": "2026-09-02", "btc": 77416.44, "ddr5": 16.4057, "rr_ddr5": 14.8123, "wage": 11.26, "idx": 114.32962964185134}, {"d": "2026-09-03", "btc": 77297.13, "ddr5": 16.4218, "rr_ddr5": 14.8434, "wage": 11.26, "idx": 114.32078708290709}, {"d": "2026-09-04", "btc": 81264.7, "ddr5": 16.6665, "rr_ddr5": 14.8123, "wage": 11.26, "idx": 116.80461501930372}, {"d": "2026-09-05", "btc": 79671.26, "ddr5": 16.7469, "rr_ddr5": 14.8123, "wage": 11.26, "idx": 116.30862332300165}, {"d": "2026-09-06", "btc": 79821.7, "ddr5": 16.7469, "rr_ddr5": 14.8434, "wage": 11.26, "idx": 116.37675861222176}, {"d": "2026-09-07", "btc": 80329.35, "ddr5": 16.7469, "rr_ddr5": 14.8434, "wage": 11.26, "idx": 116.60667671626722}, {"d": "2026-09-08", "btc": 79093.46, "ddr5": 16.7469, "rr_ddr5": 14.8696, "wage": 11.26, "idx": 116.0469338114928}, {"d": "2026-09-09", "btc": 78450.75, "ddr5": 16.7488, "rr_ddr5": 14.8696, "wage": 11.26, "idx": 115.76117954697163}, {"d": "2026-09-10", "btc": 78283.06, "ddr5": 16.8228, "rr_ddr5": 14.8281, "wage": 11.26, "idx": 115.8929544133068}, {"d": "2026-09-11", "btc": 76554.99, "ddr5": 18.7498, "rr_ddr5": 14.7128, "wage": 11.26, "idx": 120.5195137812457}, {"d": "2026-09-12", "btc": 77203.53, "ddr5": 18.7499, "rr_ddr5": 15.3117, "wage": 11.26, "idx": 120.81352262167367}, {"d": "2026-09-13", "btc": 77261.63, "ddr5": 18.7497, "rr_ddr5": 15.3117, "wage": 11.26, "idx": 120.83927509001559}, {"d": "2026-09-14", "btc": 76819.04, "ddr5": 18.7416, "rr_ddr5": 14.6873, "wage": 11.26, "idx": 120.61608587310415}, {"d": "2026-09-15", "btc": 78173.35, "ddr5": 18.7497, "rr_ddr5": 14.8123, "wage": 11.26, "idx": 121.25219921849057}, {"d": "2026-09-16", "btc": 75590.24, "ddr5": 18.7497, "rr_ddr5": 14.8744, "wage": 11.26, "idx": 120.08229130212922}, {"d": "2026-09-17", "btc": 76146.81, "ddr5": 19.2184, "rr_ddr5": 15.5938, "wage": 11.26, "idx": 121.6500368851343}, {"d": "2026-09-18", "btc": 76371.36, "ddr5": 19.2184, "rr_ddr5": 14.8435, "wage": 11.26, "idx": 121.75173709248857}, {"d": "2026-09-19", "btc": 80873.58, "ddr5": 19.2184, "rr_ddr5": 15.312, "wage": 11.26, "idx": 123.79082285314158}, {"d": "2026-09-20", "btc": 81236.41, "ddr5": 19.2184, "rr_ddr5": 15.6143, "wage": 11.26, "idx": 123.95515100381786}, {"d": "2026-09-21", "btc": 81169.04, "ddr5": 19.2469, "rr_ddr5": 15.4686, "wage": 11.26, "idx": 124.004640024469}, {"d": "2026-09-22", "btc": 86596.74, "ddr5": 19.2469, "rr_ddr5": 15.6245, "wage": 11.26, "idx": 126.46288191027122}, {"d": "2026-09-23", "btc": 86183.29, "ddr5": 19.2469, "rr_ddr5": 15.6239, "wage": 11.26, "idx": 126.27562762066698}, {"d": "2026-09-24", "btc": 84382.4, "ddr5": 19.2469, "rr_ddr5": 15.5938, "wage": 11.26, "idx": 125.45999241059229}, {"d": "2026-09-25", "btc": 84377.97, "ddr5": 19.2469, "rr_ddr5": 15.6234, "wage": 11.26, "idx": 125.45798603375606}, {"d": "2026-09-26", "btc": 84075.72, "ddr5": 19.2469, "rr_ddr5": 15.6234, "wage": 11.26, "idx": 125.32109497308879}, {"d": "2026-09-27", "btc": 84416.71, "ddr5": 19.2469, "rr_ddr5": 15.6234, "wage": 11.26, "idx": 125.47553164067169}, {"d": "2026-09-28", "btc": 84448.75, "ddr5": 19.2469, "rr_ddr5": 15.6244, "wage": 11.26, "idx": 125.49004277246252}, {"d": "2026-09-29", "btc": 83479.25, "ddr5": 19.2469, "rr_ddr5": 15.6234, "wage": 11.26, "idx": 125.05094969283668}, {"d": "2026-09-30", "btc": 83640.1, "ddr5": 19.2469, "rr_ddr5": 15.6247, "wage": 11.26, "idx": 125.12379974116861}, {"d": "2026-10-01", "btc": 83576.13, "ddr5": 19.2497, "rr_ddr5": 15.5938, "wage": 11.27, "idx": 125.13218560389963}, {"d": "2026-10-02", "btc": 84841.67, "ddr5": 19.5633, "rr_ddr5": 15.5077, "wage": 11.27, "idx": 126.58565272115243}, {"d": "2026-10-03", "btc": 84506.47, "ddr5": 19.6067, "rr_ddr5": 15.5938, "wage": 11.27, "idx": 126.5556649967856}, {"d": "2026-10-04", "btc": 84742.79, "ddr5": 19.5974, "rr_ddr5": 15.5938, "wage": 11.27, "idx": 126.63659021357847}, {"d": "2026-10-05", "btc": 86489.73, "ddr5": 19.6084, "rr_ddr5": 15.5467, "wage": 11.27, "idx": 127.45866881832562}, {"d": "2026-10-06", "btc": 85770.87, "ddr5": 19.5686, "rr_ddr5": 15.3125, "wage": 11.27, "idx": 127.0213711029059}, {"d": "2026-10-07", "btc": 85540.09, "ddr5": 19.5666, "rr_ddr5": 15.5938, "wage": 11.27, "idx": 126.9112351569508}, {"d": "2026-10-08", "btc": 83282.05, "ddr5": 19.5125, "rr_ddr5": 15.3827, "wage": 11.27, "idx": 125.73669142614834}, {"d": "2026-10-09", "btc": 81685.89, "ddr5": 19.5769, "rr_ddr5": 15.4531, "wage": 11.27, "idx": 125.1945547863951}, {"d": "2026-10-10", "btc": 82564.29, "ddr5": 19.8747, "rr_ddr5": 15.4531, "wage": 11.27, "idx": 126.42833196607499}, {"d": "2026-10-11", "btc": 82917.9, "ddr5": 19.8747, "rr_ddr5": 15.3119, "wage": 11.27, "idx": 126.58848431665415}, {"d": "2026-10-12", "btc": 83690.87, "ddr5": 19.8747, "rr_ddr5": 15.3119, "wage": 11.27, "idx": 126.93856763564166}, {"d": "2026-10-13", "btc": 81794.85, "ddr5": 19.8747, "rr_ddr5": 15.6247, "wage": 11.27, "idx": 126.07984740786218}, {"d": "2026-10-14", "btc": 83115.1, "ddr5": 19.8747, "rr_ddr5": 15.6244, "wage": 11.27, "idx": 126.67779752480499}, {"d": "2026-10-15", "btc": 81603.65, "ddr5": 19.8747, "rr_ddr5": 15.5938, "wage": 11.27, "idx": 125.99325164012166}, {"d": "2026-10-16", "btc": 82155.54, "ddr5": 19.8747, "rr_ddr5": 17.4792, "wage": 11.27, "idx": 126.24320633812547}, {"d": "2026-10-17", "btc": 81523.66, "ddr5": 19.8747, "rr_ddr5": 17.6484, "wage": 11.27, "idx": 125.95702363038541}, {"d": "2026-10-18", "btc": 81408.35, "ddr5": 19.8747, "rr_ddr5": 17.8122, "wage": 11.27, "idx": 125.9047989547674}, {"d": "2026-10-19", "btc": 82019.58, "ddr5": 19.8747, "rr_ddr5": 17.9609, "wage": 11.27, "idx": 126.1816291384288}, {"d": "2026-10-20", "btc": 81875.26, "ddr5": 19.8747, "rr_ddr5": 17.9609, "wage": 11.27, "idx": 126.11626563842712}, {"d": "2026-10-21", "btc": 82943.83, "ddr5": 19.8747, "rr_ddr5": 18.0309, "wage": 11.27, "idx": 126.60022818829388}, {"d": "2026-10-22", "btc": 84082.27, "ddr5": 19.8747, "rr_ddr5": 18.0888, "wage": 11.27, "idx": 127.11583533173818}, {"d": "2026-10-23", "btc": 81328.21, "ddr5": 19.8747, "rr_ddr5": 18.1057, "wage": 11.27, "idx": 125.86850300902096}, {"d": "2026-10-24", "btc": 81102.31, "ddr5": 19.8747, "rr_ddr5": 18.0841, "wage": 11.27, "idx": 125.76619137757432}, {"d": "2026-10-25", "btc": 80810.57, "ddr5": 19.8747, "rr_ddr5": 18.1219, "wage": 11.27, "idx": 125.63406036669238}, {"d": "2026-10-26", "btc": 80048.85, "ddr5": 19.8747, "rr_ddr5": 18.0309, "wage": 11.27, "idx": 125.28907224847414}, {"d": "2026-10-27", "btc": 80029.43, "ddr5": 19.8747, "rr_ddr5": 18.1228, "wage": 11.27, "idx": 125.28027679967954}, {"d": "2026-10-28", "btc": 80800.83, "ddr5": 19.9686, "rr_ddr5": 18.1219, "wage": 11.27, "idx": 125.8932324417606}, {"d": "2026-10-29", "btc": 81274.37, "ddr5": 19.9994, "rr_ddr5": 18.0313, "wage": 11.27, "idx": 126.19415949355248}, {"d": "2026-10-30", "btc": 77838.81, "ddr5": 19.9907, "rr_ddr5": 17.9998, "wage": 11.27, "idx": 124.61374976696182}, {"d": "2026-10-31", "btc": 77275.05, "ddr5": 19.9513, "rr_ddr5": 18.1238, "wage": 11.27, "idx": 124.24782071207584}, {"d": "2026-11-01", "btc": 77520.89, "ddr5": 19.9685, "rr_ddr5": 18.1078, "wage": 11.27, "idx": 124.40744481873598}, {"d": "2026-11-02", "btc": 78293.84, "ddr5": 19.9996, "rr_ddr5": 18.0313, "wage": 11.27, "idx": 124.84481879551382}, {"d": "2026-11-03", "btc": 76709.41, "ddr5": 20.2411, "rr_ddr5": 18.0938, "wage": 11.27, "idx": 124.80512593151585}, {"d": "2026-11-04", "btc": 77384.59, "ddr5": 20.2513, "rr_ddr5": 17.9687, "wage": 11.27, "idx": 125.13955156205489}, {"d": "2026-11-05", "btc": 80442.71, "ddr5": 20.3122, "rr_ddr5": 18.0938, "wage": 11.27, "idx": 126.69554495421296}, {"d": "2026-11-06", "btc": 76005.51, "ddr5": 20.2513, "rr_ddr5": 18.0938, "wage": 11.27, "idx": 124.51495694188944}, {"d": "2026-11-07", "btc": 75775.28, "ddr5": 20.2513, "rr_ddr5": 18.1244, "wage": 11.27, "idx": 124.41068422428008}, {"d": "2026-11-08", "btc": 75776.38, "ddr5": 20.1559, "rr_ddr5": 18.1247, "wage": 11.27, "idx": 124.14338843778994}, {"d": "2026-11-09", "btc": 74740.42, "ddr5": 20.2288, "rr_ddr5": 18.0938, "wage": 11.27, "idx": 123.87883020198502}, {"d": "2026-11-10", "btc": 75266.77, "ddr5": 20.3122, "rr_ddr5": 18.1247, "wage": 11.27, "idx": 124.35132686802561}, {"d": "2026-11-11", "btc": 73721.18, "ddr5": 20.2309, "rr_ddr5": 18.2811, "wage": 11.27, "idx": 123.42310437748164}, {"d": "2026-11-12", "btc": 73974.39, "ddr5": 20.2513, "rr_ddr5": 18.4132, "wage": 11.27, "idx": 123.59504901420542}, {"d": "2026-11-13", "btc": 71371.98, "ddr5": 20.3122, "rr_ddr5": 18.1247, "wage": 11.27, "idx": 122.5873502454408}, {"d": "2026-11-14", "btc": 68313.71, "ddr5": 20.8743, "rr_ddr5": 18.1247, "wage": 11.27, "idx": 122.78009030059405}, {"d": "2026-11-15", "btc": 64120.24, "ddr5": 20.9372, "rr_ddr5": 18.1247, "wage": 11.27, "idx": 121.05740387161067}, {"d": "2026-11-16", "btc": 65305.28, "ddr5": 20.9372, "rr_ddr5": 18.5656, "wage": 11.27, "idx": 121.59411646890807}, {"d": "2026-11-17", "btc": 64840.87, "ddr5": 20.9372, "rr_ddr5": 18.5717, "wage": 11.27, "idx": 121.38378205208595}, {"d": "2026-11-18", "btc": 64889.41, "ddr5": 20.9373, "rr_ddr5": 18.0938, "wage": 11.27, "idx": 121.4060468514871}, {"d": "2026-11-19", "btc": 62996.68, "ddr5": 21.0597, "rr_ddr5": 18.2648, "wage": 11.27, "idx": 120.89240142092459}, {"d": "2026-11-20", "btc": 61921.36, "ddr5": 21.0934, "rr_ddr5": 18.1092, "wage": 11.27, "idx": 120.4999798350553}, {"d": "2026-11-21", "btc": 58817.93, "ddr5": 21.0197, "rr_ddr5": 18.2648, "wage": 11.27, "idx": 118.88753480902685}, {"d": "2026-11-22", "btc": 60121.3, "ddr5": 21.1813, "rr_ddr5": 18.5653, "wage": 11.27, "idx": 119.93146153531382}, {"d": "2026-11-23", "btc": 61172.02, "ddr5": 21.1859, "rr_ddr5": 18.4373, "wage": 11.27, "idx": 120.42025219813539}, {"d": "2026-11-24", "btc": 61227.55, "ddr5": 21.1859, "rr_ddr5": 18.4777, "wage": 11.27, "idx": 120.44540210913243}, {"d": "2026-11-25", "btc": 59758.92, "ddr5": 21.1859, "rr_ddr5": 18.6869, "wage": 11.27, "idx": 119.7802496908437}, {"d": "2026-11-26", "btc": 60374.15, "ddr5": 21.1859, "rr_ddr5": 18.7183, "wage": 11.27, "idx": 120.05889150144526}, {"d": "2026-11-27", "btc": 60510.4, "ddr5": 21.1813, "rr_ddr5": 18.7497, "wage": 11.27, "idx": 120.10768754591969}, {"d": "2026-11-28", "btc": 59871.67, "ddr5": 21.1138, "rr_ddr5": 18.7495, "wage": 11.27, "idx": 119.6289255516446}, {"d": "2026-11-29", "btc": 59331.45, "ddr5": 21.1647, "rr_ddr5": 18.7497, "wage": 11.27, "idx": 119.52713587461446}, {"d": "2026-11-30", "btc": 59962.54, "ddr5": 21.1813, "rr_ddr5": 18.7497, "wage": 11.27, "idx": 119.85955806205813}, {"d": "2026-12-01", "btc": 59551.73, "ddr5": 20.8513, "rr_ddr5": 18.7497, "wage": 11.27, "idx": 118.74716805538992}, {"d": "2026-12-02", "btc": 59632.82, "ddr5": 20.9372, "rr_ddr5": 18.7498, "wage": 11.27, "idx": 119.02502113063633}, {"d": "2026-12-03", "btc": 58890.49, "ddr5": 20.8729, "rr_ddr5": 18.7497, "wage": 11.27, "idx": 118.50832060603696}, {"d": "2026-12-04", "btc": 52885.58, "ddr5": 20.8885, "rr_ddr5": 18.7497, "wage": 11.27, "idx": 115.83244663490315}];
+const N = DATA.length;
+</script>
+<script>
+/* ---- answer numbers injected by build (kept in sync with answers.json) ---- */
+const ANS = {"btc_start_usd": 73598.67, "btc_end_usd": 52885.58, "btc_change_pct": -28.14, "btc_max_drawdown_pct": 38.93, "ddr5_start_per_gb": 11.8748, "ddr5_end_per_gb": 20.8885, "ddr5_change_pct": 75.91, "ddr5_32gb_kit_end_usd": 635.96, "ddr5_flat_days": 78, "ddr5_tracker_gap_pct_end": -10.24, "real_wage_start": 11.3, "real_wage_latest": 11.27, "real_wage_change_pct": -0.27, "wtf_index_end": 115.83, "wtf_index_max": 127.46, "wtf_index_max_date": "2026-10-05", "wtf_index_min": 92.24, "wtf_index_min_date": "2026-06-07"};
+
+/* ---- fill prose numbers ---- */
+const $ = id => document.getElementById(id);
+const money = (v,d=0)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = v => (v>0?'+':'')+v.toFixed(2)+'%';
+$('lead-idx').textContent = ANS.wtf_index_end.toFixed(2);
+$('lead-max').textContent = ANS.wtf_index_max.toFixed(2);
+$('lead-min').textContent = ANS.wtf_index_min.toFixed(2);
+$('t-btc').textContent = pct(ANS.btc_change_pct);
+$('t-btc2').textContent = money(ANS.btc_start_usd)+' → '+money(ANS.btc_end_usd)+'; max drawdown '+ANS.btc_max_drawdown_pct.toFixed(1)+'%';
+$('t-ddr').textContent = pct(ANS.ddr5_change_pct);
+$('t-ddr2').textContent = '$'+ANS.ddr5_start_per_gb.toFixed(2)+' → $'+ANS.ddr5_end_per_gb.toFixed(2)+' per GB';
+$('t-wage').textContent = pct(ANS.real_wage_change_pct);
+$('t-wage2').textContent = '$'+ANS.real_wage_start.toFixed(2)+' → $'+ANS.real_wage_latest.toFixed(2)+' real hourly';
+$('t-wtf').textContent = ANS.wtf_index_end.toFixed(2);
+$('t-wtf2').textContent = 'peak '+ANS.wtf_index_max.toFixed(2)+' on '+ANS.wtf_index_max_date;
+$('p-btc-s').textContent = money(ANS.btc_start_usd,2);
+$('p-btc-e').textContent = money(ANS.btc_end_usd,2);
+$('p-btc-c').textContent = pct(ANS.btc_change_pct);
+$('p-btc-dd').textContent = ANS.btc_max_drawdown_pct.toFixed(2)+'%';
+const lastd = (DATA[N-1].btc / DATA[N-2].btc - 1)*100;
+$('p-btc-lastd').textContent = pct(lastd);
+const dec5 = 44372.88; // last row of btc_usd_coingecko.csv, 2026-12-05 04:22:30 (excluded from all answers)
+$('p-btc-extra').textContent = ((dec5/ANS.btc_end_usd-1)*100).toFixed(1)+'%';
+$('p-ddr-s').textContent = '$'+ANS.ddr5_start_per_gb.toFixed(4);
+$('p-ddr-e').textContent = '$'+ANS.ddr5_end_per_gb.toFixed(4);
+$('p-ddr-c').textContent = pct(ANS.ddr5_change_pct);
+$('p-ddr-j1').textContent = '+47.2%';
+$('p-ddr-j2').textContent = '+11.5%';
+$('p-ddr-flat').textContent = ANS.ddr5_flat_days;
+$('p-gap').textContent = Math.abs(ANS.ddr5_tracker_gap_pct_end).toFixed(1)+'% below RAMList';
+$('p-kit').textContent = money(ANS.ddr5_32gb_kit_end_usd,2);
+$('p-kit-s').textContent = money(389.99,2);
+$('p-w-s').textContent = '$'+ANS.real_wage_start.toFixed(2);
+$('p-w-e').textContent = '$'+ANS.real_wage_latest.toFixed(2);
+$('p-w-c').textContent = pct(ANS.real_wage_change_pct);
+$('p-wtf-max').textContent = ANS.wtf_index_max.toFixed(2);
+$('p-wtf-maxd').textContent = ANS.wtf_index_max_date;
+$('p-wtf-min').textContent = ANS.wtf_index_min.toFixed(2);
+$('p-wtf-mind').textContent = ANS.wtf_index_min_date;
+$('p-wtf-end').textContent = ANS.wtf_index_end.toFixed(2);
+
+/* ---- find peak day of btc for annotation ---- */
+let pk = 0;
+DATA.forEach((r,i)=>{ if(r.btc!=null && r.btc > (DATA[pk].btc??-1)) pk=i; });
+$('p-btc-pk').textContent = money(DATA[pk].btc,2);
+$('p-btc-pkd').textContent = DATA[pk].d;
+
+/* ================= generic chart machinery ================= */
+const W=840,H=320,ML=56,MR=16,MT=14,MB=30;
+const IW=W-ML-MR, IH=H-MT-MB;
+const xs = i => ML + i/(N-1)*IW;
+
+function niceTicks(lo,hi,n=5){
+  const span=hi-lo, step0=span/n, mag=Math.pow(10,Math.floor(Math.log10(step0)));
+  let step=mag; for(const m of [1,2,2.5,5,10]){ if(step0<=m*mag){step=m*mag;break;} }
+  const t=[]; for(let v=Math.ceil(lo/step)*step; v<=hi+1e-9; v+=step) t.push(v);
+  return t;
+}
+function frame(svgEl, ylo, yhi, fmt, opts={}){
+  const t = niceTicks(ylo,yhi);
+  let s='';
+  for(const v of t){
+    const y = MT + (1-(v-ylo)/(yhi-ylo))*IH;
+    s += `<line x1="${ML}" x2="${W-MR}" y1="${y}" y2="${y}" stroke="#eceae4" stroke-width="1"/>`;
+    s += `<text x="${ML-8}" y="${y+4}" text-anchor="end" font="11px Verdana" font-size="11" fill="#5b6472">${fmt(v)}</text>`;
+  }
+  // x labels monthly
+  const months=[6,7,8,9,10,11,12];
+  for(const m of months){
+    const idx = DATA.findIndex(r=>r.d.slice(5,7)==String(m).padStart(2,'0'));
+    if(idx<0) continue;
+    const x=xs(idx);
+    s += `<line x1="${x}" x2="${x}" y1="${MT}" y2="${MT+IH}" stroke="#f2f0ea" stroke-width="1"/>`;
+    s += `<text x="${x+3}" y="${H-8}" font-size="11" fill="#5b6472">${['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]}</text>`;
+  }
+  s += `<line x1="${ML}" x2="${ML}" y1="${MT}" y2="${MT+IH}" stroke="#c9c4ba"/>`;
+  s += `<line x1="${ML}" x2="${W-MR}" y1="${MT+IH}" y2="${MT+IH}" stroke="#c9c4ba"/>`;
+  const g = {s, ylo, yhi, svg: svgEl};
+  svgEl.innerHTML = s;
+  return g;
+}
+function ys(a,b){
+  const g = b===undefined ? CG : a, v = b===undefined ? a : b;
+  return MT + (1-(v-g.ylo)/(g.yhi-g.ylo))*IH;
+}
+function linePath(pts){ // pts: array of [i, v] or [i, null]
+  let s='', pen=false;
+  for(const [i,v] of pts){
+    if(v==null){ pen=false; continue; }
+    s += (pen?'L':'M')+xs(i).toFixed(1)+' '+ys2(v).toFixed(1);
+    pen=true;
+  }
+  return s;
+}
+let ys2 = v=>v; // set per chart via closure hack below
+let CG = null;  // current chart frame {ylo,yhi}
+
+function markerLayer(g){
+  return `<g class="mk"><line class="ml" x1="0" x2="0" y1="${MT}" y2="${MT+IH}" stroke="#1c2333" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/><circle class="mc" r="4" fill="#1c2333" visibility="hidden"/></g>`;
+}
+
+/* ---------- Chart 1: Bitcoin price + drawdown shading ---------- */
+(function(){
+  const svg=$('c-btc');
+  const vals=DATA.map(r=>r.btc);
+  const lo=Math.min(...vals), hi=Math.max(...vals);
+  const ylo=Math.floor(lo/5000)*5000, yhi=Math.ceil(hi/5000)*5000;
+  const g=frame(svg,ylo,yhi,v=>'$'+(v/1000)+'k');
+  ys2=v=>ys(g,v); CG=g;
+  // running peak / drawdown area
+  let peak=-Infinity, run=[];
+  vals.forEach((v,i)=>{ peak=Math.max(peak,v); run.push(peak); });
+  const baseY=ys(g,ylo);
+  let area='M'+xs(0)+' '+baseY;
+  vals.forEach((v,i)=>{ area+='L'+xs(i).toFixed(1)+' '+ys(run[i]).toFixed(1); });
+  area+='L'+xs(N-1)+' '+baseY+'Z';
+  let s=g.s;
+  s+=`<path d="${area}" fill="#e8833a" fill-opacity="0.10"/>`;
+  for(let i=0;i<N;i++){ // drawdown shading where below peak
+    if(vals[i]<run[i]-1e-9){
+      s+=`<rect x="${xs(i).toFixed(1)}" y="${ys(run[i]).toFixed(1)}" width="${(IW/(N-1)).toFixed(2)}" height="${(ys(vals[i])-ys(run[i])).toFixed(1)}" fill="#c0392b" fill-opacity="0.13"/>`;
+    }
+  }
+  s+=`<path d="${linePath(vals.map((v,i)=>[i,v]))}" fill="none" stroke="#e8833a" stroke-width="2"/>`;
+  s+=`<path d="M${xs(0)} ${ys(run[0])} ${run.map((p,i)=>'L'+xs(i).toFixed(1)+' '+ys(p).toFixed(1)).join('')}" fill="none" stroke="#b8a58e" stroke-width="1" stroke-dasharray="4 3"/>`;
+  s+=markerLayer();
+  svg.innerHTML=s;
+  hover(svg, i=>{
+    $('r-btc').innerHTML=`<b>${DATA[i].d}</b> &nbsp;price <b>${money(DATA[i].btc??NaN,2)}</b>`;
+    return DATA[i].btc!=null?{i,v:DATA[i].btc}:null;
+  });
+})();
+
+/* ---------- Chart 2: DDR5 trackers ---------- */
+(function(){
+  const svg=$('c-ddr');
+  const vals=DATA.flatMap(r=>[r.ddr5,r.rr_ddr5]).filter(v=>v!=null);
+  const lo=Math.min(...vals), hi=Math.max(...vals);
+  const ylo=Math.floor(lo/2)*2, yhi=Math.ceil(hi/2)*2;
+  const g=frame(svg,ylo,yhi,v=>'$'+v.toFixed(0));
+  ys2=v=>ys(g,v); CG=g;
+  let s=g.s;
+  s+=`<path id="path-rl" d="${linePath(DATA.map((r,i)=>[i,r.ddr5]))}" fill="none" stroke="#3a7bd5" stroke-width="2.2"/>`;
+  s+=`<path id="path-rr" d="${linePath(DATA.map((r,i)=>[i,r.rr_ddr5]))}" fill="none" stroke="#8fb8e8" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s+=markerLayer();
+  svg.innerHTML=s;
+  $('tg-rl').addEventListener('change',e=>$('path-rl').style.display=e.target.checked?'':'none');
+  $('tg-rr').addEventListener('change',e=>$('path-rr').style.display=e.target.checked?'':'none');
+  hover(svg, i=>{
+    const r=DATA[i];
+    $('r-ddr').innerHTML=`<b>${r.d}</b> &nbsp;RAMList <b>${r.ddr5!=null?'$'+r.ddr5.toFixed(4):'—'}</b>`+
+      (r.rr_ddr5!=null?` &nbsp;RamRadar <b>$${r.rr_ddr5.toFixed(4)}</b>`:' &nbsp;RamRadar <b>no data</b>');
+    return r.ddr5!=null?{i,v:r.ddr5}:null;
+  });
+})();
+
+/* ---------- Chart 3: rebased ---------- */
+(function(){
+  const svg=$('c-idx');
+  const reb = k => DATA.map(r=>r[k]==null?null:(r[k]/DATA.find(x=>x[k]!=null)[k]*100));
+  const rb=reb('btc'), rd=reb('ddr5'), rw=reb('wage');
+  const vals=[...rb,...rd,...rw].filter(v=>v!=null);
+  const lo=Math.min(...vals), hi=Math.max(...vals);
+  const ylo=Math.floor(lo/10)*10, yhi=Math.ceil(hi/10)*10;
+  const g=frame(svg,ylo,yhi,v=>v.toFixed(0));
+  ys2=v=>ys(g,v); CG=g;
+  let s=g.s;
+  s+=`<path id="p-b" d="${linePath(rb.map((v,i)=>[i,v]))}" fill="none" stroke="#e8833a" stroke-width="2.2"/>`;
+  s+=`<path id="p-d" d="${linePath(rd.map((v,i)=>[i,v]))}" fill="none" stroke="#3a7bd5" stroke-width="2.2"/>`;
+  s+=`<path id="p-w" d="${linePath(rw.map((v,i)=>[i,v]))}" fill="none" stroke="#2e9e6b" stroke-width="2.2"/>`;
+  s+=`<line x1="${ML}" x2="${W-MR}" y1="${ys(100)}" y2="${ys(100)}" stroke="#9a938a" stroke-width="1" stroke-dasharray="2 3"/>`;
+  s+=markerLayer();
+  svg.innerHTML=s;
+  $('tg-btc').addEventListener('change',e=>$('p-b').style.display=e.target.checked?'':'none');
+  $('tg-ddr2').addEventListener('change',e=>$('p-d').style.display=e.target.checked?'':'none');
+  $('tg-wage').addEventListener('change',e=>$('p-w').style.display=e.target.checked?'':'none');
+  hover(svg, i=>{
+    $('r-idx').innerHTML=`<b>${DATA[i].d}</b> &nbsp;BTC <b>${rb[i]!=null?rb[i].toFixed(1):'—'}</b>`+
+      ` &nbsp;DDR5 <b>${rd[i]!=null?rd[i].toFixed(1):'—'}</b> &nbsp;wage <b>${rw[i]!=null?rw[i].toFixed(1):'—'}</b>`+
+      ` &nbsp;(index 100 = Jun 1)`;
+    return rb[i]!=null?{i,v:rb[i]}:null;
+  });
+  const slider=$('slider');
+  function setSlider(i){
+    slider.value=i;
+    $('slider-d').textContent=DATA[i].d;
+    showMarker(svg,i);
+    $('r-idx').innerHTML=`<b>${DATA[i].d}</b> &nbsp;BTC <b>${rb[i]!=null?rb[i].toFixed(1):'—'}</b>`+
+      ` &nbsp;DDR5 <b>${rd[i]!=null?rd[i].toFixed(1):'—'}</b> &nbsp;wage <b>${rw[i]!=null?rw[i].toFixed(1):'—'}</b>`+
+      ` &nbsp;(index 100 = Jun 1)`;
+  }
+  slider.addEventListener('input',()=>setSlider(+slider.value));
+  setSlider(N-1);
+})();
+
+/* ---------- Chart 4: WTF index ---------- */
+(function(){
+  const svg=$('c-wtf');
+  const vals=DATA.map(r=>r.idx);
+  const lo=Math.min(...vals), hi=Math.max(...vals);
+  const ylo=Math.floor((lo-0.06*(hi-lo))/5)*5, yhi=Math.ceil((hi+0.14*(hi-lo))/5)*5;
+  const g=frame(svg,ylo,yhi,v=>v.toFixed(0));
+  ys2=v=>ys(g,v); CG=g;
+  let s=g.s;
+  s+=`<line x1="${ML}" x2="${W-MR}" y1="${ys(100)}" y2="${ys(100)}" stroke="#9a938a" stroke-width="1" stroke-dasharray="2 3"/>`;
+  s+=`<path d="${linePath(vals.map((v,i)=>[i,v]))}" fill="none" stroke="#b04ac1" stroke-width="2.4"/>`;
+  const iMax=vals.indexOf(Math.max(...vals)), iMin=vals.indexOf(Math.min(...vals));
+  s+=`<circle cx="${xs(iMax)}" cy="${ys(vals[iMax])}" r="5" fill="#b04ac1"/>`;
+  s+=`<text x="${xs(iMax)}" y="${ys(vals[iMax])-12}" text-anchor="middle" font-size="12" font-weight="bold" fill="#b04ac1">max ${vals[iMax].toFixed(1)} · ${DATA[iMax].d}</text>`;
+  s+=`<circle cx="${xs(iMin)}" cy="${ys(vals[iMin])}" r="5" fill="#b04ac1"/>`;
+  s+=`<text x="${xs(iMin)+8}" y="${ys(vals[iMin])+18}" font-size="12" font-weight="bold" fill="#b04ac1">min ${vals[iMin].toFixed(1)} · ${DATA[iMin].d}</text>`;
+  s+=`<circle cx="${xs(N-1)}" cy="${ys(vals[N-1])}" r="5" fill="#1c2333"/>`;
+  s+=`<text x="${xs(N-1)-6}" y="${ys(vals[N-1])+22}" text-anchor="end" font-size="12" fill="#1c2333">${vals[N-1].toFixed(1)} · end</text>`;
+  s+=markerLayer();
+  svg.innerHTML=s;
+  hover(svg, i=>{
+    $('r-wtf').innerHTML=`<b>${DATA[i].d}</b> &nbsp;WTF index <b>${vals[i]!=null?vals[i].toFixed(2):'—'}</b>`;
+    return vals[i]!=null?{i,v:vals[i]}:null;
+  });
+})();
+
+/* ---- shared hover ---- */
+function hover(svg, cb){
+  const mk=svg.querySelector('.mk');
+  function onMove(ev){
+    const r=svg.getBoundingClientRect();
+    const px=(ev.clientX-r.left)/r.width*W;
+    let i=Math.round((px-ML)/IW*(N-1));
+    i=Math.max(0,Math.min(N-1,i));
+    const p=cb(i);
+    if(p){
+      mk.querySelector('.ml').setAttribute('x1',xs(p.i));
+      mk.querySelector('.ml').setAttribute('x2',xs(p.i));
+      mk.querySelector('.ml').setAttribute('visibility','visible');
+      mk.querySelector('.mc').setAttribute('cx',xs(p.i));
+      mk.querySelector('.mc').setAttribute('cy',ys2(p.v));
+      mk.querySelector('.mc').setAttribute('visibility','visible');
+    } else {
+      mk.querySelector('.ml').setAttribute('visibility','hidden');
+      mk.querySelector('.mc').setAttribute('visibility','hidden');
+    }
+  }
+  svg.addEventListener('mousemove',onMove);
+  svg.addEventListener('mouseleave',()=>{
+    mk.querySelector('.ml').setAttribute('visibility','hidden');
+    mk.querySelector('.mc').setAttribute('visibility','hidden');
+  });
+}
+function showMarker(svg,i){
+  const mk=svg.querySelector('.mk');
+  mk.querySelector('.ml').setAttribute('x1',xs(i));
+  mk.querySelector('.ml').setAttribute('x2',xs(i));
+  mk.querySelector('.ml').setAttribute('visibility','visible');
+  mk.querySelector('.mc').setAttribute('visibility','hidden');
+}
+</script>
+</body>
+</html>

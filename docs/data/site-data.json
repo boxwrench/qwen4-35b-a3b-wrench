@@ -1,5 +1,28 @@
 [
   {
+    "label": "q4rad-wtf-S4r-high",
+    "arm": "wtf",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 187,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "3%",
+    "checker": "checker 27/27",
+    "tokens": 37865,
+    "turns": 64,
+    "arm_name": "WTF index data story",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-wtf-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-wtf-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "wtf_checker.log"
+  },
+  {
     "label": "q4rad-fishtank-iso-S4r-high",
     "arm": "fishtank_iso",
     "effort": "high",

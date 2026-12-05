@@ -1,0 +1,20 @@
+{
+  "btc_start_usd": 73598.67,
+  "btc_end_usd": 52885.58,
+  "btc_change_pct": -28.14,
+  "btc_max_drawdown_pct": 38.93,
+  "ddr5_start_per_gb": 11.8748,
+  "ddr5_end_per_gb": 20.8885,
+  "ddr5_change_pct": 75.91,
+  "ddr5_32gb_kit_end_usd": 635.96,
+  "ddr5_flat_days": 78,
+  "ddr5_tracker_gap_pct_end": -10.24,
+  "real_wage_start": 11.3,
+  "real_wage_latest": 11.27,
+  "real_wage_change_pct": -0.27,
+  "wtf_index_end": 115.83,
+  "wtf_index_max": 127.46,
+  "wtf_index_max_date": "2026-10-05",
+  "wtf_index_min": 92.24,
+  "wtf_index_min_date": "2026-06-07"
+}

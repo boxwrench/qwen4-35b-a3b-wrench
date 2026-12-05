@@ -130,5 +130,11 @@
     "order": 20.2,
     "summary": "Iteration 5, L2: the same brief plus one light, three colours, depth layers, a lens choice, and desert details (knife-edge ridges, rippled sand, long shadows, heat haze). By eye (n=1): sharp ridges, close rippled sand, a lone walker with a long shadow, a gold-to-navy sky. Film check 8/8.",
     "source": "results/briefs/desert-F3D-C1-ENV.txt; by eye 2026-12-05"
+  },
+  "wtf": {
+    "name": "WTF index data story",
+    "order": 21.2,
+    "summary": "Owner's data task (2026-12-05): Bitcoin, DDR5 memory and US real wages from June to December 2026, frozen public data, combined into the WTF index (simple average, each rebased to 100). Qwen wrote an offline explorable article with four charts, a date slider and series toggles, and an honest README (it found a gap in one tracker we had missed). Graded by our checker: 27/27, 18 answers exact.",
+    "source": "bench/wtf/task.md; check: bench-suite-local/wtf/check_wtf.py (Inkling repo)"
   }
 }

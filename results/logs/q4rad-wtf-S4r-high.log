@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-wtf-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: wtf  revise: 0
+=== wtf 21:28:38 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-wtf-S4r-high/b2407cf4c014/work (cap 7200s, MemAvailable 140812 MB)
+wtf exit 0 wall 187s
+   wtf checker: wtf-check: PASS 27/27
+=== done 21:31:46
