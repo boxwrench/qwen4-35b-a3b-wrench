@@ -113,10 +113,22 @@
   "A glass tank on a turntable in orthographic isometric view: sand with rippling light, rocks, plants, a sunken column, bubbles and schools of orange, yellow and blue fish (by eye, n=1). Prompt: prompts/base/fish-tank-iso.txt.",
   "prompts/base/fish-tank-iso.txt; by eye 2026-12-05"
  ],
- "film_env": [
-  "Desert film (wording ladder)",
+ "desert_L0": [
+  "Desert film L0 (base brief)",
   20,
-  "Iteration 5: the same desert film brief at three wordings (L0 base, L1 plus a generic push, L2 plus concrete light, palette, depth and desert cues), one run each on Radiance, all film check 8/8. By eye (n=1): L0 is plain, with one shot where the camera sits inside a dune; L1 has the strongest mood (hazy orange light, silhouetted ridges); L2 shows the named details most visibly (knife-edge ridges, rippled sand, a walker with a long shadow). The verdict is left to the viewer.",
-  "experiments/ITERATIONS.md; by eye 2026-12-05"
+  "Iteration 5, L0: the base desert film brief with nothing added. By eye (n=1): rolling dunes, low sun, rocks, a grass tuft; flat soft light, and one shot with the camera inside a dune. Film check 8/8.",
+  "results/briefs/desert-F3D-base.txt; by eye 2026-12-05"
+ ],
+ "desert_L1": [
+  "Desert film L1 (+ generic push)",
+  20.1,
+  "Iteration 5, L1: the same brief plus “Make it stunning, cinematic, and award-winning…”. By eye (n=1): hazy orange light, a sun disc, silhouetted ridges, the strongest mood of the three; two near-blank close-ups of sand. Film check 8/8.",
+  "results/briefs/desert-F3D-Q1.txt; by eye 2026-12-05"
+ ],
+ "desert_L2": [
+  "Desert film L2 (+ concrete cues)",
+  20.2,
+  "Iteration 5, L2: the same brief plus one light, three colours, depth layers, a lens choice, and desert details (knife-edge ridges, rippled sand, long shadows, heat haze). By eye (n=1): sharp ridges, close rippled sand, a lone walker with a long shadow, a gold-to-navy sky. Film check 8/8.",
+  "results/briefs/desert-F3D-C1-ENV.txt; by eye 2026-12-05"
  ]
 }

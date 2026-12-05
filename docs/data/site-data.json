@@ -24,7 +24,7 @@
   },
   {
     "label": "q4rad-iter5-desert-F3D-L2-S4r-high",
-    "arm": "film_env",
+    "arm": "desert_L2",
     "effort": "high",
     "machine": "machine-radiance",
     "wall_s": 2583,
@@ -33,7 +33,7 @@
     "checker": "checker 8/8",
     "tokens": 144909,
     "turns": 169,
-    "arm_name": "Desert film (wording ladder)",
+    "arm_name": "Desert film L2 (+ concrete cues)",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
     "video": "assets/runs/q4rad-iter5-desert-F3D-L2-S4r-high/video.mp4",
     "posters": [
@@ -47,7 +47,7 @@
   },
   {
     "label": "q4rad-iter5-desert-F3D-L1-S4r-high",
-    "arm": "film_env",
+    "arm": "desert_L1",
     "effort": "high",
     "machine": "machine-radiance",
     "wall_s": 3427,
@@ -56,7 +56,7 @@
     "checker": "checker 8/8",
     "tokens": 66059,
     "turns": 98,
-    "arm_name": "Desert film (wording ladder)",
+    "arm_name": "Desert film L1 (+ generic push)",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
     "video": "assets/runs/q4rad-iter5-desert-F3D-L1-S4r-high/video.mp4",
     "posters": [
@@ -70,7 +70,7 @@
   },
   {
     "label": "q4rad-iter5-desert-F3D-L0-S4r-high",
-    "arm": "film_env",
+    "arm": "desert_L0",
     "effort": "high",
     "machine": "machine-radiance",
     "wall_s": 2778,
@@ -79,7 +79,7 @@
     "checker": "checker 8/8",
     "tokens": 77834,
     "turns": 114,
-    "arm_name": "Desert film (wording ladder)",
+    "arm_name": "Desert film L0 (base brief)",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
     "video": "assets/runs/q4rad-iter5-desert-F3D-L0-S4r-high/video.mp4",
     "posters": [
