@@ -109,7 +109,7 @@ video{{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}}
 .btn.ghost{{background:transparent;color:var(--link);border:1px solid var(--line);font-weight:500}}
 .tag{{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;border:1px dashed var(--line);color:var(--mut)}}
 </style></head><body><main>
-<p><a href="index.html">← Results page</a> · <a href="stories.html">Data stories</a> · <a href="runs.html">Runs log</a> · <a href="all.html">All runs (videos)</a></p>
+<p><a href="index.html">← Results page</a> · <a href="aquarium.html">Aquarium</a> · <a href="stories.html">Data stories</a> · <a href="runs.html">Runs log</a> · <a href="all.html">All runs (videos)</a></p>
 <h1>Qwen's games</h1>
 <p class="lede">Games Qwen4-35B-A3B made in unattended runs, some with a follow-up pass on its own work. Browser games you can play here; Godot games are shown as video. Every version was re-checked by the same hidden tests as its first build.</p>
 {ladder}

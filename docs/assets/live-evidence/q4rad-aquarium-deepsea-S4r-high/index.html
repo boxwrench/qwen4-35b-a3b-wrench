@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep-Sea Aquarium</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #02060c; }
+  canvas { display: block; }
+  #hint {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+    color: rgba(160, 200, 230, 0.45); font: 12px/1.4 system-ui, sans-serif;
+    letter-spacing: 0.12em; text-transform: uppercase; pointer-events: none;
+    user-select: none;
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="hint">drag to rotate &nbsp;&middot;&nbsp; scroll to zoom</div>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------------------------------------------------------------- constants
+const TANK_W = 8.5, TANK_D = 5.2, TANK_H = 5.0;   // interior dims
+const GLASS_T = 0.12;                              // glass thickness
+
+// ---------------------------------------------------------------- renderer
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.35;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020509);
+scene.fog = new THREE.FogExp2(0x020509, 0.02);
+
+// dim equirect environment so the glass has something soft to reflect
+function makeEnvTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, '#16283c'); grad.addColorStop(0.5, '#060d18'); grad.addColorStop(1, '#01030a');
+  g.fillStyle = grad; g.fillRect(0, 0, 256, 128);
+  for (let i = 0; i < 5; i++) {          // faint glints
+    const x = Math.random() * 256, y = Math.random() * 60;
+    const r = g.createRadialGradient(x, y, 0, x, y, 18);
+    r.addColorStop(0, 'rgba(140,190,230,0.55)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  return tex;
+}
+scene.environment = makeEnvTexture();
+
+// ---------------------------------------------------------------- camera
+// classic isometric: azimuth 45 deg, elevation asin(1/sqrt3) ~ 35.26 deg
+const ISO_ELEV = Math.atan(1 / Math.SQRT2);
+let camElev = ISO_ELEV, camAz = Math.PI / 4;
+const CAM_DIST = 16;
+let viewSize = 4.9;
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
+const camTarget = new THREE.Vector3(0, TANK_H * 0.42, 0);
+function updateCamera() {
+  const a = innerWidth / innerHeight;
+  camera.left = -viewSize * a; camera.right = viewSize * a;
+  camera.top = viewSize; camera.bottom = -viewSize;
+  camera.position.set(
+    CAM_DIST * Math.cos(camElev) * Math.sin(camAz),
+    CAM_DIST * Math.sin(camElev),
+    CAM_DIST * Math.cos(camElev) * Math.cos(camAz)
+  ).add(camTarget);
+  camera.lookAt(camTarget);
+  camera.updateProjectionMatrix();
+}
+updateCamera();
+
+// ---------------------------------------------------------------- lighting
+scene.add(new THREE.AmbientLight(0x0e1a2a, 0.28));
+const moon = new THREE.DirectionalLight(0x2a4a6a, 0.1);   // barely there
+moon.position.set(6, 12, 4);
+scene.add(moon);
+
+// glow sprite texture (radial falloff)
+function glowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)');
+  r.addColorStop(0.25, 'rgba(255,255,255,0.45)');
+  r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const GLOW_TEX = glowTexture();
+function makeGlow(color, scale, opacity = 0.8) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: GLOW_TEX, color, transparent: true, opacity,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  s.scale.setScalar(scale);
+  return s;
+}
+
+// ---------------------------------------------------------------- the tank
+const tankGroup = new THREE.Group();       // everything rotates with this
+scene.add(tankGroup);
+
+// pedestal
+{
+  const base = new THREE.Mesh(
+    new THREE.BoxGeometry(TANK_W + 0.5, 0.8, TANK_D + 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x05070b, roughness: 0.9, metalness: 0.1, envMapIntensity: 0.15 })
+  );
+  base.position.y = -0.4;
+  tankGroup.add(base);
+  const baseEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(TANK_W + 0.5, 0.8, TANK_D + 0.5)),
+    new THREE.LineBasicMaterial({ color: 0x3a5a72, transparent: true, opacity: 0.35 })
+  );
+  baseEdges.position.y = -0.4;
+  tankGroup.add(baseEdges);
+}
+
+// silt floor (displaced plane)
+{
+  const geo = new THREE.PlaneGeometry(TANK_W - 0.1, TANK_D - 0.1, 56, 36);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    const h = 0.10 * Math.sin(x * 1.7 + 1.3) * Math.cos(y * 2.1)
+            + 0.06 * Math.sin(x * 3.9 + y * 2.7)
+            + 0.04 * Math.sin(x * 8.1) * Math.sin(y * 7.3);
+    pos.setZ(i, h);
+  }
+  geo.computeVertexNormals();
+  const silt = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    color: 0x0c0a07, roughness: 1.0, metalness: 0.0
+  }));
+  silt.rotation.x = -Math.PI / 2;
+  silt.position.y = 0.02;
+  tankGroup.add(silt);
+}
+
+// volcanic rocks
+{
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.95, flatShading: true });
+  const spots = [
+    [-2.8, 0.15, -1.4, 0.9], [-1.9, 0.1, 1.5, 0.55], [2.6, 0.18, 1.2, 0.75],
+    [3.1, 0.1, -1.3, 0.5], [0.4, 0.12, -1.9, 0.6], [-3.4, 0.08, 0.9, 0.4],
+    [1.6, 0.08, 2.0, 0.35], [-0.9, 0.1, -1.1, 0.3]
+  ];
+  for (const [x, y, z, s] of spots) {
+    const geo = Math.random() > 0.5
+      ? new THREE.DodecahedronGeometry(s, 0)
+      : new THREE.IcosahedronGeometry(s, 0);
+    const rock = new THREE.Mesh(geo, rockMat);
+    rock.position.set(x, y + s * 0.4, z);
+    rock.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+    rock.scale.y = 0.75;
+    tankGroup.add(rock);
+  }
+  // a dark volcanic spire
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.4, 7), rockMat);
+  spire.position.set(-2.4, 1.0, -1.2);
+  spire.rotation.z = 0.12;
+  tankGroup.add(spire);
+}
+
+// glass box + edges
+{
+  const glass = new THREE.Mesh(
+    new THREE.BoxGeometry(TANK_W + GLASS_T * 2, TANK_H + GLASS_T, TANK_D + GLASS_T * 2),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x9fd4e8, metalness: 0, roughness: 0.24,
+      transparent: true, opacity: 0.11, envMapIntensity: 1.5,
+      depthWrite: false, side: THREE.DoubleSide
+    })
+  );
+  glass.position.y = TANK_H / 2;
+  glass.renderOrder = 10;
+  tankGroup.add(glass);
+
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(TANK_W + GLASS_T * 2, TANK_H + GLASS_T, TANK_D + GLASS_T * 2)),
+    new THREE.LineBasicMaterial({ color: 0x8fd8f0, transparent: true, opacity: 0.4 })
+  );
+  edges.position.y = TANK_H / 2;
+  edges.renderOrder = 11;
+  tankGroup.add(edges);
+}
+
+// ---------------------------------------------------------------- anglerfish
+const angler = new THREE.Group();
+{
+  const skin = new THREE.MeshStandardMaterial({
+    color: 0x1a2230, roughness: 0.5, metalness: 0.15,
+    emissive: 0x0a1826, emissiveIntensity: 0.55
+  });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), skin);
+  body.scale.set(1.25, 0.95, 0.8);
+  angler.add(body);
+
+  // tail
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.7, 4), skin);
+  tail.rotation.z = Math.PI / 2;
+  tail.position.set(-0.95, 0.05, 0);
+  tail.scale.set(1, 1, 0.35);
+  angler.add(tail);
+
+  // fins
+  const fin = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 3), skin);
+  fin.position.set(0.05, -0.15, 0.55); fin.rotation.set(1.2, 0, -0.6); fin.scale.z = 0.3;
+  angler.add(fin);
+  const fin2 = fin.clone(); fin2.position.z = -0.55; fin2.rotation.x = -1.2;
+  angler.add(fin2);
+
+  // open jaw: dark wedge + teeth
+  const mouth = new THREE.Mesh(
+    new THREE.ConeGeometry(0.34, 0.5, 10),
+    new THREE.MeshStandardMaterial({ color: 0x2a0d12, roughness: 0.9 })
+  );
+  mouth.rotation.z = -Math.PI / 2;
+  mouth.position.set(0.72, -0.18, 0);
+  mouth.scale.set(1, 1, 0.7);
+  angler.add(mouth);
+  const toothMat = new THREE.MeshStandardMaterial({ color: 0xd8d4c8, roughness: 0.4 });
+  for (let i = 0; i < 7; i++) {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.16, 5), toothMat);
+    const a = (i / 7) * Math.PI * 2;
+    t.position.set(0.86 + Math.cos(a) * 0.02, -0.12 + Math.sin(a) * 0.14, Math.sin(a) * 0.16);
+    t.rotation.x = Math.PI + a * 0.1;
+    angler.add(t);
+  }
+
+  // eye
+  const eye = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 12, 10),
+    new THREE.MeshStandardMaterial({ color: 0x9fb6c8, emissive: 0x3a5a70, emissiveIntensity: 0.8, roughness: 0.2 })
+  );
+  eye.position.set(0.42, 0.28, 0.32);
+  angler.add(eye);
+  const eye2 = eye.clone(); eye2.position.z = -0.32; angler.add(eye2);
+
+  // lure: stalk + glowing bulb
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.25, 0.55, 0),
+    new THREE.Vector3(0.55, 1.15, 0),
+    new THREE.Vector3(1.15, 1.35, 0),
+    new THREE.Vector3(1.45, 1.05, 0)
+  ]);
+  const stalk = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 16, 0.03, 6),
+    new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: 0.6 })
+  );
+  angler.add(stalk);
+
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 14, 12),
+    new THREE.MeshStandardMaterial({ color: 0xcffcff, emissive: 0x9feaff, emissiveIntensity: 9, roughness: 0.2 })
+  );
+  bulb.position.set(1.45, 1.05, 0);
+  angler.add(bulb);
+
+  const bulbGlow = makeGlow(0x8fe6ff, 1.1, 0.65);
+  bulbGlow.position.copy(bulb.position);
+  angler.add(bulbGlow);
+
+  const lureLight = new THREE.PointLight(0x7fdcff, 150, 12, 2);
+  lureLight.position.copy(bulb.position);
+  angler.add(lureLight);
+
+  angler.userData = { bulbGlow, lureLight };
+  tankGroup.add(angler);
+}
+
+// ---------------------------------------------------------------- jellyfish
+const jellies = [];
+{
+  const colors = [0xff6fd8, 0x59d7ff, 0xb07fff];
+  const spots = [
+    [-2.6, 3.2, 0.9, 1.0], [1.9, 3.6, -1.0, 0.75], [-0.5, 1.5, -1.7, 0.6]
+  ];
+  spots.forEach(([x, y, z, s], idx) => {
+    const group = new THREE.Group();
+    const color = colors[idx];
+
+    const bell = new THREE.Mesh(
+      new THREE.SphereGeometry(0.5, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      new THREE.MeshBasicMaterial({
+        color, transparent: true, opacity: 0.6,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      })
+    );
+    group.add(bell);
+
+    // inner bell core
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 14, 10),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff, transparent: true, opacity: 0.5,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    core.position.y = 0.12;
+    group.add(core);
+
+    // tentacles: wavy tube curves
+    const tentGroup = new THREE.Group();
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      const r = 0.36;
+      const pts = [];
+      for (let k = 0; k <= 6; k++) {
+        const t = k / 6;
+        pts.push(new THREE.Vector3(
+          Math.cos(a) * r * (1 - t * 0.3) + Math.sin(t * 6 + i) * 0.06,
+          -t * (0.9 + (i % 3) * 0.25),
+          Math.sin(a) * r * (1 - t * 0.3) + Math.cos(t * 5 + i) * 0.06
+        ));
+      }
+      const tent = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, 0.014, 5),
+        new THREE.MeshBasicMaterial({
+          color, transparent: true, opacity: 0.5,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        })
+      );
+      tentGroup.add(tent);
+    }
+    group.add(tentGroup);
+
+    const glow = makeGlow(color, 3.6, 0.6);
+    glow.position.y = 0.1;
+    group.add(glow);
+
+    const light = new THREE.PointLight(color, 30, 10, 2);
+    light.position.y = 0.2;
+    group.add(light);
+
+    group.position.set(x, y, z);
+    group.scale.setScalar(s);
+    group.userData = { bell, tentGroup, glow, light, baseY: y, phase: idx * 2.1, x, z };
+    jellies.push(group);
+    tankGroup.add(group);
+  });
+}
+
+// ---------------------------------------------------------------- ghost fish
+const ghosts = [];
+{
+  const ghostMat = new THREE.MeshBasicMaterial({
+    color: 0x9fc4e8, transparent: true, opacity: 0.3,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  for (let i = 0; i < 5; i++) {
+    const fish = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), ghostMat);
+    body.scale.set(3.4, 0.6, 0.44);
+    fish.add(body);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.4, 4), ghostMat);
+    tail.rotation.z = Math.PI / 2;
+    tail.position.x = -0.56;
+    tail.scale.set(1, 1, 0.22);
+    fish.add(tail);
+    const glow = makeGlow(0x8fb8d8, 0.9, 0.22);
+    fish.add(glow);
+    fish.userData = {
+      radius: 1.4 + i * 0.5,
+      height: 1.5 + i * 0.5,
+      speed: 0.18 + 0.05 * (i % 3),
+      phase: i * 1.9,
+      bob: 0.25 + 0.1 * (i % 2)
+    };
+    ghosts.push(fish);
+    tankGroup.add(fish);
+  }
+}
+
+// ---------------------------------------------------------------- marine snow
+const SNOW_N = 700;
+let snow, snowData;
+{
+  const pos = new Float32Array(SNOW_N * 3);
+  snowData = new Float32Array(SNOW_N * 3);   // speed, sway phase, sway amp
+  for (let i = 0; i < SNOW_N; i++) {
+    pos[i * 3]     = (Math.random() - 0.5) * (TANK_W - 0.5);
+    pos[i * 3 + 1] = Math.random() * (TANK_H - 0.4) + 0.1;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * (TANK_D - 0.5);
+    snowData[i * 3]     = 0.06 + Math.random() * 0.14;   // fall speed
+    snowData[i * 3 + 1] = Math.random() * Math.PI * 2;   // sway phase
+    snowData[i * 3 + 2] = 0.1 + Math.random() * 0.25;    // sway amp
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  snow = new THREE.Points(geo, new THREE.PointsMaterial({
+    color: 0xcfe0ea, size: 0.06, transparent: true, opacity: 0.7,
+    sizeAttenuation: true, depthWrite: false
+  }));
+  tankGroup.add(snow);
+}
+
+// ---------------------------------------------------------------- controls
+let dragging = false, lastX = 0, lastY = 0;
+let userYaw = 0, userElev = 0;    // offsets from auto rotation / base iso angle
+const dom = renderer.domElement;
+
+dom.addEventListener('pointerdown', e => {
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  dom.setPointerCapture(e.pointerId);
+});
+dom.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  userYaw += (e.clientX - lastX) * 0.006;
+  userElev = THREE.MathUtils.clamp(userElev + (e.clientY - lastY) * 0.004, -0.35, 0.55);
+  lastX = e.clientX; lastY = e.clientY;
+});
+addEventListener('pointerup', () => dragging = false);
+dom.addEventListener('wheel', e => {
+  e.preventDefault();
+  viewSize = THREE.MathUtils.clamp(viewSize * (e.deltaY > 0 ? 1.09 : 0.92), 2.6, 11);
+  updateCamera();
+}, { passive: false });
+
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  updateCamera();
+});
+
+// ---------------------------------------------------------------- animation
+const clock = new THREE.Clock();
+let autoYaw = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // tank turns slowly; drag adds on top
+  if (!dragging) autoYaw += dt * 0.12;
+  tankGroup.rotation.y = autoYaw + userYaw;
+  camElev = ISO_ELEV + userElev;
+  updateCamera();
+
+  // anglerfish: slow lazy loop
+  {
+    const a = t * 0.22;
+    const r = 1.5;
+    const px = Math.cos(a) * r, pz = Math.sin(a) * r * 0.65;
+    const py = 2.0 + Math.sin(t * 0.7) * 0.35;
+    angler.position.set(px, py, pz);
+    // face along path tangent (model faces +X)
+    const tx = -Math.sin(a), tz = Math.cos(a) * 0.65;
+    angler.rotation.y = Math.atan2(-tz, tx);
+    angler.rotation.z = Math.cos(t * 0.7) * 0.08;
+    // lure flicker
+    const fl = 0.85 + 0.15 * Math.sin(t * 3.1) + 0.06 * Math.sin(t * 11.7);
+    angler.userData.lureLight.intensity = 150 * fl;
+    angler.userData.bulbGlow.material.opacity = 0.65 * fl;
+    angler.userData.bulbGlow.scale.setScalar(1.1 * fl);
+  }
+
+  // jellyfish pulse + drift
+  for (const j of jellies) {
+    const u = j.userData;
+    const p = Math.sin(t * 1.9 + u.phase);
+    u.bell.scale.set(1 - 0.14 * p, 1 + 0.22 * p, 1 - 0.14 * p);
+    u.tentGroup.scale.y = 1 + 0.12 * p;
+    u.tentGroup.rotation.y = Math.sin(t * 0.6 + u.phase) * 0.3;
+    const pulse = 0.5 + 0.5 * Math.max(0, p);
+    u.light.intensity = 15 + 25 * pulse;
+    u.glow.material.opacity = 0.35 + 0.3 * pulse;
+    j.position.y = u.baseY + Math.sin(t * 0.5 + u.phase) * 0.4;
+    j.position.x = u.x + Math.sin(t * 0.17 + u.phase) * 0.5;
+    j.position.z = u.z + Math.cos(t * 0.13 + u.phase) * 0.4;
+    j.rotation.y = t * 0.1 + u.phase;
+  }
+
+  // ghost fish drift
+  for (const f of ghosts) {
+    const u = f.userData;
+    const a = t * u.speed + u.phase;
+    const px = Math.cos(a) * u.radius, pz = Math.sin(a) * u.radius * 0.7;
+    const py = u.height + Math.sin(t * 0.8 + u.phase) * u.bob;
+    f.position.set(px, py, pz);
+    // face along path tangent (body is stretched along +X)
+    const tx = -Math.sin(a), tz = Math.cos(a) * 0.7;
+    f.rotation.y = Math.atan2(-tz, tx);
+  }
+
+  // marine snow
+  {
+    const pos = snow.geometry.attributes.position;
+    const arr = pos.array;
+    for (let i = 0; i < SNOW_N; i++) {
+      arr[i * 3 + 1] -= snowData[i * 3] * dt;
+      arr[i * 3] += Math.sin(t * 0.5 + snowData[i * 3 + 1]) * snowData[i * 3 + 2] * dt * 0.3;
+      if (arr[i * 3 + 1] < 0.05) arr[i * 3 + 1] = TANK_H - 0.3;
+    }
+    pos.needsUpdate = true;
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

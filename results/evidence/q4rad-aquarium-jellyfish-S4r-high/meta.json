@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-aquarium-jellyfish-S4r-high",
+  "prompt": "Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful jellyfish aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: deep blue water, a dozen moon jellyfish pulsing and drifting at different depths with long trailing tentacles, and a few tiny glowing particles. Show the glass with soft reflections and edges, and soft light from below whose colour slowly shifts. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.\n\nSave the result as index.html in the current folder.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 1312,
+  "model_s": "786.1",
+  "tool_s": "490.1",
+  "tokens": 171259,
+  "turns": 131,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

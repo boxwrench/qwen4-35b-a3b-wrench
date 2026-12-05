@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-aquarium-reef-S4r-high",
+  "prompt": "Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful coral reef aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: white sand, branching and brain corals in many colours, swaying sea anemones with a pair of clownfish, a school of blue and yellow tangs, a sea star on the rocks and a small sea turtle gliding through. Show the glass with soft reflections and edges, and sunlight rippling across the sand. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.\n\nSave the result as index.html in the current folder.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 583,
+  "model_s": "359.0",
+  "tool_s": "222.0",
+  "tokens": 76969,
+  "turns": 73,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

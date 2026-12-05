@@ -1,0 +1,3 @@
+Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful kelp forest aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: rocky reef, tall golden-green kelp swaying from the floor to the surface, orange garibaldi, a school of silver sardines, sea urchins and sea stars on the rocks, and a leopard shark cruising past. Show the glass with soft reflections and edges, and sunbeams slanting down through the kelp. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
+
+Save the result as index.html in the current folder.

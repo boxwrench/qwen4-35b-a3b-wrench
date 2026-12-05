@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-aquarium-amazon-S4r-high",
+  "prompt": "Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful Amazon planted freshwater aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: dark soil and tangled driftwood roots, dense green plants and floating leaves, a school of neon tetras moving as one, a pair of tall angelfish, and a catfish grazing on the wood. Show the glass with soft reflections and edges, and dappled light falling through the leaves. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.\n\nSave the result as index.html in the current folder.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "n/a",
+  "wall_s": 1081,
+  "model_s": "509.0",
+  "tool_s": "557.9",
+  "tokens": 103343,
+  "turns": 97,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "decode_tok_s in the run's meta.json was a llama.cpp depth-curve fallback, not a Radiance measurement; real decode at high reasoning on generated code is about 200-245 tok/s (NOTES.md)."
+}

@@ -214,5 +214,35 @@
   23.2,
   "The harness's graded CAD brief: a parametric two-part enclosure for a 60 x 40 mm board with a USB-C opening. Hidden checker 19/19 in 431 s: both parts print support-free, walls exactly 2.0 mm, board, components and the USB-C plug clear, and it re-renders correctly for a larger 85 x 52 mm board.",
   "Inkling capability/cad/tasks/t2_enclosure.md; hidden checker check_cad.py"
+ ],
+ "aquarium_reef": [
+  "Coral reef aquarium",
+  19.1,
+  "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/reef.txt), one run, 7-point page check passed. Corals and anemones with a pair of clownfish, blue and yellow tangs and a sea turtle gliding through; the lid frame is drawn as a heavy black outline (by eye).",
+  "prompts/aquarium/reef.txt; by eye 2026-12-05"
+ ],
+ "aquarium_amazon": [
+  "Amazon planted aquarium",
+  19.200000000000003,
+  "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/amazon.txt), one run, 7-point page check passed. Driftwood roots, dense plants and floating leaves, a school of neon tetras and a pair of angelfish; the same heavy lid edge (by eye).",
+  "prompts/aquarium/amazon.txt; by eye 2026-12-05"
+ ],
+ "aquarium_deepsea": [
+  "Deep-sea aquarium",
+  19.3,
+  "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/deepsea.txt), one run, 7-point page check passed. Dark rock and silt, a glowing anglerfish lure, pink and white bioluminescent jellyfish and drifting marine snow (by eye).",
+  "prompts/aquarium/deepsea.txt; by eye 2026-12-05"
+ ],
+ "aquarium_jellyfish": [
+  "Jellyfish aquarium",
+  19.400000000000002,
+  "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/jellyfish.txt), one run, 7-point page check passed. Moon jellyfish pulsing at different depths in deep blue water lit from below; seen front-on rather than isometric (by eye).",
+  "prompts/aquarium/jellyfish.txt; by eye 2026-12-05"
+ ],
+ "aquarium_kelp": [
+  "Kelp forest aquarium",
+  19.5,
+  "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/kelp.txt), one run, 7-point page check passed. Tall swaying kelp under slanting sunbeams, a sardine school, garibaldi, urchins and sea stars, and a leopard shark (by eye).",
+  "prompts/aquarium/kelp.txt; by eye 2026-12-05"
  ]
 }

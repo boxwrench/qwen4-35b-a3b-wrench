@@ -19,11 +19,12 @@
   <div class="wrap masthead-row">
     <div class="masthead-title">
       <h1>Qwen4-35B-A3B <span class="middot">·</span> on R9700s <span class="middot">·</span> a results site</h1>
-      <p class="masthead-sub">One model, 48 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
+      <p class="masthead-sub">One model, 53 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
       <a href="games.html">Games</a>
+      <a href="aquarium.html">Aquarium</a>
       <a href="stories.html">Data stories</a>
       <a href="all.html">All runs (videos)</a>
       <a href="classic.html">Classic page</a>
@@ -233,6 +234,17 @@
     </figcaption>
   </figure>
 </section>
+<section class="lead aquarium" id="aquarium" aria-label="Aquarium">
+  <p class="kicker">Aquarium · one prompt, six habitats · Radiance · 2x R9700 · high reasoning</p>
+  <figure class="lead-hero panel">
+    <div class="lead-media"><video controls preload="none" playsinline poster="assets/aquarium/wall-poster.jpg" aria-label="Six aquarium tanks playing at once"><source src="assets/aquarium/wall.mp4" type="video/mp4"></video></div>
+    <figcaption class="lead-cap">
+      <span class="lead-title">One prompt, six aquariums: which tank would you sit in front of?</span>
+      <span class="lead-nums">the fish-tank prompt with only the habitat swapped · community, coral reef, Amazon, deep sea, jellyfish, kelp forest · all pass the 7-point page check · one run each</span>
+      <span class="lead-reason">Every tank is a live three.js page you can spin and zoom: <a href="aquarium.html">visit the aquarium</a>. Prompts: prompts/aquarium/*.txt.</span>
+    </figcaption>
+  </figure>
+</section>
 <section class="lead voxel8" id="voxel8" aria-label="8-World Voxel Art Benchmark">
   <p class="kicker">Benchmark · 8-World Voxel Art · Radiance · iq8r int8 · 2x R9700 · high reasoning</p>
   <figure class="lead-hero panel">
@@ -358,7 +370,7 @@
 </article><article class="machine panel" id="machine-radiance">
   <header class="machine-head">
     <h3>2× AMD Radeon AI PRO R9700 (tp 2)</h3>
-    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 33 runs</p>
+    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 38 runs</p>
   </header>
   <p class="machine-desc">Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.</p>
   <p class="machine-facts">About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).</p>
@@ -370,7 +382,32 @@
   <figcaption>Cold first token: Radiance (accent) vs llama.cpp (grey) at the same prompt depths — 9 s against 69 s at 120K (NOTES.md).</figcaption>
 </figure></div>
   <ul class="runchips" aria-label="Runs on this machine">
-    <li><a class="chip" href="#run-q4rad-sc-planetary-v2-S4r-high">
+    <li><a class="chip" href="#run-q4rad-aquarium-kelp-S4r-high">
+  <span class="chip-app">Kelp forest aquarium</span>
+  <span class="tag">high</span>
+  <span class="chip-num">1,007 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-aquarium-jellyfish-S4r-high">
+  <span class="chip-app">Jellyfish aquarium</span>
+  <span class="tag">high</span>
+  <span class="chip-num">1,312 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-aquarium-deepsea-S4r-high">
+  <span class="chip-app">Deep-sea aquarium</span>
+  <span class="tag">high</span>
+  <span class="chip-num">858 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-aquarium-amazon-S4r-high">
+  <span class="chip-app">Amazon planted aquarium</span>
+  <span class="tag">high</span>
+  <span class="chip-num">1,081 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-aquarium-reef-S4r-high">
+  <span class="chip-app">Coral reef aquarium</span>
+  <span class="tag">high</span>
+  <span class="chip-num">583 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-sc-planetary-v2-S4r-high">
   <span class="chip-app">Planetary gearbox, second pass</span>
   <span class="tag">high</span>
   <span class="chip-num">250 s</span>
@@ -1256,6 +1293,86 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
     
   </div>
 </article>
+  </section><section class="strip" id="app-aquarium_reef" aria-label="Coral reef aquarium runs">
+  <header class="strip-head">
+    <h3>Coral reef aquarium <span class="count">1 run</span></h3>
+    <p class="strip-summary">Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/reef.txt), one run, 7-point page check passed. Corals and anemones with a pair of clownfish, blue and yellow tangs and a sea turtle gliding through; the lid frame is drawn as a heavy black outline (by eye). <span class="src">(prompts/aquarium/reef.txt; by eye 2026-12-05)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-aquarium-reef-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-aquarium-reef-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-aquarium-reef-S4r-high/video-poster.jpg" aria-label="Coral reef aquarium, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-aquarium-reef-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-aquarium-reef-S4r-high">Coral reef aquarium</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 583 s</span><span class="tag">stopped at 21% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-05 (UTC) · 73 turns · 76,969 tokens · verdict source: voxel8_checker.log</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-aquarium_amazon" aria-label="Amazon planted aquarium runs">
+  <header class="strip-head">
+    <h3>Amazon planted aquarium <span class="count">1 run</span></h3>
+    <p class="strip-summary">Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/amazon.txt), one run, 7-point page check passed. Driftwood roots, dense plants and floating leaves, a school of neon tetras and a pair of angelfish; the same heavy lid edge (by eye). <span class="src">(prompts/aquarium/amazon.txt; by eye 2026-12-05)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-aquarium-amazon-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-aquarium-amazon-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-aquarium-amazon-S4r-high/video-poster.jpg" aria-label="Amazon planted aquarium, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-aquarium-amazon-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-aquarium-amazon-S4r-high">Amazon planted aquarium</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 1,081 s</span><span class="tag">stopped at 40% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-05 (UTC) · 97 turns · 103,343 tokens · verdict source: voxel8_checker.log</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-aquarium_deepsea" aria-label="Deep-sea aquarium runs">
+  <header class="strip-head">
+    <h3>Deep-sea aquarium <span class="count">1 run</span></h3>
+    <p class="strip-summary">Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/deepsea.txt), one run, 7-point page check passed. Dark rock and silt, a glowing anglerfish lure, pink and white bioluminescent jellyfish and drifting marine snow (by eye). <span class="src">(prompts/aquarium/deepsea.txt; by eye 2026-12-05)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-aquarium-deepsea-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-aquarium-deepsea-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-aquarium-deepsea-S4r-high/video-poster.jpg" aria-label="Deep-sea aquarium, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-aquarium-deepsea-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-aquarium-deepsea-S4r-high">Deep-sea aquarium</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 858 s</span><span class="tag">stopped at 31% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-05 (UTC) · 94 turns · 79,536 tokens · verdict source: voxel8_checker.log</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-aquarium_jellyfish" aria-label="Jellyfish aquarium runs">
+  <header class="strip-head">
+    <h3>Jellyfish aquarium <span class="count">1 run</span></h3>
+    <p class="strip-summary">Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/jellyfish.txt), one run, 7-point page check passed. Moon jellyfish pulsing at different depths in deep blue water lit from below; seen front-on rather than isometric (by eye). <span class="src">(prompts/aquarium/jellyfish.txt; by eye 2026-12-05)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-aquarium-jellyfish-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-aquarium-jellyfish-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-aquarium-jellyfish-S4r-high/video-poster.jpg" aria-label="Jellyfish aquarium, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-aquarium-jellyfish-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-aquarium-jellyfish-S4r-high">Jellyfish aquarium</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 1,312 s</span><span class="tag">stopped at 48% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-05 (UTC) · 131 turns · 171,259 tokens · verdict source: voxel8_checker.log</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-aquarium_kelp" aria-label="Kelp forest aquarium runs">
+  <header class="strip-head">
+    <h3>Kelp forest aquarium <span class="count">1 run</span></h3>
+    <p class="strip-summary">Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/kelp.txt), one run, 7-point page check passed. Tall swaying kelp under slanting sunbeams, a sardine school, garibaldi, urchins and sea stars, and a leopard shark (by eye). <span class="src">(prompts/aquarium/kelp.txt; by eye 2026-12-05)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-aquarium-kelp-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-aquarium-kelp-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-aquarium-kelp-S4r-high/video-poster.jpg" aria-label="Kelp forest aquarium, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-aquarium-kelp-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-aquarium-kelp-S4r-high">Kelp forest aquarium</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 1,007 s</span><span class="tag">stopped at 37% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-05 (UTC) · 86 turns · 85,414 tokens · verdict source: voxel8_checker.log</p>
+    
+  </div>
+</article>
   </section><section class="strip" id="app-desert_L0" aria-label="Desert film L0 (base brief) runs">
   <header class="strip-head">
     <h3>Desert film L0 (base brief) <span class="count">1 run</span></h3>
@@ -1537,7 +1654,7 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
 
 <section class="archive panel" aria-label="Archive">
   <p class="kicker">Archive</p>
-  <p class="archive-counts">48 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 66 videos · 96 stills — every number, every prompt, newest first.</p>
+  <p class="archive-counts">53 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 72 videos · 102 stills — every number, every prompt, newest first.</p>
   <p><a class="btn" href="runs.html">Runs log →</a>
   <a class="btn" href="classic.html">Classic page →</a></p>
   <p class="archive-note">The runs log is generated from the same evidence folders; the classic page is the first version of this site, kept verbatim with the Inkling comparison.</p>

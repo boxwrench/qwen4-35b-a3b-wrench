@@ -301,6 +301,10 @@ def fix_runs_html_links():
             lic = vendor_src.parent / "THREE-LICENSE.txt"
             if lic.is_file():
                 shutil.copyfile(lic, dst / "THREE-LICENSE.txt")
+            # pages from the voxel8 arm may import three.js add-ons, which that arm copied into the work dir
+            addons = Path.home() / "models/inkling-2-mini-3d-coder/bench-suite-local/showpiece/vendor/addons"
+            if "vendor/addons" in src.read_text(encoding="utf-8", errors="replace") and addons.is_dir():
+                shutil.copytree(addons, vdst / "addons", dirs_exist_ok=True)
     new = text.replace("../results/evidence/", "assets/live-evidence/")
     if new != text:
         runs_html.write_text(new, encoding="utf-8")
@@ -753,6 +757,7 @@ def load_runs(label_to_machine):
             "arm": (("voxel8-" + label.split("voxel8-", 1)[1].rsplit("-S", 1)[0])
                     if run.get("arm") == "voxel8" and "voxel8-" in label
                     else "fishtank_iso" if "fishtank-iso" in label
+                    else ("aquarium_" + label.split("q4rad-aquarium-")[1].split("-S4r")[0]) if "q4rad-aquarium-" in label
                     else ("showcase_" + label.split("q4rad-sc-")[1].split("-S4r")[0]) if "q4rad-sc-" in label
                     else ("desert_" + label.split("-F3D-")[1][:2]) if "iter5-desert-F3D-" in label
                     else run.get("arm", label)),
@@ -1416,6 +1421,23 @@ def game_polish_html():
 </section>'''
 
 
+def aquarium_html():
+    """The aquarium wall: six tanks from one prompt (docs/assets/aquarium/wall.mp4); links to docs/aquarium.html."""
+    if not (DOCS / "assets" / "aquarium" / "wall.mp4").is_file():
+        return ""
+    return '''<section class="lead aquarium" id="aquarium" aria-label="Aquarium">
+  <p class="kicker">Aquarium · one prompt, six habitats · Radiance · 2x R9700 · high reasoning</p>
+  <figure class="lead-hero panel">
+    <div class="lead-media"><video controls preload="none" playsinline poster="assets/aquarium/wall-poster.jpg" aria-label="Six aquarium tanks playing at once"><source src="assets/aquarium/wall.mp4" type="video/mp4"></video></div>
+    <figcaption class="lead-cap">
+      <span class="lead-title">One prompt, six aquariums: which tank would you sit in front of?</span>
+      <span class="lead-nums">the fish-tank prompt with only the habitat swapped · community, coral reef, Amazon, deep sea, jellyfish, kelp forest · all pass the 7-point page check · one run each</span>
+      <span class="lead-reason">Every tank is a live three.js page you can spin and zoom: <a href="aquarium.html">visit the aquarium</a>. Prompts: prompts/aquarium/*.txt.</span>
+    </figcaption>
+  </figure>
+</section>'''
+
+
 def voxel8_html():
     """Full-width 8-World Voxel section under the lead (grid video of all eight worlds)."""
     grid = DOCS / "assets" / "voxel8" / "grid.mp4"
@@ -1566,6 +1588,7 @@ def build_page(runs, featured, today, machines):
     voxel8 = voxel8_html()
     desert = desert_html()
     game_polish = game_polish_html()
+    aquarium = aquarium_html()
 
     # machines view — every panel comes from docs/data/hardware.json, in the
     # order the file lists them; planned machines render as designed empty
@@ -1632,6 +1655,7 @@ def build_page(runs, featured, today, machines):
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
       <a href="games.html">Games</a>
+      <a href="aquarium.html">Aquarium</a>
       <a href="stories.html">Data stories</a>
       <a href="all.html">All runs (videos)</a>
       <a href="classic.html">Classic page</a>
@@ -1645,6 +1669,7 @@ def build_page(runs, featured, today, machines):
 {lead}
 {desert}
 {game_polish}
+{aquarium}
 {voxel8}
 
 <div class="switchrow">

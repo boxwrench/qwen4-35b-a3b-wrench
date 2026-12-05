@@ -33,7 +33,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <p><a href="index.html">&larr; back to main page</a> &middot; <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></p>
 <h1>Runs log</h1>
 <p>Every run we do &mdash; successes and failures &mdash; is public here with its prompt, settings and numbers. No hand-made cards: this page is generated from the evidence folders with <code>scripts/build-runs-log.py</code>. Runs are sorted newest first by finish time (<code>run.json</code> <code>end</code>), <strong>one run per row</strong>, and <strong>n=1 unless marked</strong> (one run per task and wording unless a label says otherwise). Missing values are shown as <code>n/a</code>; nothing is invented. The checker counts and the by-eye notes are kept separate and never merged.</p>
-<p class="count" id="count">48 runs shown</p>
+<p class="count" id="count">53 runs shown</p>
 <form class="filters" onsubmit="return false">
 <label>Task<select id="f-task"><option value="">All</option><option value="3D film (Blender/Cycles)">3D film (Blender/Cycles)</option>
 <option value="Blender tour">Blender tour</option>
@@ -61,6 +61,151 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 </form>
 </header>
 <main id="runs">
+
+<article class="run" data-task="voxel8" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-aquarium-kelp-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">voxel8 &middot; effort high &middot; 2026-12-05 20:32 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-aquarium-kelp-S4r-high</td></tr>
+<tr><th>Task</th><td>voxel8</td></tr>
+<tr><th>Engine</th><td>Radiance 2.5.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-05 20:32 UTC</td></tr>
+<tr><th>Wall time</th><td>1007 s (16.8 min)</td></tr>
+<tr><th>Model time</th><td>411.6 s</td></tr>
+<tr><th>Tool time</th><td>583.2 s</td></tr>
+<tr><th>Tokens</th><td>85,414</td></tr>
+<tr><th>Turns</th><td>86</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>scene-check: PASS 7/7</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>37.06%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-aquarium-kelp-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful kelp forest aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: rocky reef, tall golden-green kelp swaying from the floor to the surface, orange garibaldi, a school of silver sardines, sea urchins and sea stars on the rocks, and a leopard shark cruising past. Show the glass with soft reflections and edges, and sunbeams slanting down through the kelp. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
+
+Save the result as index.html in the current folder.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="voxel8" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-aquarium-jellyfish-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">voxel8 &middot; effort high &middot; 2026-12-05 20:14 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-aquarium-jellyfish-S4r-high</td></tr>
+<tr><th>Task</th><td>voxel8</td></tr>
+<tr><th>Engine</th><td>Radiance 2.5.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-05 20:14 UTC</td></tr>
+<tr><th>Wall time</th><td>1312 s (21.9 min)</td></tr>
+<tr><th>Model time</th><td>786.1 s</td></tr>
+<tr><th>Tool time</th><td>490.1 s</td></tr>
+<tr><th>Tokens</th><td>171,259</td></tr>
+<tr><th>Turns</th><td>131</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>scene-check: PASS 7/7</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>48.39%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-aquarium-jellyfish-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful jellyfish aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: deep blue water, a dozen moon jellyfish pulsing and drifting at different depths with long trailing tentacles, and a few tiny glowing particles. Show the glass with soft reflections and edges, and soft light from below whose colour slowly shifts. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
+
+Save the result as index.html in the current folder.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="voxel8" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-aquarium-deepsea-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">voxel8 &middot; effort high &middot; 2026-12-05 19:51 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-aquarium-deepsea-S4r-high</td></tr>
+<tr><th>Task</th><td>voxel8</td></tr>
+<tr><th>Engine</th><td>Radiance 2.5.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-05 19:51 UTC</td></tr>
+<tr><th>Wall time</th><td>858 s (14.3 min)</td></tr>
+<tr><th>Model time</th><td>391.5 s</td></tr>
+<tr><th>Tool time</th><td>462.6 s</td></tr>
+<tr><th>Tokens</th><td>79,536</td></tr>
+<tr><th>Turns</th><td>94</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>scene-check: PASS 7/7</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>31.45%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-aquarium-deepsea-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful deep-sea aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: dark silt and volcanic rock, a glowing anglerfish with its lure, bioluminescent jellyfish pulsing, a few ghostly deep-sea fish, and drifting marine snow. Show the glass with soft reflections and edges, and almost no light except the creatures&#x27; own glow. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
+
+Save the result as index.html in the current folder.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="voxel8" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-aquarium-amazon-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">voxel8 &middot; effort high &middot; 2026-12-05 19:35 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-aquarium-amazon-S4r-high</td></tr>
+<tr><th>Task</th><td>voxel8</td></tr>
+<tr><th>Engine</th><td>Radiance 2.5.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-05 19:35 UTC</td></tr>
+<tr><th>Wall time</th><td>1081 s (18.0 min)</td></tr>
+<tr><th>Model time</th><td>509.0 s</td></tr>
+<tr><th>Tool time</th><td>557.9 s</td></tr>
+<tr><th>Tokens</th><td>103,343</td></tr>
+<tr><th>Turns</th><td>97</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>scene-check: PASS 7/7</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>39.85%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-aquarium-amazon-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful Amazon planted freshwater aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: dark soil and tangled driftwood roots, dense green plants and floating leaves, a school of neon tetras moving as one, a pair of tall angelfish, and a catfish grazing on the wood. Show the glass with soft reflections and edges, and dappled light falling through the leaves. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
+
+Save the result as index.html in the current folder.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="voxel8" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-aquarium-reef-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">voxel8 &middot; effort high &middot; 2026-12-05 19:16 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-aquarium-reef-S4r-high</td></tr>
+<tr><th>Task</th><td>voxel8</td></tr>
+<tr><th>Engine</th><td>Radiance 2.5.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-05 19:16 UTC</td></tr>
+<tr><th>Wall time</th><td>583 s (9.7 min)</td></tr>
+<tr><th>Model time</th><td>359.0 s</td></tr>
+<tr><th>Tool time</th><td>222.0 s</td></tr>
+<tr><th>Tokens</th><td>76,969</td></tr>
+<tr><th>Turns</th><td>73</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>scene-check: PASS 7/7</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>21.3%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-aquarium-reef-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful coral reef aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: white sand, branching and brain corals in many colours, swaying sea anemones with a pair of clownfish, a school of blue and yellow tangs, a sea star on the rocks and a small sea turtle gliding through. Show the glass with soft reflections and edges, and sunlight rippling across the sand. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
+
+Save the result as index.html in the current folder.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
 
 <article class="run" data-task="showcase" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
  data-effort="high" data-outcome="finished">
@@ -653,7 +798,7 @@ Tools: `python3` with numpy and matplotlib (no pandas), or anything you write yo
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>3.68%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-wtf-v3-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-wtf-v3-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-wtf-v3-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># The WTF index: Bitcoin, RAM and wages, June to December 2026
 
 The folder `data/` holds public price and wage series frozen on 2026-12-05: daily Bitcoin prices and volume, daily

@@ -11,10 +11,13 @@ spec = importlib.util.spec_from_file_location("chk", os.path.expanduser("~/model
 chk = importlib.util.module_from_spec(spec); spec.loader.exec_module(chk)
 W, H, FPS, INTRO, OUTRO = 1920, 1080, 30, 2.4, 4.0
 P = CFG["panels"]; n = len(P); M, G = 72, 36
-pw = (W - 2 * M - (n - 1) * G) // n; ph = pw * 9 // 16
+COLS = CFG.get("cols", n); ROWS = -(-n // COLS); GRID = ROWS > 1
+if GRID: G = 24
+pw = (W - 2 * M - (COLS - 1) * G) // COLS; ph = pw * 9 // 16
 TB = 64 + 30 + 74 + 46 + 40   # kicker, title, sub line, gap
-top = max(TB, (H - (TB + ph + 120)) // 2 + TB)
-rects = [(M + i * (pw + G), top, pw, ph) for i in range(n)]
+body_h = ROWS * ph + (ROWS - 1) * G + (0 if GRID else 120)
+top = max(TB, (H - (TB + body_h)) // 2 + TB)
+rects = [(M + (i % COLS) * (pw + G), top + (i // COLS) * (ph + G), pw, ph) for i in range(n)]
 LET = "ABCDEF"
 dur = min(float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p["video"]]).decode()) for p in P)
 dur = min(dur, CFG.get("trim", dur))
@@ -40,7 +43,10 @@ def page_html(kind):
         d = f"M0,0H{W}V{H}H0Z" + "".join(rr(*r) for r in rects)
         edges = "".join(f"<path d='{rr(*r)}' fill='none' stroke='rgba(255,255,255,.10)' stroke-width='1.5'/>" for r in rects)
         holes = f"<svg width='{W}' height='{H}' style='position:absolute;inset:0'><path d='{d}' fill='#0b0d11' fill-rule='evenodd'/>{edges}</svg>"
-        labs = "".join(f"<div class='lab' style='left:{x}px;top:{y + h + 28}px;width:{w}px'><div class='b'>{LET[i]}</div><div><div class='l1'>{esc(P[i]['label'])}</div><div class='l2'>{esc(P[i].get('sub', ''))}</div></div></div>" for i, (x, y, w, h) in enumerate(rects))
+        if GRID:
+            labs = "".join(f"<div class='lab' style='left:{x + 14}px;top:{y + h - 60}px;align-items:center;gap:12px;background:rgba(8,10,13,.72);border-radius:999px;padding:6px 18px 6px 6px'><div class='b' style='width:36px;height:36px;font-size:20px;line-height:36px'>{LET[i]}</div><div class='l1' style='font-size:24px'>{esc(P[i]['label'])}</div></div>" for i, (x, y, w, h) in enumerate(rects))
+        else:
+            labs = "".join(f"<div class='lab' style='left:{x}px;top:{y + h + 28}px;width:{w}px'><div class='b'>{LET[i]}</div><div><div class='l1'>{esc(P[i]['label'])}</div><div class='l2'>{esc(P[i].get('sub', ''))}</div></div></div>" for i, (x, y, w, h) in enumerate(rects))
         return f"<body>{holes}<div class='k'>{esc(CFG['kicker'])}</div><div class='t'>{esc(CFG['title'])}</div><div class='s'>{esc(CFG.get('line', CFG['sub']))}</div>{labs}<div class='u'>boxwrench.github.io/qwen4-35b-a3b-wrench</div></body>"
     if kind == "intro":
         return f"""<body style='background:#0b0d11'><div style='position:absolute;left:{M + 40}px;right:{M + 40}px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:26px'>

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Planted Aquarium</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 38%, #17282e 0%, #0c161b 55%, #060b0e 100%);}
+  #app{position:fixed;inset:0;}
+  canvas{display:block;}
+  #hud{position:fixed;left:14px;bottom:12px;color:#9fc4c9;font:12px/1.5 system-ui,sans-serif;
+       pointer-events:none;text-shadow:0 1px 3px #000;opacity:.85}
+  #hud b{color:#d8f2ee;font-weight:600;letter-spacing:.06em}
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud"><b>AMAZON PLANTED TANK</b> &nbsp;·&nbsp; drag to rotate · scroll to zoom</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------------- dimensions (units ≈ 2.5 cm) ---------------- */
+const T = { w: 24, h: 13, d: 11, glass: 0.35 };      // tank outer size, glass thickness
+const soilTop = 1.35, waterY = 11.3;                 // interior levels (y=0 tank floor)
+const ix = T.w/2 - T.glass, iz = T.d/2 - T.glass;    // interior half extents
+
+/* ---------------- renderer / scene / camera ---------------- */
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.getElementById('app').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0c161b, 150, 320);
+
+const VIEW = 11.5;                                   // ortho half-height
+const camera = new THREE.OrthographicCamera(-1,1,1,-1, 0.1, 400);
+const TARGET = new THREE.Vector3(0, 0.4, 0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(TARGET);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minZoom = 0.55; controls.maxZoom = 3.2;
+controls.minPolarAngle = THREE.MathUtils.degToRad(22);
+controls.maxPolarAngle = THREE.MathUtils.degToRad(72);
+controls.autoRotate = true; controls.autoRotateSpeed = -0.55;
+
+function setCamera(azDeg, elDeg){
+  const az = THREE.MathUtils.degToRad(azDeg), el = THREE.MathUtils.degToRad(elDeg), R = 120;
+  camera.position.set(
+    TARGET.x + R*Math.cos(el)*Math.sin(az),
+    TARGET.y + R*Math.sin(el),
+    TARGET.z + R*Math.cos(el)*Math.cos(az));
+  camera.lookAt(TARGET);
+}
+setCamera(45, 35.264);                               // classic isometric
+camera.zoom = 0.86; camera.updateProjectionMatrix();
+
+function resize(){
+  const a = innerWidth/innerHeight;
+  camera.left = -VIEW*a; camera.right = VIEW*a; camera.top = VIEW; camera.bottom = -VIEW;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', resize); resize();
+
+/* ---------------- environment (soft reflections for the glass) ---------------- */
+{
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x18262c);
+  const panel = (c,i,w,h,pos,rot)=>{
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshBasicMaterial({ color:c }));
+    m.material.color.multiplyScalar(i);
+    m.position.copy(pos); m.rotation.copy(rot); env.add(m);
+  };
+  panel(0xffffff, 3.0, 60, 30, new THREE.Vector3(0, 24, 0),  new THREE.Euler(Math.PI/2,0,0));   // softbox above
+  panel(0x9adfe8, 2, 26, 16, new THREE.Vector3(-24, 6, 0), new THREE.Euler(0, Math.PI/2, 0)); // cool side
+  panel(0xffd9a8, 1.4, 20, 12, new THREE.Vector3(24, 4, -6), new THREE.Euler(0,-Math.PI/2,0)); // warm side
+  panel(0x223a44, 1, 40, 40, new THREE.Vector3(0,-18, 0),  new THREE.Euler(-Math.PI/2,0,0));  // floor
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(env, 0.04).texture;
+  pmrem.dispose();
+}
+
+/* ---------------- lights ---------------- */
+scene.add(new THREE.HemisphereLight(0xa8dce8, 0x241a10, 0.65));
+
+const key = new THREE.DirectionalLight(0xdfeef2, 1.35);
+key.position.set(18, 30, 14);
+scene.add(key);
+
+/* caustics / dappled light: animated spotlights with a blob texture */
+function causticsTexture(seed){
+  const s = 512, c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0,0,s,s);
+  let rnd = seed;
+  const rand = ()=> (rnd = (rnd*16807)%2147483647)/2147483647;
+  g.globalCompositeOperation = 'lighter';
+  for(let i=0;i<110;i++){
+    const x=rand()*s, y=rand()*s, r=14+rand()*46;
+    const gr = g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0, `rgba(190,235,230,${0.35+rand()*0.4})`);
+    gr.addColorStop(0.55, `rgba(140,200,200,${0.12+rand()*0.15})`);
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function dappled(x, z, intensity, tex, repeat){
+  const sp = new THREE.SpotLight(0xcfeee8, intensity, 0, 0.62, 0.65, 0); // decay 0
+  sp.position.set(x, 34, z);
+  sp.target.position.set(x*0.35, 0, z*0.35);
+  scene.add(sp, sp.target);
+  sp.map = tex;
+  sp.map.repeat.set(repeat, repeat);
+  sp.castShadow = true;
+  sp.shadow.mapSize.set(1024, 1024);
+  sp.shadow.camera.near = 8; sp.shadow.camera.far = 70; sp.shadow.bias = -0.0006;
+  return sp;
+}
+const caustA = causticsTexture(12345), caustB = causticsTexture(987);
+const dap1 = dappled(-6, -3, 5.0, caustA, 1.2);
+const dap2 = dappled( 7,  3, 3.0, caustB, 1.7);
+
+/* ---------------- tank group ---------------- */
+const tank = new THREE.Group();
+tank.position.y = -T.h/2;                            // center tank on origin
+scene.add(tank);
+
+/* stand */
+{
+  const m = new THREE.MeshStandardMaterial({ color:0x191008, roughness:1.0, envMapIntensity:0.08 });
+  const stand = new THREE.Mesh(new THREE.BoxGeometry(T.w+2.4, 3.4, T.d+2.4), m);
+  stand.position.y = -1.75; tank.add(stand);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(T.w+2.8, 0.5, T.d+2.8),
+    new THREE.MeshStandardMaterial({ color:0x0e0906, roughness:1.0, envMapIntensity:0.08 }));
+  lip.position.y = -0.28; tank.add(lip);
+}
+
+/* glass shell + edges */
+{
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color:0xdff4f4, metalness:0, roughness:0.04,
+    transparent:true, opacity:0.09, envMapIntensity:0.85,
+    side:THREE.DoubleSide, depthWrite:false
+  });
+  const hidden = new THREE.MeshBasicMaterial({ visible:false });
+  /* box with top+bottom faces removed (material slots 2,3) so no sheet blocks the view from above */
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(T.w, T.h, T.d),
+    [glassMat, glassMat, hidden, hidden, glassMat, glassMat]);
+  glass.position.y = T.h/2; glass.renderOrder = 6; tank.add(glass);
+
+  const edge = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(T.w, T.h, T.d)),
+    new THREE.LineBasicMaterial({ color:0xbfeef0, transparent:true, opacity:0.55 }));
+  edge.position.y = T.h/2; edge.renderOrder = 7; tank.add(edge);
+
+  /* thin darker frame bars along the top rim (4 edges, no lid) */
+  const rimMat = new THREE.MeshStandardMaterial({ color:0x14222a, roughness:0.4, metalness:0.3 });
+  const barX = new THREE.BoxGeometry(T.w+0.3, 0.3, 0.3);
+  const barZ = new THREE.BoxGeometry(0.3, 0.3, T.d+0.3);
+  for(const [g,x,z] of [[barX,0,T.d/2],[barX,0,-T.d/2],[barZ,T.w/2,0],[barZ,-T.w/2,0]]){
+    const bar = new THREE.Mesh(g, rimMat);
+    bar.position.set(x, T.h+0.08, z); tank.add(bar);
+  }
+}
+
+/* water volume — tinted shell in front of everything opaque */
+{
+  const wm = new THREE.MeshBasicMaterial({
+    color:0x1e5a58, transparent:true, opacity:0.055, depthWrite:false, side:THREE.FrontSide
+  });
+  const water = new THREE.Mesh(new THREE.BoxGeometry(T.w-T.glass*1.4, waterY-0.35, T.d-T.glass*1.4), wm);
+  water.position.y = (waterY-0.35)/2 + 0.1; water.renderOrder = 4; tank.add(water);
+}
+
+/* caustic light pattern shared by surfaces (animated emissive dapple) */
+const caustE = causticsTexture(555);
+caustE.repeat.set(2.6, 2.6);
+function causticMat(mat, strength){
+  mat.emissive = new THREE.Color(0x8fd8cc);
+  mat.emissiveMap = caustE;
+  mat.emissiveIntensity = strength;
+  return mat;
+}
+
+/* ---------------- soil ---------------- */
+{
+  const geo = new THREE.PlaneGeometry(T.w-T.glass*2, T.d-T.glass*2, 42, 20);
+  geo.rotateX(-Math.PI/2);
+  const p = geo.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i), z=p.getZ(i);
+    const h = soilTop
+      + 0.45*Math.sin(x*0.45+1.3)*Math.cos(z*0.7)
+      + 0.3*Math.sin(x*0.9-z*1.4)
+      + 0.22*Math.cos(x*1.7+z*0.8+2.0);
+    p.setY(i, Math.max(0.55, h));
+  }
+  geo.computeVertexNormals();
+  const soil = new THREE.Mesh(geo, causticMat(new THREE.MeshStandardMaterial({ color:0x180f06, roughness:0.95 }), 0.28));
+  soil.receiveShadow = true; tank.add(soil);
+
+  const skirt = new THREE.Mesh(new THREE.BoxGeometry(T.w-T.glass*2, 1.0, T.d-T.glass*2),
+    causticMat(new THREE.MeshStandardMaterial({ color:0x1a1006, roughness:1 }), 0.3));
+  skirt.position.y = 0.5; tank.add(skirt);
+
+  /* scattered soil pebbles */
+  const peb = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(0.14, 0),
+    new THREE.MeshStandardMaterial({ color:0x3a2a1a, roughness:0.9 }), 90);
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  for(let i=0;i<90;i++){
+    const x=(Math.random()*2-1)*(ix-0.6), z=(Math.random()*2-1)*(iz-0.6);
+    e.set(Math.random()*3, Math.random()*3, Math.random()*3); q.setFromEuler(e);
+    const s = 0.5+Math.random();
+    M.compose(new THREE.Vector3(x, soilTop+0.12+0.3*Math.sin(x*0.45+1.3)*Math.cos(z*0.7), z),
+      q, new THREE.Vector3(s,s*0.7,s));
+    peb.setMatrixAt(i, M);
+  }
+  tank.add(peb);
+}
+
+/* ---------------- driftwood roots ---------------- */
+const woodMat = causticMat(new THREE.MeshStandardMaterial({ color:0x6f573d, roughness:0.85 }), 0.3);
+const woodDark = causticMat(new THREE.MeshStandardMaterial({ color:0x554128, roughness:0.9 }), 0.3);
+function branch(pts, r, mat=woodMat){
+  const curve = new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, r, 7), mat);
+  m.castShadow = true; tank.add(m);
+  return curve;
+}
+branch([[-8.5,1.2,-1.5],[-5,3.2,-0.4],[-1.5,5.6,0.8],[2.5,7.6,-0.6],[6.5,8.6,-1.6]], 0.5);
+branch([[-7,1.1,1.8],[-3.5,2.6,2.6],[0.5,4.2,1.4],[4,5.4,2.2],[7.5,5.0,1.2]], 0.38, woodDark);
+branch([[-2,1.0,-2.8],[0,3.4,-2.2],[2.8,6.2,-2.9],[5,8.2,-2.2]], 0.3, woodDark);
+/* root tendrils spreading over the soil */
+branch([[-6,1.4,0.2],[-7.6,1.1,2.2],[-8.8,0.9,3.4]], 0.16, woodDark);
+branch([[-5.2,1.5,0.6],[-3.6,1.0,-1.8],[-2.2,0.9,-3.2]], 0.14, woodDark);
+branch([[-1.2,1.2,1.2],[0.6,0.9,3.0],[2.6,0.8,3.8]], 0.13);
+branch([[1.6,1.3,-1.6],[3.4,0.9,-3.0],[5.6,0.8,-3.6]], 0.15, woodDark);
+branch([[3.2,1.2,1.6],[5.2,1.0,2.8],[7.2,0.85,3.2]], 0.12);
+
+/* moss tufts on the wood */
+{
+  const mossGeo = new THREE.SphereGeometry(0.3, 7, 6);
+  const mossMat = new THREE.MeshStandardMaterial({ color:0x3f6b2a, roughness:1 });
+  const moss = new THREE.InstancedMesh(mossGeo, mossMat, 46);
+  const M=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler();
+  const spots = [[-5,3.3,-0.4],[-1.5,5.7,0.8],[2.4,7.6,-0.6],[-3.5,2.7,2.6],[0.5,4.3,1.4],[2.8,6.2,-2.9],[-6.6,1.8,1.2],[4.6,6.6,0.4]];
+  for(let i=0;i<46;i++){
+    const s = spots[i%spots.length];
+    e.set(Math.random()*3,Math.random()*3,Math.random()*3); q.setFromEuler(e);
+    M.compose(new THREE.Vector3(
+      s[0]+(Math.random()-0.5)*1.6, s[1]+(Math.random()-0.5)*1.2, s[2]+(Math.random()-0.5)*1.4),
+      q, new THREE.Vector3(0.6+Math.random()*0.9, 0.4+Math.random()*0.5, 0.6+Math.random()*0.9));
+    moss.setMatrixAt(i, M);
+  }
+  moss.castShadow = true; tank.add(moss);
+}
+
+/* ---------------- plants ---------------- */
+const leafMats = [0x2e7d32, 0x388e3c, 0x1b5e20, 0x4c9a3f, 0x276e2c]
+  .map(c => causticMat(new THREE.MeshStandardMaterial({ color:c, roughness:0.8, side:THREE.DoubleSide }), 0.22));
+
+/* ribbon leaves (vallisneria / sword) */
+function ribbon(x, z, h, w, phase, mat){
+  const g = new THREE.PlaneGeometry(w, h, 1, 9);
+  const p = g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const y = p.getY(i) + h/2;                    // 0..h
+    p.setX(i, p.getX(i) + Math.sin(y*0.55+phase)*0.95*(y/h));
+    p.setZ(i, Math.cos(y*0.4+phase*1.7)*0.55*(y/h));
+  }
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat);
+  m.position.set(x, soilTop, z);
+  m.rotation.y = phase*2.3;
+  m.castShadow = true;
+  tank.add(m);
+}
+/* back-left tall grass bed */
+for(let i=0;i<26;i++)
+  ribbon(-9.5+Math.random()*4.5, -3.4+Math.random()*2.0, 4.5+Math.random()*4.5, 0.34, Math.random()*6, leafMats[i%5]);
+/* mid grass cluster */
+for(let i=0;i<16;i++)
+  ribbon(6.8+Math.random()*3.0, -3.2+Math.random()*1.8, 3.2+Math.random()*3.4, 0.3, Math.random()*6, leafMats[(i+2)%5]);
+/* amazon swords near center */
+for(let i=0;i<12;i++)
+  ribbon(2.0+Math.random()*2.4, 2.2+Math.random()*1.6, 3.6+Math.random()*2.4, 0.85, Math.random()*6, leafMats[(i+1)%5]);
+
+/* broad-leaf bushes (instanced leaves on hidden stems) */
+{
+  const leafGeo = new THREE.SphereGeometry(0.42, 8, 6);
+  leafGeo.scale(1.35, 0.22, 0.8);
+  const clusters = [
+    { x:-6.5, z:-2.8, n:60, r:1.9, h:3.4 },
+    { x: 8.2, z: 2.6, n:55, r:1.7, h:2.9 },
+    { x:-1.8, z: 3.0, n:45, r:1.5, h:2.2 },
+    { x: 4.8, z:-3.0, n:40, r:1.4, h:2.6 },
+  ];
+  const total = clusters.reduce((a,c)=>a+c.n,0);
+  const bush = new THREE.InstancedMesh(leafGeo,
+    causticMat(new THREE.MeshStandardMaterial({ color:0x2f8a3a, roughness:0.75, side:THREE.DoubleSide }), 0.22), total);
+  const M=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler();
+  let idx=0;
+  const col = new THREE.Color();
+  for(const c of clusters){
+    for(let i=0;i<c.n;i++){
+      const t = Math.random(), a = Math.random()*Math.PI*2, rr = c.r*Math.sqrt(Math.random())*(0.35+0.65*t);
+      e.set((Math.random()-0.5)*1.2, a, (Math.random()-0.5)*1.4); q.setFromEuler(e);
+      M.compose(new THREE.Vector3(c.x+Math.cos(a)*rr, soilTop+0.3+t*c.h, c.z+Math.sin(a)*rr),
+        q, new THREE.Vector3(1,1,1));
+      bush.setMatrixAt(idx, M);
+      bush.setColorAt(idx, col.setHSL(0.31+Math.random()*0.05, 0.5, 0.2+Math.random()*0.14));
+      idx++;
+    }
+  }
+  bush.castShadow = true; tank.add(bush);
+}
+
+/* floating leaf litter on the surface */
+const floaters = [];
+{
+  const fg = new THREE.CircleGeometry(0.55, 9); fg.rotateX(-Math.PI/2); fg.scale(1.5,1,1);
+  for(let i=0;i<11;i++){
+    const m = new THREE.Mesh(fg, leafMats[i%5].clone());
+    m.material.color.offsetHSL(0, 0.05, 0.06);
+    m.position.set((Math.random()*2-1)*(ix-1.4), waterY+0.06, (Math.random()*2-1)*(iz-1.1));
+    m.rotation.y = Math.random()*6;
+    m.scale.setScalar(0.6+Math.random()*0.8);
+    tank.add(m); floaters.push(m);
+  }
+  /* floating plant raft with dangling roots, right side */
+  const raftX = 7.2, raftZ = 2.8;
+  for(let i=0;i<16;i++){
+    const m = new THREE.Mesh(fg, leafMats[(i+3)%5]);
+    m.position.set(raftX+(Math.random()-0.5)*2.6, waterY+0.05+Math.random()*0.12, raftZ+(Math.random()-0.5)*2.0);
+    m.rotation.y = Math.random()*6; m.scale.setScalar(0.45+Math.random()*0.5);
+    tank.add(m); floaters.push(m);
+  }
+  const rootMat = new THREE.MeshStandardMaterial({ color:0x8a6f4d, roughness:0.9 });
+  for(let i=0;i<9;i++){
+    const x = raftX+(Math.random()-0.5)*2.2, z = raftZ+(Math.random()-0.5)*1.6, len = 2.5+Math.random()*3.5;
+    const c = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x, waterY-0.1, z),
+      new THREE.Vector3(x+0.3, waterY-len*0.5, z+0.2),
+      new THREE.Vector3(x-0.2, waterY-len, z-0.15)]);
+    tank.add(new THREE.Mesh(new THREE.TubeGeometry(c, 10, 0.035, 5), rootMat));
+  }
+}
+
+/* ---------------- water surface ---------------- */
+const surfGeo = new THREE.PlaneGeometry(T.w-T.glass*2-0.3, T.d-T.glass*2-0.3, 44, 20);
+surfGeo.rotateX(-Math.PI/2);
+const surfBase = surfGeo.attributes.position.array.slice();
+const surface = new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({
+  color:0x7fc4cc, transparent:true, opacity:0.07, side:THREE.DoubleSide, depthWrite:false
+}));
+surface.position.y = waterY; surface.renderOrder = 3; tank.add(surface);
+
+function waveH(x, z, t){
+  return 0.09*Math.sin(x*0.9+t*1.4) + 0.07*Math.cos(z*1.3+t*1.1) + 0.05*Math.sin((x+z)*0.6+t*2.1);
+}
+
+/* ---------------- fish helpers ---------------- */
+const tankBounds = { x: ix-1.1, z: iz-1.1, y0: soilTop+0.9, y1: waterY-0.7 };
+
+/* lookAt in world space: tank group is offset in y, so add that offset */
+function lookTank(mesh, x, y, z){ mesh.lookAt(x, y + tank.position.y, z); }
+
+/* neon tetra */
+function makeTetra(){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10),
+    new THREE.MeshStandardMaterial({ color:0x22343e, metalness:0.1, roughness:0.45 }));
+  body.scale.set(0.26, 0.38, 1.25); g.add(body);
+  const stripeMat = new THREE.MeshStandardMaterial({
+    color:0x0898b8, emissive:0x00a8d8, emissiveIntensity:0.85, roughness:0.4 });
+  for(const s of [-1,1]){
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.07, 1.0), stripeMat);
+    st.position.set(s*0.125, 0.06, 0.05); g.add(st);
+  }
+  const redMat = new THREE.MeshStandardMaterial({
+    color:0xff2a2a, emissive:0xd40f0f, emissiveIntensity:1.2, roughness:0.5 });
+  const red = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.5), redMat);
+  red.position.set(0, -0.05, -0.5); g.add(red);
+  const tail = new THREE.Group(); tail.position.z = -0.5;
+  const tf = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 3),
+    new THREE.MeshStandardMaterial({ color:0xc8dde8, transparent:true, opacity:0.85, roughness:0.5 }));
+  tf.rotation.x = -Math.PI/2; tf.position.z = -0.12; tf.scale.z = 0.35;
+  tail.add(tf); g.add(tail);
+  g.userData.tail = tail;
+  g.scale.setScalar(1.15);
+  return g;
+}
+
+/* angelfish — tall disc with stripes, filaments */
+function angelfTexture(){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0,0,0,256);
+  grad.addColorStop(0,'#e2d8bc'); grad.addColorStop(0.5,'#c6ba9c'); grad.addColorStop(1,'#a89c80');
+  g.fillStyle = grad; g.fillRect(0,0,256,256);
+  g.fillStyle = 'rgba(24,24,28,0.85)';
+  for(const x of [40, 96, 152, 208]) g.fillRect(x-7, 0, 14, 256);
+  g.fillStyle = 'rgba(210,180,60,0.5)'; g.fillRect(0,0,256,26);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function finTriangle(pts, mat){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3));
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, mat);
+}
+function makeAngelfish(){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 14),
+    new THREE.MeshStandardMaterial({ map:angelfTexture(), metalness:0.35, roughness:0.45 }));
+  body.scale.set(0.18, 1.15, 0.8); g.add(body);
+  const finMat = new THREE.MeshStandardMaterial({
+    color:0xcfc6ac, transparent:true, opacity:0.45, side:THREE.DoubleSide, roughness:0.6 });
+  g.add(finTriangle([[0,0.55,0.1],[0,1.15,-0.3],[0,0.5,-0.45]], finMat));   // dorsal
+  g.add(finTriangle([[0,-0.55,0.1],[0,-1.1,-0.25],[0,-0.5,-0.4]], finMat)); // anal
+  const tail = finTriangle([[0,0,-0.35],[0,0.35,-0.95],[0,-0.35,-0.95]], finMat);
+  g.add(tail); g.userData.tail = tail;
+  const filMat = new THREE.MeshStandardMaterial({ color:0xe8e2cc, roughness:0.5 });
+  for(const s of [-1,1]){
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.03, 0.9, 4), filMat);
+    f.position.set(s*0.08, -0.85, 0.22); f.rotation.x = 0.45; g.add(f);
+  }
+  g.scale.setScalar(1.95);
+  return g;
+}
+
+/* catfish */
+function makeCatfish(){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10),
+    new THREE.MeshStandardMaterial({ color:0x9d8054, roughness:0.85 }));
+  body.scale.set(0.42, 0.3, 1.05); g.add(body);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.48, 10, 8),
+    new THREE.MeshStandardMaterial({ color:0xd2bc8a, roughness:0.9 }));
+  belly.scale.set(0.38, 0.22, 0.95); belly.position.y = -0.08; g.add(belly);
+  const wMat = new THREE.MeshStandardMaterial({ color:0x8a7248, roughness:0.8 });
+  for(let i=0;i<6;i++){
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.025, 0.5, 4), wMat);
+    const a = (i/5-0.5)*1.6;
+    w.position.set(Math.sin(a)*0.18, -0.08+Math.cos(a)*0.06, 0.55);
+    w.rotation.set(Math.PI/2.3, 0, a*0.7);
+    g.add(w);
+  }
+  const fin = finTriangle([[0,0.12,-0.2],[0,0.3,-0.55],[0,0.1,-0.6]],
+    new THREE.MeshStandardMaterial({ color:0x5c4a2e, side:THREE.DoubleSide, roughness:0.8 }));
+  g.add(fin);
+  const tail = new THREE.Group(); tail.position.z = -0.52;
+  const tf = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.26, 3),
+    new THREE.MeshStandardMaterial({ color:0x6d5636, roughness:0.8 }));
+  tf.rotation.x = -Math.PI/2; tf.position.z = -0.1; tf.scale.z = 0.3;
+  tail.add(tf); g.add(tail); g.userData.tail = tail;
+  g.scale.setScalar(2.0);
+  return g;
+}
+
+/* ---------------- neon tetra school (boids) ---------------- */
+const N_TETRA = 26;
+const school = [];
+const schoolCenter = new THREE.Vector3(0, 6.5, 0);
+for(let i=0;i<N_TETRA;i++){
+  const m = makeTetra();
+  const p = new THREE.Vector3(
+    (Math.random()*2-1)*6, 5+Math.random()*4, (Math.random()*2-1)*3);
+  m.position.copy(p);
+  tank.add(m);
+  school.push({
+    mesh:m, pos:p, vel:new THREE.Vector3((Math.random()-0.5),0,(Math.random()-0.5)),
+    off:new THREE.Vector3((Math.random()-0.5)*2.2, (Math.random()-0.5)*1.8, (Math.random()-0.5)*2.0),
+    phase:Math.random()*7
+  });
+}
+const _v = new THREE.Vector3(), _w = new THREE.Vector3();
+function updateSchool(t, dt){
+  schoolCenter.set(
+    6.2*Math.sin(t*0.16+0.7),
+    5.8 + 1.9*Math.sin(t*0.23+1.9),
+    2.3*Math.sin(t*0.13+3.1));
+  for(const f of school){
+    /* wander offset */
+    _w.copy(f.off);
+    _w.x += Math.sin(t*0.4+f.phase)*0.8; _w.y += Math.cos(t*0.33+f.phase*2)*0.5;
+    _w.add(schoolCenter).sub(f.pos);
+    f.vel.addScaledVector(_w.normalize(), 1.5*dt);
+    /* separation */
+    for(const o of school){
+      if(o===f) continue;
+      _v.copy(f.pos).sub(o.pos);
+      const d2 = _v.lengthSq();
+      if(d2 < 4.0 && d2 > 1e-6) f.vel.addScaledVector(_v.normalize(), (2.0-d2*0.3)*2.6*dt);
+    }
+    /* bounds */
+    const b = tankBounds;
+    if(Math.abs(f.pos.x) > b.x-1.5) f.vel.x -= Math.sign(f.pos.x)*(Math.abs(f.pos.x)-(b.x-1.5))*3*dt;
+    if(Math.abs(f.pos.z) > b.z-1.0) f.vel.z -= Math.sign(f.pos.z)*(Math.abs(f.pos.z)-(b.z-1.0))*3*dt;
+    if(f.pos.y < b.y0+0.6) f.vel.y += (b.y0+0.6-f.pos.y)*3*dt;
+    if(f.pos.y > b.y1-0.6) f.vel.y -= (f.pos.y-(b.y1-0.6))*3*dt;
+    /* speed clamp */
+    const sp = f.vel.length();
+    const max = 3.4, min = 1.1;
+    if(sp > max) f.vel.multiplyScalar(max/sp);
+    else if(sp < min && sp > 1e-6) f.vel.multiplyScalar(min/sp);
+    f.pos.addScaledVector(f.vel, dt);
+    f.mesh.position.copy(f.pos);
+    lookTank(f.mesh, f.pos.x + f.vel.x, f.pos.y + f.vel.y, f.pos.z + f.vel.z);
+    f.mesh.rotateZ(Math.sin(t*2+f.phase)*0.12);
+    f.mesh.userData.tail.rotation.y = Math.sin(t*11+f.phase*5)*0.55;
+  }
+}
+
+/* ---------------- angelfish pair ---------------- */
+const angels = [makeAngelfish(), makeAngelfish()];
+angels.forEach((m,i)=>{ m.position.set(i?3:-3, 6, 1); tank.add(m); });
+function updateAngels(t){
+  for(let i=0;i<2;i++){
+    const m = angels[i], s = i? 1 : -1, ph = i*2.1;
+    const p = new THREE.Vector3(
+      s*(4.5 + 2.2*Math.sin(t*0.11+ph)),
+      5.6 + 2.0*Math.sin(t*0.17+ph+1),
+      0.8 + 2.4*Math.sin(t*0.09+ph*2));
+    const q = new THREE.Vector3(
+      s*(4.5 + 2.2*Math.sin((t+0.5)*0.11+ph)),
+      5.6 + 2.0*Math.sin((t+0.5)*0.17+ph+1),
+      0.8 + 2.4*Math.sin((t+0.5)*0.09+ph*2));
+    m.position.lerp(p, 0.06);
+    lookTank(m, m.position.x + (q.x-p.x)*8, m.position.y + (q.y-p.y)*8, m.position.z + (q.z-p.z)*8);
+    m.rotateZ(0.1*Math.sin(t*0.9+ph));
+    m.userData.tail.rotation.y = Math.sin(t*4+ph)*0.25;
+  }
+}
+
+/* ---------------- catfish grazing on the wood ---------------- */
+const catfish = makeCatfish();
+tank.add(catfish);
+const grazePath = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-7.5, 1.7, 1.4),
+  new THREE.Vector3(-4.2, 2.4, 2.6),
+  new THREE.Vector3(-0.8, 1.6, 1.0),
+  new THREE.Vector3( 2.2, 2.8, 2.0),
+  new THREE.Vector3( 5.0, 1.9, 0.4),
+  new THREE.Vector3( 1.5, 1.5, -0.8),
+  new THREE.Vector3(-3.0, 1.8, -0.6),
+], true);
+function updateCatfish(t){
+  const u = (t*0.014) % 1;
+  const p = grazePath.getPointAt(u);
+  const ahead = grazePath.getPointAt((u+0.01)%1);
+  catfish.position.lerp(p, 0.05);
+  lookTank(catfish, ahead.x, ahead.y, ahead.z);
+  catfish.rotateX(-0.38 + Math.sin(t*1.7)*0.22);      // nose-down grazing
+  catfish.userData.tail.rotation.y = Math.sin(t*6)*0.4;
+}
+
+/* ---------------- bubbles ---------------- */
+const bubbles = [];
+{
+  const bg = new THREE.SphereGeometry(0.09, 8, 8);
+  const bm = new THREE.MeshPhysicalMaterial({
+    color:0xcfeef2, transparent:true, opacity:0.35, roughness:0.05, envMapIntensity:2 });
+  for(let i=0;i<14;i++){
+    const m = new THREE.Mesh(bg, bm);
+    m.userData = { x:-6.5+Math.random()*1.6, z:-2.6+Math.random()*1.2,
+                   y:Math.random()*waterY, sp:0.9+Math.random()*0.9, ph:Math.random()*7 };
+    tank.add(m); bubbles.push(m);
+  }
+}
+function updateBubbles(t, dt){
+  for(const b of bubbles){
+    const u = b.userData;
+    u.y += u.sp*dt;
+    if(u.y > waterY-0.15) u.y = soilTop+0.4;
+    b.position.set(u.x + Math.sin(t*3+u.ph)*0.15, u.y, u.z + Math.cos(t*2.4+u.ph)*0.12);
+  }
+}
+
+/* ---------------- animate ---------------- */
+const clock = new THREE.Clock();
+let elapsed = 0;
+function frame(){
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+  const t = elapsed;
+
+  updateSchool(t, dt);
+  updateAngels(t);
+  updateCatfish(t);
+  updateBubbles(t, dt);
+
+  /* water surface ripple */
+  const p = surfGeo.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x = surfBase[i*3], z = surfBase[i*3+2];
+    p.setY(i, waveH(x, z, t));
+  }
+  p.needsUpdate = true;
+  surfGeo.computeVertexNormals();
+  for(const f of floaters)
+    f.position.y = waterY + 0.06 + waveH(f.position.x, f.position.z, t)*0.8;
+
+  /* drifting caustics */
+  caustA.offset.set(t*0.016, t*0.011);
+  caustB.offset.set(-t*0.012, t*0.018);
+  caustE.offset.set(t*0.02, -t*0.014);
+  dap1.intensity = 5.0 + Math.sin(t*0.8)*0.6;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+frame();
+</script>
+</body>
+</html>

@@ -113,6 +113,36 @@
     "summary": "A glass tank on a turntable in orthographic isometric view: sand with rippling light, rocks, plants, a sunken column, bubbles and schools of orange, yellow and blue fish (by eye, n=1). Prompt: prompts/base/fish-tank-iso.txt.",
     "source": "prompts/base/fish-tank-iso.txt; by eye 2026-12-05"
   },
+  "aquarium_reef": {
+    "name": "Coral reef aquarium",
+    "order": 19.1,
+    "summary": "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/reef.txt), one run, 7-point page check passed. Corals and anemones with a pair of clownfish, blue and yellow tangs and a sea turtle gliding through; the lid frame is drawn as a heavy black outline (by eye).",
+    "source": "prompts/aquarium/reef.txt; by eye 2026-12-05"
+  },
+  "aquarium_amazon": {
+    "name": "Amazon planted aquarium",
+    "order": 19.200000000000003,
+    "summary": "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/amazon.txt), one run, 7-point page check passed. Driftwood roots, dense plants and floating leaves, a school of neon tetras and a pair of angelfish; the same heavy lid edge (by eye).",
+    "source": "prompts/aquarium/amazon.txt; by eye 2026-12-05"
+  },
+  "aquarium_deepsea": {
+    "name": "Deep-sea aquarium",
+    "order": 19.3,
+    "summary": "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/deepsea.txt), one run, 7-point page check passed. Dark rock and silt, a glowing anglerfish lure, pink and white bioluminescent jellyfish and drifting marine snow (by eye).",
+    "source": "prompts/aquarium/deepsea.txt; by eye 2026-12-05"
+  },
+  "aquarium_jellyfish": {
+    "name": "Jellyfish aquarium",
+    "order": 19.400000000000002,
+    "summary": "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/jellyfish.txt), one run, 7-point page check passed. Moon jellyfish pulsing at different depths in deep blue water lit from below; seen front-on rather than isometric (by eye).",
+    "source": "prompts/aquarium/jellyfish.txt; by eye 2026-12-05"
+  },
+  "aquarium_kelp": {
+    "name": "Kelp forest aquarium",
+    "order": 19.5,
+    "summary": "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/kelp.txt), one run, 7-point page check passed. Tall swaying kelp under slanting sunbeams, a sardine school, garibaldi, urchins and sea stars, and a leopard shark (by eye).",
+    "source": "prompts/aquarium/kelp.txt; by eye 2026-12-05"
+  },
   "desert_L0": {
     "name": "Desert film L0 (base brief)",
     "order": 20,

@@ -1,0 +1,3 @@
+Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful Amazon planted freshwater aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: dark soil and tangled driftwood roots, dense green plants and floating leaves, a school of neon tetras moving as one, a pair of tall angelfish, and a catfish grazing on the wood. Show the glass with soft reflections and edges, and dappled light falling through the leaves. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
+
+Save the result as index.html in the current folder.
