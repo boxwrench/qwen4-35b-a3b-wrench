@@ -37,3 +37,4 @@ results/site-v3/pi-*.out
 results/site-v3/pi-*.err
 results/overlay-test/
 results/radiance/watch/*.out
+results/rerender/
