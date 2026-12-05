@@ -1379,6 +1379,27 @@ def machine_html(machine, runs):
 </article>'''
 
 
+def voxel8_html():
+    """Full-width 8-World Voxel section under the lead (grid video of all eight worlds)."""
+    grid = DOCS / "assets" / "voxel8" / "grid.mp4"
+    labs = sorted((ROOT / "results" / "evidence").glob("q4rad-voxel8-*-S4r-high"))
+    if not grid.is_file() or not labs:
+        return ""
+    walls = [read_json(d / "run.json").get("wall_s") or 0 for d in labs if (d / "run.json").is_file()]
+    tot = int(sum(walls))
+    return f'''<section class="lead voxel8" id="voxel8" aria-label="8-World Voxel Art Benchmark">
+  <p class="kicker">Benchmark · 8-World Voxel Art · Radiance · iq8r int8 · 2x R9700 · high reasoning</p>
+  <figure class="lead-hero panel">
+    <div class="lead-media"><video controls preload="none" playsinline poster="assets/voxel8/grid-poster.jpg" aria-label="All eight voxel worlds playing at once"><source src="assets/voxel8/grid.mp4" type="video/mp4"></video></div>
+    <figcaption class="lead-cap">
+      <span class="lead-title">Eight voxel worlds, one run each</span>
+      <span class="lead-nums">{len(labs)} worlds · all pass the 7-point browser check · {tot // 3600} h {(tot % 3600) // 60} min total build time</span>
+      <span class="lead-reason">Prompts verbatim from the <a href="https://github.com/ivanfioravanti/8-world-voxel-benchmark">8-World Voxel Art Benchmark</a>, one Qwen session per world (n=1). Each world's own video, live page and prompt are in the Apps view under Voxel8; every video is also in <a href="all.html">all runs</a>.</span>
+    </figcaption>
+  </figure>
+</section>'''
+
+
 def lead_html(featured, runs_by_label):
     entries = sorted(featured["featured"], key=lambda f: f["rank"])
     hero = entries[0]
@@ -1505,6 +1526,7 @@ def build_page(runs, featured, today, machines):
 
     # lead
     lead = lead_html(featured, runs_by_label)
+    voxel8 = voxel8_html()
 
     # machines view — every panel comes from docs/data/hardware.json, in the
     # order the file lists them; planned machines render as designed empty
@@ -1580,6 +1602,7 @@ def build_page(runs, featured, today, machines):
 
 <main class="wrap">
 {lead}
+{voxel8}
 
 <div class="switchrow">
   <div class="switch" role="group" aria-label="Choose a view">
