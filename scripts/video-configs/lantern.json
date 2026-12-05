@@ -1,1 +1,24 @@
-{"kicker": "Qwen4-35B-A3B · unattended · Radiance on 2× Radeon R9700", "title": "Same Godot game. One visual pass.", "sub": "Qwen built Lantern Keeper, then got it back with one request: make it look like a real game.", "line": "Lantern Keeper as first built, then after one visual pass. Both pass the same 22 hidden Godot tests.", "question": "Which temple would you explore?", "note": "Same game, same demo script, same 22 hidden tests.", "panels": [{"video": "results/evidence/q4rad-gd-t2-S4r-high/video.mp4", "label": "First build", "sub": "The graded Godot brief, 48 minutes"}, {"video": "results/evidence/q4rad-sc-lantern-polish-S4r-high/video.mp4", "label": "Visual pass", "sub": "Light and shadow, characters, a stone temple, 19 minutes more"}]}
+{
+ "kicker": "Qwen4-35B-A3B · unattended · Radiance on 2× Radeon R9700",
+ "title": "Same Godot game. One visual pass.",
+ "sub": "Qwen built Lantern Keeper, then got it back with one request: make it look like a real game.",
+ "line": "Lantern Keeper as first built, then after one visual pass. Both pass the same 22 hidden Godot tests.",
+ "question": "Which temple would you explore?",
+ "note": "Same game, same demo script, same 22 hidden tests.",
+ "panels": [
+  {
+   "video": "results/evidence/q4rad-gd-t2-S4r-high/video.mp4",
+   "label": "First build",
+   "sub": "The graded Godot brief, 48 minutes"
+  },
+  {
+   "video": "results/evidence/q4rad-sc-lantern-polish-S4r-high/video.mp4",
+   "label": "Visual pass",
+   "sub": "Light and shadow, characters, a stone temple, 19 minutes more"
+  }
+ ],
+ "hero": {
+  "video": "results/evidence/q4rad-sc-lantern-polish-S4r-high/video.mp4",
+  "t": 12
+ }
+}

@@ -49,10 +49,16 @@ def page_html(kind):
             labs = "".join(f"<div class='lab' style='left:{x}px;top:{y + h + 28}px;width:{w}px'><div class='b'>{LET[i]}</div><div><div class='l1'>{esc(P[i]['label'])}</div><div class='l2'>{esc(P[i].get('sub', ''))}</div></div></div>" for i, (x, y, w, h) in enumerate(rects))
         return f"<body>{holes}<div class='k'>{esc(CFG['kicker'])}</div><div class='t'>{esc(CFG['title'])}</div><div class='s'>{esc(CFG.get('line', CFG['sub']))}</div>{labs}<div class='u'>boxwrench.github.io/qwen4-35b-a3b-wrench</div></body>"
     if kind == "intro":
-        return f"""<body style='background:#0b0d11'><div style='position:absolute;left:{M + 40}px;right:{M + 40}px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:26px'>
+        top_ = bool(CFG.get("hero", {}).get("text") == "top"); snow = CFG.get("hero", {}).get("text") == "snow"
+        grad = ("none" if snow else "linear-gradient(180deg,rgba(8,10,13,.9) 0%,rgba(8,10,13,.6) 38%,rgba(8,10,13,0) 66%)" if top_
+                else "linear-gradient(90deg,rgba(8,10,13,.92) 0%,rgba(8,10,13,.72) 38%,rgba(8,10,13,.15) 75%,rgba(8,10,13,0) 100%)")
+        hero = f"<img src='file://{HERO}' style='position:absolute;inset:0;width:100%;height:100%;object-fit:cover'><div style='position:absolute;inset:0;background:{grad}'></div>" if HERO else ""
+        just = "justify-content:flex-start;padding-top:96px" if top_ else "justify-content:center"
+        if snow: hero += '<style>.snow-w{justify-content:flex-end!important;padding-bottom:64px;left:560px!important;right:80px!important;gap:10px!important}.snow-w .k{color:#b4460c!important}.snow-w .t, .snow-w div[style*="Space Grotesk"]{color:#14213d!important;text-shadow:none!important;font-size:84px!important}.snow-w .s, .snow-w div[style*="color:#c3c9d2"]{display:none!important}</style>'
+        return f"""<body style='background:#0b0d11'>{hero}<div style='position:absolute;left:{M + 40}px;right:{M + 40}px;top:0;bottom:0;display:flex;flex-direction:column;{just};gap:26px' class='{"snow-w" if snow else ""}'>
           <div style='font:500 26px Inter;color:#ff9d3c'>{esc(CFG['kicker'])}</div>
-          <div style="font:700 96px/1.02 'Space Grotesk';letter-spacing:-.025em;max-width:1500px">{esc(CFG['title'])}</div>
-          <div style='font:400 32px/1.4 Inter;color:#a7afba;max-width:1300px'>{esc(CFG['sub'])}</div></div></body>"""
+          <div style="font:700 96px/1.02 'Space Grotesk';letter-spacing:-.025em;max-width:1100px;text-shadow:0 2px 24px rgba(0,0,0,.5)">{esc(CFG['title'])}</div>
+          <div style='font:400 32px/1.4 Inter;color:#c3c9d2;max-width:900px'>{esc(CFG['sub'])}</div></div></body>"""
     if kind == "outro":
         badges = "".join(f"<div class='b' style='width:84px;height:84px;font-size:44px;line-height:84px'>{LET[i]}</div>" for i in range(n))
         return f"""<body style='background:rgba(8,10,13,.94)'><div style='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center'>
@@ -62,7 +68,12 @@ def page_html(kind):
           <div class='u'>boxwrench.github.io/qwen4-35b-a3b-wrench</div></body>"""
 
 
-tmp = tempfile.mkdtemp(); chrome, ws = chk.launch_chrome(chk.find_chrome(), os.path.join(tmp, "p")); cdp = chk.CDP(ws)
+tmp = tempfile.mkdtemp()
+HERO = None
+if CFG.get("hero"):
+    HERO = os.path.join(tmp, "hero.png")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(CFG["hero"]["t"]), "-i", CFG["hero"]["video"], "-frames:v", "1", "-vf", ("crop=" + CFG["hero"]["crop"] + "," if CFG["hero"].get("crop") else "") + f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}", HERO], check=True)
+chrome, ws = chk.launch_chrome(chk.find_chrome(), os.path.join(tmp, "p")); cdp = chk.CDP(ws)
 try:
     t = cdp.send("Target.createTarget", {"url": "about:blank"}); s = cdp.send("Target.attachToTarget", {"targetId": t["targetId"], "flatten": True})["sessionId"]
     for d in ("Page", "Runtime"): cdp.send(d + ".enable", {}, s)

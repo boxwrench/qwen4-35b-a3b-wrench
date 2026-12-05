@@ -21,5 +21,9 @@
    "sub": "Plus one light, three colours, depth, ridges and long shadows"
   }
  ],
- "line": "Same film brief, worded three ways. All three passed the same automatic film check."
+ "line": "Same film brief, worded three ways. All three passed the same automatic film check.",
+ "hero": {
+  "video": "results/evidence/q4rad-iter5-desert-F3D-L1-S4r-high/video.mp4",
+  "t": 10
+ }
 }

@@ -1,9 +1,39 @@
-{"kicker":"Qwen4-35B-A3B · one unattended run per tank · Radiance on 2× Radeon R9700",
- "title":"One prompt. Six aquariums.",
- "sub":"The same fish-tank prompt with only the habitat swapped. Every tank passed the same 7-point page check.",
- "line":"The same three.js fish-tank prompt, with only the habitat words changed. Every tank passed the same page check.",
- "question":"Which tank would you sit in front of?",
- "note":"Six habitats, one prompt, one run each. Each tank is a live page you can spin and zoom.",
- "cols":3,
- "panels":[{"video":"/tmp/claude-1000/scratch-game/aq-fishtank.mp4","label":"Community tank"},{"video":"/tmp/claude-1000/scratch-game/aq-reef.mp4","label":"Coral reef"},{"video":"/tmp/claude-1000/scratch-game/aq-amazon.mp4","label":"Amazon"},
-           {"video":"/tmp/claude-1000/scratch-game/aq-deepsea.mp4","label":"Deep sea"},{"video":"/tmp/claude-1000/scratch-game/aq-jellyfish.mp4","label":"Jellyfish"},{"video":"/tmp/claude-1000/scratch-game/aq-kelp.mp4","label":"Kelp forest"}]}
+{
+ "kicker": "Qwen4-35B-A3B · one unattended run per tank · Radiance on 2× Radeon R9700",
+ "title": "One prompt. Six aquariums.",
+ "sub": "The same fish-tank prompt with only the habitat swapped. Every tank passed the same 7-point page check.",
+ "line": "The same three.js fish-tank prompt, with only the habitat words changed. Every tank passed the same page check.",
+ "question": "Which tank would you sit in front of?",
+ "note": "Six habitats, one prompt, one run each. Each tank is a live page you can spin and zoom.",
+ "cols": 3,
+ "panels": [
+  {
+   "video": "/tmp/claude-1000/scratch-game/aq-fishtank.mp4",
+   "label": "Community tank"
+  },
+  {
+   "video": "/tmp/claude-1000/scratch-game/aq-reef.mp4",
+   "label": "Coral reef"
+  },
+  {
+   "video": "/tmp/claude-1000/scratch-game/aq-amazon.mp4",
+   "label": "Amazon"
+  },
+  {
+   "video": "/tmp/claude-1000/scratch-game/aq-deepsea.mp4",
+   "label": "Deep sea"
+  },
+  {
+   "video": "/tmp/claude-1000/scratch-game/aq-jellyfish.mp4",
+   "label": "Jellyfish"
+  },
+  {
+   "video": "/tmp/claude-1000/scratch-game/aq-kelp.mp4",
+   "label": "Kelp forest"
+  }
+ ],
+ "hero": {
+  "video": "/tmp/claude-1000/scratch-game/aq-kelp.mp4",
+  "t": 9
+ }
+}
