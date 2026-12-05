@@ -67,7 +67,7 @@ def _stage_evidence_videos():
     """Copy every run's own MP4 (and its poster jpg) from results/evidence/<label>/ to
     docs/assets/runs/<label>/ so videos work for lazily loaded older runs too."""
     for evd in sorted((ROOT / "results" / "evidence").glob("*")):
-        mp4s = sorted(evd.glob("*.mp4"))
+        mp4s = sorted(evd.glob("*.mp4"), key=lambda q: (q.name != "video.mp4", q.name))
         if not mp4s:
             continue
         dst = ASSETS_RUNS / evd.name
