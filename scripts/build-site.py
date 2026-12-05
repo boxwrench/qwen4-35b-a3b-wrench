@@ -982,7 +982,7 @@ def media_html(r, mini=False):
     # walkthrough) is copied to docs/assets/runs/<label>/ and used when the
     # media map names no video, so adding a video is a file drop plus a rebuild.
     if not video:
-        evmp4 = sorted((ROOT / "results" / "evidence" / label).glob("*.mp4"))
+        evmp4 = sorted((ROOT / "results" / "evidence" / label).glob("*.mp4"), key=lambda q: (q.name != "video.mp4", q.name))
         if evmp4:
             dst = ASSETS_RUNS / label
             dst.mkdir(parents=True, exist_ok=True)
