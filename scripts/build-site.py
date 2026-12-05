@@ -1380,6 +1380,23 @@ def machine_html(machine, runs):
 </article>'''
 
 
+def desert_html():
+    """Iteration 5 section: the three desert films side by side with the thesis (docs/assets/desert/ladder.mp4)."""
+    if not (DOCS / "assets" / "desert" / "ladder.mp4").is_file():
+        return ""
+    return '''<section class="lead desert" id="desert-ladder" aria-label="Desert wording ladder">
+  <p class="kicker">Iteration 5 · does prompt wording change the film? · Radiance · 2x R9700 · high reasoning</p>
+  <figure class="lead-hero panel">
+    <div class="lead-media"><video controls preload="none" playsinline poster="assets/desert/ladder-poster.jpg" aria-label="The three desert films side by side"><source src="assets/desert/ladder.mp4" type="video/mp4"></video></div>
+    <figcaption class="lead-cap">
+      <span class="lead-title">Concrete craft cues made the clearly better film</span>
+      <span class="lead-nums">same desert brief · L0 base, L1 + generic push, L2 + concrete cues · one run each · all three film check 8/8</span>
+      <span class="lead-reason">A generic push (\u201cstunning, cinematic, award-winning\u201d) changed the mood, not the craft; naming the light, palette, depth and subject details did. One run per wording, so a hint, not a law. Briefs: results/briefs/desert-F3D-*.txt; each film is in <a href="all.html">all runs</a>.</span>
+    </figcaption>
+  </figure>
+</section>'''
+
+
 def voxel8_html():
     """Full-width 8-World Voxel section under the lead (grid video of all eight worlds)."""
     grid = DOCS / "assets" / "voxel8" / "grid.mp4"
@@ -1528,6 +1545,7 @@ def build_page(runs, featured, today, machines):
     # lead
     lead = lead_html(featured, runs_by_label)
     voxel8 = voxel8_html()
+    desert = desert_html()
 
     # machines view — every panel comes from docs/data/hardware.json, in the
     # order the file lists them; planned machines render as designed empty
@@ -1603,6 +1621,7 @@ def build_page(runs, featured, today, machines):
 
 <main class="wrap">
 {lead}
+{desert}
 {voxel8}
 
 <div class="switchrow">
