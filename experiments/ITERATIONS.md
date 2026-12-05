@@ -334,6 +334,10 @@ favourite run gets a showcase video.
 
 ## NEXT CANDIDATES — prepared 2026-12-05, not queued (owner picks)
 
+**Owner review, 2026-12-05:** A, C, D and E dropped — the answers seem intuitive, so they would not teach us
+anything worth a run. B (vision on/off) is the only one kept, as optional and low priority. Lesson for future
+plans: propose a run only when the owner cannot already guess the answer.
+
 Each answers one question with one new run against a run that already exists (same engine: Radiance 2.5.0,
 2x R9700, high, S4r clock, same cap), so the cost is one run each. All n=1: a result is a hint, and a
 surprising one gets a repeat before it changes how we work. Ranked by how much the answer changes our
