@@ -1389,9 +1389,9 @@ def desert_html():
   <figure class="lead-hero panel">
     <div class="lead-media"><video controls preload="none" playsinline poster="assets/desert/ladder-poster.jpg" aria-label="The three desert films side by side"><source src="assets/desert/ladder.mp4" type="video/mp4"></video></div>
     <figcaption class="lead-cap">
-      <span class="lead-title">Concrete craft cues made the clearly better film</span>
+      <span class="lead-title">Same brief, three wordings: which would you pick?</span>
       <span class="lead-nums">same desert brief · L0 base, L1 + generic push, L2 + concrete cues · one run each · all three film check 8/8</span>
-      <span class="lead-reason">A generic push (\u201cstunning, cinematic, award-winning\u201d) changed the mood, not the craft; naming the light, palette, depth and subject details did. One run per wording, so a hint, not a law. Briefs: results/briefs/desert-F3D-*.txt; each film is in <a href="all.html">all runs</a>.</span>
+      <span class="lead-reason">L1 adds a generic push (\u201cstunning, cinematic, award-winning\u201d); L2 names the light, palette, depth and subject details. Same model, same check, one run each, so we leave the verdict to you. Briefs: results/briefs/desert-F3D-*.txt; each film is in <a href="all.html">all runs</a>.</span>
     </figcaption>
   </figure>
 </section>'''

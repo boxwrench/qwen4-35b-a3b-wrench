@@ -116,7 +116,7 @@
   "film_env": {
     "name": "Desert film (wording ladder)",
     "order": 20,
-    "summary": "Iteration 5: the same desert film brief at three wordings (L0 base, L1 plus a generic push, L2 plus concrete light, palette, depth and desert cues), one run each on Radiance. By eye (n=1), L2 is clearly best: knife-edge ridges, rippled sand, a lone walker with a long shadow, a gold-to-navy sky. L1 is moodier than L0 but repeats near-abstract close shots. L0 has a shot with the camera inside a dune.",
+    "summary": "Iteration 5: the same desert film brief at three wordings (L0 base, L1 plus a generic push, L2 plus concrete light, palette, depth and desert cues), one run each on Radiance, all film check 8/8. By eye (n=1): L0 is plain, with one shot where the camera sits inside a dune; L1 has the strongest mood (hazy orange light, silhouetted ridges); L2 shows the named details most visibly (knife-edge ridges, rippled sand, a walker with a long shadow). The verdict is left to the viewer.",
     "source": "experiments/ITERATIONS.md; by eye 2026-12-05"
   }
 }

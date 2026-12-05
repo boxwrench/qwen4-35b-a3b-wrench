@@ -30,9 +30,9 @@ Same desert film brief, one run each on Radiance (high, cap 7,200 s); all three 
 |---|---|---|---|
 | L0 | nothing (base) | 2,778 s | Rolling dunes, low sun, rocks, a grass tuft; flat soft light, weak long shadows; one shot has the camera inside a dune (frames 253-277, also caught by the new camera check) |
 | L1 | generic push ("stunning, cinematic, award-winning") | 3,427 s | Moodier: hazy orange light, sun disc, silhouetted ridges; but one colour throughout and two near-abstract close shots of blank sand |
-| L2 | concrete cues (one light, three colours, depth layers, lens; knife-edge ridges, rippled sand, long shadows, heat haze) | 2,583 s | Clearly best: knife-edge ridges, close rippled sand, a lone walker with a long shadow, a wide dune sea, a gold-to-navy sky |
+| L2 | concrete cues (one light, three colours, depth layers, lens; knife-edge ridges, rippled sand, long shadows, heat haze) | 2,583 s | The named details show most visibly: knife-edge ridges, close rippled sand, a lone walker with a long shadow, a wide dune sea, a gold-to-navy sky |
 
-Reading (a hint at n=1, not a law): concrete, checkable cues helped most and cost no extra time; the generic push changed the mood but not the craft. L2 is the favourite and the only one featured on the page.
+We leave the verdict open: L2 shows the concrete cues most visibly, L1 has the strongest mood, and both are better than L0 (n=1 per rung). The side-by-side video `docs/assets/desert/ladder.mp4` poses the question to the viewer.
 
 ### Isometric fish tank (owner request)
 

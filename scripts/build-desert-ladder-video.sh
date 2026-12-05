@@ -14,11 +14,11 @@ f+="$(txt $FB 'Does the wording of a prompt change the film?' 46 white '(w-tw)/2
 f+="$(txt $FR 'Same desert film brief, three wordings, one Qwen4-35B-A3B run each (Radiance, high reasoning)' 24 0xb8bec9 '(w-tw)/2' 140),"
 f+="$(txt $FB 'L0  base brief' 30 white 8+20 625),$(txt $FR 'nothing added' 22 0xb8bec9 8+20 668),"
 f+="$(txt $FB 'L1  + generic push' 30 white 648+20 625),$(txt $FR 'make it stunning, cinematic,' 22 0xb8bec9 648+20 668),$(txt $FR 'award-winning' 22 0xb8bec9 648+20 698),"
-f+="$(txt $FB 'L2  + concrete cues' 30 0xffb347 1288+20 625),$(txt $FR 'one light, three colours, depth layers, lens;' 22 0xb8bec9 1288+20 668),$(txt $FR 'knife-edge ridges, rippled sand, long shadows' 22 0xb8bec9 1288+20 698),"
-f+="$(txt $FB 'Concrete craft cues made the clearly better film.' 34 0xffb347 '(w-tw)/2' 830),"
-f+="$(txt $FR 'A generic push changed the mood, not the craft.' 30 white '(w-tw)/2' 885),"
-f+="$(txt $FR 'All three passed the same automatic film check (8 of 8), so only the picture tells them apart.' 22 0xb8bec9 '(w-tw)/2' 950),"
-f+="$(txt $FR 'One run per wording - a hint, not a law.' 20 0x8a93a3 '(w-tw)/2' 1000)[o]"
+f+="$(txt $FB 'L2  + concrete cues' 30 white 1288+20 625),$(txt $FR 'one light, three colours, depth layers, lens;' 22 0xb8bec9 1288+20 668),$(txt $FR 'knife-edge ridges, rippled sand, long shadows' 22 0xb8bec9 1288+20 698),"
+f+="$(txt $FB 'Which one would you pick?' 40 0xffb347 '(w-tw)/2' 830),"
+f+="$(txt $FR 'Same brief and same model. Only the added wording differs.' 28 white '(w-tw)/2' 895),"
+f+="$(txt $FR 'All three passed the same automatic film check (8 of 8), so only the picture tells them apart.' 22 0xb8bec9 '(w-tw)/2' 955),"
+f+="$(txt $FR 'One run per wording.' 20 0x8a93a3 '(w-tw)/2' 1003)[o]"
 ffmpeg -v error -y -i $E/$L-L0-S4r-high/video.mp4 -i $E/$L-L1-S4r-high/video.mp4 -i $E/$L-L2-S4r-high/video.mp4 \
   -filter_complex "$f" -map "[o]" -t "$T" -an -c:v libx264 -crf 19 -preset slow -pix_fmt yuv420p -movflags +faststart results/evidence/desert-ladder.mp4
 mkdir -p docs/assets/desert; cp results/evidence/desert-ladder.mp4 docs/assets/desert/ladder.mp4
