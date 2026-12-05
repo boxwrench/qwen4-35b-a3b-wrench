@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Showcase video for one run: a designed title card, the recording full-bleed, and an end card that says where to
+play or see it. Cards are HTML (Space Grotesk + Inter) rendered in headless Chrome, joined with ffmpeg crossfades.
+  scripts/build-trailer.py <config.json> <out.mp4>
+config: {"video", "kicker", "title", "sub", "end_title", "end_sub", "end_url", "accent"?}"""
+import importlib.util, json, os, shutil, subprocess, sys, tempfile, time
+C = json.load(open(sys.argv[1])); OUT = sys.argv[2]
+spec = importlib.util.spec_from_file_location("chk", os.path.expanduser("~/models/inkling-2-mini-3d-coder/bench-suite-local/lighthouse/check_lighthouse.py"))
+chk = importlib.util.module_from_spec(spec); spec.loader.exec_module(chk)
+W, H, FPS, CARD, X = 1920, 1080, 30, 3.0, 0.7
+acc = C.get("accent", "#ff9d3c"); esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;")
+FONTS = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">'
+CSS = f"<style>*{{margin:0;box-sizing:border-box}}html,body{{width:{W}px;height:{H}px;overflow:hidden;background:#0b0d11;color:#eef0f3;font-family:Inter,sans-serif}}.w{{position:absolute;left:150px;right:150px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:28px}}.k{{font:500 28px Inter;color:{acc}}}.t{{font:700 110px/1 'Space Grotesk';letter-spacing:-.03em}}.s{{font:400 34px/1.4 Inter;color:#a9b0bb;max-width:1400px}}.u{{font:600 34px Inter;color:{acc}}}</style>"
+cards = {"intro": f"<div class='w'><div class='k'>{esc(C['kicker'])}</div><div class='t'>{esc(C['title'])}</div><div class='s'>{esc(C['sub'])}</div></div>",
+         "outro": f"<div class='w'><div class='t' style='font-size:92px'>{esc(C['end_title'])}</div><div class='u'>{esc(C['end_url'])}</div><div class='s'>{esc(C['end_sub'])}</div></div>"}
+tmp = tempfile.mkdtemp(); chrome, ws = chk.launch_chrome(chk.find_chrome(), os.path.join(tmp, "p")); cdp = chk.CDP(ws)
+try:
+    t = cdp.send("Target.createTarget", {"url": "about:blank"}); s = cdp.send("Target.attachToTarget", {"targetId": t["targetId"], "flatten": True})["sessionId"]
+    for d in ("Page", "Runtime"): cdp.send(d + ".enable", {}, s)
+    cdp.send("Emulation.setDeviceMetricsOverride", {"width": W, "height": H, "deviceScaleFactor": 1, "mobile": False}, s)
+    for k, body in cards.items():
+        f = os.path.join(tmp, k + ".html"); open(f, "w").write(f"<!doctype html><html><head><meta charset=utf-8>{FONTS}{CSS}</head><body>{body}</body></html>")
+        cdp.send("Page.navigate", {"url": "file://" + f}, s, 30000); time.sleep(1.8)
+        open(os.path.join(tmp, k + ".png"), "wb").write(chk.screenshot(cdp, s))
+finally:
+    chk.kill_chrome(chrome)
+dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", C["video"]]).decode())
+norm = f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x0b0d11,setsar=1,format=yuv420p"
+f = (f"[0:v]{norm}[a];[1:v]{norm}[b];[2:v]{norm}[c];"
+     f"[a][b]xfade=transition=fade:duration={X}:offset={CARD}[ab];"
+     f"[ab][c]xfade=transition=fade:duration={X}:offset={CARD + dur - X}[o]")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", f"{CARD + X}", "-i", f"{tmp}/intro.png", "-i", C["video"],
+                "-loop", "1", "-t", f"{CARD + 1.5}", "-i", f"{tmp}/outro.png", "-filter_complex", f, "-map", "[o]",
+                "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-movflags", "+faststart", "-an", OUT], check=True)
+shutil.rmtree(tmp, ignore_errors=True)
+print(f"wrote {OUT} ({CARD + dur + CARD + 1.5 - X:.1f} s)")

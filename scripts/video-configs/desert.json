@@ -1,0 +1,25 @@
+{
+ "kicker": "Qwen4-35B-A3B · one unattended run each · Radiance on 2× Radeon R9700",
+ "title": "One desert film. Three ways to ask for it.",
+ "sub": "The same film brief, worded three ways. Every film passed the same automatic check, so only the picture tells them apart.",
+ "question": "Which would you pick?",
+ "note": "Same model, same brief, same check. Only the wording changed.",
+ "panels": [
+  {
+   "video": "results/evidence/q4rad-iter5-desert-F3D-L0-S4r-high/video.mp4",
+   "label": "Plain brief",
+   "sub": "Just the brief, nothing added"
+  },
+  {
+   "video": "results/evidence/q4rad-iter5-desert-F3D-L1-S4r-high/video.mp4",
+   "label": "Generic push",
+   "sub": "Plus “stunning, cinematic, award-winning”"
+  },
+  {
+   "video": "results/evidence/q4rad-iter5-desert-F3D-L2-S4r-high/video.mp4",
+   "label": "Concrete cues",
+   "sub": "Plus one light, three colours, depth, ridges and long shadows"
+  }
+ ],
+ "line": "Same film brief, worded three ways. All three passed the same automatic film check."
+}

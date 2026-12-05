@@ -16,7 +16,7 @@ GAMES = [
                "aurora-wisp trapped in the Beacon. Opening scene, a scene after levels 1, 3, 5, 7 and 9, and an ending.",
                "The board changes through five stretches of the journey; Ember faces the way she last slid.",
                "Each between-level scene is one panel, so the story is light, and Ember is small on the board."],
-     "video_note": "Full playthrough with every scene."},
+     "video_note": "A full playthrough with every cut-scene, between a title card and an end card."},
     {"label": "q4rad-sc-game-S4r-high", "name": "Frostslide (first build)",
      "asked": "A showcase brief, verbatim: an original sliding puzzle with 10 levels of rising difficulty, a level "
               "editor with a solver, title, win and final screens, keyboard and touch, and a test hook for the playtester.",
