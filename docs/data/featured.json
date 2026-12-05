@@ -1,30 +1,35 @@
 {
  "updated": "2026-12-04",
- "lead_count": 5,
+ "lead_count": 6,
  "new_window_days": 14,
  "featured": [
   {
    "rank": 1,
+   "label": "q4-voxel-vision-S4r-high",
+   "reason": "Lead chosen by the owner, 2026-12-05: the classic Voxel Pagoda prompt, llama.cpp high-effort run (n=1). The dusk showpiece stays on the page as a featured run."
+  },
+  {
+   "rank": 2,
    "label": "q4-showpiece-S4r-high",
    "reason": "Lead chosen by the owner, 2026-12-04: the llama.cpp high-reasoning dusk-pagoda showpiece (the classic page's lead). The Radiance showpiece run is still listed under Radiance runs and in the runs log."
   },
   {
-   "rank": 2,
+   "rank": 3,
    "label": "q4rad-unity-v2-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04, by eye: the run's own 1280x720 stills (docs/assets/qwen4/unity-turntable.jpg, unity-torii.jpg, unity-pond.jpg, unity-steps.jpg) — lit windows on every tier, glowing eave lanterns with bloom, a pond that mirrors the lantern light — clearly above the first Unity run (stylised primitives, no real reflections or shadows; results/runs-tools.md) and the Blender shot (pale, washed-out sky; results/runs-tools.md)."
   },
   {
-   "rank": 3,
+   "rank": 4,
    "label": "q4-bl-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md, by eye: a five-tier pagoda in still water with real reflections, mist, birds and a rising sun; no automatic grader exists, judged by eye."
   },
   {
-   "rank": 4,
+   "rank": 5,
    "label": "q4-film3d-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. Checker 9/9 (results/evidence/q4-film3d-S4r-high/pymovie3d_checker.log) and results/runs-tools.md, by eye: a clean low-poly 3D film in six shots with a generated soundtrack."
   },
   {
-   "rank": 5,
+   "rank": 6,
    "label": "q4-gd-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md: grader 7/7 with 0 script errors, and by eye a walker can climb the voxel pagoda to a title-card ending."
   }
