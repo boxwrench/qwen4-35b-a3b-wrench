@@ -1,0 +1,102 @@
+{
+ "task": "enclosure",
+ "passed": 19,
+ "total": 19,
+ "checks": [
+  {
+   "check": "base.stl exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "base watertight",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "base support-free (overhang area <= 2%)",
+   "pass": true,
+   "detail": "0.2%"
+  },
+  {
+   "check": "lid.stl exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "lid watertight",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "lid support-free (overhang area <= 2%)",
+   "pass": true,
+   "detail": "0.0%"
+  },
+  {
+   "check": "assembly.stl exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "README standoff_height line",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "given board: board+components clear of the parts",
+   "pass": true,
+   "detail": "0/3272 envelope points inside material"
+  },
+  {
+   "check": "given board: USB-C opening clear for 12.5x7 overmould",
+   "pass": true,
+   "detail": "0 wall hits"
+  },
+  {
+   "check": "given board: right wall >= 1.9 mm",
+   "pass": true,
+   "detail": "2.00 mm"
+  },
+  {
+   "check": "given board: front wall >= 1.9 mm",
+   "pass": true,
+   "detail": "2.00 mm"
+  },
+  {
+   "check": "given board: back wall >= 1.9 mm",
+   "pass": true,
+   "detail": "2.00 mm"
+  },
+  {
+   "check": "re-render at 85x52, components 18",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "resized board: board+components clear of the parts",
+   "pass": true,
+   "detail": "0/3368 envelope points inside material"
+  },
+  {
+   "check": "resized board: USB-C opening clear for 12.5x7 overmould",
+   "pass": true,
+   "detail": "0 wall hits"
+  },
+  {
+   "check": "resized board: right wall >= 1.9 mm",
+   "pass": true,
+   "detail": "2.00 mm"
+  },
+  {
+   "check": "resized board: front wall >= 1.9 mm",
+   "pass": true,
+   "detail": "2.00 mm"
+  },
+  {
+   "check": "resized board: back wall >= 1.9 mm",
+   "pass": true,
+   "detail": "2.00 mm"
+  }
+ ]
+}

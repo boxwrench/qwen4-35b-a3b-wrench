@@ -1,0 +1,26 @@
+godot guard: added --quit-after 600 frames; a game does not exit by itself. Pass --quit-after N for another length
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS autoload Game exists 
+PASS Game.start_new_game() 
+PASS Game.load_game() 
+PASS Game.current_level() 
+PASS Game.lanterns() 
+PASS Game.light_all_lanterns() 
+PASS Game.player() 
+PASS Game.save_game() 
+PASS main scene set res://scenes/main_menu.tscn
+PASS menu boots MainMenu:<Control#28252833236>
+PASS new game starts on level 1 1
+PASS level 1 has unlit lanterns 3
+PASS level 1 has spirits 1
+PASS spirit states valid ["patrol"]
+PASS spirit leaves patrol when the player is close (notice/chase seen) or touch restarts ["notice", "chase"]
+PASS light_all_lanterns lights them 
+PASS exit in group 'exit' 
+PASS exit loads level 2 within 1.5 s 41 ticks
+PASS user://save.json written 
+PASS save.json parses 
+PASS load_game restores level 2 2
+PASS 60 s random-input soak finished 
+22/22 passed

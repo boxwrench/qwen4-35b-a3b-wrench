@@ -1,0 +1,28 @@
+{
+  "axis": "z",
+  "units": "mm",
+  "module": 1.5,
+  "pressure_angle_deg": 20.0,
+  "face_width_mm": 8.0,
+  "reduction_sun_to_carrier": 5.0,
+  "backlash_per_mesh_mm": 0.2,
+  "envelope_mm": [110, 110, 60],
+  "actual_size_mm": [82, 82, 13],
+  "parts": [
+    { "file": "sun.stl",      "role": "sun",     "axis": "z", "teeth": 12, "bore_mm": 5.2 },
+    { "file": "planet_1.stl", "role": "planet",  "axis": "z", "axis_origin_xy": [22.5, 0.0],       "teeth": 18, "bore_mm": 5.2, "carrier_angle_deg": 0,   "planet_spin_deg": 10 },
+    { "file": "planet_2.stl", "role": "planet",  "axis": "z", "axis_origin_xy": [-11.25, 19.4856],  "teeth": 18, "bore_mm": 5.2, "carrier_angle_deg": 120, "planet_spin_deg": 10 },
+    { "file": "planet_3.stl", "role": "planet",  "axis": "z", "axis_origin_xy": [-11.25, -19.4856], "teeth": 18, "bore_mm": 5.2, "carrier_angle_deg": 240, "planet_spin_deg": 10 },
+    { "file": "ring.stl",     "role": "ring",    "fixed": true, "teeth": 48, "internal": true },
+    { "file": "carrier.stl",  "role": "carrier", "axis": "z", "bore_mm": 5.2, "pin_dia_mm": 5.0, "pins_fused": true }
+  ],
+  "gears": [
+    { "name": "sun",      "teeth": 12, "z_min": 0.0, "z_max": 8.0 },
+    { "name": "planet_1", "teeth": 18, "z_min": 0.0, "z_max": 8.0 },
+    { "name": "planet_2", "teeth": 18, "z_min": 0.0, "z_max": 8.0 },
+    { "name": "planet_3", "teeth": 18, "z_min": 0.0, "z_max": 8.0 },
+    { "name": "ring",     "teeth": 48, "z_min": 0.0, "z_max": 8.0 }
+  ],
+  "carrier": { "disc_z": [9.0, 13.0], "pins_z": [0.5, 9.5], "pin_circle_radius_mm": 22.5 },
+  "note": "All STL files are in the assembled position, one common coordinate frame, main axis = Z. Rotate sun/carrier about Z through (0,0); rotate each planet about Z through its axis_origin_xy. Kinematics: sun_angle = 5 * carrier_angle; planet_world_spin = -(5/3) * carrier_angle + 10 deg."
+}

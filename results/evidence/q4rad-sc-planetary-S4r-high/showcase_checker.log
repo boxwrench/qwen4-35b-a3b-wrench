@@ -1,0 +1,2 @@
+FAIL assembly.json parses   could not convert string to float: 'z'
+passed 0/35

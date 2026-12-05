@@ -1,0 +1,12 @@
+PASS explainer.html exists 
+PASS explainer.html loads and defines window.__algo 
+PASS run() gives correct distances on 37 graphs (directed, undirected, parallel, disconnected, float)   []
+PASS negative weight refused with a reason   {'ok': False, 'error': 'negative weight on edge 1→2: Dijkstra requires non-negative weights'}
+PASS step() traces are valid Dijkstra runs (settle order, each once, only reachable, relax before settle) 
+FAIL the drawing changes as the algorithm steps 
+PASS reset() restarts the run   {'type': 'settle', 'node': 0, 'dist': [0, None, None, None, None, None]}
+PASS explains negative edges and names an alternative (Bellman-Ford) 
+PASS has interactive controls 
+PASS no uncaught page errors   []
+PASS README.md and screenshot.png delivered 
+passed 10/11

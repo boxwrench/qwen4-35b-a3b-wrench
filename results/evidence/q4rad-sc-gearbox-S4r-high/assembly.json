@@ -1,0 +1,11 @@
+{"shafts": {"input": [-36.0, 0.0], "middle": [0.0, 0.0], "output": [31.8198, 31.8198]},
+ "parts": [
+  {"file": "gear_in.stl", "shaft": "input",
+   "gears": [{"name": "g1", "teeth": 12, "z": [4, 12]}]},
+  {"file": "gear_mid.stl", "shaft": "middle",
+   "gears": [{"name": "g2", "teeth": 36, "z": [4, 12]},
+             {"name": "g3", "teeth": 12, "z": [14, 22]}]},
+  {"file": "gear_out.stl", "shaft": "output",
+   "gears": [{"name": "g4", "teeth": 48, "z": [14, 22]}]},
+  {"file": "housing.stl", "shaft": null, "gears": []}],
+ "meshes": [["g1", "g2"], ["g3", "g4"]]}

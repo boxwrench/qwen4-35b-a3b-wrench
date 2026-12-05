@@ -44,6 +44,23 @@ Two tasks from a showcase suite with hidden graders, briefs verbatim (Radiance, 
 
 Then two follow-up passes, each starting from that same first build. **"Make it nicer"** (it works, make it visually nicer and bring it to life; 173 s) got surface effects: stars and an aurora, bevelled ice, a rotating beacon, a sliding trail. **"A visual narrative with characters"** (same mechanics; 232 s) got a real change: Ember, a flame-fox cub carrying her village's last spark across the ice to free Lumi, an aurora-wisp trapped in the Beacon, with an opening, illustrated scenes between levels, a world that changes through five stretches and an ending. The hidden playtester passed all three 14/14. The three-way video `docs/assets/game/ladder.mp4` plays the same six levels with the same moves; the story pass's card has the full playthrough. Briefs: `results/briefs/q4rad-sc-game-polish-S4r-high.txt`, `results/briefs/q4rad-sc-game-story-S4r-high.txt`. No transcript referenced the hidden graders.
 
+### Afternoon batch: explainer, world maps, CAD, Godot, and second chances (Radiance, high)
+
+Graded with hidden checkers; no transcript referenced them. Showcase briefs verbatim; Godot and CAD briefs from the Inkling harness (Inkling never ran these two, so there is no Inkling comparison).
+
+| Task | Result | Time |
+|---|---|---|
+| Dijkstra explorable explainer | 10/11 (the miss is a grader artifact: it photographs the top 800 px and the graph starts at 805 px; it redraws on every step) | 509 s |
+| World-map generator, "Atlas of the Inner Isles" | 14/14 | 1,233 s |
+| 12:1 two-stage gearbox (OpenSCAD) | 30/30 | 1,388 s |
+| Board enclosure (OpenSCAD, parametric) | 19/19 | 431 s |
+| Lantern Keeper (Godot game) | 22/22, re-graded after a grader fix (the test read a freed spirit and crashed Godot) | 2,874 s |
+| Lantern Keeper visual pass (light and shadow, characters, temple) | 22/22 | +1,158 s |
+| Planetary gearbox (owner's task: sun, 3 planets, internal ring, carrier, 5:1) | 0/35: assembly.json ignored the format; the geometry passes 35/35 when mapped by hand | 925 s |
+| Planetary second pass (fix + housing, exploded view, animation) | 35/35 | +250 s |
+
+From here on Qwen also gets follow-up passes on its own work (seeded with its deliverable, told what failed, same checker). Videos: `docs/assets/game/lantern.mp4` (before/after), and each run's card.
+
 ### Data stories (new page: `docs/stories.html`)
 
 Qwen's data articles, published as they came out with the checker result and our notes, for readers to judge. **The Year Bitcoin Stopped Being Gold** (one year of daily Bitcoin prices; it fetched six outside series itself): 29/31 in 674 s, all 17 answers exact. Its headline link, yesterday's S&P 500 against today's Bitcoin (r = +0.43), may be partly a timestamp effect, since CoinGecko stamps each day at 00:00 UTC. Three lagged correlations differ from our recomputation, and two share cards carry those figures. The cards are also on the page with a credit strip, ready to post on X. **The WTF index** (Bitcoin, DDR5 memory, real wages): 27/27 in 187 s.

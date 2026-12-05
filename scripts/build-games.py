@@ -31,6 +31,23 @@ GAMES = [
                "sliding trail with squash and stretch, snow puffs and a win burst.",
                "That's why we redid it with the story brief above."],
      "video_note": "Same six levels and moves as the first build."},
+    {"section": "lantern"},
+    {"label": "q4rad-sc-lantern-polish-S4r-high", "name": "Lantern Keeper, visual pass (Godot)",
+     "asked": "Its own Lantern Keeper handed back: keep every rule, level, spirit state and test hook, but make it look and "
+              "feel like a real game (2D lights with wall shadows, drawn animated characters, a stone temple, life).",
+     "notes": ["Walls cast real shadows; the keeper carries a flickering lamp and each lantern opens a warm pool with a "
+               "flare and embers.",
+               "Spirits are ghostly shrouds: a calm blue drift on patrol, a yellow flash and \u201c!\u201d on notice, red with "
+               "angry brows and an ember trail on chase.",
+               "At full-board view the characters are small, so much of their animation reads only up close."],
+     "video_note": "Our demo script: menu, a spirit noticing the keeper, every lantern lit, each exit."},
+    {"label": "q4rad-gd-t2-S4r-high", "name": "Lantern Keeper (graded build)",
+     "asked": "The harness's graded Godot brief: relight temple lanterns while spirits patrol, notice, chase and lose track; "
+              "three levels, a menu, save and continue, and a Linux export.",
+     "notes": ["22/22 hidden Godot tests, re-graded after a grader fix: the first grading crashed Godot because the test read "
+               "a spirit after a touch-restart had freed it. The game itself was unchanged.",
+               "Works, but looks like a prototype: flat blocks, colour-coded spirits."],
+     "video_note": "The same demo script as the visual pass."},
     {"label": "q4-gd-t3-S4r-high", "name": "Godot pagoda world",
      "asked": "The Inkling suite's Godot task (same brief Inkling got): build the voxel pagoda as a Godot world.",
      "notes": ["Built in Godot, so it runs as a desktop project, not in the browser: video only.",
@@ -39,7 +56,16 @@ GAMES = [
 ]
 
 
+LANTERN = ""
+if (D / "assets" / "game" / "lantern.mp4").is_file():
+    LANTERN = '''<section class="story"><h2>Lantern Keeper, before and after</h2>
+<p class="facts">The graded Godot build and Qwen's visual pass, driven by the same demo script. Both pass the same 22 hidden Godot tests.</p>
+<video controls preload="none" playsinline poster="assets/game/lantern-poster.jpg"><source src="assets/game/lantern.mp4" type="video/mp4"></video></section>'''
+
+
 def card(g):
+    if g.get("section") == "lantern":
+        return LANTERN
     lab = g["label"]; r = runs[lab]
     live = D / "assets" / "live-evidence" / lab / "index.html"
     play = (f'<a class="btn" href="assets/live-evidence/{lab}/index.html">Play in your browser →</a>' if live.is_file()
@@ -85,9 +111,9 @@ video{{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}}
 </style></head><body><main>
 <p><a href="index.html">← Results page</a> · <a href="stories.html">Data stories</a> · <a href="runs.html">Runs log</a> · <a href="all.html">All runs (videos)</a></p>
 <h1>Qwen's games</h1>
-<p class="lede">Games Qwen4-35B-A3B made in single unattended runs. Where they run in a browser, you can play them here. Every Frostslide version passed the same hidden playtester, which replays all 10 levels through the game's test hook.</p>
+<p class="lede">Games Qwen4-35B-A3B made in unattended runs, some with a follow-up pass on its own work. Browser games you can play here; Godot games are shown as video. Every version was re-checked by the same hidden tests as its first build.</p>
 {ladder}
 {body}
 </main></body></html>
 ''', encoding="utf-8")
-print("wrote docs/games.html", len(GAMES), "games")
+print("wrote docs/games.html", sum(1 for g in GAMES if "label" in g), "games")

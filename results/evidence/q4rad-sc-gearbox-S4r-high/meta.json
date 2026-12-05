@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-sc-gearbox-S4r-high",
+  "prompt": "# Showcase: a working 12:1 gearbox Design a two-stage spur-gear reduction box that would actually work if printed, in OpenSCAD (`openscad` is on PATH; CadQuery or anything else that exports STL is fine too). An automated checker measures the meshes and turns the gears, so it has to be right, not just look right. Then make it look good: a render or an animation of it turning. ## Spec - Overall reduction **12:1** (±1%) from the input shaft to the output shaft, in two stages. Three parallel shafts:   input, middle (carries a compound gear: two gears fused into one part), output. - Spur gears, **module 1.5 mm**, 20° pressure angle, at least 12 teeth on every gear, face width 6-10 mm. Gears that   mesh must have the right centre distance (pitch radii touching, plus at most 0.2 mm for backlash), be phased so the   teeth interleave, and keep clear of each other **as they turn**. Tooth shape is yours; it has to work. - Every gear has a **5.2 mm bore** for a 5 mm steel shaft, centred on its shaft. - A **housing** that holds the three shafts (5.2 mm holes on each shaft axis) and doesn't touch any gear. The whole   assembly fits in 130 × 110 × 50 mm. - Every part is a closed (watertight) solid. ## Deliver 1. The source (`.scad` or script) with the parameters at the top. 2. One STL per part (`*.stl`), each **exported in its assembled position** (same coordinate frame for all; shaft axes    parallel to Z). 3. `assembly.json` describing it:    ```json    {\"shafts\": {\"input\": [x, y], \"middle\": [x, y], \"output\": [x, y]},     \"parts\": [{\"file\": \"gear_in.stl\", \"shaft\": \"input\",                \"gears\": [{\"name\": \"g1\", \"teeth\": 12, \"z\": [z0, z1]}]},               {\"file\": \"housing.stl\", \"shaft\": null, \"gears\": []}],     \"meshes\": [[\"g1\", \"g2\"], [\"g3\", \"g4\"]]}    ```    `z` is the Z range of that gear's teeth. A compound part lists both its gears. Each `meshes` pair is (driver, driven). 4. `README.md`: the tooth counts and why, how you got the meshing and phasing right, and how you checked it. 5. `render.png` (and, if you like, `turning.mp4` or `turning.gif`) showing the gearbox.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 1388,
+  "model_s": "745.1",
+  "tool_s": "607.7",
+  "tokens": 165770,
+  "turns": 103,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

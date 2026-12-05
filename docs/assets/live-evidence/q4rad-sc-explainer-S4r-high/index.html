@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dijkstra's algorithm — an explorable explanation</title>
+<style>
+  :root{
+    --ink:#1c2333; --paper:#f7f5f0; --card:#ffffff; --line:#d8d4ca;
+    --accent:#0f6bd7; --settle:#1e7d33; --frontier:#b26a00; --bad:#b3261e;
+    --soft:#eef2f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font:16px/1.55 Georgia,"Times New Roman",serif;}
+  main{max-width:1020px;margin:0 auto;padding:24px 20px 80px;}
+  h1{font-size:2rem;line-height:1.15;margin:.2em 0 .3em;}
+  h2{font-size:1.45rem;margin-top:2.2em;border-bottom:2px solid var(--line);padding-bottom:.2em;}
+  p{max-width:46em;}
+  code,kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--soft);
+       padding:.08em .35em;border-radius:4px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:18px 0;}
+  button,select,input[type=number]{font:14px/1.2 system-ui,sans-serif;padding:6px 10px;border-radius:6px;
+       border:1px solid #b9b4a8;background:#fff;color:var(--ink);cursor:pointer;}
+  button:hover{background:var(--soft);}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  button.primary:hover{filter:brightness(1.1);}
+  button.on{background:#083f7e;border-color:#083f7e;color:#fff;}
+  button:disabled{opacity:.45;cursor:default;}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;}
+  .toolbar .sep{width:1px;height:24px;background:var(--line);margin:0 4px;}
+  .hint{font:13px/1.4 system-ui,sans-serif;color:#5a6272;max-width:46em;}
+  svg{display:block;width:100%;height:auto;background:#fbfaf7;border:1px solid var(--line);border-radius:8px;}
+  .node circle{stroke-width:2;cursor:pointer;}
+  .edge path{cursor:pointer;fill:none;}
+  .wlabel{font:13px system-ui,sans-serif;paint-order:stroke;stroke:#fbfaf7;stroke-width:4px;stroke-linejoin:round;}
+  .nlabel{font:600 13px system-ui,sans-serif;pointer-events:none;}
+  .dlabel{font:12px system-ui,sans-serif;pointer-events:none;}
+  .layout{display:grid;grid-template-columns:1fr 280px;gap:14px;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}}
+  .side{font:14px/1.45 system-ui,sans-serif;}
+  table{border-collapse:collapse;width:100%;font:13px/1.35 ui-monospace,Menlo,monospace;}
+  th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;}
+  th{background:var(--soft);}
+  #log{height:210px;overflow-y:auto;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);
+       border-radius:6px;padding:8px;}
+  #log div{white-space:pre-wrap;}
+  .logsettle{color:var(--settle);font-weight:700;}
+  .logrelax{color:var(--accent);}
+  .logdone{color:#7a4f00;font-weight:700;}
+  .banner{padding:10px 14px;border-radius:8px;margin:10px 0;font-family:system-ui,sans-serif;font-size:14px;display:none;}
+  .banner.err{display:block;background:#fdecea;border:1px solid #f2b8b5;color:#8c1d18;}
+  .banner.ok{display:block;background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20;}
+  .quizbox{border-left:4px solid var(--accent);padding:8px 14px;background:var(--soft);border-radius:0 8px 8px 0;
+       font-family:system-ui,sans-serif;font-size:14.5px;margin-top:10px;}
+  .quizbox.right{border-left-color:var(--settle);}
+  .quizbox.wrong{border-left-color:var(--bad);}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font:12px system-ui,sans-serif;margin:2px;}
+  .pill.frontier{background:#fff3e0;border:1px solid #e0a352;color:#7a4a00;}
+  .pill.done{background:#e8f5e9;border:1px solid #7fbf8a;color:#1b5e20;}
+  .pill.unreached{background:#eceff1;border:1px solid #b0bec5;color:#546e7a;}
+  footer{margin-top:60px;font:13px system-ui,sans-serif;color:#6a7080;}
+  .stepstate{font:14px system-ui,sans-serif;margin:6px 0;}
+  .k{color:var(--accent);font-weight:700;}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Dijkstra's algorithm, by hand</h1>
+<p class="hint" style="max-width:46em">An explorable explanation. You know what a graph is — weights on the edges,
+nodes as dots. This page lets you build one, watch the algorithm run on it one tiny step at a time, guess what it
+will do next, and find out exactly where it breaks.</p>
+
+<h2>1. The idea in one paragraph</h2>
+<p>You're standing on one node (the <b>source</b>) and want the cheapest way to reach every other node. Dijkstra
+maintains a <b>tentative distance</b> for each node: the best route found so far, using only nodes we're sure about.
+It repeats one move: take the un-finalised node with the <span class="k">smallest tentative distance</span>,
+<b>settle</b> it (its distance is now final), and <b>relax</b> its outgoing edges — for each neighbour, check whether
+going through this node is cheaper than what we had. When every reachable node is settled, the distances are exact.
+The set of tree edges built along the way is the <b>shortest-path tree</b>.</p>
+<p>Why does "smallest tentative distance is final" hold? Because all weights are non-negative: any other route to a
+node would have to pass through a frontier node whose tentative distance is already ≤ ours, so it can't beat us.
+That one assumption is the whole story — and in section 5 we break it on purpose.</p>
+
+<h2>2. The playground</h2>
+<p>Drag nodes around, add and remove nodes and edges, click an edge to change its weight, and pick a source.
+Then press <b>Step</b> (or →) and watch: settled nodes turn green, the frontier is amber, and the log shows every
+relaxation as <code>old → new</code>. The thick blue edges are the current shortest-path tree.</p>
+
+<div class="card">
+  <div class="toolbar">
+    <label>Preset:
+      <select id="preset">
+        <option value="triangle">Starter triangle</option>
+        <option value="towns">Small town</option>
+        <option value="roads">Road map</option>
+        <option value="greedy">Greedy trap</option>
+        <option value="unreachable">Disconnected</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="directed" checked> directed edges</label>
+    <span class="sep"></span>
+    <label>Source: <select id="sourcesel"></select></label>
+  </div>
+  <div class="toolbar">
+    Mode:
+    <button id="m-move" class="on" title="Drag nodes, click edges to edit">Move / edit</button>
+    <button id="m-node" title="Click empty space to add a node">+ Node</button>
+    <button id="m-edge" title="Drag from one node to another to connect them">+ Edge (drag)</button>
+    <button id="m-source" title="Click a node to make it the source">Set source</button>
+    <span class="sep"></span>
+    <button id="del-sel" disabled>Delete selected</button>
+  </div>
+  <div id="edbar" class="toolbar" style="display:none">
+    Edge <span id="edlabel"></span> — weight:
+    <input type="number" id="edweight" step="any" style="width:90px">
+    <button id="edok">Apply</button>
+    <span class="hint" id="ednote"></span>
+  </div>
+
+  <div class="layout">
+    <div>
+      <svg id="canvas" viewBox="0 0 900 470" aria-label="graph canvas"></svg>
+      <div class="toolbar">
+        <button id="back" title="One step back (←)">◀ Back</button>
+        <button id="step" class="primary" title="One step (→)">Step ▶</button>
+        <button id="run">Run to end</button>
+        <button id="reset">Reset</button>
+        <span class="stepstate" id="stepstate"></span>
+      </div>
+      <div class="hint">Click an edge in "Move / edit" mode to select it, then change its weight.
+      In "+ Edge" mode, drag from one node to another. Negative weights are rejected here on
+      purpose — section 5 shows live why Dijkstra can't handle them.</div>
+    </div>
+    <div class="side">
+      <b>Distances so far</b>
+      <table id="disttable"><thead><tr><th>node</th><th>dist</th><th>via</th><th>status</th></tr></thead><tbody></tbody></table>
+      <p style="margin:12px 0 6px"><b>Step log</b></p>
+      <div id="log"></div>
+    </div>
+  </div>
+  <div id="banner" class="banner"></div>
+</div>
+
+<h2>3. Your turn</h2>
+<p>Reading is not the same as being able to do it. Start a quiz and the algorithm will freeze right before a
+settle. Click the node on the graph (or a button) that you think gets settled next. You'll get told why you're
+right — or exactly which tentative distance you should have compared.</p>
+<div class="card">
+  <div class="toolbar">
+    <button id="quizstart" class="primary">Quiz me: who settles next?</button>
+    <button id="quiznext" style="display:none">Next question ▶</button>
+    <span class="score" id="quizscore" style="font:14px system-ui,sans-serif"></span>
+  </div>
+  <div class="hint">Tip: you can also quiz yourself with paper — pause the stepper anywhere, cover the distance
+  table, and ask "who's next, and why?"</div>
+  <div id="quizbox" class="quizbox" style="display:none"></div>
+  <div id="quizpills" style="margin-top:8px"></div>
+</div>
+
+<h2>4. Watch a relaxation happen (the part people skip)</h2>
+<p>Every step of Dijkstra is either a <b>settle</b> or a <b>relax</b>. A relaxation is just arithmetic:
+<code>new = dist[u] + w(u,v)</code>, and if <code>new</code> beats <code>dist[v]</code>, we update and remember
+"we got here via u". The stepper above shows each one. Run the <b>Greedy trap</b> preset and watch closely: the
+nearest node gets settled <i>first</i>, and it's a dead end — but Dijkstra doesn't care, because settling one node
+never erases another route. That's the difference between Dijkstra and a greedy guess.</p>
+
+<h2>5. Why negative edges break it</h2>
+<p>Settle means "final, never improve again". With a negative edge, a route we <i>skipped over</i> can come back
+cheaper later — and Dijkstra has already closed the door on it. Here's a live one. Press
+<b>Run Dijkstra anyway</b> and watch it confidently produce wrong answers, then compare with the truth
+(computed by Bellman–Ford).</p>
+
+<div class="card">
+  <div class="layout">
+    <div>
+      <svg id="negcanvas" viewBox="0 0 620 280" aria-label="negative edge example"></svg>
+      <div class="toolbar">
+        <button id="negrstep" class="primary">Step</button>
+        <button id="negrun">Run Dijkstra anyway</button>
+        <button id="negreset">Reset</button>
+      </div>
+    </div>
+    <div class="side">
+      <b>What Dijkstra claims</b>
+      <table id="negtable"><thead><tr><th>node</th><th>Dijkstra</th><th>truth</th></tr></thead><tbody></tbody></table>
+      <div id="negnote" class="hint" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<p>On this graph the true shortest distances are <code>a = 1</code> (s→b→a, using the −4 edge) and
+<code>c = 3</code>. Dijkstra settles <code>a</code> at distance 2 early (because 2 &lt; 5), and when the −4 edge
+would later improve it, <code>a</code> is already settled and gets skipped. One settled node is corrupted, and
+everything downstream of it (<code>c</code>) is wrong too.</p>
+
+<p><b>What to use instead.</b> If any weight can be negative, use <b>Bellman–Ford</b>: it doesn't settle nodes by
+distance; it simply re-relaxes <i>every</i> edge up to n−1 times (O(V·E), slow but correct). It can also <i>detect</i>
+negative cycles, which Dijkstra can't even see coming. If you need all-pairs shortest paths and only some edges are
+negative, <b>Johnson's algorithm</b> runs Bellman–Ford once to reweight edges, then Dijkstra from every node.
+(Floyd–Warshall is another all-pairs option, O(V³).) And if your "negative weights" are really just
+profits or scores, you can often flip signs or reframe the problem so Dijkstra applies again.</p>
+
+<h2>6. When else it fails — and the fine print</h2>
+<p>Beyond negative weights, keep these in mind:</p>
+<ul style="max-width:46em">
+  <li><b>It's single-source.</b> For all pairs you run it n times (or use Johnson/Floyd–Warshall).</li>
+  <li><b>Unreachable nodes stay at ∞.</b> That's correct, not a bug — the distance table shows <code>null</code>.</li>
+  <li><b>Parallel edges are fine</b> — the shortest one wins automatically during relaxation.</li>
+  <li><b>Zero weights are fine.</b> Only strictly negative weights break the "settled = final" argument.</li>
+  <li><b>Ties don't matter</b> for correctness; they only change which equally-good tree you get.</li>
+</ul>
+<p>To run it by hand on paper: keep a column of tentative distances, circle the smallest un-settled node each
+round, write <code>✓</code> next to it, and relax its edges one at a time. That's the whole algorithm — about
+ten lines of code, and the reason GPS apps, network routers and puzzle solvers all borrow it.</p>
+
+<footer>Built as a single local HTML file — no network, no dependencies. Test hook: <code>window.__algo</code>
+(<code>load / step / run / reset</code>).</footer>
+</main>
+
+<script>
+"use strict";
+/* ============================== engine ============================== */
+
+function buildSteps(g, allowNegative) {
+  // g: {n, edges:[{u,v,w}], source, directed}
+  const n = g.n;
+  if (!(n >= 1)) throw new Error("graph needs at least 1 node");
+  if (!(g.source >= 0 && g.source < n)) throw new Error("source out of range");
+  for (const e of g.edges) {
+    if (!(e.u >= 0 && e.u < n && e.v >= 0 && e.v < n)) throw new Error("edge endpoint out of range");
+    if (!isFinite(e.w)) throw new Error("edge weight not a number");
+    if (e.w < 0 && !allowNegative) throw new Error("negative weight on edge " + e.u + "→" + e.v);
+  }
+  // adjacency (directed flag applied here; undirected edges usable both ways)
+  const adj = Array.from({length: n}, () => []);
+  for (const e of g.edges) {
+    adj[e.u].push(e);
+    if (!g.directed) adj[e.v].push({u: e.v, v: e.u, w: e.w});
+  }
+  // deterministic relaxation order: by target node index
+  for (const list of adj) list.sort((a, b) => a.v - b.v);
+  const INF = Infinity;
+  let dist = new Array(n).fill(INF);
+  let prev = new Array(n).fill(null);
+  let settled = new Array(n).fill(false);
+  dist[g.source] = 0;
+  const steps = [];
+  const snap = (extra) => Object.assign({dist: dist.slice(), prev: prev.slice(), settled: settled.slice()}, extra);
+  const frames = [snap({})];               // frames[i] = state after i steps
+  const log = [];                          // human-readable per step
+
+  for (;;) {
+    // pick un-settled node with smallest finite dist (ties: lowest index)
+    let u = -1, best = INF;
+    for (let i = 0; i < n; i++)
+      if (!settled[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u === -1) break;
+
+    settled[u] = true;
+    steps.push({type: "settle", node: u});
+    log.push("SETTLE " + u + "  (final distance " + dist[u] + ")");
+    frames.push(snap({type: "settle", node: u}));
+
+    for (const e of adj[u]) {
+      const v = e.v;
+      if (settled[v]) continue;
+      const nd = dist[u] + e.w;
+      if (nd < dist[v]) {
+        const old = dist[v];
+        dist[v] = nd; prev[v] = u;
+        steps.push({type: "relax", node: v, from: u, old: old, neu: nd, w: e.w});
+        log.push("  relax " + u + "→" + v + " (w=" + e.w + "):  " +
+                 (old === INF ? "∞" : old) + " → " + nd + "   via " + u);
+        frames.push(snap({type: "relax", node: v, from: u, old: old, neu: nd}));
+      }
+    }
+  }
+  steps.push({type: "done"});
+  log.push("DONE — every reachable node settled; the rest are unreachable (∞).");
+  frames.push(snap({type: "done"}));
+  return {steps, frames, log};
+}
+
+function bellmanFord(g) { // used only for the negative-edge comparison table
+  const n = g.n, INF = Infinity;
+  let dist = new Array(n).fill(INF); dist[g.source] = 0;
+  const edges = [];
+  for (const e of g.edges) { edges.push(e); if (!g.directed) edges.push({u: e.v, v: e.u, w: e.w}); }
+  for (let it = 0; it < n - 1; it++) {
+    let changed = false;
+    for (const e of edges)
+      if (dist[e.u] < INF && dist[e.u] + e.w < dist[e.v]) { dist[e.v] = dist[e.u] + e.w; changed = true; }
+    if (!changed) break;
+  }
+  return dist;
+}
+
+/* ============================== presets ============================== */
+
+const PRESETS = {
+  triangle: {
+    directed: true, source: 0,
+    nodes: [[120,220],[430,90],[430,350]],
+    edges: [[0,1,4],[0,2,2],[1,2,1],[2,1,5]]
+  },
+  towns: {
+    directed: false, source: 0,
+    nodes: [[90,230],[280,110],[280,350],[480,230],[680,110],[680,350]],
+    edges: [[0,1,4],[0,2,2],[1,2,1],[1,3,5],[2,3,8],[3,4,2],[3,5,6],[4,5,3]]
+  },
+  roads: {
+    directed: false, source: 0,
+    nodes: [ // a little road map: downtown, suburbs, highway loop
+      [110,240],[290,120],[300,330],[480,220],[470,60],[660,120],
+      [680,320],[500,390],[250,430],[70,420],[820,220],[810,60]
+    ],
+    edges: [
+      [0,1,6],[0,2,3],[1,2,4],[0,9,5],[9,2,7],
+      [1,4,9],[4,5,4],[5,10,6],[10,3,5],[3,2,6],[3,6,4],[6,7,5],
+      [7,8,7],[8,2,4],[5,11,5],[11,10,3],[6,10,8],[8,9,6]
+    ]
+  },
+  greedy: {
+    // Nearest-next ("visit the closest unvisited neighbour") takes A→B→X = 11.
+    // Dijkstra still finds A→C→X = 3, because settling B doesn't erase the C route.
+    directed: true, source: 0,
+    nodes: [[120,235],[360,110],[360,360],[620,210],[830,390]],
+    edges: [[0,1,1],[0,2,2],[1,3,10],[2,3,1],[3,4,2],[1,4,12]]
+  },
+  unreachable: {
+    directed: false, source: 0,
+    nodes: [[130,235],[340,140],[340,330],[620,235],[790,120]],
+    edges: [[0,1,3],[1,2,2],[0,2,9],[3,4,1]]
+  }
+};
+
+/* ============================== main state ============================== */
+
+const S = {
+  name: "triangle",
+  nodes: [],            // {x,y}
+  edges: [],            // {u,v,w}
+  source: 0,
+  directed: true,
+  mode: "move",         // move | node | edge | source
+  selEdge: -1,
+  selNode: -1,
+  built: null,          // {steps, frames, log}
+  cursor: 0,            // number of steps applied
+  quiz: null,           // {answered, expected, right, picked}
+  qRight: 0, qTotal: 0
+};
+
+function graphOf(s = S) {
+  return {n: s.nodes.length, edges: s.edges.map(e => ({u: e.u, v: e.v, w: e.w})),
+          source: s.source, directed: s.directed};
+}
+
+function rebuild(keepCursor = true) {
+  S.built = buildSteps(graphOf(S), false);
+  if (!keepCursor) S.cursor = 0;
+  else S.cursor = Math.min(S.cursor, S.built.steps.length);
+  S.selEdge = -1;
+  document.getElementById("edbar").style.display = "none";
+}
+
+function fmt(d) { return d === Infinity ? "∞" : (d === null ? "∞" : String(d)); }
+
+/* ============================== rendering ============================== */
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+const W = 900, H = 470, R = 17;
+
+function render() {
+  const svg = document.getElementById("canvas");
+  svg.innerHTML = "";
+  const defs = el("defs", {}, svg);
+  const marker = el("marker", {id:"arrow", viewBox:"0 0 10 10", refX:9, refY:5,
+      markerWidth:7, markerHeight:7, orient:"auto-start-reverse"}, defs);
+  el("path", {d:"M0,0 L10,5 L0,10 z", fill:"#9aa2b1"}, marker);
+  const marker2 = el("marker", {id:"arrowT", viewBox:"0 0 10 10", refX:9, refY:5,
+      markerWidth:7, markerHeight:7, orient:"auto-start-reverse"}, defs);
+  el("path", {d:"M0,0 L10,5 L0,10 z", fill:"#0f6bd7"}, marker2);
+
+  const fr = S.built.frames[S.cursor];
+  const quizOn = S.quiz && !S.quiz.answered;
+
+  // edges (parallel edges between the same pair are drawn as separate arcs)
+  const groups = {};
+  S.edges.forEach((e, i) => {
+    const k = Math.min(e.u, e.v) + "-" + Math.max(e.u, e.v);
+    (groups[k] = groups[k] || []).push(i);
+  });
+  const curveOf = new Array(S.edges.length).fill(0);
+  for (const k in groups) {
+    const list = groups[k];
+    if (list.length > 1)
+      list.forEach((i, idx) => { curveOf[i] = idx - (list.length - 1) / 2; }); // e.g. -0.5, +0.5
+  }
+  S.edges.forEach((e, i) => {
+    const a = S.nodes[e.u], b = S.nodes[e.v];
+    const isTree = (fr.prev[e.v] === e.u) || (!S.directed && fr.prev[e.u] === e.v);
+    const sel = i === S.selEdge;
+    const g = el("g", {class: "edge" + (sel ? " sel" : "")}, svg);
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const x1 = a.x + ux * R, y1 = a.y + uy * R;
+    const x2 = b.x - ux * (R + (S.directed ? 6 : 0)), y2 = b.y - uy * (R + (S.directed ? 6 : 0));
+    const stroke = sel ? "#d81b60" : (isTree ? "#0f6bd7" : "#9aa2b1");
+    const width = sel ? 4.5 : (isTree ? 3.5 : 2);
+    const marker = S.directed ? (sel || isTree ? "url(#arrowT)" : "url(#arrow)") : "";
+    const off = curveOf[i] * 30;
+    // perpendicular computed from the canonical (min->max) direction so parallel
+    // edges in opposite directions bow to opposite sides
+    const rev = e.u > e.v;
+    const A = S.nodes[rev ? e.v : e.u], B = S.nodes[rev ? e.u : e.v];
+    const ddx = B.x - A.x, ddy = B.y - A.y, dl = Math.hypot(ddx, ddy) || 1;
+    const pux = -ddy / dl, puy = ddx / dl;
+    let dAttr, lx, ly;
+    if (off === 0) {
+      dAttr = "M" + x1 + " " + y1 + " L" + x2 + " " + y2;
+      lx = (a.x + b.x) / 2 - uy * 11; ly = (a.y + b.y) / 2 + ux * 11;
+    } else {
+      const cx = (a.x + b.x) / 2 + pux * off * 2, cy = (a.y + b.y) / 2 + puy * off * 2;
+      dAttr = "M" + x1 + " " + y1 + " Q" + cx + " " + cy + " " + x2 + " " + y2;
+      lx = 0.25 * a.x + 0.5 * cx + 0.25 * b.x;
+      ly = 0.25 * a.y + 0.5 * cy + 0.25 * b.y;
+    }
+    const path = el("path", {d: dAttr, stroke, "stroke-width": width,
+      "marker-end": marker}, g);
+    path.addEventListener("pointerdown", ev => {
+      ev.stopPropagation();
+      if (S.mode === "move") selectEdge(i);
+    });
+    const t = el("text", {x: lx, y: ly, class: "wlabel",
+      fill: e.w < 0 ? "#b3261e" : "#39414f", "text-anchor": "middle",
+      "font-weight": e.w < 0 ? 700 : 400}, g);
+    t.textContent = e.w;
+  });
+
+  // temp edge while dragging in +Edge mode
+  if (drag && drag.kind === "edge") {
+    el("line", {x1: drag.from.x, y1: drag.from.y, x2: drag.pt.x, y2: drag.pt.y,
+      stroke: "#0f6bd7", "stroke-width": 2, "stroke-dasharray": "6 4"}, svg);
+  }
+
+  // nodes
+  S.nodes.forEach((p, i) => {
+    const g = el("g", {class: "node"}, svg);
+    let fill = "#eceff1", stroke = "#b0bec5";
+    if (i === S.source) { stroke = "#0f6bd7"; }
+    if (fr.settled[i]) { fill = "#c8e6c9"; stroke = "#1e7d33"; }
+    else if (fr.dist[i] < Infinity) { fill = "#ffe0b2"; stroke = "#b26a00"; }
+    if (quizOn) { fill = "#e3f2fd"; stroke = "#0f6bd7"; }
+    const c = el("circle", {cx: p.x, cy: p.y, r: R, fill, stroke, "stroke-width": 2.4}, g);
+    if (i === S.source)
+      el("circle", {cx: p.x, cy: p.y, r: R + 5, fill: "none", stroke: "#0f6bd7",
+        "stroke-width": 1.6, "stroke-dasharray": "3 3"}, g);
+    const t = el("text", {x: p.x, y: p.y + 4.5, class: "nlabel", "text-anchor": "middle",
+      fill: "#1c2333"}, g);
+    t.textContent = i;
+    const d = el("text", {x: p.x, y: p.y + R + 16, class: "dlabel", "text-anchor": "middle",
+      fill: fr.settled[i] ? "#1e7d33" : (fr.dist[i] < Infinity ? "#8a5200" : "#90a4ae"),
+      "font-weight": 700}, g);
+    d.textContent = "d=" + fmt(fr.dist[i]);
+    attachNodeHandlers(g, i);
+  });
+
+  renderSide();
+  renderStepState();
+}
+
+function attachNodeHandlers(g, i) {
+  g.addEventListener("pointerdown", ev => {
+    ev.stopPropagation();
+    if (S.mode === "edge") { drag = {kind: "edge", fromNode: i, from: S.nodes[i], pt: {x: S.nodes[i].x, y: S.nodes[i].y}}; render(); }
+    else if (S.mode === "source") { S.source = i; document.getElementById("sourcesel").value = i; rebuild(); render(); }
+    else if (S.quiz && !S.quiz.answered) { answerQuiz(i); }
+    else if (S.mode === "move") {
+      S.selNode = i; S.selEdge = -1;
+      document.getElementById("edbar").style.display = "none";
+      drag = {kind: "node", i, dx: 0, dy: 0};
+      const pt = svgPoint(ev); drag.dx = S.nodes[i].x - pt.x; drag.dy = S.nodes[i].y - pt.y;
+      render();
+    }
+  });
+}
+
+function svgPoint(ev) {
+  const svg = document.getElementById("canvas");
+  const r = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  return {x: (ev.clientX - r.left) * vb.width / r.width,
+          y: (ev.clientY - r.top) * vb.height / r.height};
+}
+
+let drag = null;
+const canvas = () => document.getElementById("canvas");
+
+function initCanvasEvents() {
+  const svg = canvas();
+  svg.addEventListener("pointermove", ev => {
+    if (!drag) return;
+    const pt = svgPoint(ev);
+    if (drag.kind === "node") {
+      S.nodes[drag.i].x = Math.max(R, Math.min(W - R, pt.x + drag.dx));
+      S.nodes[drag.i].y = Math.max(R, Math.min(H - R, pt.y + drag.dy));
+      render();
+    } else if (drag.kind === "edge") { drag.pt = pt; render(); }
+  });
+  window.addEventListener("pointerup", ev => {
+    if (!drag) return;
+    if (drag.kind === "edge") {
+      const pt = svgPoint(ev);
+      let target = -1;
+      for (let i = 0; i < S.nodes.length; i++)
+        if (Math.hypot(S.nodes[i].x - pt.x, S.nodes[i].y - pt.y) <= R + 6) { target = i; break; }
+      if (target >= 0 && target !== drag.fromNode) {
+        const w = promptWeight();
+        if (w !== null) { S.edges.push({u: drag.fromNode, v: target, w}); rebuild(); }
+      }
+    }
+    drag = null; render();
+  });
+  svg.addEventListener("pointerdown", ev => {
+    if (ev.target !== svg && ev.target.tagName !== "svg") return;
+    const pt = svgPoint(ev);
+    if (S.mode === "node") {
+      const id = S.nodes.length;
+      S.nodes.push({x: Math.max(R, Math.min(W - R, pt.x)), y: Math.max(R, Math.min(H - R, pt.y))});
+      document.getElementById("sourcesel").options.length = 0; fillSources();
+      rebuild(); render();
+    } else if (S.mode === "move") {
+      S.selEdge = -1; S.selNode = -1;
+      document.getElementById("edbar").style.display = "none";
+      render();
+    }
+  });
+}
+
+function promptWeight() {
+  const v = window.prompt("Edge weight (non-negative number):", "1");
+  if (v === null) return null;
+  const w = parseFloat(v);
+  if (!isFinite(w)) { banner("Weight must be a number.", "err"); return null; }
+  if (w < 0) { banner("Rejected: negative weights break Dijkstra (see section 5).", "err"); return null; }
+  return w;
+}
+
+/* ============================== side panels ============================== */
+
+function renderSide() {
+  const fr = S.built.frames[S.cursor];
+  const tb = document.querySelector("#disttable tbody");
+  tb.innerHTML = "";
+  for (let i = 0; i < S.nodes.length; i++) {
+    const tr = document.createElement("tr");
+    const status = fr.settled[i] ? "settled ✓" : (fr.dist[i] < Infinity ? "frontier" : "unreached");
+    const via = fr.prev[i] === null ? (i === S.source ? "source" : "—") : fr.prev[i];
+    tr.innerHTML = "<td>" + i + (i === S.source ? " ◉" : "") + "</td><td>" + fmt(fr.dist[i]) +
+      "</td><td>" + via + "</td><td>" + status + "</td>";
+    tb.appendChild(tr);
+  }
+  // log
+  const logEl = document.getElementById("log");
+  const upto = S.built.log.slice(0, S.cursor);
+  const show = upto.slice(-40);
+  logEl.innerHTML = "";
+  if (S.cursor === 0) {
+    const d = document.createElement("div");
+    d.textContent = "— not started. Press Step ▶ —";
+    logEl.appendChild(d);
+  }
+  for (const line of show) {
+    const d = document.createElement("div");
+    d.textContent = line;
+    d.className = line.startsWith("SETTLE") ? "logsettle" : line.startsWith("DONE") ? "logdone" : "logrelax";
+    logEl.appendChild(d);
+  }
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function renderStepState() {
+  const st = document.getElementById("stepstate");
+  const total = S.built.steps.length;
+  const cur = S.cursor;
+  let phase = "start";
+  if (cur > 0 && cur <= total) {
+    const s = S.built.steps[cur - 1];
+    phase = s.type === "settle" ? "settled " + s.node : s.type === "relax" ? "relaxed edge into " + s.node : "finished";
+  }
+  st.innerHTML = "step <span class='k'>" + cur + "</span> / " + total + " &nbsp;—&nbsp; " + phase;
+  document.getElementById("back").disabled = cur === 0;
+  const lastStep = S.built.steps[S.built.steps.length - 1];
+  document.getElementById("step").disabled = cur >= total;
+}
+
+function selectEdge(i) {
+  S.selEdge = i; S.selNode = -1;
+  const e = S.edges[i];
+  document.getElementById("edbar").style.display = "flex";
+  document.getElementById("edlabel").textContent = e.u + " → " + e.v + (S.directed ? "" : " (both ways)");
+  document.getElementById("edweight").value = e.w;
+  document.getElementById("ednote").textContent =
+    e.w < 0 ? "Negative weight! Dijkstra can be fooled by this (see section 5)." : "";
+  render();
+}
+
+/* ============================== stepping ============================== */
+
+function doStep() {
+  if (S.cursor >= S.built.steps.length) return {type: "done", node: null, dist: null};
+  const s = S.built.steps[S.cursor];
+  S.cursor++;
+  render();
+  return publicStep(s);
+}
+function doBack() {
+  if (S.cursor === 0) return null;
+  S.cursor--;
+  render();
+  return null;
+}
+function doRun() {
+  while (S.cursor < S.built.steps.length) S.cursor++;
+  render();
+  return publicDist(S.built.frames[S.cursor].dist);
+}
+function doReset() { S.cursor = 0; S.quiz = null; render(); return publicDist(S.built.frames[0].dist); }
+
+function publicStep(s) {
+  if (s.type === "done") return {type: "done", node: null, dist: publicDist(S.built.frames[S.cursor].dist)};
+  return {type: s.type, node: s.node, dist: publicDist(S.built.frames[S.cursor].dist)};
+}
+function publicDist(arr) { return arr.map(d => d === Infinity ? null : d); }
+
+/* ============================== quiz ============================== */
+
+function startQuiz() {
+  // find the next settle step at or after cursor; rewind to just before it
+  let i = S.cursor;
+  while (i < S.built.steps.length && S.built.steps[i].type !== "settle") i++;
+  if (i >= S.built.steps.length) {
+    showQuizBox("The algorithm has already finished on this graph — press Reset or load a bigger preset first.", null);
+    return;
+  }
+  S.cursor = i;                       // cursor points AT the settle step (not applied yet)
+  S.quiz = {answered: false, expected: S.built.steps[i].node};
+  const box = document.getElementById("quizbox");
+  box.style.display = "block"; box.className = "quizbox";
+  const fr = S.built.frames[S.cursor];
+  const cand = [];
+  for (let j = 0; j < S.nodes.length; j++)
+    if (!fr.settled[j] && fr.dist[j] < Infinity) cand.push(j);
+  showQuizBox("Who gets settled next? Click a node on the graph. The amber nodes are on the frontier — " +
+    "but the answer isn't always the one you'd grab first.", cand);
+  renderQuizPills(fr, cand);
+  render();
+}
+
+function showQuizBox(html, cand) {
+  const box = document.getElementById("quizbox");
+  box.innerHTML = html;
+}
+
+function renderQuizPills(fr, cand) {
+  const p = document.getElementById("quizpills");
+  p.innerHTML = "";
+  for (const j of cand) {
+    const b = document.createElement("button");
+    b.className = "pill frontier"; b.textContent = "node " + j + " (d=" + fmt(fr.dist[j]) + ")";
+    b.addEventListener("click", () => answerQuiz(j));
+    p.appendChild(b);
+  }
+  const unreached = [];
+  for (let j = 0; j < S.nodes.length; j++)
+    if (!fr.settled[j] && fr.dist[j] === Infinity) unreached.push(j);
+  if (unreached.length) {
+    const b = document.createElement("button");
+    b.className = "pill unreached"; b.textContent = "nobody — " + unreached.join(", ") + " can't be reached yet";
+    b.addEventListener("click", () => answerQuiz(-1));
+    p.appendChild(b);
+  }
+}
+
+function answerQuiz(j) {
+  if (!S.quiz || S.quiz.answered) return;
+  S.quiz.answered = true;
+  S.qTotal++;
+  const box = document.getElementById("quizbox");
+  box.style.display = "block";
+  const fr = S.built.frames[S.cursor];
+  const exp = S.quiz.expected;
+  const nxt = S.built.steps[S.cursor]; // the settle that is pending
+  let ok = (j === exp);
+  if (ok) S.qRight++;
+  document.getElementById("quizscore").textContent =
+    "score: " + S.qRight + " / " + S.qTotal;
+
+  if (j === -1) {
+    // answering "nobody": correct only if no settle is pending — can't happen here since we froze before a settle
+    box.className = "quizbox wrong";
+    box.innerHTML = "<b>Not quite.</b> There <i>is</i> a node to settle next — some node has a finite " +
+      "tentative distance. Dijkstra only stops when every remaining node is unreachable (∞).";
+  } else if (ok) {
+    box.className = "quizbox right";
+    box.innerHTML = "<b>Right!</b> Node " + exp + " has the smallest tentative distance (" +
+      fmt(fr.dist[exp]) + ") among unsettled nodes, so it gets settled and made final. " +
+      "Every other route to it would have to go through a frontier node that's already ≥ " +
+      fmt(fr.dist[exp]) + ", and weights are non-negative.";
+  } else {
+    box.className = "quizbox wrong";
+    const dj = fr.dist[j];
+    let why;
+    if (dj === Infinity)
+      why = "Node " + j + " has no finite tentative distance yet (d = ∞) — we haven't found any route to it, " +
+            "so it can't be settled before reachable nodes are.";
+    else
+      why = "Node " + j + "'s tentative distance is " + fmt(dj) + ", but node " + exp +
+            " is at " + fmt(fr.dist[exp]) + ". Dijkstra always settles the <b>smallest</b> tentative distance, so " +
+            exp + " goes first — even though " + j + " might look closer by some other measure.";
+    box.innerHTML = "<b>Not quite.</b> " + why;
+  }
+  document.getElementById("quiznext").style.display = "inline-block";
+  S.quiz = null;
+  render();
+}
+
+/* ============================== negative demo ============================== */
+
+const NEG = {
+  nodes: [{x:80,y:140},{x:310,y:55},{x:310,y:225},{x:530,y:140}],
+  // labels drawn as letters: s, a, b, c
+  edges: [{u:0,v:1,w:2},{u:0,v:2,w:5},{u:2,v:1,w:-4},{u:1,v:3,w:2}],
+  source: 0,
+  cursor: 0, built: null, timer: null
+};
+const NEG_LABELS = ["s","a","b","c"];
+
+function negInit() {
+  NEG.built = buildSteps({n:4, edges: NEG.edges.map(e => ({...e})), source: 0, directed: true}, true);
+  NEG.cursor = 0;
+  negRender();
+}
+
+function negRender() {
+  const svg = document.getElementById("negcanvas");
+  svg.innerHTML = "";
+  const defs = el("defs", {}, svg);
+  const mk = el("marker", {id:"narrow", viewBox:"0 0 10 10", refX:9, refY:5,
+      markerWidth:7, markerHeight:7, orient:"auto-start-reverse"}, defs);
+  el("path", {d:"M0,0 L10,5 L0,10 z", fill:"#9aa2b1"}, mk);
+  const fr = NEG.built.frames[NEG.cursor];
+  NEG.edges.forEach((e, i) => {
+    const a = NEG.nodes[e.u], b = NEG.nodes[e.v];
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    const ux = dx/len, uy = dy/len;
+    const bad = NEG.cursor > 0 && fr.settled[e.u] && e.w < 0 && fr.dist[e.v] === Infinity ? false : false;
+    el("line", {x1: a.x + ux*17, y1: a.y + uy*17, x2: b.x - ux*23, y2: b.y - uy*23,
+      stroke: e.w < 0 ? "#b3261e" : "#9aa2b1", "stroke-width": e.w < 0 ? 3 : 2,
+      "stroke-dasharray": e.w < 0 ? "7 4" : "", "marker-end": "url(#narrow)"}, svg);
+    const t = el("text", {x:(a.x+b.x)/2 - uy*12, y:(a.y+b.y)/2 + ux*12, class:"wlabel",
+      fill: e.w < 0 ? "#b3261e" : "#39414f", "text-anchor":"middle", "font-weight": e.w<0?700:400}, svg);
+    t.textContent = e.w;
+  });
+  NEG.nodes.forEach((p, i) => {
+    let fill = "#eceff1", stroke = "#b0bec5";
+    if (fr.settled[i]) { fill = "#ffcdd2"; stroke = "#b3261e"; }        // settled-but-wrong = red here
+    else if (fr.dist[i] < Infinity) { fill = "#ffe0b2"; stroke = "#b26a00"; }
+    el("circle", {cx:p.x, cy:p.y, r:17, fill, stroke, "stroke-width":2.4}, svg);
+    const t = el("text", {x:p.x, y:p.y+4.5, class:"nlabel", "text-anchor":"middle"}, svg);
+    t.textContent = NEG_LABELS[i];
+    const d = el("text", {x:p.x, y:p.y+34, class:"dlabel", "text-anchor":"middle", "font-weight":700,
+      fill: fr.settled[i] ? "#b3261e" : "#8a5200"}, svg);
+    d.textContent = "d=" + fmt(fr.dist[i]);
+  });
+  // table
+  const tb = document.querySelector("#negtable tbody");
+  tb.innerHTML = "";
+  const truth = bellmanFord({n:4, edges: NEG.edges, source:0, directed:true});
+  for (let i = 0; i < 4; i++) {
+    const dd = fr.dist[i], tt = truth[i];
+    const wrong = NEG.cursor === NEG.built.steps.length && dd !== tt;
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + NEG_LABELS[i] + "</td><td>" + fmt(dd) + "</td><td>" + fmt(tt) + "</td>";
+    if (wrong) tr.style.background = "#fdecea", tr.style.color = "#8c1d18", tr.style.fontWeight = 700;
+    tb.appendChild(tr);
+  }
+  const note = document.getElementById("negnote");
+  if (NEG.cursor === 0)
+    note.textContent = "s→a is 2 and s→b is 5, so Dijkstra settles a first. But b→a costs −4…";
+  else if (NEG.cursor === NEG.built.steps.length)
+    note.innerHTML = "<b>Wrong.</b> a was settled at 2 and skipped when b→a (−4) could have made it 1. " +
+      "Everything past a (node c) inherits the error. Bellman–Ford gets s→b→a = 1 and a→c = 3.";
+  else
+    note.textContent = "Keep stepping… (red = settled; that's the problem — settled means 'never improved again')";
+}
+
+function negStep() {
+  if (NEG.cursor >= NEG.built.steps.length) return;
+  NEG.cursor++; negRender();
+}
+function negRunAll() {
+  clearInterval(NEG.timer);
+  NEG.cursor = 0; negRender();
+  NEG.timer = setInterval(() => {
+    if (NEG.cursor >= NEG.built.steps.length) { clearInterval(NEG.timer); negRender(); return; }
+    NEG.cursor++; negRender();
+  }, 550);
+}
+
+/* ============================== wiring ============================== */
+
+function fillSources() {
+  const sel = document.getElementById("sourcesel");
+  sel.innerHTML = "";
+  for (let i = 0; i < S.nodes.length; i++) {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = "node " + i;
+    sel.appendChild(o);
+  }
+  sel.value = S.source;
+}
+
+function loadPreset(name) {
+  const p = PRESETS[name];
+  S.name = name;
+  S.nodes = p.nodes.map(([x, y]) => ({x, y}));
+  S.edges = p.edges.map(([u, v, w]) => ({u, v, w}));
+  S.source = p.source;
+  S.directed = p.directed;
+  S.cursor = 0; S.quiz = null; S.selEdge = -1;
+  document.getElementById("directed").checked = p.directed;
+  fillSources();
+  rebuild(false);
+  render();
+}
+
+function setMode(m) {
+  S.mode = m;
+  for (const id of ["move","node","edge","source"])
+    document.getElementById("m-" + id).classList.toggle("on", m === id);
+  canvas().style.cursor = m === "node" ? "copy" : m === "edge" ? "crosshair" : "default";
+}
+
+function banner(msg, kind) {
+  const b = document.getElementById("banner");
+  b.className = "banner " + (kind || "");
+  b.textContent = msg || "";
+}
+
+function init() {
+  initCanvasEvents();
+
+  document.getElementById("preset").addEventListener("change", e => loadPreset(e.target.value));
+  document.getElementById("directed").addEventListener("change", e => {
+    S.directed = e.target.checked; rebuild(); render();
+  });
+  document.getElementById("sourcesel").addEventListener("change", e => {
+    S.source = parseInt(e.target.value, 10); rebuild(); render();
+  });
+  for (const m of ["move","node","edge","source"])
+    document.getElementById("m-" + m).addEventListener("click", () => setMode(m));
+  document.getElementById("edok").addEventListener("click", () => {
+    if (S.selEdge < 0) return;
+    const w = parseFloat(document.getElementById("edweight").value);
+    if (!isFinite(w)) { banner("Weight must be a number.", "err"); return; }
+    if (w < 0) { banner("Rejected: negative weights break Dijkstra (settled nodes stop being final). " +
+      "See section 5 — use Bellman–Ford for those.", "err"); return; }
+    S.edges[S.selEdge].w = w;
+    banner("");
+    rebuild(); render();
+  });
+  document.getElementById("del-sel").addEventListener("click", () => {
+    if (S.selEdge >= 0) { S.edges.splice(S.selEdge, 1); S.selEdge = -1; }
+    else if (S.selNode >= 0) {
+      const i = S.selNode;
+      S.nodes.splice(i, 1);
+      S.edges = S.edges.filter(e => e.u !== i && e.v !== i)
+        .map(e => ({u: e.u > i ? e.u - 1 : e.u, v: e.v > i ? e.v - 1 : e.v, w: e.w}));
+      if (S.source >= S.nodes.length) S.source = Math.max(0, S.nodes.length - 1);
+      S.selNode = -1;
+      fillSources();
+    }
+    document.getElementById("edbar").style.display = "none";
+    rebuild(); render();
+  });
+
+  document.getElementById("step").addEventListener("click", doStep);
+  document.getElementById("back").addEventListener("click", doBack);
+  document.getElementById("run").addEventListener("click", doRun);
+  document.getElementById("reset").addEventListener("click", doReset);
+  window.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowRight") { e.preventDefault(); doStep(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); doBack(); }
+    else if ((e.key === "Delete" || e.key === "Backspace") && (S.selEdge >= 0 || S.selNode >= 0)) {
+      e.preventDefault(); document.getElementById("del-sel").click();
+    }
+  });
+
+  document.getElementById("quizstart").addEventListener("click", startQuiz);
+  document.getElementById("quiznext").addEventListener("click", () => {
+    // advance past the settle we just answered, to the next quiz point
+    let i = S.cursor;
+    if (S.built.steps[i] && S.built.steps[i].type === "settle") i++;
+    while (i < S.built.steps.length && S.built.steps[i].type !== "settle") i++;
+    S.cursor = Math.min(i, S.built.steps.length);
+    document.getElementById("quizbox").style.display = "none";
+    document.getElementById("quizpills").innerHTML = "";
+    document.getElementById("quiznext").style.display = "none";
+    startQuiz();
+  });
+
+  document.getElementById("negrstep").addEventListener("click", negStep);
+  document.getElementById("negrun").addEventListener("click", negRunAll);
+  document.getElementById("negreset").addEventListener("click", () => {
+    clearInterval(NEG.timer); NEG.cursor = 0; negRender();
+  });
+
+  loadPreset("triangle");
+  negInit();
+
+  // deep-link helpers for screenshots/tests: ?preset=roads&at=7
+  const q = new URLSearchParams(location.search);
+  if (q.get("preset")) { loadPreset(q.get("preset")); document.getElementById("preset").value = q.get("preset"); }
+  const at = parseInt(q.get("at") || "0", 10);
+  if (at > 0) { S.cursor = Math.min(at, S.built.steps.length); render(); }
+  if (q.get("quiz")) startQuiz();
+}
+
+/* ============================== test hook ============================== */
+
+window.__algo = {
+  load(g) {
+    try {
+      if (!g || typeof g !== "object") return {ok: false, error: "load expects {n, edges, source, directed}"};
+      const n = g.n;
+      if (!Number.isInteger(n) || n < 1) return {ok: false, error: "n must be a positive integer"};
+      if (n > 500) return {ok: false, error: "n too large (max 500)"};
+      if (!Array.isArray(g.edges)) return {ok: false, error: "edges must be an array"};
+      for (const e of g.edges) {
+        if (!Array.isArray(e) || e.length < 3) return {ok: false, error: "each edge must be [u, v, w]"};
+        const [u, v, w] = e;
+        if (!Number.isInteger(u) || !Number.isInteger(v) || u < 0 || v < 0 || u >= n || v >= n)
+          return {ok: false, error: "edge endpoints must be node indices in 0.." + (n - 1)};
+        if (typeof w !== "number" || !isFinite(w))
+          return {ok: false, error: "edge weight must be a finite number"};
+        if (w < 0) {
+          banner("Rejected: edge " + u + "→" + v + " has negative weight " + w +
+                 ". Dijkstra assumes non-negative weights — it would settle nodes too early " +
+                 "(see section 5). The previous graph is still loaded.", "err");
+          return {ok: false, error: "negative weight on edge " + u + "→" + v + ": Dijkstra requires non-negative weights"};
+        }
+      }
+      const src = g.source === undefined ? 0 : g.source;
+      if (!Number.isInteger(src) || src < 0 || src >= n)
+        return {ok: false, error: "source must be a node index in 0.." + (n - 1)};
+      const directed = g.directed === undefined ? true : !!g.directed;
+      // layout: circle
+      S.nodes = [];
+      const cx = 450, cy = 235, rad = Math.min(180, 60 + n * 9);
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        S.nodes.push({x: cx + rad * Math.cos(a), y: cy + rad * Math.sin(a)});
+      }
+      S.edges = g.edges.map(([u, v, w]) => ({u, v, w}));
+      S.source = src; S.directed = directed;
+      S.cursor = 0; S.quiz = null; S.selEdge = -1;
+      document.getElementById("directed").checked = directed;
+      fillSources();
+      rebuild(false);
+      render();
+      banner("Loaded graph: " + n + " nodes, " + g.edges.length + " edges, source " + src +
+             (directed ? " (directed)" : " (undirected)") + ".", "ok");
+      return {ok: true};
+    } catch (err) {
+      return {ok: false, error: String(err && err.message || err)};
+    }
+  },
+  step() {
+    if (!S.built) return {type: "done", node: null, dist: null};
+    return doStep();
+  },
+  run() {
+    if (!S.built) return [];
+    return doRun();
+  },
+  reset() {
+    if (!S.built) return [];
+    return doReset();
+  }
+};
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

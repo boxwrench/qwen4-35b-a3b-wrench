@@ -1,0 +1,16 @@
+exit 134
+PASS autoload Game exists 
+PASS Game.start_new_game() 
+PASS Game.load_game() 
+PASS Game.current_level() 
+PASS Game.lanterns() 
+PASS Game.light_all_lanterns() 
+PASS Game.player() 
+PASS Game.save_game() 
+PASS main scene set res://scenes/main_menu.tscn
+PASS menu boots MainMenu:<Control#27900511700>
+PASS new game starts on level 1 1
+PASS level 1 has unlit lanterns 3
+PASS level 1 has spirits 1
+PASS spirit states valid ["patrol"]
+SCRIPT ERROR lines: 0

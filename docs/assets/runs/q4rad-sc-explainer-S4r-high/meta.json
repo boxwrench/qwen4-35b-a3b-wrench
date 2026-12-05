@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-sc-explainer-S4r-high",
+  "prompt": "# Showcase: an explorable explanation of Dijkstra's algorithm Make `explainer.html` (local files only, no network), an explorable explanation of Dijkstra's shortest-path algorithm for a curious 16-year-old who knows what a graph is. The bar is the best interactive essays on the web: the reader should come away able to run the algorithm by hand and know when it fails. ## What it needs 1. A drawn, weighted graph the reader can edit (add or remove nodes and edges, change weights, pick the source) and    a few presets, including a road map and a graph where a greedy \"nearest next\" guess goes wrong. 2. Step-by-step execution with forward/back controls: the frontier, the settled nodes, each relaxation (old distance,    new distance), and the current shortest-path tree, all visible. 3. A \"your turn\" mode: the reader predicts which node is settled next, and gets told why they're right or wrong. 4. A section on why negative edges break it, with a live example, and what to use instead. 5. Short, clear prose between the interactive parts. Correctness matters more than decoration. ## Test hook (required) Expose `window.__algo` with: | Call | Returns / does | |---|---| | `load(g)` | `g = {n, edges: [[u, v, w], ...], source, directed}`; nodes are `0..n-1`. Returns `{ok: true}`, or `{ok: false, error: \"<reason>\"}` for a graph Dijkstra can't handle (any negative weight), and shows it | | `step()` | advances one step and returns `{type, node, dist}`: `type` is `\"settle\"` (a node is taken from the frontier and finalised), `\"relax\"` (an edge improved a distance; `node` is the improved node) or `\"done\"`; `dist` is the current distance array (`null` for not yet reached) | | `run()` | runs to the end; returns the final distance array (`null` for unreachable) | | `reset()` | back to the start of the loaded graph | Undirected edges (`directed: false`) work both ways. Parallel edges may appear; the shortest one counts. ## Deliver `explainer.html` (+ local files), `README.md` (what you built, how you checked the algorithm, what's unfinished), and `screenshot.png` mid-run.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "n/a",
+  "wall_s": 509,
+  "model_s": "450.7",
+  "tool_s": "40.2",
+  "tokens": 92606,
+  "turns": 87,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "decode_tok_s in the run's meta.json was a llama.cpp depth-curve fallback, not a Radiance measurement; real decode at high reasoning on generated code is about 200-245 tok/s (NOTES.md)."
+}

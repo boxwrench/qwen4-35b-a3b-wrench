@@ -1,0 +1,56 @@
+godot guard: added --quit-after 600 frames; a game does not exit by itself. Pass --quit-after N for another length
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS autoload Game exists 
+PASS Game.start_new_game() 
+PASS Game.load_game() 
+PASS Game.current_level() 
+PASS Game.lanterns() 
+PASS Game.light_all_lanterns() 
+PASS Game.player() 
+PASS Game.save_game() 
+PASS main scene set res://scenes/main_menu.tscn
+PASS menu boots MainMenu:<Control#27900511700>
+PASS new game starts on level 1 1
+PASS level 1 has unlit lanterns 3
+PASS level 1 has spirits 1
+PASS spirit states valid ["patrol"]
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.7.2.stable.official (ed1daf0bf001b61586d9930840f2f1394092c079)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+Load address: 400000
+
+[1] 708c8f645330 (libc.so.6+45330) - /lib/x86_64-linux-gnu/libc.so.6(+0x45330) [0x708c8f645330]
+[2] 46ada17 (main+42ada17) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x46ada17]
+[3] af6c08 (main+6f6c08) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0xaf6c08]
+[4] 9b9ec4 (main+5b9ec4) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x9b9ec4]
+[5] 9be642 (main+5be642) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x9be642]
+[6] 9d4363 (main+5d4363) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x9d4363]
+[7] 48f714b (main+44f714b) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x48f714b]
+[8] 468c83d (main+428c83d) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x468c83d]
+[9] 468cbc4 (main+428cbc4) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x468cbc4]
+[10] 497f6e4 (main+457f6e4) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x497f6e4]
+[11] af77bd (main+6f77bd) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0xaf77bd]
+[12] 9b9ec4 (main+5b9ec4) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x9b9ec4]
+[13] 9be642 (main+5be642) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x9be642]
+[14] 9d4363 (main+5d4363) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x9d4363]
+[15] 48f714b (main+44f714b) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x48f714b]
+[16] 468c83d (main+428c83d) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x468c83d]
+[17] 468cbc4 (main+428cbc4) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x468cbc4]
+[18] 497f6e4 (main+457f6e4) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x497f6e4]
+[19] 2b51fc2 (main+2751fc2) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x2b51fc2]
+[20] 565d7d (main+165d7d) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x565d7d]
+[21] 42c157 (main+2c157) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x42c157]
+[22] 708c8f62a1ca (libc.so.6+2a1ca) - /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x708c8f62a1ca]
+[23] 708c8f62a28b (libc.so.6+2a28b) - /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x708c8f62a28b]
+[24] 48a6da (main+8a6da) - /home/boxwrench/models/inkling-2-mini-3d-coder/tools/godot/engine/godot-engine() [0x48a6da]
+-- END OF C++ BACKTRACE --
+================================================================
+GDScript backtrace (most recent call first):
+    [0] run (res://tests/test_game.gd:47)
+    [1] frames (res://tests/test_game.gd:8)
+-- END OF GDSCRIPT BACKTRACE --
+================================================================
+timeout: the monitored command dumped core

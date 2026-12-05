@@ -1,0 +1,164 @@
+{
+ "arm": "gearbox",
+ "passed": 30,
+ "total": 30,
+ "checks": [
+  {
+   "check": "assembly.json parses",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "three shafts and at least 3 parts listed",
+   "pass": true,
+   "detail": "['input', 'middle', 'output'] 4 parts"
+  },
+  {
+   "check": "every part is watertight",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "assembly fits 130 x 110 x 50 mm",
+   "pass": true,
+   "detail": "[124.8 106.8  26. ]"
+  },
+  {
+   "check": "g1: 12 teeth counted at the pitch circle",
+   "pass": true,
+   "detail": "counted 12"
+  },
+  {
+   "check": "g1: tooth/space balance at pitch circle 40-60%",
+   "pass": true,
+   "detail": "0.47"
+  },
+  {
+   "check": "g1: tip diameter 21.0 mm (\u00b10.2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "g1: 5.2 mm bore on the shaft axis",
+   "pass": true,
+   "detail": "0.00/1.00"
+  },
+  {
+   "check": "g2: 36 teeth counted at the pitch circle",
+   "pass": true,
+   "detail": "counted 36"
+  },
+  {
+   "check": "g2: tooth/space balance at pitch circle 40-60%",
+   "pass": true,
+   "detail": "0.47"
+  },
+  {
+   "check": "g2: tip diameter 57.0 mm (\u00b10.2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "g2: 5.2 mm bore on the shaft axis",
+   "pass": true,
+   "detail": "0.00/1.00"
+  },
+  {
+   "check": "g3: 12 teeth counted at the pitch circle",
+   "pass": true,
+   "detail": "counted 12"
+  },
+  {
+   "check": "g3: tooth/space balance at pitch circle 40-60%",
+   "pass": true,
+   "detail": "0.47"
+  },
+  {
+   "check": "g3: tip diameter 21.0 mm (\u00b10.2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "g3: 5.2 mm bore on the shaft axis",
+   "pass": true,
+   "detail": "0.00/1.00"
+  },
+  {
+   "check": "g4: 48 teeth counted at the pitch circle",
+   "pass": true,
+   "detail": "counted 48"
+  },
+  {
+   "check": "g4: tooth/space balance at pitch circle 40-60%",
+   "pass": true,
+   "detail": "0.50"
+  },
+  {
+   "check": "g4: tip diameter 75.0 mm (\u00b10.2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "g4: 5.2 mm bore on the shaft axis",
+   "pass": true,
+   "detail": "0.00/1.00"
+  },
+  {
+   "check": "mesh g1-g2: centre distance 36.00 (+0..0.2)",
+   "pass": true,
+   "detail": "36.000"
+  },
+  {
+   "check": "mesh g1-g2: faces overlap \u2265 5 mm in Z",
+   "pass": true,
+   "detail": "8"
+  },
+  {
+   "check": "mesh g3-g4: centre distance 45.00 (+0..0.2)",
+   "pass": true,
+   "detail": "45.000"
+  },
+  {
+   "check": "mesh g3-g4: faces overlap \u2265 5 mm in Z",
+   "pass": true,
+   "detail": "8"
+  },
+  {
+   "check": "overall ratio 12:1 \u00b11% (from counted teeth)",
+   "pass": true,
+   "detail": "12.000"
+  },
+  {
+   "check": "gears never interfere while turning one tooth pitch (\u2264 0.5 mm\u00b3)",
+   "pass": true,
+   "detail": "worst 0.00 mm\u00b3"
+  },
+  {
+   "check": "housing never touches a gear (\u2264 0.5 mm\u00b3)",
+   "pass": true,
+   "detail": "worst 0.00 mm\u00b3"
+  },
+  {
+   "check": "housing has a 5.2 mm clear hole on every shaft axis",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "housing material surrounds each shaft hole (it holds the shafts)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "README.md and render.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "teeth": {
+  "g1": 12,
+  "g2": 36,
+  "g3": 12,
+  "g4": 48
+ },
+ "ratio": 12.0
+}

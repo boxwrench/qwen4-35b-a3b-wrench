@@ -1,0 +1,118 @@
+{
+ "arm": "lantern_polish",
+ "passed": 22,
+ "total": 22,
+ "script_errors": 0,
+ "checks": [
+  {
+   "check": "autoload Game exists",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "Game.start_new_game()",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "Game.load_game()",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "Game.current_level()",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "Game.lanterns()",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "Game.light_all_lanterns()",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "Game.player()",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "Game.save_game()",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "main scene set",
+   "detail": "res://scenes/main_menu.tscn",
+   "pass": true
+  },
+  {
+   "check": "menu boots",
+   "detail": "MainMenu:<Control#28252833236>",
+   "pass": true
+  },
+  {
+   "check": "new game starts on level 1",
+   "detail": "1",
+   "pass": true
+  },
+  {
+   "check": "level 1 has unlit lanterns",
+   "detail": "3",
+   "pass": true
+  },
+  {
+   "check": "level 1 has spirits",
+   "detail": "1",
+   "pass": true
+  },
+  {
+   "check": "spirit states valid",
+   "detail": "[\"patrol\"]",
+   "pass": true
+  },
+  {
+   "check": "spirit leaves patrol when the player is close (notice/chase seen) or touch restarts",
+   "detail": "[\"notice\", \"chase\"]",
+   "pass": true
+  },
+  {
+   "check": "light_all_lanterns lights them",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "exit in group 'exit'",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "exit loads level 2 within 1.5 s",
+   "detail": "41 ticks",
+   "pass": true
+  },
+  {
+   "check": "user://save.json written",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "save.json parses",
+   "detail": "",
+   "pass": true
+  },
+  {
+   "check": "load_game restores level 2",
+   "detail": "2",
+   "pass": true
+  },
+  {
+   "check": "60 s random-input soak finished",
+   "detail": "",
+   "pass": true
+  }
+ ]
+}

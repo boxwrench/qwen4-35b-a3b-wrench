@@ -1,0 +1,190 @@
+{
+ "arm": "planetary",
+ "passed": 35,
+ "total": 35,
+ "checks": [
+  {
+   "check": "assembly.json parses",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "one sun, three planets, one ring, one carrier",
+   "pass": true,
+   "detail": "['sun', 'planet', 'planet', 'planet', 'ring', 'carrier']"
+  },
+  {
+   "check": "every part is watertight",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "assembly fits 110 x 110 x 60 mm",
+   "pass": true,
+   "detail": "[82. 82. 13.]"
+  },
+  {
+   "check": "sun: 12 teeth counted at the pitch circle",
+   "pass": true,
+   "detail": "counted 12"
+  },
+  {
+   "check": "sun: tooth/space balance at pitch circle 40-60%",
+   "pass": true,
+   "detail": "0.46"
+  },
+  {
+   "check": "sun: tip diameter 21.0 mm (\u00b10.2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sun: 5.2 mm bore on its axis",
+   "pass": true,
+   "detail": "0.00/1.00"
+  },
+  {
+   "check": "planet_1: 18 teeth counted at the pitch circle",
+   "pass": true,
+   "detail": "counted 18"
+  },
+  {
+   "check": "planet_1: tooth/space balance at pitch circle 40-60%",
+   "pass": true,
+   "detail": "0.46"
+  },
+  {
+   "check": "planet_1: tip diameter 30.0 mm (\u00b10.2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "planet_1: 5.2 mm bore on its axis",
+   "pass": true,
+   "detail": "0.00/1.00"
+  },
+  {
+   "check": "planet_2: 18 teeth counted at the pitch circle",
+   "pass": true,
+   "detail": "counted 18"
+  },
+  {
+   "check": "planet_2: tooth/space balance at pitch circle 40-60%",
+   "pass": true,
+   "detail": "0.46"
+  },
+  {
+   "check": "planet_2: tip diameter 30.0 mm (\u00b10.2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "planet_2: 5.2 mm bore on its axis",
+   "pass": true,
+   "detail": "0.00/1.00"
+  },
+  {
+   "check": "planet_3: 18 teeth counted at the pitch circle",
+   "pass": true,
+   "detail": "counted 18"
+  },
+  {
+   "check": "planet_3: tooth/space balance at pitch circle 40-60%",
+   "pass": true,
+   "detail": "0.46"
+  },
+  {
+   "check": "planet_3: tip diameter 30.0 mm (\u00b10.2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "planet_3: 5.2 mm bore on its axis",
+   "pass": true,
+   "detail": "0.00/1.00"
+  },
+  {
+   "check": "ring: 48 teeth counted at the pitch circle",
+   "pass": true,
+   "detail": "counted 48"
+  },
+  {
+   "check": "ring: tooth/space balance at pitch circle 40-60%",
+   "pass": true,
+   "detail": "0.43"
+  },
+  {
+   "check": "ring: internal tip diameter 69.0 mm (\u00b10.2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the three planets have the same tooth count",
+   "pass": true,
+   "detail": "[18, 18, 18]"
+  },
+  {
+   "check": "ring = sun + 2 x planet (counted teeth)",
+   "pass": true,
+   "detail": "48 vs 12+2x18"
+  },
+  {
+   "check": "three planets can assemble at 120\u00b0 ((sun + ring) divisible by 3)",
+   "pass": true,
+   "detail": "60"
+  },
+  {
+   "check": "reduction 5:1 \u00b11% sun to carrier (1 + ring/sun)",
+   "pass": true,
+   "detail": "5.000"
+  },
+  {
+   "check": "planets at centre distance 22.50 from the sun (+0..0.2)",
+   "pass": true,
+   "detail": "[22.5 22.5 22.5]"
+  },
+  {
+   "check": "planets equally spaced at 120\u00b0 (\u00b10.5\u00b0)",
+   "pass": true,
+   "detail": "[120. 120. 120.]"
+  },
+  {
+   "check": "sun-planet and planet-ring faces overlap \u2265 5 mm in Z",
+   "pass": true,
+   "detail": "[8.0, 8.0, 8.0, 8.0, 8.0, 8.0]"
+  },
+  {
+   "check": "gears never interfere while turning one sun tooth pitch (\u2264 0.5 mm\u00b3)",
+   "pass": true,
+   "detail": "worst 0.00 mm\u00b3 "
+  },
+  {
+   "check": "carrier and fixed parts never touch a moving part (\u2264 0.5 mm\u00b3)",
+   "pass": true,
+   "detail": "worst 0.00 mm\u00b3"
+  },
+  {
+   "check": "carrier holds every planet (material around each planet axis)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "carrier has a 5.2 mm output bore on the main axis, with material around it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "README.md and render.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "teeth": {
+  "sun": 12,
+  "planet_1": 18,
+  "planet_2": 18,
+  "planet_3": 18,
+  "ring": 48
+ },
+ "ratio": 5.0
+}

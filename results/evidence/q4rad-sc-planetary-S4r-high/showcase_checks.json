@@ -1,0 +1,12 @@
+{
+ "arm": "planetary",
+ "passed": 0,
+ "total": 35,
+ "checks": [
+  {
+   "check": "assembly.json parses",
+   "pass": false,
+   "detail": "could not convert string to float: 'z'"
+  }
+ ]
+}

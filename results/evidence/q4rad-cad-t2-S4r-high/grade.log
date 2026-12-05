@@ -1,0 +1,20 @@
+PASS base.stl exists 
+PASS base watertight 
+PASS base support-free (overhang area <= 2%) 0.2%
+PASS lid.stl exists 
+PASS lid watertight 
+PASS lid support-free (overhang area <= 2%) 0.0%
+PASS assembly.stl exists 
+PASS README standoff_height line 
+PASS given board: board+components clear of the parts 0/3272 envelope points inside material
+PASS given board: USB-C opening clear for 12.5x7 overmould 0 wall hits
+PASS given board: right wall >= 1.9 mm 2.00 mm
+PASS given board: front wall >= 1.9 mm 2.00 mm
+PASS given board: back wall >= 1.9 mm 2.00 mm
+PASS re-render at 85x52, components 18 
+PASS resized board: board+components clear of the parts 0/3368 envelope points inside material
+PASS resized board: USB-C opening clear for 12.5x7 overmould 0 wall hits
+PASS resized board: right wall >= 1.9 mm 2.00 mm
+PASS resized board: front wall >= 1.9 mm 2.00 mm
+PASS resized board: back wall >= 1.9 mm 2.00 mm
+19/19 passed

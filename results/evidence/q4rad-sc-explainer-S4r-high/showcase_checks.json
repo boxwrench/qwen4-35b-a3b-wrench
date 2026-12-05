@@ -1,0 +1,62 @@
+{
+ "arm": "explainer",
+ "passed": 10,
+ "total": 11,
+ "checks": [
+  {
+   "check": "explainer.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "explainer.html loads and defines window.__algo",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run() gives correct distances on 37 graphs (directed, undirected, parallel, disconnected, float)",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "negative weight refused with a reason",
+   "pass": true,
+   "detail": "{'ok': False, 'error': 'negative weight on edge 1\u21922: Dijkstra requires non-negative weights'}"
+  },
+  {
+   "check": "step() traces are valid Dijkstra runs (settle order, each once, only reachable, relax before settle)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the drawing changes as the algorithm steps",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "reset() restarts the run",
+   "pass": true,
+   "detail": "{'type': 'settle', 'node': 0, 'dist': [0, None, None, None, None, None]}"
+  },
+  {
+   "check": "explains negative edges and names an alternative (Bellman-Ford)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "has interactive controls",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "README.md and screenshot.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+PASS worldgen.html exists 
+PASS worldgen.html loads and defines window.__gen 
+PASS rule 'format' holds on all 20 seeds   ['']
+PASS rule 'land 30-70%' holds on all 20 seeds   ['']
+PASS rule 'rivers' holds on all 20 seeds   ['']
+PASS rule 'towns' holds on all 20 seeds   ['']
+PASS rule 'roads' holds on all 20 seeds   ['']
+PASS rule 'generate() runs' holds on all 20 seeds   ['']
+PASS different seeds give different maps   20
+PASS deterministic: same seed and size, same map 
+PASS generate(seed, 256) under 3 s (median of 3, headless Chrome)   [0.46, 0.39, 0.41]
+PASS towns have names 
+PASS no uncaught page errors   []
+PASS README.md and map1-3.png delivered 
+passed 14/14

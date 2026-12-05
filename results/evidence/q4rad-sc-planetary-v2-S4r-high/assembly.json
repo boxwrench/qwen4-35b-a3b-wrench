@@ -1,0 +1,18 @@
+{
+  "centre": [0.0, 0.0],
+  "parts": [
+    { "file": "sun.stl", "role": "sun",
+      "gears": [ { "name": "sun", "teeth": 12, "z": [0.0, 8.0] } ] },
+    { "file": "planet_1.stl", "role": "planet", "centre": [22.5, 0.0],
+      "gears": [ { "name": "p1", "teeth": 18, "z": [0.0, 8.0] } ] },
+    { "file": "planet_2.stl", "role": "planet", "centre": [-11.25, 19.48557],
+      "gears": [ { "name": "p2", "teeth": 18, "z": [0.0, 8.0] } ] },
+    { "file": "planet_3.stl", "role": "planet", "centre": [-11.25, -19.48557],
+      "gears": [ { "name": "p3", "teeth": 18, "z": [0.0, 8.0] } ] },
+    { "file": "ring.stl", "role": "ring",
+      "gears": [ { "name": "ring", "teeth": 48, "z": [0.0, 8.0] } ] },
+    { "file": "carrier.stl", "role": "carrier", "gears": [] },
+    { "file": "housing_base.stl", "role": "fixed", "gears": [] },
+    { "file": "housing_lid.stl", "role": "fixed", "gears": [] }
+  ]
+}

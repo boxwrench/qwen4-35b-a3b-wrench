@@ -17,7 +17,7 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}
 </style></head><body><main>
 <p><a href="index.html">← Results page</a> · <a href="stories.html">Data stories</a> · <a href="runs.html">Runs log</a> · <a href="all.html">All runs (videos)</a></p>
 <h1>Qwen's games</h1>
-<p class="lede">Games Qwen4-35B-A3B made in single unattended runs. Where they run in a browser, you can play them here. Every Frostslide version passed the same hidden playtester, which replays all 10 levels through the game's test hook.</p>
+<p class="lede">Games Qwen4-35B-A3B made in unattended runs, some with a follow-up pass on its own work. Browser games you can play here; Godot games are shown as video. Every version was re-checked by the same hidden tests as its first build.</p>
 <section class="story"><h2>Three versions, one game</h2>
 <p class="facts">First build, “make it nicer”, and “a story with characters”: the same six levels and moves, side by side. All three passed the hidden playtester 14/14.</p>
 <video controls preload="none" playsinline poster="assets/game/ladder-poster.jpg"><source src="assets/game/ladder.mp4" type="video/mp4"></video></section>
@@ -47,6 +47,27 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}
   <div class="two"><div class="media"><video controls preload="none" playsinline poster="assets/runs/q4rad-sc-game-polish-S4r-high/video-poster.jpg"><source src="assets/runs/q4rad-sc-game-polish-S4r-high/video.mp4" type="video/mp4"></video><p class="facts">Same six levels and moves as the first build.</p></div>
   <div><h3>What we asked</h3><p>The first build handed back with one instruction: it works, now make it visually nicer and more attractive, bring it to life.</p>
   <h3>Our notes</h3><ul><li>It read “nicer” as surface effects: stars and an aurora, bevelled ice, a rotating beacon, a sliding trail with squash and stretch, snow puffs and a win burst.</li><li>That&#x27;s why we redid it with the story brief above.</li></ul></div></div>
+</article>
+<section class="story"><h2>Lantern Keeper, before and after</h2>
+<p class="facts">The graded Godot build and Qwen's visual pass, driven by the same demo script. Both pass the same 22 hidden Godot tests.</p>
+<video controls preload="none" playsinline poster="assets/game/lantern-poster.jpg"><source src="assets/game/lantern.mp4" type="video/mp4"></video></section>
+<article class="story">
+  <p class="kick">q4rad-sc-lantern-polish-S4r-high</p>
+  <h2>Lantern Keeper, visual pass (Godot)</h2>
+  <p class="facts">checker 22/22 · 1158 s of work · Radiance 2.5.0 · iq8r int8 + DFlash2 · high reasoning · one run</p>
+  <p><span class="tag">desktop project · video only</span> <a class="btn ghost" href="https://github.com/boxwrench/qwen4-35b-a3b-wrench/tree/main/results/evidence/q4rad-sc-lantern-polish-S4r-high">Evidence</a></p>
+  <div class="two"><div class="media"><video controls preload="none" playsinline poster="assets/runs/q4rad-sc-lantern-polish-S4r-high/video-poster.jpg"><source src="assets/runs/q4rad-sc-lantern-polish-S4r-high/video.mp4" type="video/mp4"></video><p class="facts">Our demo script: menu, a spirit noticing the keeper, every lantern lit, each exit.</p></div>
+  <div><h3>What we asked</h3><p>Its own Lantern Keeper handed back: keep every rule, level, spirit state and test hook, but make it look and feel like a real game (2D lights with wall shadows, drawn animated characters, a stone temple, life).</p>
+  <h3>Our notes</h3><ul><li>Walls cast real shadows; the keeper carries a flickering lamp and each lantern opens a warm pool with a flare and embers.</li><li>Spirits are ghostly shrouds: a calm blue drift on patrol, a yellow flash and “!” on notice, red with angry brows and an ember trail on chase.</li><li>At full-board view the characters are small, so much of their animation reads only up close.</li></ul></div></div>
+</article>
+<article class="story">
+  <p class="kick">q4rad-gd-t2-S4r-high</p>
+  <h2>Lantern Keeper (graded build)</h2>
+  <p class="facts">checker 22/22 · 2874 s of work · Radiance 2.5.0 · iq8r int8 + DFlash2 · high reasoning · one run</p>
+  <p><span class="tag">desktop project · video only</span> <a class="btn ghost" href="https://github.com/boxwrench/qwen4-35b-a3b-wrench/tree/main/results/evidence/q4rad-gd-t2-S4r-high">Evidence</a></p>
+  <div class="two"><div class="media"><video controls preload="none" playsinline poster="assets/runs/q4rad-gd-t2-S4r-high/video-poster.jpg"><source src="assets/runs/q4rad-gd-t2-S4r-high/video.mp4" type="video/mp4"></video><p class="facts">The same demo script as the visual pass.</p></div>
+  <div><h3>What we asked</h3><p>The harness&#x27;s graded Godot brief: relight temple lanterns while spirits patrol, notice, chase and lose track; three levels, a menu, save and continue, and a Linux export.</p>
+  <h3>Our notes</h3><ul><li>22/22 hidden Godot tests, re-graded after a grader fix: the first grading crashed Godot because the test read a spirit after a touch-restart had freed it. The game itself was unchanged.</li><li>Works, but looks like a prototype: flat blocks, colour-coded spirits.</li></ul></div></div>
 </article>
 <article class="story">
   <p class="kick">q4-gd-t3-S4r-high</p>

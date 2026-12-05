@@ -1,0 +1,2 @@
+godot-check: PASS 22/22
+Re-graded 2026-12-05 after a grader fix: the first grading crashed Godot because the hidden test read a spirit after a touch-restart had freed it (godot_test.crash1.log). The validity check now runs before the read; the deliverable is unchanged.

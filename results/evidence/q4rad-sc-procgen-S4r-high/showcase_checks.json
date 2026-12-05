@@ -1,0 +1,77 @@
+{
+ "arm": "procgen",
+ "passed": 14,
+ "total": 14,
+ "checks": [
+  {
+   "check": "worldgen.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "worldgen.html loads and defines window.__gen",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "rule 'format' holds on all 20 seeds",
+   "pass": true,
+   "detail": "['']"
+  },
+  {
+   "check": "rule 'land 30-70%' holds on all 20 seeds",
+   "pass": true,
+   "detail": "['']"
+  },
+  {
+   "check": "rule 'rivers' holds on all 20 seeds",
+   "pass": true,
+   "detail": "['']"
+  },
+  {
+   "check": "rule 'towns' holds on all 20 seeds",
+   "pass": true,
+   "detail": "['']"
+  },
+  {
+   "check": "rule 'roads' holds on all 20 seeds",
+   "pass": true,
+   "detail": "['']"
+  },
+  {
+   "check": "rule 'generate() runs' holds on all 20 seeds",
+   "pass": true,
+   "detail": "['']"
+  },
+  {
+   "check": "different seeds give different maps",
+   "pass": true,
+   "detail": "20"
+  },
+  {
+   "check": "deterministic: same seed and size, same map",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "generate(seed, 256) under 3 s (median of 3, headless Chrome)",
+   "pass": true,
+   "detail": "[0.46, 0.39, 0.41]"
+  },
+  {
+   "check": "towns have names",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "README.md and map1-3.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

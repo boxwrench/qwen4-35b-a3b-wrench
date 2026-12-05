@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-sc-procgen-S4r-high",
+  "prompt": "# Showcase: a rule-abiding world map generator Make `worldgen.html` (local files only, no network): a procedural generator of island maps that look like a lovingly drawn fantasy atlas page (your style: coastline, relief shading, rivers, towns with names, roads), with a seed box and a \"new map\" button. The maps have to obey geography rules exactly; a checker generates many seeds and tests every rule. ## Rules (for every seed) The map is a square grid of `size × size` cells with a height in `[0, 1]` per cell and a sea level; cells below sea level are ocean, the rest land. Neighbours are the 8 surrounding cells. 1. **Deterministic:** the same seed and size always give the same map; different seeds give different maps. 2. **Land:** between 30% and 70% of cells are land. 3. **Rivers:** at least 3. Each river is a path of neighbouring cells that starts on land in the upper 40% of land    heights, never goes uphill (each cell's height ≤ the previous one's), and ends either in the ocean (last cell is ocean)    or by joining another river (last cell is a cell of another river). 4. **Towns:** 6 to 20, each on a land cell that isn't a river cell, every pair at least 8 cells apart (Chebyshev    distance: max(|dx|, |dy|)). 5. **Roads:** paths of neighbouring cells, all on land. Every town is connected to every other town through the road    network (roads connect where they share a cell; a road must touch a town cell or another road at both ends). Roads    are gentle: along a road, no step changes height by more than 0.05. A road may cross a river (a bridge) but not run    along one: never more than 2 river cells in a row on a road. 6. **Fast:** `generate(seed, 256)` takes under 3 seconds. ## Test hook (required) Expose `window.__gen.generate(seed, size)` (seed: an integer; size: 64 to 256), which also draws the map, and returns: ```js { size, sea,              // sea level   height: [...],          // size*size numbers, row-major: index = y*size + x   rivers: [[[x, y], ...], ...],   towns:  [{x, y, name}, ...],   roads:  [[[x, y], ...], ...] } ``` ## Deliver `worldgen.html` (+ local files), `README.md` (your approach to each rule, and how you tested it over many seeds), and three screenshots `map1.png`, `map2.png`, `map3.png` of maps you like.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 1233,
+  "model_s": "416.4",
+  "tool_s": "805.1",
+  "tokens": 88616,
+  "turns": 81,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

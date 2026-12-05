@@ -166,5 +166,53 @@
   22.5,
   "The owner's redo of the polish pass: same mechanics, but a visual narrative with characters. From the same first build, in 232 s Qwen made Ember, a flame-fox cub carrying her village's last spark across the ice to free Lumi, an aurora-wisp trapped in the Beacon. There is an opening scene, illustrated scenes after levels 1, 3, 5, 7 and 9, a board that changes through five stretches of the journey, and an ending. The hidden playtester passed it 14/14. Video: a full playthrough with every scene.",
   "showcase-polish/tasks/game_story.md (results/briefs/q4rad-sc-game-story-S4r-high.txt); hidden grader check_game.py, unchanged"
+ ],
+ "showcase_explainer": [
+  "Dijkstra explainer (graded showcase)",
+  22.6,
+  "The showcase suite's explorable-explanation brief, verbatim: “Dijkstra's algorithm, by hand”, an editable graph with step and back controls, a live distance table and step log, and a section that breaks it with a negative edge and names Bellman-Ford. Hidden grader 10/11 in 509 s: every distance correct on 37 graphs and every step trace valid. The one fail is a grader artifact: it photographs the top 800 px and the graph starts at 805 px; we checked that the drawing changes on every step when it is in view.",
+  "ERNIE suite showcase/tasks/explainer.md; hidden grader check_explainer.py"
+ ],
+ "showcase_procgen": [
+  "World-map generator (graded showcase)",
+  22.7,
+  "The showcase suite's rule-abiding map generator, verbatim: “Atlas of the Inner Isles”, parchment charts with snow-capped peaks, rivers to the sea, named towns and roads. Hidden grader 14/14 in 1,233 s: every rule holds on 20 seeds, the same seed gives the same map, and a 256-cell map takes about 0.4 s.",
+  "ERNIE suite showcase/tasks/procgen.md; hidden grader check_procgen.py"
+ ],
+ "showcase_gearbox": [
+  "12:1 gearbox (graded showcase)",
+  22.8,
+  "The showcase suite's gearbox brief, verbatim: a two-stage spur reduction in OpenSCAD with a compound middle gear and a housing. Hidden grader 30/30 in 1,388 s: tooth counts, tip diameters and bores measured from the meshes, centre distances exact, ratio exactly 12:1, and no interference while the train turns.",
+  "ERNIE suite showcase/tasks/gearbox.md; hidden grader check_gearbox.py"
+ ],
+ "showcase_planetary": [
+  "Planetary gearbox, first run",
+  22.9,
+  "The owner's harder CAD task: sun, three planets, a fixed internal ring and a carrier at 5:1, with a hidden checker validated on a reference set (35/35) that turns the whole train. Scored 0/35: its assembly.json ignored the given format (partly our brief's fault, which named a position key “axis”). Copied by hand into the right format, the same geometry passed 35/35 (kept as a labelled diagnostic, not the score).",
+  "showcase-extra/tasks/planetary.md (results/briefs); hidden checker check_planetary.py"
+ ],
+ "showcase_planetary-v2": [
+  "Planetary gearbox, second pass",
+  22.95,
+  "Given its own design back, the exact format and a request to make it a complete gearbox: it fixed assembly.json and added a housing base and lid with screw holes, an exploded view, a see-through render and a turning animation. Hidden checker 35/35 in 250 s, with the housing parts checked to keep clear of everything that moves.",
+  "showcase-extra/tasks/planetary_v2.md (results/briefs); hidden checker check_planetary.py"
+ ],
+ "gd_t2": [
+  "Lantern Keeper (Godot)",
+  23.0,
+  "The harness's graded Godot game brief: a keeper relights temple lanterns while spirits patrol, notice, chase and lose track; three levels, menu, save and continue, Linux export. 22/22 hidden Godot tests in 2,874 s, re-graded after a grader fix: the first grading crashed Godot because the test read a spirit after a touch-restart had freed it. The game itself was unchanged.",
+  "Inkling capability/godot/tasks/t2_game.md; hidden tests test_game.gd"
+ ],
+ "showcase_lantern-polish": [
+  "Lantern Keeper, visual pass (Godot)",
+  23.1,
+  "Its own Lantern Keeper handed back with a brief naming what a real-looking game means: 2D lights with wall shadows, a drawn animated keeper and ghostly spirits whose state reads from their look, a stone temple, flickering flames, embers, an opening exit door, level transitions and a title scene. Same 22 hidden tests, 22/22 in 1,158 s.",
+  "showcase-godot/tasks/lantern_polish.md (results/briefs); hidden tests test_game.gd"
+ ],
+ "cad_t2": [
+  "Board enclosure (OpenSCAD)",
+  23.2,
+  "The harness's graded CAD brief: a parametric two-part enclosure for a 60 x 40 mm board with a USB-C opening. Hidden checker 19/19 in 431 s: both parts print support-free, walls exactly 2.0 mm, board, components and the USB-C plug clear, and it re-renders correctly for a larger 85 x 52 mm board.",
+  "Inkling capability/cad/tasks/t2_enclosure.md; hidden checker check_cad.py"
  ]
 }

@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-sc-planetary-S4r-high",
+  "prompt": "# Showcase: a working 5:1 planetary gearbox Design a planetary (epicyclic) gear reduction that would actually work if printed, in OpenSCAD (`openscad` is on PATH; CadQuery or anything else that exports STL is fine too). An automated checker measures the meshes and turns the whole gear train, sun, planets and carrier together, so it has to be right, not just look right. Then make it look good: a render or an animation of it turning. ## Spec - A sun gear (input), **three identical planet gears** equally spaced on a carrier (output), and an internal-toothed   **ring gear** that stays fixed. Reduction **5:1** (±1%) from the sun to the carrier. - Spur gears, **module 1.5 mm**, 20° pressure angle, at least 12 teeth on every external gear, face width 6-10 mm.   The tooth counts must let it assemble: ring = sun + 2 × planet, and the three planets must fit at 120° spacing. - Planets sit at the right centre distance from the sun (pitch radii touching, plus at most 0.2 mm for backlash), are   phased so their teeth interleave with **both** the sun and the ring, and everything keeps clear of everything else   **as it turns** (sun, planets, ring, carrier and any housing). - The sun has a **5.2 mm bore** for a 5 mm input shaft on the main axis. Each planet has a **5.2 mm bore** on its own   axis and turns on a 5 mm pin that the carrier holds (pins fused into the carrier, at most 5.0 mm across, or 5.2 mm   holes in the carrier for steel pins). The carrier has a **5.2 mm bore** on the main axis for the output shaft. - The ring gear can be part of a housing or a separate part; it doesn't move. The whole assembly fits in   110 × 110 × 60 mm, with the main axis parallel to Z. - Every part is a closed (watertight) solid. ## Deliver 1. The source (`.scad` or script) with the parameters at the top. 2. One STL per part (`*.stl`), each **exported in its assembled position** (same coordinate frame for all; axes    parallel to Z). 3. `assembly.json` describing it:    ```json    {\"axis\": [x, y],     \"parts\": [{\"file\": \"sun.stl\", \"role\": \"sun\", \"gears\": [{\"name\": \"sun\", \"teeth\": 12, \"z\": [z0, z1]}]},               {\"file\": \"planet_1.stl\", \"role\": \"planet\", \"axis\": [x, y],                \"gears\": [{\"name\": \"p1\", \"teeth\": 18, \"z\": [z0, z1]}]},               {\"file\": \"ring.stl\", \"role\": \"ring\", \"gears\": [{\"name\": \"ring\", \"teeth\": 48, \"z\": [z0, z1]}]},               {\"file\": \"carrier.stl\", \"role\": \"carrier\", \"gears\": []}]}    ```    Roles: `sun`, `planet` (three of them, each with its own `axis`), `ring` (the fixed part with the internal teeth),    `carrier`, and `fixed` for any other part that doesn't move (a lid, a base). `z` is the Z range of that gear's teeth. 4. `README.md`: the tooth counts and why, how you got the meshing and phasing right, and how you checked it. 5. `render.png` (and, if you like, `turning.mp4` or `turning.gif`) showing the gearbox.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "n/a",
+  "wall_s": 925,
+  "model_s": "727.4",
+  "tool_s": "142.8",
+  "tokens": 160223,
+  "turns": 147,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "decode_tok_s in the run's meta.json was a llama.cpp depth-curve fallback, not a Radiance measurement; real decode at high reasoning on generated code is about 200-245 tok/s (NOTES.md)."
+}
