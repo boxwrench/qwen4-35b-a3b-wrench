@@ -23,13 +23,17 @@ STORIES = [  # newest first
                "did not connect it to this result.",
                "Three of its lagged correlations differ from our recomputation (+0.43 recomputes as +0.47, -0.39 as -0.41), "
                "because it paired days differently; two share cards carry those figures, so the checker marks them wrong."]},
-    {"label": "q4rad-wtf-S4r-high",
+    {"label": "q4rad-wtf-v3-S4r-high",
      "asked": "The WTF index: daily Bitcoin, daily DDR5 memory prices from two trackers and monthly US real wages, June to "
-              "December 2026, combined into one index (simple average, each rebased to 100). 18 questions with exact "
-              "answers and an explorable article.",
-     "notes": ["All 18 answers are exact, and it found a gap in one memory tracker that we had missed.",
-               "A careful but plain read: it reports what each series did and doesn't look much for links between them. "
-               "We later dropped the three-series index and restarted with Bitcoin alone (the story above)."]},
+              "December 2026, combined into one index. The third version of the brief asks for the big picture, borrowing "
+              "habits of mind (Munger's incentives and inversion, Cowen's supply-and-demand equilibrium, Yglesias's "
+              "practical clarity), hidden signals, a hot take with the strongest case against it, and share cards whose "
+              "headlines must be literally true. Data plumbing goes in the README and a short method box.",
+     "notes": ["All 47 checks pass, including recomputed correlations and every share card's claims.",
+               "It prices things in hours of work: a 32 GB RAM kit went from 10.37 to 16.69 hours of the average wage.",
+               "Its hot take, that the memory shock was a transfer from buyers rather than a shortage, is labelled as opinion.",
+               "This replaces the first brief's story (27/27), a careful but plain read that is still in all runs. "
+               "A second version found a rebasing quirk in one memory tracker on 20 June; this one does not mention it."]},
 ]
 
 

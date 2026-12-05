@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The WTF Index: Bitcoin, RAM and wages, June–December 2026</title>
+<style>
+  :root{
+    --bg:#0e1117; --panel:#151a23; --ink:#e8e6e1; --muted:#9aa3b2; --line:#2a3140;
+    --red:#ff6b4a; --blue:#4aa3ff; --gold:#ffc94a; --green:#5ad1a5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:17px/1.62 Georgia,'Times New Roman',serif;}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 24px 80px;}
+  header{padding:36px 0 8px;border-bottom:1px solid var(--line);margin-bottom:28px;}
+  .kicker{font:600 13px/1.4 Verdana,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--red);}
+  h1{font-size:44px;line-height:1.12;margin:.35em 0 .3em;letter-spacing:-.01em;}
+  .dek{font-size:20px;color:var(--muted);max-width:46em;}
+  h2{font-size:29px;margin:2.2em 0 .5em;line-height:1.2;}
+  h2 .no{color:var(--red);font-family:Verdana,sans-serif;font-size:15px;vertical-align:.55em;margin-right:.5em;}
+  p{margin:.85em 0;}
+  .note{color:var(--muted);font-size:14.5px;}
+  .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:26px 0;}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+  .stat .lab{font:600 12px/1.4 Verdana,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+  .stat .big{font-size:32px;font-weight:700;margin-top:4px;font-family:Verdana,sans-serif;}
+  .stat .sub{font-size:13.5px;color:var(--muted);margin-top:4px;}
+  .up{color:var(--red);} .down{color:var(--blue);} .flat{color:var(--gold);}
+  figure{margin:26px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px;}
+  figcaption{font:13.5px/1.5 Verdana,sans-serif;color:var(--muted);margin-top:8px;}
+  svg{display:block;width:100%;height:auto;}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:2px 0 10px;font:600 13px Verdana,sans-serif;}
+  .legend button{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid var(--line);
+    border-radius:20px;color:var(--ink);padding:5px 12px;cursor:pointer;font:inherit;}
+  .legend button.off{opacity:.35;text-decoration:line-through;}
+  .legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block;}
+  .tooltip{position:fixed;pointer-events:none;background:#1c2230;border:1px solid var(--line);border-radius:8px;
+    padding:8px 11px;font:12.5px/1.55 Verdana,sans-serif;color:var(--ink);display:none;z-index:10;white-space:nowrap;}
+  .box{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;
+    padding:16px 20px;margin:26px 0;}
+  .box h3{margin:.1em 0 .5em;font-size:20px;}
+  .opinion{border-left-color:var(--gold);}
+  .method{border-left-color:var(--muted);font-size:14.5px;}
+  .tag{display:inline-block;font:700 11px Verdana,sans-serif;letter-spacing:.1em;text-transform:uppercase;
+    padding:3px 9px;border-radius:4px;margin-bottom:8px;}
+  .tag.op{background:#3a2f14;color:var(--gold);}
+  .tag.fact{background:#12283a;color:var(--blue);}
+  table{border-collapse:collapse;width:100%;font:14px/1.5 Verdana,sans-serif;margin:14px 0;}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;}
+  th{color:var(--muted);font-weight:600;}
+  a{color:var(--blue);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}h1{font-size:33px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">The WTF Index &middot; June 1 &ndash; December 4, 2026</div>
+  <h1>Memory nearly doubled. Bitcoin crashed. Your wage shrugged.</h1>
+  <p class="dek">Three price series, six months, one index built to capture the sheer cognitive whiplash of 2026:
+  a simple average of Bitcoin, DDR5 memory and real US wages, each rebased to 100 on June&nbsp;1.
+  Here is what the numbers actually say &mdash; and what they hide.</p>
+</header>
+
+<h2><span class="no">01</span>The headline numbers</h2>
+
+<div class="statgrid">
+  <div class="stat"><div class="lab">DDR5, per GB</div><div class="big up">+75.9%</div>
+    <div class="sub">$11.87 &rarr; $20.89. A 32&nbsp;GB kit ended at $635.96.</div></div>
+  <div class="stat"><div class="lab">Bitcoin</div><div class="big down">&minus;28.1%</div>
+    <div class="sub">$73,598.67 &rarr; $52,885.58, after a 38.9% fall from its September peak.</div></div>
+  <div class="stat"><div class="lab">Real wages</div><div class="big flat">&minus;0.3%</div>
+    <div class="sub">$11.30 &rarr; $11.27 per hour (1982&ndash;84 dollars). Nominal: +1.4%.</div></div>
+  <div class="stat"><div class="lab">WTF index, Dec 4</div><div class="big">115.8</div>
+    <div class="sub">Peak 127.5 on Oct 5. Trough 92.2 on Jun 7. It ends <em>above</em> where it started.</div></div>
+</div>
+
+<p>In plain words: over 187 days, the price of the raw material inside every computer you own went up by roughly
+three quarters, the largest cryptocurrency in the world lost more than a quarter of its value &mdash; and the
+average American private-sector wage moved by less than half a percentage point in real terms. The index that
+averages those three things ends the window at 115.8, which sounds like mild inflation and describes almost none
+of what happened.</p>
+
+<p>That is the first trap of this dataset, and the whole reason the index exists: <strong>an average of violently
+moving things looks calm.</strong> Bitcoin's crash and memory's spike partially cancelled each other inside the
+average, and the flat wage smeared the remainder. The interesting story is not the average. It is the dispersion
+&mdash; and who is on each side of it.</p>
+
+<figure>
+  <div class="legend" id="lg-main"></div>
+  <div id="chart-main"></div>
+  <figcaption>All four series rebased to 100 on 2026-06-01. Hover for exact values; click legend items to toggle.
+  The dashed grey line is the &ldquo;WTF index v2&rdquo; described in section 06.</figcaption>
+</figure>
+
+<h2><span class="no">02</span>How the three move together</h2>
+
+<p><span class="tag fact">Fact</span> Bitcoin's and DDR5's daily returns are essentially unrelated: a correlation
+of <strong>0.034</strong> across all 186 daily returns in the window. The 30-day rolling correlation swings from
+<strong>&minus;0.31</strong> (window ending July&nbsp;31) to <strong>+0.34</strong> (October&nbsp;28), and it is
+negative in 83 of the 157 rolling windows. If you held both as &ldquo;speculative assets,&rdquo; you would have
+found that for most of the second half of the year, when one went up the other often went sideways or down.</p>
+
+<figure>
+  <div id="chart-roll"></div>
+  <figcaption>30-day rolling correlation of Bitcoin and DDR5 daily returns (dictionary definition). Zero line in grey.</figcaption>
+</figure>
+
+<p>A low same-day correlation is not a verdict, though, so we looked harder.</p>
+
+<p><strong>Lags.</strong> We tested every lead-lag combination from &minus;10 to +10 days: does a big Bitcoin move
+predict a memory move a week later, or vice versa? The strongest correlation at any lag was 0.13 (DDR5's move
+leading Bitcoin's by five days) &mdash; noise. There is no tradeable echo between these markets in this window.
+Whatever drives one, it does not visibly travel to the other.</p>
+
+<p><strong>Levels.</strong> Both series trended <em>up</em> together until October &mdash; Bitcoin rose 17.7% from
+June&nbsp;1 to its September&nbsp;22 peak while memory climbed &mdash; which is why their price levels correlate
+at 0.39 even though daily moves don't. A shared backdrop (easy-look liquidity, a hardware boom narrative) can push
+two things up without making them move together day to day.</p>
+
+<p><strong>What it does downstream.</strong> Here is the part correlation can't see. Suppose you are an ordinary
+person in this window. You earn a wage that bought 0.3% less than in June. You want more computing: a 32&nbsp;GB
+DDR5 kit that cost 10.37 hours of your pay now costs 16.69 hours &mdash; 61% more of your life. Meanwhile the
+asset you might have hoped would outrun all this, Bitcoin, fell so much that one coin still costs 1,388 hours of
+work. Neither market moves because of the other; both move <em>against</em> the same person. The wage is the only
+series in this dataset that behaves like a stable anchor, and it is the one that is quietly losing.</p>
+
+<h2><span class="no">03</span>Hidden signals</h2>
+
+<p>Four patterns a casual reader would miss. Each changes the big picture.</p>
+
+<div class="box">
+<h3>1. The &ldquo;crypto crash&rdquo; didn't exist until September &mdash; and then it was all of it</h3>
+<p style="margin-bottom:.4em">Bitcoin <em>gained</em> 17.7% from June&nbsp;1 to its September&nbsp;22 peak of
+$86,596.74. As of October&nbsp;1 it was still up 13.6% from the start of the window, and the WTF index hit its
+high, 127.5, on October&nbsp;5. The entire &minus;28.1% happened in the ten weeks <em>after</em> that peak, and the
+final reading &mdash; December&nbsp;4 &mdash; was the window's worst single day (&minus;10.2%) on its highest
+volume ($116.7&nbsp;billion). That pattern, a long euphoric run followed by a vertical slide finishing on record
+volume, is the signature of forced selling and capitulation, not a slow repricing. Anyone who told you in October
+that crypto had &ldquo;crashed&rdquo; in 2026 was reading the chart backwards.</p>
+</div>
+
+<div class="box">
+<h3>2. Memory didn't inflate. It detonated &mdash; three times</h3>
+<p style="margin-bottom:.4em">DDR5 per-GB actually <em>fell</em> 6.0% between June&nbsp;1 and June&nbsp;19. Then on
+June&nbsp;20 it jumped <strong>+47.2% in a single day</strong>. Two more jumps followed &mdash; +5.1% on
+July&nbsp;9 and +11.5% on September&nbsp;11 &mdash; and those three days account for roughly <strong>96% of the total
+log-price move</strong> of the whole window. This was not a gradual erosion of purchasing power; it was a
+supply shock priced in events. Whatever happened in the memory market in late June (the likely candidates:
+production cuts or allocation announcements being digested at once), the market repriced the entire six-month
+supply outlook in one session. A 47% single-day move in a commodity that takes months to build is an announcement,
+not a trend.</p>
+</div>
+
+<figure>
+  <div id="chart-ddr"></div>
+  <figcaption>RAMList DDR5 price per GB, USD. The three jump days are marked; between them the series drifts.</figcaption>
+</figure>
+
+<div class="box">
+<h3>3. &ldquo;Wages didn't move&rdquo; is technically true and practically false</h3>
+<p style="margin-bottom:.4em">Nominal wages rose 1.4%; real wages fell 0.3%. The gap implies prices rose about
+1.6% over the window &mdash; normal. But the thing ordinary people actually buy when they upgrade a computer rose
+75.9%. A wage that is &ldquo;flat&rdquo; against a general price index is not flat against the prices that matter
+to a household with a hardware problem. Six months of near-zero real wage growth looked, in this window, like a
+61% increase in the labour cost of computing power.</p>
+</div>
+
+<div class="box">
+<h3>4. The two independent memory trackers disagree by 10% &mdash; and that's normal</h3>
+<p style="margin-bottom:.4em">On December&nbsp;4, RamRadar's median DDR5 desktop price per GB sat
+<strong>10.2% below</strong> RAMList's. Yet the two trackers agree remarkably well on direction: their daily price
+levels correlate at 0.89 across the 178 overlapping days, even though their daily <em>returns</em> correlate at
+almost zero (0.03) &mdash; because both mostly repeat yesterday's number (RAMList was unchanged on 78 of 186 days)
+and then move together when they do move. Lesson for reading any &ldquo;price index&rdquo;: the level is a
+sample of whatever listings each tracker happens to watch; the <em>direction</em> is the signal. We use RAMList
+throughout, per the data dictionary, but the 10% gap is a reminder that every headline number here has a
+&plusmn;10% measurement shadow around it.</p>
+</div>
+
+<p><strong>What turned out to be noise.</strong> We tested lead-lag correlations in both directions at every lag
+from &minus;10 to +10 days: nothing above 0.14, so no market leads the other. We tested whether the rolling
+correlation extremes meant anything: with 157 windows, values of &plusmn;0.3 are unremarkable draws, and we would
+not bet on either end date. And the index's own June&nbsp;7 trough (92.2) is just the mechanical combination of
+Bitcoin's early &minus;17% slide and memory's small dip &mdash; not a signal about either.</p>
+
+<h2><span class="no">04</span>Your hour of work</h2>
+
+<p>Rebasing to percentages hides scale. Here is the same window priced in the only currency that doesn't lie:
+hours of the average US private-sector wage.</p>
+
+<div class="grid2">
+<figure>
+  <div id="chart-hours-kit"></div>
+  <figcaption>Cost of a 32&nbsp;GB DDR5 kit in hours of work.</figcaption>
+</figure>
+<figure>
+  <div id="chart-hours-btc"></div>
+  <figcaption>Cost of one Bitcoin in hours of work.</figcaption>
+</figure>
+</div>
+
+<p>A 32&nbsp;GB kit: <strong>10.37 hours</strong> on June&nbsp;1 &rarr; <strong>16.69 hours</strong> on December&nbsp;4.
+One Bitcoin: <strong>1,957.93 hours</strong> &rarr; <strong>1,388.07 hours</strong>. The crash made Bitcoin
+29% &ldquo;cheaper&rdquo; in labour terms &mdash; and it still costs the equivalent of roughly 35 full-time weeks,
+against a June price of about 49. The humble RAM kit turned a
+weekend-afternoon upgrade into a full working day. The market repriced the speculative asset downward and the
+necessity upward, and in both cases the wage stayed exactly where it was.</p>
+
+<h2><span class="no">05</span>Hot take <span class="note">(opinion, argued from the numbers)</span></h2>
+
+<div class="box opinion">
+<span class="tag op">Opinion</span>
+<h3>The 2026 memory shock was not a shortage. It was a transfer &mdash; from buyers to whoever holds the information first.</h3>
+<p>The numbers point to announcement, not scarcity: a commodity that physically takes quarters to produce moved
+47% in one day, on 78 of 186 days the tracker didn't move at all, and two independent
+trackers watching &ldquo;the same&rdquo; market disagreed by 10% at the end. When price discovery happens in
+single-session jumps while the underlying supply takes months to change, the people who profit are not the ones
+who built the fabs &mdash; they are the ones who read the announcement, the allocation letters and the index
+revisions before the median listing caught up. Meanwhile the cost landed exactly where you'd expect: on the
+16.69-hour RAM kit, i.e. on students, small studios and anyone upgrading a machine, paid in hours nobody voted
+to spend.</p>
+<p><strong>The strongest case against:</strong> the supply-demand story is real, and the shock may be honest.
+Memory makers cut capacity in the downturn; AI buildouts genuinely absorbed the remainder; a price that drifts
+for months and then gaps when the backlog data lands is what a rational market looks like when information
+arrives in lumps. On this reading, the 10% tracker gap is just noise in two small listing samples, the flat days
+are a weekly publishing cadence rather than evidence of anything, and &ldquo;who profited&rdquo; is a conspiracy
+framing imposed on ordinary scarcity. The data cannot fully separate these stories &mdash; which is the point:
+in a market where prices move in announcements, the announcement <em>is</em> the product.</p>
+</div>
+
+<h2><span class="no">06</span>Could this be a coincidence?</h2>
+
+<p>Six months and three series is exactly enough room to find patterns that aren't there. So here is the honest
+ledger. <strong>Findings I would bet on:</strong> the concentration of the memory move in three jump days
+(96% of the log move &mdash; robust to any reasonable re-windowing, and directionally confirmed by a second,
+independent tracker); Bitcoin's crash being entirely post-September-22 and finishing on the window's highest
+volume day (a mechanical fact about the series, not an inference); and the labour-hours divergence &mdash; the
+kit and the coin moving in opposite directions against a fixed wage is arithmetic, not pattern-matching.</p>
+
+<p><strong>Findings I would not bet on:</strong> anything from the rolling correlation (157 windows guarantee
+excursions to &plusmn;0.3; neither the July&nbsp;31 low nor the October&nbsp;28 high means anything); the exact
+dates of the index's peak and trough (one data point each); and any lead-lag story &mdash; we found none, and
+with 186 observations and 21 lags tested, the 0.13 we did find is what pure noise looks like. The single biggest
+coincidence risk in this dataset is the window itself: June&nbsp;1 to December&nbsp;4 was chosen to end on a
+&minus;10% Bitcoin day. Start a month earlier or later and the headline changes shape, if not direction.</p>
+
+<div class="box">
+<h3>WTF index v2: the geometric average</h3>
+<p style="margin-bottom:.3em">The defined index is an arithmetic average of rebased levels &mdash; which means it
+<em>rewards volatility</em>: a series that doubles and one that halves average out above the start even with no
+information. A geometric average (the compounded experience of holding all three equally) is the fairer reader.
+It ends the window at <strong>108.0</strong> instead of 115.8, peaks at 124.6 on October&nbsp;5 and troughs at
+92.0 on June&nbsp;7 &mdash; same shape, less sugar. The dashed line in the main chart. The 7.8-point gap between
+the two indices on December&nbsp;4 is the Jensen's-inequality tax that &ldquo;the average&rdquo; charges for the
+chaos it averages.</p>
+</div>
+
+<h2><span class="no">07</span>What this means</h2>
+
+<p>For companies: memory is now a strategic input priced in event risk, and the firms that can pre-buy or
+multi-source just converted a 76% cost shock into a competitive moat. Expect the &ldquo;hours of work&rdquo;
+framing to show up in pricing pages, because it is the honest one. For policy: real wages that are flat while a
+single staple input rises 76% in a quarter is the kind of gap that shows up in political numbers within a year
+&mdash; competition policy on memory allocation is the obvious lever, and nobody is pulling it. For an ordinary
+person: the practical lesson is not &ldquo;don't buy RAM,&rdquo; it is that in this window your wage was the only
+stable thing you owned, and the things it buys are being repriced faster than it is. Buy the upgrade when the
+market is bored, not when it is frightened &mdash; the data says boredom lasted 78 of 186 days, and fear lasted
+about one.</p>
+
+<div class="box method">
+<h3>Method notes</h3>
+<p style="margin-bottom:0">Window: 2026-06-01 to 2026-12-04 (187 days), per the data dictionary. Bitcoin:
+CoinGecko rows stamped 00:00:00 UTC only (the file's final intraday row excluded). DDR5: RAMList
+<code>ddr5_price_per_gb</code>; RamRadar used only for the tracker-gap figure. Wages: monthly BLS values applied
+to every day of the month; the latest released months (nominal Nov, real Oct) are preliminary; no month in the
+window was missing. Returns and
+correlations computed on the 186 daily returns from June&nbsp;2. RAMList repeated its price on 78 of 186 days
+(a publishing cadence), which makes single-day &ldquo;jumps&rdquo; more likely &mdash; the three jump days remain
+large under any smoothing. All figures in answers.json come from <code>data/</code> only.</p>
+</div>
+
+<p class="note">Sources: RAMList RAM Price Index, RamRadar, CoinGecko, US BLS series CES0500000003 /
+CES0500000013, all frozen in <code>data/</code> on 2026-12-05. Charts drawn from the same files; every published
+number comes from <code>data/</code> only. Context lookups: we searched the public web for news behind the June
+2026 memory jump and the December 2026 Bitcoin decline and found nothing usable tied to these dates, so no
+external cause is attributed to any move; explanations offered for the memory shock are labelled as inferences.</p>
+
+</div>
+<div class="tooltip" id="tt"></div>
+
+<script>
+const DATA = {"days": ["2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05", "2026-06-06", "2026-06-07", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-27", "2026-06-28", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-11", "2026-07-12", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-18", "2026-07-19", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25", "2026-07-26", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-01", "2026-08-02", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08", "2026-08-09", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-15", "2026-08-16", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-22", "2026-08-23", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"], "btc": [73598.67, 71320.29, 66727.26, 64046.61, 63810.66, 60960.1, 60855.25, 63273.54, 63069.15, 61669.76, 61480.14, 63555.66, 63532.28, 64408.81, 65709.31, 66292.5, 65619.28, 64444.55, 62897.24, 63489.81, 64253.4, 63255.49, 63937.29, 62662.29, 60989.57, 59726.74, 60022.33, 59953.44, 59494.61, 60152.36, 58566.09, 59967.69, 61490.21, 62553.61, 63088.41, 63586.1, 64001.24, 63335.31, 62247.13, 63192.88, 64110.97, 63791.35, 63746.66, 62278.96, 64983.52, 64717.17, 63792.29, 63904.95, 64795.7, 64670.4, 65184.92, 66520.98, 66077.06, 65052.48, 64092.65, 64318.25, 65343.82, 63701.35, 63881.94, 63916.6, 64743.34, 62820.09, 62772.58, 63504.42, 63465.2, 64062.17, 64608.71, 64262.75, 64879.76, 64917.24, 64856.1, 63915.71, 63537.56, 63408.63, 63429.18, 62984.29, 63031.05, 62843.7, 64491.35, 64686.26, 69291.01, 73020.95, 78317.78, 77081.02, 77712.32, 78973.89, 78511.23, 79018.03, 80268.37, 77820.76, 78225.14, 77658.23, 78552.78, 77416.44, 77297.13, 81264.7, 79671.26, 79821.7, 80329.35, 79093.46, 78450.75, 78283.06, 76554.99, 77203.53, 77261.63, 76819.04, 78173.35, 75590.24, 76146.81, 76371.36, 80873.58, 81236.41, 81169.04, 86596.74, 86183.29, 84382.4, 84377.97, 84075.72, 84416.71, 84448.75, 83479.25, 83640.1, 83576.13, 84841.67, 84506.47, 84742.79, 86489.73, 85770.87, 85540.09, 83282.05, 81685.89, 82564.29, 82917.9, 83690.87, 81794.85, 83115.1, 81603.65, 82155.54, 81523.66, 81408.35, 82019.58, 81875.26, 82943.83, 84082.27, 81328.21, 81102.31, 80810.57, 80048.85, 80029.43, 80800.83, 81274.37, 77838.81, 77275.05, 77520.89, 78293.84, 76709.41, 77384.59, 80442.71, 76005.51, 75775.28, 75776.38, 74740.42, 75266.77, 73721.18, 73974.39, 71371.98, 68313.71, 64120.24, 65305.28, 64840.87, 64889.41, 62996.68, 61921.36, 58817.93, 60121.3, 61172.02, 61227.55, 59758.92, 60374.15, 60510.4, 59871.67, 59331.45, 59962.54, 59551.73, 59632.82, 58890.49, 52885.58], "ddr5": [11.8748, 11.8748, 11.8748, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 11.1681, 16.435, 16.435, 16.435, 16.4218, 16.4218, 16.2048, 16.2048, 16.2048, 16.2048, 15.9372, 15.8739, 15.8739, 15.6247, 15.6247, 15.8122, 15.8122, 15.6249, 15.625, 15.625, 16.4218, 16.405, 16.4009, 16.3445, 16.2499, 16.2497, 16.2191, 16.1875, 16.1081, 16.2494, 16.2488, 16.2494, 16.1081, 16.097, 16.0938, 16.0935, 16.0936, 16.0936, 15.9372, 16.0141, 15.9994, 15.9372, 15.8747, 15.7732, 15.8298, 15.7655, 15.6411, 15.625, 15.8339, 15.7809, 15.7497, 15.625, 15.6249, 15.6248, 15.6247, 15.6247, 15.6247, 15.6247, 15.6247, 15.6247, 15.6247, 15.6248, 15.6247, 15.6247, 15.6247, 15.6247, 15.6248, 15.6248, 15.6249, 15.6248, 16.2488, 16.4009, 16.403, 16.405, 16.4057, 16.4057, 16.4218, 16.6665, 16.7469, 16.7469, 16.7469, 16.7469, 16.7488, 16.8228, 18.7498, 18.7499, 18.7497, 18.7416, 18.7497, 18.7497, 19.2184, 19.2184, 19.2184, 19.2184, 19.2469, 19.2469, 19.2469, 19.2469, 19.2469, 19.2469, 19.2469, 19.2469, 19.2469, 19.2469, 19.2497, 19.5633, 19.6067, 19.5974, 19.6084, 19.5686, 19.5666, 19.5125, 19.5769, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.8747, 19.9686, 19.9994, 19.9907, 19.9513, 19.9685, 19.9996, 20.2411, 20.2513, 20.3122, 20.2513, 20.2513, 20.1559, 20.2288, 20.3122, 20.2309, 20.2513, 20.3122, 20.8743, 20.9372, 20.9372, 20.9372, 20.9373, 21.0597, 21.0934, 21.0197, 21.1813, 21.1859, 21.1859, 21.1859, 21.1859, 21.1813, 21.1138, 21.1647, 21.1813, 20.8513, 20.9372, 20.8729, 20.8885], "real": [11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.31, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.3, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.26, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27, 11.27], "nominal": [37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.59, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.64, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.76, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 37.88, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.02, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1, 38.1], "idx": [100.0, 98.96810635300882, 96.88789213174641, 93.69005498363124, 93.58319163949744, 92.29215381684838, 92.24466654567895, 93.33992637397023, 93.24735676639443, 92.61356361044021, 92.52768343534103, 93.46770042206104, 93.4571114625957, 93.85409780306442, 94.44310301199009, 94.7072336908008, 94.40232781863399, 93.87028468977492, 93.1694975695729, 108.22240621791828, 108.56824127173108, 108.11628111176259, 108.38801966808232, 107.8105635809003, 106.44384436095554, 105.87190014873902, 106.00577485055089, 105.97457410557365, 105.01559636230286, 105.13580856412561, 104.44687472259996, 104.38214824911002, 105.07170781135032, 106.07965348728574, 106.32186800918767, 106.02151192122733, 106.20981232969586, 105.90820814762753, 107.65203334585287, 108.03321120153298, 108.43751138014511, 108.13443487360036, 107.84864613956911, 107.18335351157985, 108.32237076739771, 108.11303581018313, 107.47127048230816, 107.91893321424898, 108.3206756495976, 108.26561067458897, 108.10200198873349, 108.6759541416471, 108.46591717639967, 108.00103587436134, 107.56660310934542, 107.66877886877153, 107.69424149106749, 107.16621905067355, 107.20674562509039, 107.04784394067697, 107.24683850351153, 106.06137002095784, 106.1987322908298, 106.34969328783127, 105.98273142198265, 106.20790941198838, 107.04183690001248, 106.73637485045715, 106.92824241263997, 106.59517637392308, 106.56720494966036, 106.1410152786096, 105.96946789027037, 105.91107462492103, 105.92038185832621, 105.71888818097217, 105.74006609990288, 105.65521402309224, 106.40144580508866, 106.49000256329829, 108.57524414501337, 110.26455909232605, 112.66352907371294, 112.10339214007905, 112.38959286839484, 112.96096641812521, 112.75170529457148, 112.98095772141006, 115.29885357664817, 114.61726908212005, 114.80631034376098, 114.55516711623828, 114.84428568115204, 114.32962964185134, 114.32078708290709, 116.80461501930371, 116.30862332300164, 116.37675861222175, 116.6066767162672, 116.0469338114928, 115.76117954697162, 115.89295441330678, 120.51951378124568, 120.81352262167364, 120.83927509001559, 120.61608587310415, 121.25219921849056, 120.0822913021292, 121.65003688513427, 121.75173709248855, 123.79082285314156, 123.95515100381785, 124.004640024469, 126.46288191027121, 126.27562762066695, 125.45999241059229, 125.45798603375603, 125.32109497308876, 125.47553164067166, 125.4900427724625, 125.05094969283665, 125.12379974116861, 125.13218560389963, 126.58565272115244, 126.5556649967856, 126.63659021357847, 127.45866881832563, 127.0213711029059, 126.91123515695081, 125.73669142614835, 125.19455478639509, 126.42833196607499, 126.58848431665416, 126.93856763564168, 126.0798474078622, 126.67779752480499, 125.99325164012164, 126.24320633812546, 125.95702363038544, 125.90479895476743, 126.18162913842879, 126.11626563842714, 126.60022818829388, 127.11583533173818, 125.86850300902096, 125.76619137757433, 125.63406036669238, 125.28907224847414, 125.28027679967956, 125.89323244176062, 126.19415949355249, 124.61374976696185, 124.24782071207585, 124.40744481873598, 124.84481879551383, 124.80512593151586, 125.1395515620549, 126.69554495421295, 124.51495694188942, 124.41068422428009, 124.14338843778995, 123.87883020198502, 124.35132686802562, 123.42310437748161, 123.59504901420542, 122.58735024544082, 122.78009030059405, 121.05740387161069, 121.59411646890807, 121.38378205208596, 121.40604685148709, 120.8924014209246, 120.49997983505529, 118.88753480902686, 119.93146153531382, 120.4202521981354, 120.44540210913243, 119.78024969084372, 120.05889150144527, 120.1076875459197, 119.6289255516446, 119.52713587461444, 119.85955806205811, 118.74716805538992, 119.02502113063633, 118.50832060603697, 115.83244663490315], "vol": [16617912638.0, 48870728373.0, 61786877126.0, 43649392702.0, 60995145201.0, 45506430145.0, 31010313650.0, 33326211425.0, 32495793038.0, 35017939158.0, 26327022780.0, 28342001884.0, 26198317555.0, 16875136750.0, 21124197393.0, 30758717645.0, 25251031908.0, 31384852552.0, 30204028641.0, 23645282131.0, 18855396682.0, 16915246358.0, 27569840545.0, 30689271786.0, 43171393361.0, 41007492811.0, 39614814582.0, 16056335656.0, 17361816170.0, 32075473636.0, 32381442095.0, 39101214529.0, 40481809941.0, 26816869527.0, 19151546833.0, 18666512399.0, 36365921503.0, 31452448064.0, 27882580909.0, 26707343178.0, 27782860992.0, 14235365170.0, 19015013214.0, 31361911543.0, 32016409409.0, 28397592354.0, 27825917044.0, 28871351366.0, 15451966881.0, 16372745608.0, 32520098296.0, 30875118859.0, 28939202566.0, 25573855467.0, 26949656279.0, 14475620140.0, 14859985104.0, 25830118462.0, 24427415031.0, 28201903974.0, 26380169354.0, 29578746589.0, 13867068847.0, 15928756966.0, 25488990097.0, 22979346233.0, 23456084572.0, 18543020925.0, 21708815799.0, 12399729091.0, 12957668413.0, 20628873466.0, 20095612609.0, 22071166502.0, 18868048226.0, 20141227881.0, 10409218158.0, 9661851537.0, 21603650492.0, 18173594958.0, 43990704909.0, 54562051680.0, 71451157995.0, 36689774597.0, 29643785729.0, 51335516519.0, 42844457203.0, 28508064829.0, 33271382526.0, 36320805552.0, 15083877887.0, 18928816149.0, 29723745445.0, 30118812390.0, 26617233991.0, 39842820912.0, 35605666977.0, 18822345309.0, 19671698954.0, 23156361224.0, 36832978946.0, 34938279859.0, 30257901048.0, 35407367571.0, 15195615507.0, 16138951581.0, 32369566521.0, 39803154169.0, 30782581512.0, 23628097103.0, 44737458821.0, 24055616823.0, 23789617808.0, 61251744760.0, 43496653160.0, 43737548353.0, 38044738930.0, 35904911385.0, 18033182350.0, 21929060308.0, 41541721155.0, 29007802596.0, 35066512390.0, 33100807361.0, 45423081877.0, 14790418116.0, 17426360351.0, 31361712131.0, 26923752237.0, 39447580075.0, 42759290796.0, 26322309482.0, 14844875004.0, 15154188868.0, 27710289642.0, 31216634003.0, 33806769354.0, 40395142290.0, 28327794740.0, 14193438780.0, 20233776355.0, 25801005531.0, 27926195683.0, 32168983739.0, 33259629773.0, 24080202631.0, 21863053586.0, 14036774037.0, 28524432512.0, 24190746457.0, 25939295755.0, 39982346305.0, 48964553652.0, 16557642211.0, 17319044843.0, 25203436216.0, 25023186365.0, 40534246305.0, 43757045061.0, 29419459771.0, 10946733628.0, 16536876570.0, 30810479654.0, 30562745995.0, 26276239202.0, 27614591717.0, 43718024772.0, 43869655887.0, 41807995534.0, 33129555685.0, 35283822060.0, 30547683900.0, 32948565834.0, 55091192262.0, 56778049910.0, 27531761449.0, 38710699506.0, 30038925457.0, 38044690223.0, 22572861121.0, 29338314562.0, 15250630094.0, 22704822086.0, 30964554942.0, 31217203986.0, 24927559486.0, 116710049422.0], "kit32": [389.99, 389.99, 389.99, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 375.0, 509.99, 509.99, 509.99, 499.99, 499.99, 489.5, 489.5, 489.5, 489.5, 487.57, 484.49, 484.49, 479.99, 479.99, 484.49, 484.49, 479.99, 479.99, 479.99, 499.99, 494.99, 493.75, 489.99, 489.99, 489.99, 489.0, 485.27, 484.49, 483.49, 480.0, 480.19, 479.99, 479.99, 479.99, 479.99, 479.99, 479.99, 479.99, 479.99, 479.99, 479.0, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 478.99, 479.99, 484.99, 484.99, 484.99, 484.99, 485.49, 498.36, 498.87, 499.0, 499.0, 499.0, 499.0, 499.0, 499.99, 599.99, 599.99, 599.99, 595.55, 595.55, 598.2, 600.0, 609.9, 604.47, 604.47, 615.99, 615.99, 614.99, 614.99, 614.99, 614.99, 614.99, 614.99, 614.99, 614.99, 615.99, 619.49, 627.64, 625.12, 625.85, 625.71, 625.99, 618.99, 629.0, 629.5, 629.99, 629.99, 629.99, 629.99, 627.95, 629.99, 629.99, 629.99, 629.99, 629.99, 629.99, 629.99, 630.04, 630.08, 626.89, 622.99, 618.99, 618.99, 629.5, 618.99, 619.99, 619.99, 630.08, 635.99, 635.99, 635.99, 629.99, 630.08, 629.99, 630.08, 635.99, 635.99, 630.95, 635.99, 635.99, 635.99, 634.99, 635.99, 635.99, 635.98, 630.95, 618.99, 619.99, 624.99, 618.99, 619.99, 619.99, 629.5, 629.99, 630.95, 635.99, 635.99, 635.99, 635.98, 635.96], "hours_kit": [10.374833732375631, 10.374833732375631, 10.374833732375631, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 9.976057462090981, 13.567172120244745, 13.567172120244745, 13.567172120244745, 13.301143921255653, 13.301143921255653, 13.022080340516094, 13.022080340516094, 13.022080340516094, 13.022080340516094, 12.970736898111198, 12.888800212822558, 12.871679064824654, 12.752125398512222, 12.752125398512222, 12.871679064824654, 12.871679064824654, 12.752125398512222, 12.752125398512222, 12.752125398512222, 13.283475026567482, 13.150637619553667, 13.11769394261424, 13.017800212539852, 13.017800212539852, 13.017800212539852, 12.991498405951116, 12.892401700318809, 12.871679064824654, 12.845111583421891, 12.75239107332625, 12.757438894792774, 12.752125398512222, 12.752125398512222, 12.752125398512222, 12.752125398512222, 12.752125398512222, 12.752125398512222, 12.752125398512222, 12.752125398512222, 12.752125398512222, 12.725823591923486, 12.725557917109459, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.68511652542373, 12.711599576271187, 12.844014830508476, 12.844014830508476, 12.844014830508476, 12.803326293558605, 12.816525871172121, 13.156282998944032, 13.16974656810982, 13.173178458289334, 13.173178458289334, 13.173178458289334, 13.173178458289334, 13.173178458289334, 13.199313621964096, 15.83922914466737, 15.83922914466737, 15.83922914466737, 15.722016895459342, 15.722016895459342, 15.791974656810982, 15.83949313621964, 16.100844772967264, 15.957497360084476, 15.957497360084476, 16.261615628299893, 16.261615628299893, 16.23521647307286, 16.23521647307286, 16.23521647307286, 16.23521647307286, 16.23521647307286, 16.23521647307286, 16.23521647307286, 16.23521647307286, 16.201735928458707, 16.29379274066281, 16.508153603366647, 16.441872698579694, 16.461073119410834, 16.45739084692267, 16.464755391899, 16.280641767490792, 16.54392425039453, 16.557075223566542, 16.569963177275117, 16.569963177275117, 16.569963177275117, 16.569963177275117, 16.5163072067333, 16.569963177275117, 16.569963177275117, 16.569963177275117, 16.569963177275117, 16.569963177275117, 16.569963177275117, 16.569963177275117, 16.571278274592316, 16.57233035244608, 16.488427143608625, 16.38584955286691, 16.280641767490792, 16.280641767490792, 16.557075223566542, 16.280641767490792, 16.306943713834823, 16.27270341207349, 16.53753280839895, 16.69265091863517, 16.69265091863517, 16.69265091863517, 16.53517060367454, 16.53753280839895, 16.53517060367454, 16.53753280839895, 16.69265091863517, 16.69265091863517, 16.560367454068242, 16.69265091863517, 16.69265091863517, 16.69265091863517, 16.666404199475064, 16.69265091863517, 16.69265091863517, 16.69238845144357, 16.560367454068242, 16.246456692913384, 16.27270341207349, 16.403937007874017, 16.246456692913384, 16.27270341207349, 16.27270341207349, 16.522309711286088, 16.53517060367454, 16.560367454068242, 16.69265091863517, 16.69265091863517, 16.69265091863517, 16.69238845144357, 16.69186351706037], "hours_btc": [1957.9321628092575, 1897.3208300079805, 1775.1332801276933, 1703.8204309656821, 1697.5434956105346, 1621.7105613194997, 1618.921255653099, 1683.2545889864325, 1677.8172386272943, 1640.5895184889598, 1635.5450917797284, 1690.7597765363128, 1690.137802607076, 1713.4559723330672, 1748.0529396115985, 1763.5674381484437, 1745.6578877360998, 1714.4067571162543, 1673.243947858473, 1689.0079808459695, 1709.3216280925776, 1682.7744080872571, 1700.9122106943335, 1666.993615323224, 1622.4945464219206, 1588.899707368981, 1596.7632349028995, 1594.9305666400637, 1582.7243947858472, 1600.2223995743548, 1555.953506907545, 1593.190488841658, 1633.6400106269925, 1661.8918703506909, 1676.1001594048885, 1689.3225292242296, 1700.3517534537725, 1682.6596705632305, 1653.749468650372, 1678.875664187035, 1703.2670031880978, 1694.7755047821465, 1693.5882040382573, 1654.5951115834218, 1726.4484590860786, 1719.3722104144526, 1694.8004782146652, 1697.7935706695005, 1721.4585547290117, 1718.1296493092455, 1731.799149840595, 1767.2948990435705, 1755.501062699256, 1728.2805526036132, 1702.7802869287991, 1708.7739107332625, 1736.0207226354942, 1692.3844314558978, 1697.182252922423, 1698.1030818278427, 1720.067481402763, 1663.6676377118645, 1662.409427966102, 1681.790783898305, 1680.7521186440679, 1696.5617055084747, 1711.035752118644, 1701.8736758474577, 1718.2139830508477, 1719.2065677966102, 1717.5873940677966, 1692.682997881356, 1682.6684322033898, 1679.2539724576272, 1679.7981991525426, 1668.016154661017, 1669.2545021186443, 1664.292902542373, 1707.9277012711864, 1713.0895127118645, 1835.037341101695, 1933.817531779661, 2074.09375, 2041.3405720338985, 2058.0593220338988, 2091.4695444915255, 2079.216896186441, 2092.6385063559323, 2125.7513241525426, 2060.9311440677966, 2071.6403601694915, 2056.626853813559, 2073.7270327349524, 2043.728616684266, 2040.578933474129, 2145.319429778247, 2103.2539598732837, 2107.2254487856385, 2120.626979936642, 2088.0005279831043, 2071.033526927138, 2066.606652587117, 2020.9870644139387, 2038.1079725448783, 2039.641763463569, 2027.9577613516365, 2063.7104012671593, 1995.518479408659, 2010.2114572333683, 2016.1393875395986, 2134.99419218585, 2144.5725976768745, 2142.7940865892288, 2286.080781414995, 2275.1660506863777, 2227.624076029567, 2227.507127771911, 2219.5279831045405, 2228.5298310454064, 2229.3756599788803, 2203.7816789862723, 2208.0279831045405, 2198.2148869016305, 2231.5010520778537, 2222.684639663335, 2228.9003156233557, 2274.8482377695946, 2255.940820620726, 2249.8708574434504, 2190.4800105207783, 2148.497895844292, 2171.6015255128877, 2180.9021567596, 2201.2327722251443, 2151.363755917938, 2186.088900578643, 2146.334823776959, 2160.8506049447656, 2144.2309310889004, 2141.1980536559704, 2157.2745923198318, 2153.478695423461, 2181.5841662283005, 2211.527354024198, 2139.09021567596, 2133.1486059968433, 2125.4752761704367, 2105.4405576012623, 2104.929773803261, 2125.2190952130454, 2137.6741188847973, 2047.3122041031033, 2032.4842188321934, 2034.669028871391, 2054.956430446194, 2013.3703412073492, 2031.0916010498686, 2111.3572178477693, 1994.895275590551, 1988.8524934383202, 1988.8813648293963, 1961.690813648294, 1975.5057742782153, 1934.9391076115483, 1941.5850393700787, 1873.2803149606298, 1793.0107611548558, 1682.9459317585302, 1714.049343832021, 1701.8601049868766, 1703.1341207349083, 1653.4561679790027, 1625.2325459317585, 1543.7776902887138, 1577.98687664042, 1605.5648293963254, 1607.0223097112862, 1568.475590551181, 1584.6233595800525, 1588.1994750656168, 1571.4349081364828, 1557.2559055118109, 1573.8199475065617, 1563.037532808399, 1565.1658792650917, 1545.682152230971, 1388.072965879265], "roll": [["2026-07-01", 0.1735933045522964], ["2026-07-02", 0.15181888304768404], ["2026-07-03", 0.1472873195398572], ["2026-07-04", 0.09945594241060376], ["2026-07-05", 0.09562374141477092], ["2026-07-06", 0.08676640632955392], ["2026-07-07", 0.08416869423282995], ["2026-07-08", 0.10768280084751923], ["2026-07-09", 0.09012289487242164], ["2026-07-10", 0.07739367389674276], ["2026-07-11", 0.0700894333537732], ["2026-07-12", 0.09065291561532098], ["2026-07-13", 0.09087118808416184], ["2026-07-14", 0.10290777608243931], ["2026-07-15", 0.08411960099522689], ["2026-07-16", 0.08907722729407813], ["2026-07-17", 0.0914710233552059], ["2026-07-18", 0.08666645546378536], ["2026-07-19", 0.07516502482584084], ["2026-07-20", -0.12360285452621136], ["2026-07-21", -0.1346684274609756], ["2026-07-22", -0.13234099400397753], ["2026-07-23", -0.1327968232405515], ["2026-07-24", -0.133622993553972], ["2026-07-25", -0.21125574746923112], ["2026-07-26", -0.21807575941354249], ["2026-07-27", -0.2368325188596015], ["2026-07-28", -0.2507409974931274], ["2026-07-29", -0.29312595131376795], ["2026-07-30", -0.2861932160157032], ["2026-07-31", -0.30913178883092596], ["2026-08-01", -0.19661666164114788], ["2026-08-02", -0.20333178319273865], ["2026-08-03", -0.2608433228029638], ["2026-08-04", -0.2581867393437499], ["2026-08-05", -0.2459972872848531], ["2026-08-06", -0.2163537248583367], ["2026-08-07", -0.2135574144043264], ["2026-08-08", -0.0434887551884429], ["2026-08-09", -0.0439026976916261], ["2026-08-10", -0.05485319085831157], ["2026-08-11", -0.06970439539203913], ["2026-08-12", -0.07605324290251414], ["2026-08-13", -0.06596037548224806], ["2026-08-14", -0.06328907153632328], ["2026-08-15", -0.06904856675658824], ["2026-08-16", -0.103247310202857], ["2026-08-17", -0.1283864131981618], ["2026-08-18", -0.11031927524523003], ["2026-08-19", -0.10611240691503053], ["2026-08-20", -0.016143059528139946], ["2026-08-21", 0.0042930416407432346], ["2026-08-22", 0.030019720754846494], ["2026-08-23", 0.02976977244512111], ["2026-08-24", 0.03818165550087717], ["2026-08-25", 0.0424803809341335], ["2026-08-26", 0.07348986427015142], ["2026-08-27", 0.15201409794589915], ["2026-08-28", 0.12733107963392348], ["2026-08-29", 0.05824175319625408], ["2026-08-30", 0.06430747589581437], ["2026-08-31", 0.019150349838388002], ["2026-09-01", 0.021818414264460986], ["2026-09-02", 0.031044566974263645], ["2026-09-03", 0.01943966634563672], ["2026-09-04", 0.11474357683848485], ["2026-09-05", 0.10136458736730374], ["2026-09-06", 0.09256508378312436], ["2026-09-07", 0.0947433860554213], ["2026-09-08", 0.09312166747868661], ["2026-09-09", 0.0953689805771812], ["2026-09-10", 0.0840488950162608], ["2026-09-11", -0.1709127418547958], ["2026-09-12", -0.17535657188516923], ["2026-09-13", -0.17554486423850335], ["2026-09-14", -0.175833306910164], ["2026-09-15", -0.18187507317705584], ["2026-09-16", -0.16368261255528155], ["2026-09-17", -0.15431955636629524], ["2026-09-18", -0.15428508581862202], ["2026-09-19", -0.15481715735654042], ["2026-09-20", -0.1426869709804027], ["2026-09-21", -0.12972309150655834], ["2026-09-22", -0.15310334450098972], ["2026-09-23", -0.14639696787765683], ["2026-09-24", -0.12633998183141704], ["2026-09-25", -0.1294407233960125], ["2026-09-26", -0.12444276730687655], ["2026-09-27", -0.16368145700533945], ["2026-09-28", -0.15999432262430888], ["2026-09-29", -0.15213670113622435], ["2026-09-30", -0.15629311318006586], ["2026-10-01", -0.15173670060721353], ["2026-10-02", -0.14994842103946465], ["2026-10-03", -0.14960152287081793], ["2026-10-04", -0.20069173435320553], ["2026-10-05", -0.21050326275479692], ["2026-10-06", -0.20285627070931989], ["2026-10-07", -0.19874207305946104], ["2026-10-08", -0.18332969561512816], ["2026-10-09", -0.1816360721267037], ["2026-10-10", -0.1741771621883308], ["2026-10-11", 0.13204655049357908], ["2026-10-12", 0.13150456685076015], ["2026-10-13", 0.14089511585073636], ["2026-10-14", 0.12746808378341304], ["2026-10-15", 0.14399685116795927], ["2026-10-16", 0.12891628126567156], ["2026-10-17", 0.14812589366830248], ["2026-10-18", 0.1500952613082172], ["2026-10-19", 0.20547347545947317], ["2026-10-20", 0.20908085174586769], ["2026-10-21", 0.20056314919347418], ["2026-10-22", 0.32355242932332223], ["2026-10-23", 0.3108113990507646], ["2026-10-24", 0.30984882289168625], ["2026-10-25", 0.31220429176242986], ["2026-10-26", 0.31438510953918], ["2026-10-27", 0.318348475327955], ["2026-10-28", 0.3374213238568541], ["2026-10-29", 0.33287006664934954], ["2026-10-30", 0.3288894438672809], ["2026-10-31", 0.3348585877877428], ["2026-11-01", 0.25873118901100356], ["2026-11-02", 0.26614795301229244], ["2026-11-03", 0.10200690519295055], ["2026-11-04", 0.10882348753469444], ["2026-11-05", 0.13101469675944924], ["2026-11-06", 0.2158364893106169], ["2026-11-07", 0.1796747543484726], ["2026-11-08", 0.18565108694103463], ["2026-11-09", 0.10519445490464475], ["2026-11-10", 0.12848990136987742], ["2026-11-11", 0.17691788919109117], ["2026-11-12", 0.1741546859324338], ["2026-11-13", 0.13191409865471174], ["2026-11-14", -0.23747649266848497], ["2026-11-15", -0.22642921043192152], ["2026-11-16", -0.23336164658409383], ["2026-11-17", -0.23099192499540397], ["2026-11-18", -0.22905205547610208], ["2026-11-19", -0.24346668848008288], ["2026-11-20", -0.2350860757392925], ["2026-11-21", -0.15863029294224165], ["2026-11-22", -0.11904610317689406], ["2026-11-23", -0.12571235489393226], ["2026-11-24", -0.12777065206640117], ["2026-11-25", -0.1195454934255045], ["2026-11-26", -0.12385330008519928], ["2026-11-27", -0.14277490469001566], ["2026-11-28", -0.13946057725584665], ["2026-11-29", -0.16294531479657878], ["2026-11-30", -0.1665964041341506], ["2026-12-01", -0.1503712664558162], ["2026-12-02", -0.14570279375399223], ["2026-12-03", -0.12004559803753508], ["2026-12-04", -0.09104964883846753]]};
+const C = {red:'#ff6b4a', blue:'#4aa3ff', gold:'#ffc94a', grey:'#8b93a1', line:'#2a3140', green:'#5ad1a5', ink:'#e8e6e1'};
+const W=920, H=430, ML=58, MR=16, MT=14, MB=34;
+const N = DATA.days.length;
+const fmt = (v,d=2)=> v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dshort = s => { const [y,m,dd]=s.split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+dd; };
+
+function scales(days, ymin, ymax){
+  const xs = i => ML + (W-ML-MR)*i/(N-1);
+  const ys = v => MT + (H-MT-MB)*(1-(v-ymin)/(ymax-ymin));
+  return {xs, ys};
+}
+function svgEl(tag, attrs){ const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+function niceTicks(min,max,n=5){
+  const span=max-min, step0=span/n, mag=Math.pow(10,Math.floor(Math.log10(step0)));
+  let step=mag; for(const m of [1,2,2.5,5,10]){ if(step0/mag<=m){ step=m*mag; break; } }
+  const t=[]; for(let v=Math.ceil(min/step)*step; v<=max+1e-9; v+=step) t.push(v);
+  return t;
+}
+
+function lineChart(id, defs, opts={}){
+  // defs: [{key,label,color,data,dash,width}]
+  const allv = defs.flatMap(d=>d.data).filter(v=>v!=null && isFinite(v));
+  let ymin = opts.ymin!==undefined?opts.ymin:Math.min(...allv), ymax = opts.ymax!==undefined?opts.ymax:Math.max(...allv);
+  const pad=(ymax-ymin)*0.06; if(opts.ymin===undefined)ymin-=pad; if(opts.ymax===undefined)ymax+=pad;
+  const {xs,ys}=scales(DATA.days,ymin,ymax);
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'});
+  // grid + y labels
+  for(const t of niceTicks(ymin,ymax)){
+    svg.appendChild(svgEl('line',{x1:ML,x2:W-MR,y1:ys(t),y2:ys(t),stroke:C.line,'stroke-width':1}));
+    const tx=svgEl('text',{x:ML-8,y:ys(t)+4,'text-anchor':'end',fill:C.grey,'font-size':12,'font-family':'Verdana'});
+    tx.textContent=opts.yfmt?opts.yfmt(t):fmt(t,0); svg.appendChild(tx);
+  }
+  // x labels
+  const stepX = opts.xstep||Math.ceil(N/8);
+  for(let i=0;i<N;i+=stepX){
+    const tx=svgEl('text',{x:xs(i),y:H-10,'text-anchor':'middle',fill:C.grey,'font-size':12,'font-family':'Verdana'});
+    tx.textContent=dshort(DATA.days[i]); svg.appendChild(tx);
+  }
+  // zero line if in range
+  if(ymin<0&&ymax>0) svg.appendChild(svgEl('line',{x1:ML,x2:W-MR,y1:ys(0),y2:ys(0),stroke:C.grey,'stroke-width':1,'stroke-dasharray':'2,3'}));
+  // series
+  const paths={};
+  defs.forEach(d=>{
+    let path=''; let pen=false;
+    d.data.forEach((v,i)=>{ if(v==null||!isFinite(v)){pen=false;return;}
+      path += (pen?'L':'M')+xs(i).toFixed(1)+' '+ys(v).toFixed(1)+' '; pen=true; });
+    const p=svgEl('path',{d:path,fill:'none',stroke:d.color,'stroke-width':d.width||2.5});
+    if(d.dash)p.setAttribute('stroke-dasharray',d.dash);
+    svg.appendChild(p); paths[d.key]={el:p,def:d};
+  });
+  // markers
+  (opts.markers||[]).forEach(m=>{
+    const i=DATA.days.indexOf(m.date); if(i<0)return;
+    svg.appendChild(svgEl('circle',{cx:xs(i),cy:ys(m.value),r:5,fill:'none',stroke:m.color||C.gold,'stroke-width':2.5}));
+    if(m.label){ const t=svgEl('text',{x:xs(i)+8,y:ys(m.value)-8,fill:m.color||C.gold,'font-size':12.5,'font-weight':'bold','font-family':'Verdana'});
+      t.textContent=m.label; svg.appendChild(t);}
+  });
+  // crosshair + tooltip
+  const ch=svgEl('line',{x1:0,x2:0,y1:MT,y2:H-MB,stroke:C.grey,'stroke-width':1,'stroke-dasharray':'3,3',opacity:0});
+  svg.appendChild(ch);
+  const overlay=svgEl('rect',{x:ML,y:MT,width:W-ML-MR,height:H-MT-MB,fill:'transparent'});
+  svg.appendChild(overlay);
+  const tt=document.getElementById('tt');
+  overlay.addEventListener('mousemove',ev=>{
+    const r=svg.getBoundingClientRect();
+    const px=(ev.clientX-r.left)*W/r.width;
+    let i=Math.round((px-ML)/(W-ML-MR)*(N-1)); i=Math.max(0,Math.min(N-1,i));
+    ch.setAttribute('x1',xs(i)); ch.setAttribute('x2',xs(i)); ch.setAttribute('opacity',1);
+    let html='<b>'+DATA.days[i]+'</b>';
+    defs.forEach(d=>{ if(d.hidden)return;
+      const v=d.data[i]; if(v==null||!isFinite(v))return;
+      html+='<br><span style="color:'+d.color+'">&#9632;</span> '+d.label+': '+(opts.tipfmt?opts.tipfmt(v):fmt(v,2)); });
+    tt.innerHTML=html; tt.style.display='block';
+    tt.style.left=Math.min(ev.clientX+14,window.innerWidth-260)+'px'; tt.style.top=(ev.clientY+14)+'px';
+  });
+  overlay.addEventListener('mouseleave',()=>{ch.setAttribute('opacity',0);tt.style.display='none';});
+  document.getElementById(id).appendChild(svg);
+  return {paths, defs};
+}
+
+// ---- main chart ----
+const reb=(x,base)=>x.map(v=>v/base*100);
+const v2 = DATA.days.map((_,i)=>Math.pow(DATA.btc[i]/DATA.btc[0]*DATA.ddr5[i]/DATA.ddr5[0]*DATA.real[i]/DATA.real[0],1/3)*100);
+const mainDefs=[
+ {key:'idx', label:'WTF index', color:C.green, data:DATA.idx, width:3},
+ {key:'ddr5',label:'DDR5 / GB', color:C.red, data:reb(DATA.ddr5,DATA.ddr5[0])},
+ {key:'btc', label:'Bitcoin', color:C.blue, data:reb(DATA.btc,DATA.btc[0])},
+ {key:'real',label:'Real wage', color:C.gold, data:reb(DATA.real,DATA.real[0])},
+ {key:'v2', label:'WTF index v2 (geometric)', color:C.grey, data:v2, dash:'6,5', width:2},
+];
+const main=lineChart('chart-main',mainDefs,{ymin:85,ymax:195});
+const lg=document.getElementById('lg-main');
+mainDefs.forEach(d=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span class="sw" style="background:'+d.color+'"></span>'+d.label;
+  b.onclick=()=>{ d.hidden=!d.hidden; b.classList.toggle('off');
+    main.paths[d.key].el.style.opacity=d.hidden?0.12:1; };
+  lg.appendChild(b);
+});
+
+// ---- rolling correlation ----
+const rollDays=DATA.roll.map(r=>r[0]), rollVals=DATA.roll.map(r=>r[1]);
+{
+  const full=new Array(N).fill(null);
+  DATA.roll.forEach((r,k)=>{ full[DATA.days.indexOf(r[0])]=r[1]; });
+  lineChart('chart-roll',[{key:'rc',label:'30-day rolling corr',color:C.blue,data:full}],
+    {ymin:-0.45,ymax:0.45,tipfmt:v=>fmt(v,3),yfmt:v=>String(parseFloat(v.toFixed(2))),
+     markers:[{date:'2026-07-31',value:-0.30913,color:C.red,label:'min \u22120.31'},
+              {date:'2026-10-28',value:0.33742,color:C.green,label:'max +0.34'}]});
+}
+
+// ---- ddr5 chart ----
+lineChart('chart-ddr',[{key:'d',label:'DDR5 $/GB',color:C.red,data:DATA.ddr5}],
+ {ymin:10,ymax:22,tipfmt:v=>'$'+fmt(v,4),
+  markers:[{date:'2026-06-20',value:16.435,label:'+47.2%'},
+           {date:'2026-07-09',value:16.4218,label:'+5.1%'},
+           {date:'2026-09-11',value:18.7498,label:'+11.5%'}]});
+
+// ---- hours bar charts ----
+function bars(id, vals0, vals1, lab0, lab1, color, ymax, unit){
+  const BW=480, BH=360, BWmL=52, BWmR=10, BWmT=26, BWmB=30;
+  const bw=110, x0=BW/2-bw-24, x1=BW/2+24;
+  const ys=v=>BWmT+(BH-BWmT-BWmB)*(1-v/ymax);
+  const svg=svgEl('svg',{viewBox:`0 0 ${BW} ${BH}`});
+  for(const t of niceTicks(0,ymax)){
+    svg.appendChild(svgEl('line',{x1:BWmL,x2:BW-BWmR,y1:ys(t),y2:ys(t),stroke:C.line}));
+    const tx=svgEl('text',{x:BWmL-6,y:ys(t)+5,'text-anchor':'end',fill:C.grey,'font-size':13,'font-family':'Verdana'});
+    tx.textContent=t; svg.appendChild(tx);
+  }
+  [[x0,vals0,lab0,C.grey],[x1,vals1,lab1,color]].forEach(([x,v,l,c])=>{
+    svg.appendChild(svgEl('rect',{x,y:ys(v),width:bw,height:BH-BWmB-ys(v),fill:c,rx:4}));
+    const t=svgEl('text',{x:x+bw/2,y:ys(v)-10,'text-anchor':'middle',fill:C.ink,'font-size':19,'font-weight':'bold','font-family':'Verdana'});
+    t.textContent=fmt(v,2)+' '+unit; svg.appendChild(t);
+    const t2=svgEl('text',{x:x+bw/2,y:BH-8,'text-anchor':'middle',fill:C.grey,'font-size':14,'font-family':'Verdana'});
+    t2.textContent=l; svg.appendChild(t2);
+  });
+  document.getElementById(id).appendChild(svg);
+}
+bars('chart-hours-kit',10.374833732375631,16.69186351706037,'Jun 1, 2026','Dec 4, 2026',C.red,20,'hours');
+bars('chart-hours-btc',1957.9321628092575,1388.072965879265,'Jun 1, 2026','Dec 4, 2026',C.blue,2200,'hours');
+</script>
+</body>
+</html>

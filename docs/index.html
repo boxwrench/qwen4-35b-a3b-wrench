@@ -19,7 +19,7 @@
   <div class="wrap masthead-row">
     <div class="masthead-title">
       <h1>Qwen4-35B-A3B <span class="middot">·</span> on R9700s <span class="middot">·</span> a results site</h1>
-      <p class="masthead-sub">One model, 47 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
+      <p class="masthead-sub">One model, 48 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
@@ -159,13 +159,13 @@
     <span class="strip-item-nums">509 s · checker 10/11</span>
     <span class="strip-item-reason">Graded showcase task: an explorable Dijkstra explainer; 10/11 in 509 s, every distance correct on 37 graphs; the one miss is the grader photographing above the graph.</span>
   </span>
-</a></li><li><a class="strip-item" href="#run-q4rad-wtf-S4r-high">
+</a></li><li><a class="strip-item" href="#run-q4rad-wtf-v3-S4r-high">
   <span class="rank">#16</span>
-  <img src="assets/runs/q4rad-wtf-S4r-high/video-poster.jpg" alt="" loading="lazy">
+  <img src="assets/runs/q4rad-wtf-v3-S4r-high/video-poster.jpg" alt="" loading="lazy">
   <span class="strip-item-body">
     <span class="strip-item-title">WTF index data story · high effort</span>
-    <span class="strip-item-nums">187 s · checker 27/27</span>
-    <span class="strip-item-reason">The WTF index data story: 27/27 on our checker (all 18 answers exact), four charts, a date slider, and an honest README; 187 s.</span>
+    <span class="strip-item-nums">269 s · checker 47/47</span>
+    <span class="strip-item-reason">The WTF index data story, third brief (owner&#x27;s pick, replacing the first): 47/47 on our checker in 269 s; “Memory nearly doubled. Bitcoin crashed. Your wage shrugged.” with prices in hours of work, a hot take and share cards.</span>
   </span>
 </a></li><li><a class="strip-item" href="#run-q4rad-btc-S4r-high">
   <span class="rank">#17</span>
@@ -358,7 +358,7 @@
 </article><article class="machine panel" id="machine-radiance">
   <header class="machine-head">
     <h3>2× AMD Radeon AI PRO R9700 (tp 2)</h3>
-    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 32 runs</p>
+    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 33 runs</p>
   </header>
   <p class="machine-desc">Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.</p>
   <p class="machine-facts">About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).</p>
@@ -435,6 +435,11 @@
   <span class="tag">high</span>
   <span class="chip-num">674 s</span>
   <span class="chip-num">checker 29/31 (FAIL)</span>
+</a></li><li><a class="chip" href="#run-q4rad-wtf-v3-S4r-high">
+  <span class="chip-app">WTF index data story</span>
+  <span class="tag">high</span>
+  <span class="chip-num">269 s</span>
+  <span class="chip-num">checker 47/47</span>
 </a></li><li><a class="chip" href="#run-q4rad-wtf-S4r-high">
   <span class="chip-app">WTF index data story</span>
   <span class="tag">high</span>
@@ -1301,21 +1306,25 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
 </article>
   </section><section class="strip" id="app-wtf" aria-label="WTF index data story runs">
   <header class="strip-head">
-    <h3>WTF index data story <span class="count">1 run</span></h3>
-    <p class="strip-summary">Owner&#x27;s data task (2026-12-05): Bitcoin, DDR5 memory and US real wages from June to December 2026, frozen public data, combined into the WTF index (simple average, each rebased to 100). Qwen wrote an offline explorable article with four charts, a date slider and series toggles, and an honest README (it found a gap in one tracker we had missed). Graded by our checker: 27/27, 18 answers exact. <span class="src">(bench/wtf/task.md; check: bench-suite-local/wtf/check_wtf.py (Inkling repo))</span></p>
+    <h3>WTF index data story <span class="count">2 runs</span></h3>
+    <p class="strip-summary">Owner&#x27;s data task (2026-12-05): Bitcoin, DDR5 memory and US real wages from June to December 2026, frozen public data, combined into the WTF index. The featured version is the third brief, which asks for a big-picture read with a frame of mind (Munger&#x27;s incentives and inversion, Cowen&#x27;s equilibrium, Yglesias&#x27;s practical clarity), hidden signals, a hot take, the strongest case against it, and share cards whose headlines must be literally true. Our checker: 47/47 in 269 s. The first brief&#x27;s plainer story (27/27) is in all runs. <span class="src">(bench/wtf/task.md; check: bench-suite-local/wtf/check_wtf.py (Inkling repo))</span></p>
   </header>
-  <article class="card run-card" id="run-q4rad-wtf-S4r-high">
-  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-wtf-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-wtf-S4r-high/video-poster.jpg" aria-label="WTF index data story, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-wtf-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <article class="card run-card" id="run-q4rad-wtf-v3-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-wtf-v3-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-wtf-v3-S4r-high/video-poster.jpg" aria-label="WTF index data story, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-wtf-v3-S4r-high/video.mp4" type="video/mp4"></video></div></div>
   <div class="card-body">
-    <h4 class="card-title"><a class="run-title" href="#run-q4rad-wtf-S4r-high">WTF index data story</a> <span class="effort-tag">high</span></h4>
-    <div class="badges"><span class="tag good">checker 27/27</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 187 s</span><span class="tag">stopped at 3% of budget</span></div>
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-wtf-v3-S4r-high">WTF index data story</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 47/47</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 269 s</span><span class="tag">stopped at 4% of budget</span></div>
     <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
     
-    <p class="facts">finished 2026-12-05 (UTC) · 64 turns · 37,865 tokens · verdict source: wtf_checker.log</p>
+    <p class="facts">finished 2026-12-05 (UTC) · 59 turns · 53,749 tokens · verdict source: wtf_checker.log</p>
     
   </div>
 </article>
-  </section><section class="strip" id="app-btc" aria-label="Bitcoin data story runs">
+  <details class="older" data-app="wtf" data-count="1">
+  <summary>Earlier iterations (1) — one click, nothing removed</summary>
+  <p class="older-note">Older runs are not in the page source. They load from <code>data/site-data.json</code> the first time this is opened, so the page stays fast at 500 runs; nothing is removed, only loaded on demand.</p>
+  <div class="mini-grid" data-older-grid="wtf"></div>
+</details></section><section class="strip" id="app-btc" aria-label="Bitcoin data story runs">
   <header class="strip-head">
     <h3>Bitcoin data story <span class="count">1 run</span></h3>
     <p class="strip-summary">Owner&#x27;s data task (2026-12-05): a year of daily Bitcoin prices, and Qwen tells the story and looks for correlations itself (it fetched the S&amp;P 500, VIX, gold, the dollar, oil and the 10-year yield). It wrote “The Year Bitcoin Stopped Being Gold”: four charts, a lag slider, a hot take, a case against itself and four share cards. Our checker: 29/31, with all 17 answers exact; the misses are three lagged correlations that differ from our recomputation (its +0.43 recomputes as +0.47; it paired days differently) and two share cards that carry those figures. <span class="src">(bench/btc/task.md; check: bench-suite-local/wtf/check_btc.py (Inkling repo))</span></p>
@@ -1528,7 +1537,7 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
 
 <section class="archive panel" aria-label="Archive">
   <p class="kicker">Archive</p>
-  <p class="archive-counts">47 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 65 videos · 91 stills — every number, every prompt, newest first.</p>
+  <p class="archive-counts">48 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 66 videos · 92 stills — every number, every prompt, newest first.</p>
   <p><a class="btn" href="runs.html">Runs log →</a>
   <a class="btn" href="classic.html">Classic page →</a></p>
   <p class="archive-note">The runs log is generated from the same evidence folders; the classic page is the first version of this site, kept verbatim with the Inkling comparison.</p>

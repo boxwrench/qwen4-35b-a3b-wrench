@@ -134,7 +134,7 @@
   "wtf": {
     "name": "WTF index data story",
     "order": 21.2,
-    "summary": "Owner's data task (2026-12-05): Bitcoin, DDR5 memory and US real wages from June to December 2026, frozen public data, combined into the WTF index (simple average, each rebased to 100). Qwen wrote an offline explorable article with four charts, a date slider and series toggles, and an honest README (it found a gap in one tracker we had missed). Graded by our checker: 27/27, 18 answers exact.",
+    "summary": "Owner's data task (2026-12-05): Bitcoin, DDR5 memory and US real wages from June to December 2026, frozen public data, combined into the WTF index. The featured version is the third brief, which asks for a big-picture read with a frame of mind (Munger's incentives and inversion, Cowen's equilibrium, Yglesias's practical clarity), hidden signals, a hot take, the strongest case against it, and share cards whose headlines must be literally true. Our checker: 47/47 in 269 s. The first brief's plainer story (27/27) is in all runs.",
     "source": "bench/wtf/task.md; check: bench-suite-local/wtf/check_wtf.py (Inkling repo)"
   },
   "btc": {

@@ -299,6 +299,29 @@
     "checker_src": "btc_checker.log"
   },
   {
+    "label": "q4rad-wtf-v3-S4r-high",
+    "arm": "wtf",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 269,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "4%",
+    "checker": "checker 47/47",
+    "tokens": 53749,
+    "turns": 59,
+    "arm_name": "WTF index data story",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-wtf-v3-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-wtf-v3-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "wtf_checker.log"
+  },
+  {
     "label": "q4rad-wtf-S4r-high",
     "arm": "wtf",
     "effort": "high",

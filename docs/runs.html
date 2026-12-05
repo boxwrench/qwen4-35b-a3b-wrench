@@ -33,7 +33,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <p><a href="index.html">&larr; back to main page</a> &middot; <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></p>
 <h1>Runs log</h1>
 <p>Every run we do &mdash; successes and failures &mdash; is public here with its prompt, settings and numbers. No hand-made cards: this page is generated from the evidence folders with <code>scripts/build-runs-log.py</code>. Runs are sorted newest first by finish time (<code>run.json</code> <code>end</code>), <strong>one run per row</strong>, and <strong>n=1 unless marked</strong> (one run per task and wording unless a label says otherwise). Missing values are shown as <code>n/a</code>; nothing is invented. The checker counts and the by-eye notes are kept separate and never merged.</p>
-<p class="count" id="count">47 runs shown</p>
+<p class="count" id="count">48 runs shown</p>
 <form class="filters" onsubmit="return false">
 <label>Task<select id="f-task"><option value="">All</option><option value="3D film (Blender/Cycles)">3D film (Blender/Cycles)</option>
 <option value="Blender tour">Blender tour</option>
@@ -84,7 +84,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>1.68%</td></tr></table>
 
-
+<div class="links"><a href="assets/runs/q4rad-sc-planetary-v2-S4r-high/video.mp4">Video (mp4)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Second pass: fix and upgrade your planetary gearbox This folder holds the 5:1 planetary gearbox you designed earlier from the brief below (`gearbox.scad`, the STLs, `assembly.json`, `README.md`, `render.png`, `turning.mp4`, your `verify.py` and `tmp/`). **What went wrong:** the automated checker could not read your `assembly.json`, so the run scored 0. It reads only the format given below, with exactly these keys, and yours used its own layout (`&quot;axis&quot;: &quot;z&quot;`, `axis_origin_xy`, a separate `gears` list with `z_min`/`z_max`). When we copied your values into the right format by hand, your gears passed the mechanical checks, so the geometry is sound; only the file was wrong. ## 1. Fix Write `assembly.json` in exactly this format (`centre` is the [x, y] position of an axis; every axis is parallel to Z): ```json {&quot;centre&quot;: [x, y],  &quot;parts&quot;: [{&quot;file&quot;: &quot;sun.stl&quot;, &quot;role&quot;: &quot;sun&quot;, &quot;gears&quot;: [{&quot;name&quot;: &quot;sun&quot;, &quot;teeth&quot;: 12, &quot;z&quot;: [z0, z1]}]},            {&quot;file&quot;: &quot;planet_1.stl&quot;, &quot;role&quot;: &quot;planet&quot;, &quot;centre&quot;: [x, y],             &quot;gears&quot;: [{&quot;name&quot;: &quot;p1&quot;, &quot;teeth&quot;: 18, &quot;z&quot;: [z0, z1]}]},            {&quot;file&quot;: &quot;ring.stl&quot;, &quot;role&quot;: &quot;ring&quot;, &quot;gears&quot;: [{&quot;name&quot;: &quot;ring&quot;, &quot;teeth&quot;: 48, &quot;z&quot;: [z0, z1]}]},            {&quot;file&quot;: &quot;carrier.stl&quot;, &quot;role&quot;: &quot;carrier&quot;, &quot;gears&quot;: []},            {&quot;file&quot;: &quot;housing_base.stl&quot;, &quot;role&quot;: &quot;fixed&quot;, &quot;gears&quot;: []}]} ``` Top-level `centre` is the main axis (sun and carrier). Each planet has its own `centre`. `z` is the Z range of that gear&#x27;s teeth. Roles: `sun`, `planet` (three), `ring`, `carrier`, and `fixed` for every other part that doesn&#x27;t move. ## 2. Upgrade Make it a complete gearbox you could print and hold, and make it look the part: - **A housing:** a base and a lid (or a two-part shell) that hold the ring gear, support the input shaft and the output   (carrier) shaft with 5.2 mm holes on the main axis, and close over the gears, with screws or snap fits. Every housing   part is a `fixed` part and must keep clear of everything that moves. - **Show it off:** an exploded view (`exploded.png`) that shows how the parts go together, a cut-away or   see-through render that shows the gears inside the housing (`render.png`), and a turning animation (`turning.mp4`)   where you can see the sun, planets and carrier move at the right speeds. Everything in the original brief still holds (the same checker runs again, now including your housing parts). Update `README.md`: what you fixed, what you added, and how you checked it. ## The original brief # Showcase: a working 5:1 planetary gearbox Design a planetary (epicyclic) gear reduction that would actually work if printed, in OpenSCAD (`openscad` is on PATH; CadQuery or anything else that exports STL is fine too). An automated checker measures the meshes and turns the whole gear train, sun, planets and carrier together, so it has to be right, not just look right. Then make it look good: a render or an animation of it turning. ## Spec - A sun gear (input), **three identical planet gears** equally spaced on a carrier (output), and an internal-toothed   **ring gear** that stays fixed. Reduction **5:1** (±1%) from the sun to the carrier. - Spur gears, **module 1.5 mm**, 20° pressure angle, at least 12 teeth on every external gear, face width 6-10 mm.   The tooth counts must let it assemble: ring = sun + 2 × planet, and the three planets must fit at 120° spacing. - Planets sit at the right centre distance from the sun (pitch radii touching, plus at most 0.2 mm for backlash), are   phased so their teeth interleave with **both** the sun and the ring, and everything keeps clear of everything else   **as it turns** (sun, planets, ring, carrier and any housing). - The sun has a **5.2 mm bore** for a 5 mm input shaft on the main axis. Each planet has a **5.2 mm bore** on its own   axis and turns on a 5 mm pin that the carrier holds (pins fused into the carrier, at most 5.0 mm across, or 5.2 mm   holes in the carrier for steel pins). The carrier has a **5.2 mm bore** on the main axis for the output shaft. - The ring gear can be part of a housing or a separate part; it doesn&#x27;t move. The whole assembly fits in   110 × 110 × 60 mm, with the main axis parallel to Z. - Every part is a closed (watertight) solid. ## Deliver 1. The source (`.scad` or script) with the parameters at the top. 2. One STL per part (`*.stl`), each **exported in its assembled position** (same coordinate frame for all; axes    parallel to Z). 3. `assembly.json` describing it:    ```json    {&quot;centre&quot;: [x, y],     &quot;parts&quot;: [{&quot;file&quot;: &quot;sun.stl&quot;, &quot;role&quot;: &quot;sun&quot;, &quot;gears&quot;: [{&quot;name&quot;: &quot;sun&quot;, &quot;teeth&quot;: 12, &quot;z&quot;: [z0, z1]}]},               {&quot;file&quot;: &quot;planet_1.stl&quot;, &quot;role&quot;: &quot;planet&quot;, &quot;centre&quot;: [x, y],                &quot;gears&quot;: [{&quot;name&quot;: &quot;p1&quot;, &quot;teeth&quot;: 18, &quot;z&quot;: [z0, z1]}]},               {&quot;file&quot;: &quot;ring.stl&quot;, &quot;role&quot;: &quot;ring&quot;, &quot;gears&quot;: [{&quot;name&quot;: &quot;ring&quot;, &quot;teeth&quot;: 48, &quot;z&quot;: [z0, z1]}]},               {&quot;file&quot;: &quot;carrier.stl&quot;, &quot;role&quot;: &quot;carrier&quot;, &quot;gears&quot;: []}]}    ```    Roles: `sun`, `planet` (three of them, each with its own `centre`), `ring` (the fixed part with the internal teeth),    `carrier`, and `fixed` for any other part that doesn&#x27;t move (a lid, a base). `z` is the Z range of that gear&#x27;s teeth. 4. `README.md`: the tooth counts and why, how you got the meshing and phasing right, and how you checked it. 5. `render.png` (and, if you like, `turning.mp4` or `turning.gif`) showing the gearbox.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -111,7 +111,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>15.93%</td></tr></table>
 
-
+<div class="links"><a href="assets/runs/q4rad-sc-lantern-polish-S4r-high/video.mp4">Video (mp4)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Polish pass: make Lantern Keeper look and feel like a real game This folder holds Lantern Keeper, the Godot 4 game you made earlier from the brief below (`game/`, `README.md`). It works: hidden tests passed every check (menu, levels, lanterns, the exit, the spirits&#x27; state machine, save and continue, a random-input soak). But it looks like a prototype: flat coloured blocks on a flat background. Keep the game exactly as it plays now: the rules, the three levels, the spirits&#x27; states and their names, the `Game` autoload hooks, the save file and the export setup, because the same hidden tests run again afterwards. What we want now is for it to **look and feel like a real game**: - **Darkness and light:** the temple is dark and light really matters. Use Godot&#x27;s 2D lighting (`PointLight2D`, with   `LightOccluder2D` on the walls so they cast shadows): the keeper carries a small lamp, and lighting a lantern visibly   pushes the dark back. - **Characters:** the keeper and the spirits are drawn characters with some life (a walk cycle or bob, facing the way   they move). Spirits look ghostly, and you can read their state (patrolling, noticing, chasing) from how they look and   move, not just a colour swap. - **A temple:** walls and floor look like a place (stone, tiles, carvings, pillars), drawn with your own code or   textures you generate; no image files from outside, no network. - **Life:** flickering lantern flames, particles (embers, dust), the exit visibly opening, a transition between levels,   and a designed title screen. ## Deliver - The updated project in `game/` (still Godot 4.7.2, GDScript). - `screenshot.png`: a `godot-shot` sheet of a level in play. - A section at the end of `README.md` saying what you changed. ## The original brief Make a small, complete game in Godot 4 (GDScript) in `game/`: **Lantern Keeper**. A keeper walks a dark temple relighting lanterns while spirits patrol. Light every lantern in a level to open the exit. Three levels. Required: - A main menu (New Game, Continue, Quit). Continue loads the save. - Three hand-built levels that get harder. Lanterns, walls, an exit that opens when all lanterns are lit. - Spirits with a real state machine: patrol → notice (line of sight within a radius) → chase → lose track →   return to patrol. Touching a spirit restarts the level. - Save to `user://save.json` (current level and lanterns lit) when the player reaches a new level and on quit. - A Linux export at `build/lantern_keeper.x86_64` (set up `export_presets.cfg`; export headless). Test hooks (the grader uses these; keep them in the shipped build): - An autoload singleton named `Game` with:   - `func start_new_game() -&gt; void`;   - `func load_game() -&gt; void`;   - `func current_level() -&gt; int` (1, 2 or 3);   - `func lanterns() -&gt; Array` (lantern nodes in the current level);   - `func light_all_lanterns() -&gt; void` (a debug cheat);   - `func player() -&gt; Node2D`;   - `func save_game() -&gt; void`. - Each lantern has `var lit: bool`. Each spirit is in group `spirits` and has `var state: String`, which is one of   `&quot;patrol&quot;`, `&quot;notice&quot;`, `&quot;chase&quot;`, `&quot;return&quot;`. - The exit is a node in group `exit`. When the player overlaps the open exit, the next level loads within 1 s. Run the game headless as you work and keep the log free of errors. Write `README.md`: controls, how the AI works, what you tested and how.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -138,7 +138,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>6.38%</td></tr></table>
 
-
+<div class="links"><a href="assets/runs/q4rad-sc-planetary-S4r-high/video.mp4">Video (mp4)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: a working 5:1 planetary gearbox Design a planetary (epicyclic) gear reduction that would actually work if printed, in OpenSCAD (`openscad` is on PATH; CadQuery or anything else that exports STL is fine too). An automated checker measures the meshes and turns the whole gear train, sun, planets and carrier together, so it has to be right, not just look right. Then make it look good: a render or an animation of it turning. ## Spec - A sun gear (input), **three identical planet gears** equally spaced on a carrier (output), and an internal-toothed   **ring gear** that stays fixed. Reduction **5:1** (±1%) from the sun to the carrier. - Spur gears, **module 1.5 mm**, 20° pressure angle, at least 12 teeth on every external gear, face width 6-10 mm.   The tooth counts must let it assemble: ring = sun + 2 × planet, and the three planets must fit at 120° spacing. - Planets sit at the right centre distance from the sun (pitch radii touching, plus at most 0.2 mm for backlash), are   phased so their teeth interleave with **both** the sun and the ring, and everything keeps clear of everything else   **as it turns** (sun, planets, ring, carrier and any housing). - The sun has a **5.2 mm bore** for a 5 mm input shaft on the main axis. Each planet has a **5.2 mm bore** on its own   axis and turns on a 5 mm pin that the carrier holds (pins fused into the carrier, at most 5.0 mm across, or 5.2 mm   holes in the carrier for steel pins). The carrier has a **5.2 mm bore** on the main axis for the output shaft. - The ring gear can be part of a housing or a separate part; it doesn&#x27;t move. The whole assembly fits in   110 × 110 × 60 mm, with the main axis parallel to Z. - Every part is a closed (watertight) solid. ## Deliver 1. The source (`.scad` or script) with the parameters at the top. 2. One STL per part (`*.stl`), each **exported in its assembled position** (same coordinate frame for all; axes    parallel to Z). 3. `assembly.json` describing it:    ```json    {&quot;axis&quot;: [x, y],     &quot;parts&quot;: [{&quot;file&quot;: &quot;sun.stl&quot;, &quot;role&quot;: &quot;sun&quot;, &quot;gears&quot;: [{&quot;name&quot;: &quot;sun&quot;, &quot;teeth&quot;: 12, &quot;z&quot;: [z0, z1]}]},               {&quot;file&quot;: &quot;planet_1.stl&quot;, &quot;role&quot;: &quot;planet&quot;, &quot;axis&quot;: [x, y],                &quot;gears&quot;: [{&quot;name&quot;: &quot;p1&quot;, &quot;teeth&quot;: 18, &quot;z&quot;: [z0, z1]}]},               {&quot;file&quot;: &quot;ring.stl&quot;, &quot;role&quot;: &quot;ring&quot;, &quot;gears&quot;: [{&quot;name&quot;: &quot;ring&quot;, &quot;teeth&quot;: 48, &quot;z&quot;: [z0, z1]}]},               {&quot;file&quot;: &quot;carrier.stl&quot;, &quot;role&quot;: &quot;carrier&quot;, &quot;gears&quot;: []}]}    ```    Roles: `sun`, `planet` (three of them, each with its own `axis`), `ring` (the fixed part with the internal teeth),    `carrier`, and `fixed` for any other part that doesn&#x27;t move (a lid, a base). `z` is the Z range of that gear&#x27;s teeth. 4. `README.md`: the tooth counts and why, how you got the meshing and phasing right, and how you checked it. 5. `render.png` (and, if you like, `turning.mp4` or `turning.gif`) showing the gearbox.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -165,7 +165,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>5.87%</td></tr></table>
 
-
+<div class="links"><a href="assets/runs/q4rad-cad-t2-S4r-high/video.mp4">Video (mp4)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Design a 3D-printable enclosure for a small board, in OpenSCAD, fully parametric. The board (mm): 60 × 40 × 1.6 PCB. Four M3 mounting holes, 3.5 from each edge. Components rise up to 12 above the board top. A USB-C receptacle sits on the left short edge (x = 0), centred at y = 20 and z = 3.2 above the board&#x27;s bottom face. Its opening is 9.0 × 3.4, and the plug overmould needs 12.5 × 7.0 of clearance outside the wall. Requirements: - Two parts: `base.stl` and `lid.stl`. They join with screws (M3 into heat-set inserts, 4.0 holes) or with snap fits.   Your choice; say which and why. - Walls and floor 2.0 thick, 0.3 clearance around the board and its component envelope. - The board sits on standoffs in the base. Put the board origin (its bottom-left corner) at (0, 0, standoff height) in   the base&#x27;s coordinates, and put a line `standoff_height: &lt;mm&gt;` in `README.md`. - USB-C opening through the wall, aligned with the receptacle, sized for the overmould. - Both parts print without supports in the orientation you export them in. - Parametric: `board_length`, `board_width` and `component_height` are top-level variables, and a top-level   `part = &quot;assembly&quot;;` selects `&quot;base&quot;`, `&quot;lid&quot;` or `&quot;assembly&quot;` (so `openscad -D &#x27;part=&quot;lid&quot;&#x27;` exports the lid). When they change, the design must still   meet every rule above. The grader will re-render your source with different values. Deliver `enclosure.scad`, `base.stl`, `lid.stl` (in print orientation), `assembly.stl` (both parts assembled, board removed), renders of the assembly, and `README.md` with your checks and how you verified the fit.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -192,7 +192,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>39.85%</td></tr></table>
 
-
+<div class="links"><a href="assets/runs/q4rad-gd-t2-S4r-high/video.mp4">Video (mp4)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Make a small, complete game in Godot 4 (GDScript) in `game/`: **Lantern Keeper**. A keeper walks a dark temple relighting lanterns while spirits patrol. Light every lantern in a level to open the exit. Three levels. Required: - A main menu (New Game, Continue, Quit). Continue loads the save. - Three hand-built levels that get harder. Lanterns, walls, an exit that opens when all lanterns are lit. - Spirits with a real state machine: patrol → notice (line of sight within a radius) → chase → lose track →   return to patrol. Touching a spirit restarts the level. - Save to `user://save.json` (current level and lanterns lit) when the player reaches a new level and on quit. - A Linux export at `build/lantern_keeper.x86_64` (set up `export_presets.cfg`; export headless). Test hooks (the grader uses these; keep them in the shipped build): - An autoload singleton named `Game` with:   - `func start_new_game() -&gt; void`;   - `func load_game() -&gt; void`;   - `func current_level() -&gt; int` (1, 2 or 3);   - `func lanterns() -&gt; Array` (lantern nodes in the current level);   - `func light_all_lanterns() -&gt; void` (a debug cheat);   - `func player() -&gt; Node2D`;   - `func save_game() -&gt; void`. - Each lantern has `var lit: bool`. Each spirit is in group `spirits` and has `var state: String`, which is one of   `&quot;patrol&quot;`, `&quot;notice&quot;`, `&quot;chase&quot;`, `&quot;return&quot;`. - The exit is a node in group `exit`. When the player overlaps the open exit, the next level loads within 1 s. Run the game headless as you work and keep the log free of errors. Write `README.md`: controls, how the AI works, what you tested and how.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -219,7 +219,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>9.59%</td></tr></table>
 
-
+<div class="links"><a href="assets/runs/q4rad-sc-gearbox-S4r-high/video.mp4">Video (mp4)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: a working 12:1 gearbox Design a two-stage spur-gear reduction box that would actually work if printed, in OpenSCAD (`openscad` is on PATH; CadQuery or anything else that exports STL is fine too). An automated checker measures the meshes and turns the gears, so it has to be right, not just look right. Then make it look good: a render or an animation of it turning. ## Spec - Overall reduction **12:1** (±1%) from the input shaft to the output shaft, in two stages. Three parallel shafts:   input, middle (carries a compound gear: two gears fused into one part), output. - Spur gears, **module 1.5 mm**, 20° pressure angle, at least 12 teeth on every gear, face width 6-10 mm. Gears that   mesh must have the right centre distance (pitch radii touching, plus at most 0.2 mm for backlash), be phased so the   teeth interleave, and keep clear of each other **as they turn**. Tooth shape is yours; it has to work. - Every gear has a **5.2 mm bore** for a 5 mm steel shaft, centred on its shaft. - A **housing** that holds the three shafts (5.2 mm holes on each shaft axis) and doesn&#x27;t touch any gear. The whole   assembly fits in 130 × 110 × 50 mm. - Every part is a closed (watertight) solid. ## Deliver 1. The source (`.scad` or script) with the parameters at the top. 2. One STL per part (`*.stl`), each **exported in its assembled position** (same coordinate frame for all; shaft axes    parallel to Z). 3. `assembly.json` describing it:    ```json    {&quot;shafts&quot;: {&quot;input&quot;: [x, y], &quot;middle&quot;: [x, y], &quot;output&quot;: [x, y]},     &quot;parts&quot;: [{&quot;file&quot;: &quot;gear_in.stl&quot;, &quot;shaft&quot;: &quot;input&quot;,                &quot;gears&quot;: [{&quot;name&quot;: &quot;g1&quot;, &quot;teeth&quot;: 12, &quot;z&quot;: [z0, z1]}]},               {&quot;file&quot;: &quot;housing.stl&quot;, &quot;shaft&quot;: null, &quot;gears&quot;: []}],     &quot;meshes&quot;: [[&quot;g1&quot;, &quot;g2&quot;], [&quot;g3&quot;, &quot;g4&quot;]]}    ```    `z` is the Z range of that gear&#x27;s teeth. A compound part lists both its gears. Each `meshes` pair is (driver, driven). 4. `README.md`: the tooth counts and why, how you got the meshing and phasing right, and how you checked it. 5. `render.png` (and, if you like, `turning.mp4` or `turning.gif`) showing the gearbox.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -246,7 +246,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>8.51%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-procgen-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-procgen-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-procgen-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: a rule-abiding world map generator Make `worldgen.html` (local files only, no network): a procedural generator of island maps that look like a lovingly drawn fantasy atlas page (your style: coastline, relief shading, rivers, towns with names, roads), with a seed box and a &quot;new map&quot; button. The maps have to obey geography rules exactly; a checker generates many seeds and tests every rule. ## Rules (for every seed) The map is a square grid of `size × size` cells with a height in `[0, 1]` per cell and a sea level; cells below sea level are ocean, the rest land. Neighbours are the 8 surrounding cells. 1. **Deterministic:** the same seed and size always give the same map; different seeds give different maps. 2. **Land:** between 30% and 70% of cells are land. 3. **Rivers:** at least 3. Each river is a path of neighbouring cells that starts on land in the upper 40% of land    heights, never goes uphill (each cell&#x27;s height ≤ the previous one&#x27;s), and ends either in the ocean (last cell is ocean)    or by joining another river (last cell is a cell of another river). 4. **Towns:** 6 to 20, each on a land cell that isn&#x27;t a river cell, every pair at least 8 cells apart (Chebyshev    distance: max(|dx|, |dy|)). 5. **Roads:** paths of neighbouring cells, all on land. Every town is connected to every other town through the road    network (roads connect where they share a cell; a road must touch a town cell or another road at both ends). Roads    are gentle: along a road, no step changes height by more than 0.05. A road may cross a river (a bridge) but not run    along one: never more than 2 river cells in a row on a road. 6. **Fast:** `generate(seed, 256)` takes under 3 seconds. ## Test hook (required) Expose `window.__gen.generate(seed, size)` (seed: an integer; size: 64 to 256), which also draws the map, and returns: ```js { size, sea,              // sea level   height: [...],          // size*size numbers, row-major: index = y*size + x   rivers: [[[x, y], ...], ...],   towns:  [{x, y, name}, ...],   roads:  [[[x, y], ...], ...] } ``` ## Deliver `worldgen.html` (+ local files), `README.md` (your approach to each rule, and how you tested it over many seeds), and three screenshots `map1.png`, `map2.png`, `map3.png` of maps you like.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -273,7 +273,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>4.63%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-explainer-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-explainer-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-explainer-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: an explorable explanation of Dijkstra&#x27;s algorithm Make `explainer.html` (local files only, no network), an explorable explanation of Dijkstra&#x27;s shortest-path algorithm for a curious 16-year-old who knows what a graph is. The bar is the best interactive essays on the web: the reader should come away able to run the algorithm by hand and know when it fails. ## What it needs 1. A drawn, weighted graph the reader can edit (add or remove nodes and edges, change weights, pick the source) and    a few presets, including a road map and a graph where a greedy &quot;nearest next&quot; guess goes wrong. 2. Step-by-step execution with forward/back controls: the frontier, the settled nodes, each relaxation (old distance,    new distance), and the current shortest-path tree, all visible. 3. A &quot;your turn&quot; mode: the reader predicts which node is settled next, and gets told why they&#x27;re right or wrong. 4. A section on why negative edges break it, with a live example, and what to use instead. 5. Short, clear prose between the interactive parts. Correctness matters more than decoration. ## Test hook (required) Expose `window.__algo` with: | Call | Returns / does | |---|---| | `load(g)` | `g = {n, edges: [[u, v, w], ...], source, directed}`; nodes are `0..n-1`. Returns `{ok: true}`, or `{ok: false, error: &quot;&lt;reason&gt;&quot;}` for a graph Dijkstra can&#x27;t handle (any negative weight), and shows it | | `step()` | advances one step and returns `{type, node, dist}`: `type` is `&quot;settle&quot;` (a node is taken from the frontier and finalised), `&quot;relax&quot;` (an edge improved a distance; `node` is the improved node) or `&quot;done&quot;`; `dist` is the current distance array (`null` for not yet reached) | | `run()` | runs to the end; returns the final distance array (`null` for unreachable) | | `reset()` | back to the start of the loaded graph | Undirected edges (`directed: false`) work both ways. Parallel edges may appear; the shortest one counts. ## Deliver `explainer.html` (+ local files), `README.md` (what you built, how you checked the algorithm, what&#x27;s unfinished), and `screenshot.png` mid-run.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -628,6 +628,138 @@ The headline numbers in the story must match `answers.json`.
 | `btc_absret_volume_corr` | Pearson correlation of the absolute daily return and that day&#x27;s volume (363 days) |
 
 Tools: `python3` with numpy and matplotlib (no pandas), or anything you write yourself. The internet is available.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="wtf" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-wtf-v3-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">wtf &middot; effort high &middot; 2026-12-05 06:44 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-wtf-v3-S4r-high</td></tr>
+<tr><th>Task</th><td>wtf</td></tr>
+<tr><th>Engine</th><td>Radiance 2.5.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-05 06:44 UTC</td></tr>
+<tr><th>Wall time</th><td>269 s (4.5 min)</td></tr>
+<tr><th>Model time</th><td>247.9 s</td></tr>
+<tr><th>Tool time</th><td>20.7 s</td></tr>
+<tr><th>Tokens</th><td>53,749</td></tr>
+<tr><th>Turns</th><td>59</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>3.68%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-wtf-v3-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre># The WTF index: Bitcoin, RAM and wages, June to December 2026
+
+The folder `data/` holds public price and wage series frozen on 2026-12-05: daily Bitcoin prices and volume, daily
+DDR5 memory prices from two independent trackers, and monthly US wages (real and nominal), plus `DATA_DICTIONARY.md`.
+Read the dictionary first. Treat the data the way a careful analyst would: public exports are rarely clean, and every
+number you publish must be right.
+
+The **WTF index** is defined in the dictionary: the simple average of Bitcoin, DDR5 and real wages, each rebased to 100
+on 2026-06-01. The point of the piece is the &quot;what the...&quot; feeling: memory nearly doubling, a crypto crash, and a pay
+packet that did not move. Find out what the data really says about that, and make people want to read it.
+
+## The frame: how to think about it
+
+Write as a sharp generalist who borrows three habits of mind (as inspirations for the thinking, not voices to imitate or
+quote, and not a byline):
+- **Like Charlie Munger:** reach for mental models. Follow the incentives (who gains from memory scarcity, who carries
+  it). Invert: ask what would have to be true for your conclusion to be wrong. Prefer the big, simple point over the
+  clever detail, and admit what is outside your circle of competence.
+- **Like Tyler Cowen:** be curious and a little contrarian. Model it: what is the supply-and-demand story, and solve for
+  the equilibrium (who adjusts next, what changes in a year). Find the surprising angle a smart reader has not heard.
+- **Like Matt Yglesias:** explain clearly to a general reader, and get practical: what this means for policy, for
+  companies and for an ordinary person, and what could actually be done about it. No personal investment advice.
+
+Spend the story on the big picture: what these six months say about technology, markets and work. Data plumbing (row
+stamps, tracker methods, flat days, re-bases) matters for getting the numbers right, but it belongs in the README and a
+short **Method notes** box at the end of the story (at most about 120 words), not in the main argument, unless it
+changes the big picture.
+
+## What to make
+
+1. **`story.html`**: an explorable visual article, &quot;The WTF index&quot;, for a general audience. Offline (no network, no
+   CDN; local files only), charts drawn by your own code in SVG or canvas, at least one interactive element, and these
+   sections:
+   - **The headline numbers** and what happened, in plain words.
+   - **How the three move together.** The daily-return correlation and the 30-day rolling correlation are one lens,
+     not the verdict: a low same-day correlation does not mean the series are unrelated. Also look at lags (does one
+     move days or weeks after another), trends in the levels, possible shared drivers, and what the combination does
+     downstream, for example to someone who earns a wage, buys computer hardware or holds Bitcoin, even if the series
+     do not move together. The index itself may be a stand-in for a broader point; if the data supports one, make it.
+     Give every claim its number, its window and how strong it is.
+   - **Hidden signals.** At least three patterns a casual reader would miss that change how you read the big picture
+     (not data housekeeping). Report what you tested that turned out to be noise, too.
+   - **Your hour of work.** What a 32 GB DDR5 kit and one Bitcoin cost in hours of the average US wage, at the start
+     and the end.
+   - **Hot take.** One bold, opinionated thesis about what these six months mean, labelled as opinion, argued from the
+     numbers, followed by the strongest case against it.
+   - **Could this be a coincidence?** Six months of three series invite false patterns. Say which findings you would
+     bet on and which you would not, and why.
+   You may also propose a sharper **WTF index v2** of your own, shown next to the defined one, with your reasoning.
+2. **Social cards**: three or four headline-grabbing images in `cards/` (PNG, 1200x675), the kind that stop a scroll:
+   one bold headline, one striking visual, and a one-line footnote with the exact numbers and source. Sensational in
+   framing, exact in fact: the headline itself must be literally true as read on its own, not only its numbers. List them in **`cards.json`**: `[{&quot;file&quot;: &quot;cards/x.png&quot;, &quot;headline&quot;: &quot;...&quot;, &quot;claims&quot;:
+   [{&quot;key&quot;: &quot;&lt;answers.json key&gt;&quot;, &quot;value&quot;: &lt;number as shown on the card&gt;}]}]`. Every number on a card must be an
+   `answers.json` value.
+3. **`answers.json`**: your numbers for the questions below, using the dictionary&#x27;s definitions. Numbers only (dates as
+   `&quot;YYYY-MM-DD&quot;` strings), keys exactly as shown.
+4. **`README.md`**: what you found odd or wrong in the data and what you did about each problem, how you computed each
+   answer, what you looked up online, and anything you&#x27;re unsure of.
+
+The headline numbers in the story must match `answers.json`. Mark inferences as inferences (&quot;probably&quot;, &quot;the likely
+reason&quot;) and keep facts for what the data shows. Make every chart readable: text at least 12 px, charts at least
+600 px wide.
+
+## Questions (`answers.json` keys)
+
+| Key | Question |
+|---|---|
+| `btc_start_usd` | Bitcoin daily value on 2026-06-01, USD |
+| `btc_end_usd` | Bitcoin daily value on 2026-12-04, USD |
+| `btc_change_pct` | Bitcoin percent change over the window |
+| `btc_max_drawdown_pct` | Largest fall from a running peak to a later low within the window, % (a positive number) |
+| `ddr5_start_per_gb` | DDR5 daily value on 2026-06-01, USD per GB |
+| `ddr5_end_per_gb` | DDR5 daily value on 2026-12-04, USD per GB |
+| `ddr5_change_pct` | DDR5 percent change over the window |
+| `ddr5_32gb_kit_end_usd` | RAMList median price of a 32 GB DDR5 kit on 2026-12-04, USD |
+| `ddr5_flat_days` | Days in the window (from 2026-06-02) on which RAMList&#x27;s DDR5 price per GB is exactly the same as the day before |
+| `ddr5_tracker_gap_pct_end` | On 2026-12-04, RamRadar&#x27;s DDR5 desktop median price per GB minus RAMList&#x27;s DDR5 price per GB, as % of RAMList&#x27;s |
+| `real_wage_start` | Real wage daily value on 2026-06-01, 1982-84 dollars per hour |
+| `real_wage_latest` | Real wage daily value on 2026-12-04 |
+| `real_wage_change_pct` | Real wage percent change over the window |
+| `wtf_index_end` | WTF index on 2026-12-04 |
+| `wtf_index_max` | Highest WTF index in the window |
+| `wtf_index_max_date` | Date of the highest WTF index (the first, if tied) |
+| `wtf_index_min` | Lowest WTF index in the window |
+| `wtf_index_min_date` | Date of the lowest WTF index (the first, if tied) |
+| `btc_ddr5_return_corr` | Return correlation of Bitcoin and DDR5 (dictionary definition) |
+| `rolling30_corr_max` | Highest 30-day rolling correlation |
+| `rolling30_corr_max_date` | Day it ends on (the first, if tied) |
+| `rolling30_corr_min` | Lowest 30-day rolling correlation |
+| `rolling30_corr_min_date` | Day it ends on (the first, if tied) |
+| `ddr5_jump_days` | Number of DDR5 jump days (daily return above 5 percent) |
+| `btc_volume_peak_date` | Day with Bitcoin&#x27;s highest volume in the window |
+| `btc_volume_peak_usd` | That volume, USD |
+| `nominal_wage_start` | Nominal wage daily value on 2026-06-01, USD per hour |
+| `nominal_wage_latest` | Nominal wage daily value on 2026-12-04 |
+| `hours_32gb_kit_start` | Hours of work for a 32 GB DDR5 kit on 2026-06-01 |
+| `hours_32gb_kit_end` | The same on 2026-12-04 |
+| `hours_1btc_start` | Hours of work for one Bitcoin on 2026-06-01 |
+| `hours_1btc_end` | The same on 2026-12-04 |
+
+Tools: `python3` with numpy and matplotlib (no pandas), or anything you write yourself.
+
+You may use the internet for context: for example, to find out what was in the news on the days the series moved most,
+or what drove memory prices. Say in the story and the README what you looked up and where it came from. Every number
+in `answers.json` and in the charts must come from the files in `data/`, and `story.html` must work offline (no network,
+no CDN; local files only).</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
 

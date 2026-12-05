@@ -1,0 +1,58 @@
+[
+  {
+    "file": "cards/card1.png",
+    "headline": "Memory +75.9%. Bitcoin −28.1%. Real wages −0.3%.",
+    "claims": [
+      {
+        "key": "ddr5_change_pct",
+        "value": 75.90612052413515
+      },
+      {
+        "key": "btc_change_pct",
+        "value": -28.143293893761935
+      },
+      {
+        "key": "real_wage_change_pct",
+        "value": -0.2654867256637269
+      }
+    ]
+  },
+  {
+    "file": "cards/card2.png",
+    "headline": "A 32 GB RAM kit cost 10.37 hours of work in June. In December: 16.69 hours.",
+    "claims": [
+      {
+        "key": "hours_32gb_kit_start",
+        "value": 10.374833732375631
+      },
+      {
+        "key": "hours_32gb_kit_end",
+        "value": 16.69186351706037
+      }
+    ]
+  },
+  {
+    "file": "cards/card3.png",
+    "headline": "Bitcoin crashed −28.1%.\nOne coin still costs 1,388.07 hours of work.",
+    "claims": [
+      {
+        "key": "btc_change_pct",
+        "value": -28.143293893761935
+      },
+      {
+        "key": "hours_1btc_end",
+        "value": 1388.072965879265
+      }
+    ]
+  },
+  {
+    "file": "cards/card4.png",
+    "headline": "Bitcoin didn't just dip.\nIt fell 38.9% from its September peak.",
+    "claims": [
+      {
+        "key": "btc_max_drawdown_pct",
+        "value": 38.928901942498065
+      }
+    ]
+  }
+]
