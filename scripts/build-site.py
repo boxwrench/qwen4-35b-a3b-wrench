@@ -1631,6 +1631,7 @@ def build_page(runs, featured, today, machines):
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
+      <a href="games.html">Games</a>
       <a href="stories.html">Data stories</a>
       <a href="all.html">All runs (videos)</a>
       <a href="classic.html">Classic page</a>

@@ -31,6 +31,6 @@ a{{color:#6aa9ff}}h2{{margin:28px 0 8px}}small{{color:var(--mut);font-weight:400
 .g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}}
 .c{{background:var(--card);border-radius:10px;padding:10px}}video,.nov{{width:100%;aspect-ratio:16/9;background:#000;border-radius:6px}}
 .nov{{display:grid;place-items:center;color:var(--mut)}}h3{{font-size:13px;margin:8px 0 2px;word-break:break-all}}p{{margin:2px 0;color:var(--mut);font-size:13px}}
-</style></head><body><p><a href="index.html">← Results page</a> · <a href="runs.html">Runs log</a> · <a href="stories.html">Data stories</a></p>
+</style></head><body><p><a href="index.html">← Results page</a> · <a href="runs.html">Runs log</a> · <a href="games.html">Games</a> · <a href="stories.html">Data stories</a></p>
 <h1>All runs, every video</h1><p>{len(runs)} runs. The front page shows only the best of each iteration; this view shows everything that was run.</p>{body}</body></html>''')
 print("wrote docs/all.html", len(runs), "runs")

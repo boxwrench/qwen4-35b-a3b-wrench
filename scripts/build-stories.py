@@ -105,7 +105,7 @@ video{{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}}
 .btn.ghost{{background:transparent;color:var(--link);border:1px solid var(--line);font-weight:500}}
 .cards{{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}}.cards img{{width:100%;border-radius:6px;border:1px solid var(--line);display:block}}
 </style></head><body><main>
-<p><a href="index.html">← Results page</a> · <a href="runs.html">Runs log</a> · <a href="all.html">All runs (videos)</a></p>
+<p><a href="index.html">← Results page</a> · <a href="games.html">Games</a> · <a href="runs.html">Runs log</a> · <a href="all.html">All runs (videos)</a></p>
 <h1>Qwen's data stories</h1>
 <p class="lede">Qwen4-35B-A3B was given frozen public data and asked to write an explorable article, with exact answers our checker can verify. It works offline and draws every chart with its own code. These are published as they came out of one run each, with the checker result and our notes. Read them and judge for yourself.</p>
 {body}
