@@ -1,0 +1,47 @@
+[
+  {
+    "name": "01-establishing-far-wide",
+    "start_frame": 1,
+    "end_frame": 64
+  },
+  {
+    "name": "02-push-to-base-reflection",
+    "start_frame": 65,
+    "end_frame": 128
+  },
+  {
+    "name": "03-low-angle-full-height",
+    "start_frame": 129,
+    "end_frame": 192
+  },
+  {
+    "name": "04-tracking-facade-balcony",
+    "start_frame": 193,
+    "end_frame": 256
+  },
+  {
+    "name": "05-lantern-closeup-dof",
+    "start_frame": 257,
+    "end_frame": 320
+  },
+  {
+    "name": "06-eaves-brackets-sweep-dof",
+    "start_frame": 321,
+    "end_frame": 384
+  },
+  {
+    "name": "07-railing-corner-petals-dof",
+    "start_frame": 385,
+    "end_frame": 448
+  },
+  {
+    "name": "08-crane-up-to-finial",
+    "start_frame": 449,
+    "end_frame": 512
+  },
+  {
+    "name": "09-final-wide-pullback",
+    "start_frame": 513,
+    "end_frame": 576
+  }
+]
