@@ -1,0 +1,77 @@
+# Story pass: turn Frostslide into a visual narrative with characters
+
+This folder holds Frostslide, the sliding puzzle game you made earlier from the brief below (`game.html`, `game.js`,
+`README.md`, `screenshot.png`, and your level generator in `tmp/`). The game works: an automated playtester passed
+every check (all 10 levels solvable and replayed to a win, the slide rules, undo and restart, the editor's solver).
+
+Keep the game mechanics exactly as they are. What we want now is a **visual narrative with characters**. Right now
+the player is an orange dot sliding on blue squares, and nothing happens between levels. Give it a story that the
+player sees, not just reads:
+
+- **Characters, drawn on screen:** the hero the player controls, and at least one other character (someone to rescue,
+  a companion, a rival, a creature), each with a recognisable look and some life (expressions, poses or simple
+  animation), not just coloured shapes.
+- **A story told across the 10 levels:** an opening scene that sets up who the hero is and why they are crossing the
+  ice, short illustrated scenes between levels that move the story on, and an ending after level 10 that pays it off.
+- **The world matches the story:** the board, the walls, the goal and the backgrounds should look like places in that
+  story, and can change as the hero travels.
+
+You choose the story, the characters and the art style; draw everything with your own code (canvas, SVG or CSS), no
+image files from outside, no network. Scenes should be skippable and must never get in the way of the test hook:
+`window.__game` must behave exactly as before (`load`, `move` and the rest act immediately, whatever scene is
+showing), because the same playtester runs again afterwards. The level editor stays.
+
+## Deliver
+
+- The updated game in this folder, still opened as `game.html` (plain HTML/JS/CSS, no build step, no network).
+- A fresh `screenshot.png` of a level in play.
+- A section at the end of `README.md`: the story in a few lines, the characters, and what you changed.
+
+## The original brief
+
+# Showcase: an original sliding puzzle game
+
+Make a complete, original browser puzzle game in one folder, opened as `game.html` (plain HTML/JS/CSS, no build step,
+no network: everything local). Pick your own theme, art style and name; it should feel finished, not like a demo.
+
+## Rules (exact; an automated playtester checks them)
+
+- The level is a grid of characters: `#` wall, `.` floor, `S` the start, `G` the goal. Rows may be any length up to 20;
+  outside the grid counts as wall.
+- One move: the player slides in a direction (up, down, left, right) and keeps going until the next cell is a wall or
+  outside the grid. If the slide passes over `G`, the player stops on `G` and the level is won.
+- A move that doesn't change the position does not count as a move.
+- Moves are counted. Undo (one step back, any number of times) and restart are available.
+
+## What to make
+
+1. **10 levels** that are all solvable, with real difficulty growth: level 1 teaches in 1-3 moves; level 10 needs at least
+   10 moves at best. Each level shows its best possible move count after the player wins (e.g. "4 moves, best is 3").
+2. **A level editor:** draw walls, place S and G, test-play, and tell the player whether the level is solvable and in how
+   few moves.
+3. A title screen, a win screen per level, and a final screen after level 10. Keyboard (arrows and WASD) and on-screen
+   buttons or swipe for touch.
+4. Movement should animate (the slide is visible), but the game must accept the next move as soon as it's called.
+
+## Test hook (required; the playtester uses only this)
+
+Expose `window.__game` with:
+
+| Call | Returns / does |
+|---|---|
+| `levels()` | array of the 10 built-in levels, each an array of row strings |
+| `load(i)` | starts built-in level `i` (0-9) |
+| `loadGrid(rows)` | starts a custom level (array of row strings, same format) |
+| `move(dir)` | `dir` is `"up"`, `"down"`, `"left"` or `"right"`; applies one move immediately (no waiting for animation) |
+| `undo()`, `restart()` | as in the game |
+| `state()` | `{level, player: [row, col], moves, won}` (level is the index, or -1 for a custom level) |
+| `solve(rows)` | the minimum number of moves to win that grid, or -1 if it can't be won (this is what the editor uses) |
+
+Row 0 is the top, col 0 the left. `move` while `won` is true does nothing.
+
+## Deliver
+
+- `game.html` (plus any local files it loads).
+- `README.md`: the game's name, how to play, how you made the levels and checked they're solvable, and anything you know
+  is unfinished.
+- `screenshot.png` of a level in play.

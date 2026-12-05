@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Frostslide — a sliding puzzle</title>
+<style>
+  :root{
+    --bg1:#0b1626; --bg2:#101f36; --panel:#16283f; --panel2:#1d3350;
+    --ice:#9fd8ff; --ice2:#5aa7dd; --accent:#ffb547; --text:#dcecff; --dim:#7f9cbd;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:radial-gradient(1200px 700px at 50% -10%, var(--bg2), var(--bg1) 70%);
+    color:var(--text);
+    font-family:"Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    overflow:hidden; user-select:none; -webkit-user-select:none; touch-action:manipulation;
+  }
+  .screen{position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;}
+  .screen.on{display:flex;}
+  h1{font-size:56px; letter-spacing:6px; color:var(--ice); text-shadow:0 0 24px rgba(120,200,255,.45);}
+  h1 .o{color:var(--accent); text-shadow:0 0 24px rgba(255,181,71,.4);}
+  .sub{color:var(--dim); margin:10px 0 26px; font-size:16px; letter-spacing:1px;}
+  button{
+    font:inherit; color:var(--text); background:var(--panel2); border:1px solid #2c4a70;
+    border-radius:10px; padding:10px 22px; font-size:17px; cursor:pointer; letter-spacing:.5px;
+  }
+  button:hover{background:#254064; border-color:#3d6396;}
+  button.primary{background:var(--accent); color:#20160a; border-color:#ffcf87; font-weight:bold;}
+  button.primary:hover{background:#ffc76e;}
+  button:disabled{opacity:.4; cursor:default;}
+  .row{display:flex; gap:12px; align-items:center;}
+
+  /* title level picker */
+  #picker{display:grid; grid-template-columns:repeat(5, 64px); gap:10px; margin-top:26px;}
+  #picker button{width:64px; height:64px; padding:0; font-size:20px; position:relative;}
+  #picker button .b{position:absolute; bottom:3px; right:6px; font-size:10px; color:var(--accent);}
+  #picker button.locked{opacity:.35;}
+
+  /* game screen */
+  #hud{position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-between;
+       align-items:center; padding:12px 18px;}
+  #hud .mid{text-align:center;}
+  #lvlname{font-size:20px; color:var(--ice); letter-spacing:2px;}
+  #moves{font-size:14px; color:var(--dim); margin-top:2px;}
+  #boardwrap{display:flex; align-items:center; justify-content:center; flex:1; width:100%; padding-top:40px;}
+  canvas{image-rendering:auto;}
+  #controls{display:flex; align-items:flex-end; gap:34px; padding:14px 0 22px;}
+  #dpad{display:grid; grid-template-columns:repeat(3,56px); grid-template-rows:repeat(3,56px); gap:6px;}
+  #dpad button{padding:0; font-size:22px; border-radius:12px;}
+  #dpad .spacer{visibility:hidden;}
+  .sidebtns{display:flex; flex-direction:column; gap:8px;}
+  .sidebtns button{padding:8px 18px; font-size:15px;}
+  .hint{position:absolute; bottom:6px; width:100%; text-align:center; color:#4a6787; font-size:12px;}
+
+  /* overlays */
+  .overlay{position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+           background:rgba(6,12,22,.72); backdrop-filter:blur(2px);}
+  .overlay.on{display:flex;}
+  .card{background:var(--panel); border:1px solid #2c4a70; border-radius:16px; padding:34px 44px;
+        text-align:center; box-shadow:0 18px 60px rgba(0,0,0,.5);}
+  .card h2{color:var(--ice); font-size:30px; letter-spacing:2px; margin-bottom:8px;}
+  .card .big{font-size:18px; margin:10px 0 22px; color:var(--text);}
+  .card .best{color:var(--accent);}
+
+  /* editor */
+  #screen-editor{justify-content:flex-start; padding-top:54px;}
+  #editor tools, .etools{display:flex; gap:8px; margin:12px 0;}
+  .etools button{padding:7px 14px; font-size:14px;}
+  .etools button.sel{background:var(--accent); color:#20160a; border-color:#ffcf87;}
+  #editsolve{margin-top:12px; font-size:16px; min-height:24px;}
+  #editsolve.ok{color:#8fe6a0;} #editsolve.bad{color:#ff8f8f;}
+  #editmsg{color:var(--dim); font-size:13px; margin-top:6px;}
+
+  /* story scenes */
+  #overlay-story{z-index:30; background:rgba(4,9,18,.88);}
+  .scenewrap{text-align:center;}
+  #storycanvas{border-radius:14px; border:1px solid #2c4a70; box-shadow:0 18px 60px rgba(0,0,0,.6);
+               cursor:pointer; display:block;}
+  #storytext{max-width:640px; margin:16px auto 14px; font-size:17px; line-height:1.5; color:var(--text);
+             min-height:52px;}
+  .storybar{display:flex; gap:10px; justify-content:center; align-items:center;}
+  #storyhint{color:#4a6787; font-size:12px;}
+  #titleart{margin:4px 0 6px; border-radius:12px;}
+
+  /* page mood follows the journey */
+  body[data-theme="th-ice"]{background:radial-gradient(1200px 700px at 50% -10%, #12294a, var(--bg1) 70%);}
+  body[data-theme="th-deep"]{background:radial-gradient(1200px 700px at 50% -10%, #1c1f45, #0b0d22 70%);}
+  body[data-theme="th-aurora"]{background:radial-gradient(1200px 700px at 50% -10%, #0f3345, #081a24 70%);}
+  body[data-theme="th-beacon"]{background:radial-gradient(1200px 700px at 50% -10%, #24304f, #101426 70%);}
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div id="screen-title" class="screen on">
+  <h1>FROST<span class="o">SLIDE</span></h1>
+  <div class="sub">You cannot stop. You can only choose where to stop.</div>
+  <canvas id="titleart" width="1240" height="380" style="width:620px;height:190px;"></canvas>
+  <button id="btn-start" class="primary">Start the crossing &nbsp;&#9654;</button>
+  <div id="picker"></div>
+  <div id="hint-title" class="hint">Arrow keys / WASD to slide &nbsp;&middot;&nbsp; U undo &nbsp;&middot;&nbsp; R restart</div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <div id="hud">
+    <button id="btn-menu" style="padding:7px 14px;font-size:14px;">&#8592; Menu</button>
+    <div class="mid">
+      <div id="lvlname">Level</div>
+      <div id="moves">0 moves</div>
+    </div>
+    <div style="width:92px"></div>
+  </div>
+  <div id="boardwrap"><canvas id="board"></canvas></div>
+  <div id="controls">
+    <div class="sidebtns">
+      <button id="btn-undo">&#8630; Undo</button>
+      <button id="btn-restart">&#8635; Restart</button>
+    </div>
+    <div id="dpad">
+      <span class="spacer"></span><button data-dir="up">&#9650;</button><span class="spacer"></span>
+      <button data-dir="left">&#9664;</button><span class="spacer"></span><button data-dir="right">&#9654;</button>
+      <span class="spacer"></span><button data-dir="down">&#9660;</button><span class="spacer"></span>
+    </div>
+    <div style="width:150px"></div>
+  </div>
+  <div class="hint">Slide to the beacon. You never stop until you hit a wall &mdash; or the goal.</div>
+  <div id="overlay-win" class="overlay">
+    <div class="card">
+      <h2 id="win-title">Level clear!</h2>
+      <div class="big" id="win-text"></div>
+      <div class="row" style="justify-content:center;">
+        <button id="btn-replay">Replay</button>
+        <button id="btn-next" class="primary">Next &#9654;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div id="screen-final" class="screen">
+  <h1 style="font-size:44px;">EXPEDITION <span class="o">COMPLETE</span></h1>
+  <div class="sub">All ten ice fields crossed. The beacon burns behind you.</div>
+  <div class="big" id="final-stats" style="margin-bottom:24px;font-size:17px;"></div>
+  <div class="row">
+    <button id="btn-final-title" class="primary">Back to title</button>
+  </div>
+</div>
+
+<!-- EDITOR -->
+<div id="screen-editor" class="screen">
+  <div class="row" style="position:absolute;top:12px;left:18px;">
+    <button id="btn-ed-back" style="padding:7px 14px;font-size:14px;">&#8592; Menu</button>
+  </div>
+  <div style="font-size:22px;color:var(--ice);letter-spacing:2px;">LEVEL EDITOR</div>
+  <div class="etools">
+    <button id="tool-wall" class="sel">&#9632; Wall</button>
+    <button id="tool-floor">&#183; Floor</button>
+    <button id="tool-S">S start</button>
+    <button id="tool-G">G goal</button>
+    <button id="ed-clear">Clear</button>
+    <button id="ed-check">Check solvable</button>
+    <button id="ed-play" class="primary">Test play</button>
+  </div>
+  <canvas id="editboard"></canvas>
+  <div id="editsolve"></div>
+  <div id="editmsg">Click or drag to paint. Place exactly one S and one G, then Test play.</div>
+</div>
+
+<!-- STORY SCENE OVERLAY (skippable; never blocks window.__game) -->
+<div id="overlay-story" class="overlay">
+  <div class="scenewrap">
+    <canvas id="storycanvas"></canvas>
+    <div id="storytext"></div>
+    <div class="storybar">
+      <button id="btn-skip">Skip the story</button>
+      <button id="btn-story-next" class="primary">Continue &#9654;</button>
+      <span id="storyhint">click the scene or press any key</span>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   FROSTSLIDE — the story layer.
+   Characters, illustrated scenes, and the art language of the
+   world (Ember the flame-fox, Lumi the aurora-wisp).
+   Everything is drawn with canvas code — no images, no network.
+   This file never touches game logic; window.__game is untouched.
+   ============================================================ */
+
+var STORY = (function () {
+
+  // ---------- small drawing helpers ----------
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function sky(ctx, w, h, top, bottom) {
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, top); g.addColorStop(1, bottom);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
+
+  // deterministic pseudo-random per index (so snow doesn't boil)
+  function rnd(i) { var x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+
+  function flakes(ctx, w, h, t, n, drift) {
+    ctx.fillStyle = 'rgba(230,242,255,.75)';
+    for (var i = 0; i < n; i++) {
+      var sp = 12 + rnd(i) * 26;
+      var x = (rnd(i) * w + t * (drift || 8) * (0.4 + rnd(i + 99))) % w;
+      var y = (rnd(i + 7) * h + t * sp) % h;
+      var r = 0.8 + rnd(i + 3) * 1.6;
+      ctx.globalAlpha = 0.25 + rnd(i + 5) * 0.5;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function ridge(ctx, w, baseY, amp, color, seed) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(0, baseY);
+    for (var x = 0; x <= w; x += 8) {
+      var y = baseY - amp * (0.5 + 0.5 * Math.sin(x * 0.013 + seed) * Math.sin(x * 0.007 + seed * 2))
+              - amp * 0.3 * Math.sin(x * 0.05 + seed * 3);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, baseY + 400); ctx.lineTo(0, baseY + 400); ctx.closePath(); ctx.fill();
+  }
+
+  function aurora(ctx, w, h, t, alpha) {
+    for (var b = 0; b < 3; b++) {
+      var g = ctx.createLinearGradient(0, h * 0.05, 0, h * 0.55);
+      var cols = b === 0 ? ['rgba(110,255,190,', 'rgba(110,255,190,0)']
+               : b === 1 ? ['rgba(140,180,255,', 'rgba(140,180,255,0)']
+                         : ['rgba(220,150,255,', 'rgba(220,150,255,0)'];
+      g.addColorStop(0, cols[0] + (alpha * 0.5) + ')');
+      g.addColorStop(1, cols[1]);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      var yb = h * (0.12 + b * 0.07);
+      ctx.moveTo(0, yb);
+      for (var x = 0; x <= w; x += 10) {
+        ctx.lineTo(x, yb + Math.sin(x * 0.008 + t * (0.5 + b * 0.2) + b * 2) * 22);
+      }
+      for (var x2 = w; x2 >= 0; x2 -= 10) {
+        ctx.lineTo(x2, yb + 60 + Math.sin(x2 * 0.008 + t * (0.5 + b * 0.2) + b * 2 + 0.6) * 26);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // The Great Beacon — a lighthouse of ice with a light at the top.
+  function beacon(ctx, x, groundY, s, lit, t) {
+    // tower
+    ctx.fillStyle = '#27466e';
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.32, groundY);
+    ctx.lineTo(x - s * 0.16, groundY - s);
+    ctx.lineTo(x + s * 0.16, groundY - s);
+    ctx.lineTo(x + s * 0.32, groundY);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.14)';
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.30, groundY); ctx.lineTo(x - s * 0.15, groundY - s);
+    ctx.lineTo(x - s * 0.06, groundY - s); ctx.lineTo(x - s * 0.18, groundY);
+    ctx.closePath(); ctx.fill();
+    // icy facets
+    ctx.strokeStyle = 'rgba(150,200,240,.25)'; ctx.lineWidth = Math.max(1, s * 0.012);
+    for (var i = 1; i < 5; i++) {
+      var yy = groundY - s * i / 5;
+      ctx.beginPath(); ctx.moveTo(x - s * (0.16 + 0.16 * i / 5), yy); ctx.lineTo(x + s * (0.16 + 0.16 * i / 5), yy); ctx.stroke();
+    }
+    // lamp room
+    var ly = groundY - s - s * 0.10;
+    ctx.fillStyle = '#1a3050';
+    ctx.fillRect(x - s * 0.20, ly - s * 0.14, s * 0.40, s * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.24, ly - s * 0.14); ctx.lineTo(x, ly - s * 0.30); ctx.lineTo(x + s * 0.24, ly - s * 0.14);
+    ctx.closePath(); ctx.fill();
+    // light
+    var glow = lit ? (0.85 + 0.15 * Math.sin(t * 4)) : (0.30 + 0.10 * Math.sin(t * 2));
+    var col = lit ? '255,196,110' : '140,225,255';
+    var g = ctx.createRadialGradient(x, ly - s * 0.06, 2, x, ly - s * 0.06, s * (lit ? 1.1 : 0.55));
+    g.addColorStop(0, 'rgba(' + col + ',' + glow + ')');
+    g.addColorStop(1, 'rgba(' + col + ',0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - s * 1.2, ly - s * 1.3, s * 2.4, s * 1.6);
+    ctx.fillStyle = lit ? '#ffe2b0' : '#bfeaff';
+    ctx.beginPath(); ctx.arc(x, ly - s * 0.06, s * 0.07, 0, 7); ctx.fill();
+    if (lit) { // beams
+      ctx.strokeStyle = 'rgba(255,210,140,' + (0.30 * glow) + ')';
+      ctx.lineWidth = s * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(x - s * 0.2, ly - s * 0.06); ctx.lineTo(x - s * 1.4, ly - s * 0.5);
+      ctx.moveTo(x + s * 0.2, ly - s * 0.06); ctx.lineTo(x + s * 1.4, ly - s * 0.5);
+      ctx.stroke();
+    }
+  }
+
+  // Village of Hollow — little turf houses with windows.
+  function village(ctx, x, groundY, s, warmth, t) {
+    var hs = [[0, 0.62], [0.75, 0.8], [1.4, 0.55], [2.0, 0.72]];
+    for (var i = 0; i < hs.length; i++) {
+      var hx = x + hs[i][0] * s, hw = s * 0.55, hh = s * 0.4 * hs[i][1];
+      ctx.fillStyle = '#1c3350';
+      ctx.fillRect(hx, groundY - hh, hw, hh);
+      ctx.fillStyle = '#2c4a70'; // snow roof
+      ctx.beginPath();
+      ctx.moveTo(hx - s * 0.06, groundY - hh); ctx.lineTo(hx + hw / 2, groundY - hh - s * 0.22);
+      ctx.lineTo(hx + hw + s * 0.06, groundY - hh); ctx.closePath(); ctx.fill();
+      // window: warm when lit
+      var lit = warmth > i * 0.22;
+      var flick = lit ? (0.75 + 0.25 * Math.sin(t * 5 + i * 2)) : 0.12;
+      ctx.fillStyle = lit ? 'rgba(255,190,90,' + flick + ')' : 'rgba(90,120,150,.5)';
+      ctx.fillRect(hx + hw * 0.32, groundY - hh * 0.62, hw * 0.36, hh * 0.34);
+      if (lit) { // chimney smoke
+        ctx.strokeStyle = 'rgba(200,215,235,.30)'; ctx.lineWidth = s * 0.03;
+        ctx.beginPath();
+        for (var k = 0; k < 4; k++) {
+          var sy = groundY - hh - s * 0.22 - k * s * 0.12;
+          ctx.moveTo(hx + hw * 0.75 + Math.sin(t + k) * s * 0.04, sy);
+        }
+        ctx.stroke();
+      }
+    }
+  }
+
+  // ============================================================
+  // CHARACTERS — shared with the game board rendering
+  // ============================================================
+
+  // Ember, the flame-fox cub. Drawn centred at (x, y); s = half-height of body.
+  // opts: {t (seconds), dir (-1 left / 1 right / 0 front), moving (bool), glow (0..1)}
+  function ember(ctx, x, y, s, opts) {
+    opts = opts || {};
+    var t = opts.t || 0;
+    var dir = opts.dir === undefined ? 1 : opts.dir;
+    var moving = !!opts.moving;
+    var glow = opts.glow === undefined ? 1 : opts.glow;
+    var blink = (Math.sin(t * 0.9) > 0.985) || (Math.sin(t * 1.7 + 2) > 0.99);
+
+    ctx.save();
+    ctx.translate(x, y);
+    if (dir < 0) ctx.scale(-1, 1);
+
+    // fire glow around the tail
+    if (glow > 0) {
+      var gg = ctx.createRadialGradient(s * 0.55, s * 0.05, 1, s * 0.55, s * 0.05, s * 1.5);
+      gg.addColorStop(0, 'rgba(255,170,60,' + 0.30 * glow + ')');
+      gg.addColorStop(1, 'rgba(255,170,60,0)');
+      ctx.fillStyle = gg;
+      ctx.fillRect(-s * 1.6, -s * 1.6, s * 3.2, s * 3.2);
+    }
+
+    // tail — a flickering flame
+    var flick = Math.sin(t * (moving ? 14 : 7)) * s * 0.12;
+    var flick2 = Math.cos(t * (moving ? 11 : 5.5)) * s * 0.10;
+    ctx.fillStyle = '#ff9a2e';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.35, s * 0.35);
+    ctx.quadraticCurveTo(-s * 1.05, s * 0.45 + flick, -s * 0.95, -s * 0.55 + flick2);
+    ctx.quadraticCurveTo(-s * 0.75, -s * 0.05, -s * 0.45, s * 0.05);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd36b';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.4, s * 0.25);
+    ctx.quadraticCurveTo(-s * 0.85, s * 0.3 + flick * 0.7, -s * 0.78, -s * 0.3 + flick2 * 0.7);
+    ctx.quadraticCurveTo(-s * 0.62, s * 0.02, -s * 0.42, s * 0.08);
+    ctx.closePath(); ctx.fill();
+
+    // body
+    ctx.fillStyle = '#f28d2c';
+    ctx.beginPath(); ctx.ellipse(0, s * 0.18, s * 0.62, s * 0.52, 0, 0, 7); ctx.fill();
+    // chest
+    ctx.fillStyle = '#ffe3bd';
+    ctx.beginPath(); ctx.ellipse(s * 0.16, s * 0.32, s * 0.3, s * 0.3, 0, 0, 7); ctx.fill();
+
+    // head
+    var hx = s * 0.30, hy = -s * 0.42;
+    ctx.fillStyle = '#f28d2c';
+    ctx.beginPath(); ctx.arc(hx, hy, s * 0.46, 0, 7); ctx.fill();
+    // ears
+    ctx.beginPath();
+    ctx.moveTo(hx - s * 0.36, hy - s * 0.22);
+    ctx.lineTo(hx - s * 0.5, hy - s * 0.78);
+    ctx.lineTo(hx - s * 0.05, hy - s * 0.42);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(hx + s * 0.34, hy - s * 0.24);
+    ctx.lineTo(hx + s * 0.42, hy - s * 0.82);
+    ctx.lineTo(hx + s * 0.08, hy - s * 0.44);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8a4413'; // inner ears
+    ctx.beginPath();
+    ctx.moveTo(hx - s * 0.33, hy - s * 0.28); ctx.lineTo(hx - s * 0.42, hy - s * 0.66); ctx.lineTo(hx - s * 0.14, hy - s * 0.42);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(hx + s * 0.30, hy - s * 0.30); ctx.lineTo(hx + s * 0.36, hy - s * 0.70); ctx.lineTo(hx + s * 0.12, hy - s * 0.44);
+    ctx.closePath(); ctx.fill();
+
+    // muzzle
+    ctx.fillStyle = '#fff2dd';
+    ctx.beginPath(); ctx.ellipse(hx + s * 0.22, hy + s * 0.16, s * 0.24, s * 0.17, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#3a2410'; // nose
+    ctx.beginPath(); ctx.arc(hx + s * 0.40, hy + s * 0.12, s * 0.07, 0, 7); ctx.fill();
+
+    // eyes (blink)
+    ctx.fillStyle = '#2b1a08';
+    if (blink) {
+      ctx.strokeStyle = '#2b1a08'; ctx.lineWidth = Math.max(1, s * 0.07);
+      ctx.beginPath();
+      ctx.moveTo(hx + s * 0.02, hy - s * 0.04); ctx.lineTo(hx + s * 0.16, hy - s * 0.04);
+      ctx.moveTo(hx + s * 0.30, hy - s * 0.05); ctx.lineTo(hx + s * 0.44, hy - s * 0.05);
+      ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.ellipse(hx + s * 0.09, hy - s * 0.05, s * 0.075, s * 0.10, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(hx + s * 0.37, hy - s * 0.06, s * 0.075, s * 0.10, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(hx + s * 0.11, hy - s * 0.09, s * 0.028, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx + s * 0.39, hy - s * 0.10, s * 0.028, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Lumi, the aurora-wisp. Centred at (x, y); s = radius.
+  function lumi(ctx, x, y, s, opts) {
+    opts = opts || {};
+    var t = opts.t || 0;
+    var sad = !!opts.sad;       // frozen and dim
+    var bright = 0.75 + 0.25 * Math.sin(t * 3);
+    ctx.save();
+    ctx.translate(x, y);
+    var col = sad ? '150,220,255' : '170,255,220';
+    var g = ctx.createRadialGradient(0, 0, 1, 0, 0, s * 2.2);
+    g.addColorStop(0, 'rgba(' + col + ',' + (sad ? 0.25 : 0.5) * bright + ')');
+    g.addColorStop(1, 'rgba(' + col + ',0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-s * 2.4, -s * 2.4, s * 4.8, s * 4.8);
+    // teardrop body
+    ctx.fillStyle = sad ? 'rgba(190,235,255,.85)' : 'rgba(225,255,245,.95)';
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 1.25);
+    ctx.quadraticCurveTo(s * 0.95, -s * 0.15, 0, s * 0.95);
+    ctx.quadraticCurveTo(-s * 0.95, -s * 0.15, 0, -s * 1.25);
+    ctx.fill();
+    // inner core
+    ctx.fillStyle = sad ? 'rgba(140,205,240,.6)' : 'rgba(140,255,205,.75)';
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.7);
+    ctx.quadraticCurveTo(s * 0.5, -s * 0.05, 0, s * 0.55);
+    ctx.quadraticCurveTo(-s * 0.5, -s * 0.05, 0, -s * 0.7);
+    ctx.fill();
+    // face
+    var blink = Math.sin(t * 1.3) > 0.98;
+    ctx.fillStyle = '#173a4a';
+    if (blink) {
+      ctx.fillRect(-s * 0.34, -s * 0.06, s * 0.2, s * 0.05);
+      ctx.fillRect(s * 0.14, -s * 0.06, s * 0.2, s * 0.05);
+    } else {
+      ctx.beginPath(); ctx.arc(-s * 0.24, -s * 0.05, s * 0.09, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.24, -s * 0.05, s * 0.09, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = '#173a4a'; ctx.lineWidth = Math.max(1, s * 0.07);
+    ctx.beginPath();
+    if (sad) ctx.arc(0, s * 0.34, s * 0.16, Math.PI * 1.15, Math.PI * 1.85); // frown
+    else ctx.arc(0, s * 0.18, s * 0.18, Math.PI * 0.15, Math.PI * 0.85);     // smile
+    ctx.stroke();
+    // trailing sparkles
+    if (!sad) {
+      ctx.fillStyle = 'rgba(190,255,230,.8)';
+      for (var i = 0; i < 3; i++) {
+        var a = t * 2 + i * 2.1;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * s * 1.4, Math.sin(a * 1.3) * s * 0.9 + s * 0.3, s * 0.06, 0, 7);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // ============================================================
+  // SCENES — each panel: draw(ctx, w, h, t) + caption
+  // ============================================================
+  var scenes = {
+
+    opening: [
+      {
+        text: 'The village of Hollow drifts in polar night. One by one, its hearths have gone cold.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#060d1a', '#12233c');
+          ridge(ctx, w, h * 0.55, 60, '#0d1a2e', 3);
+          ctx.fillStyle = '#dfe9f5'; ctx.fillRect(0, h * 0.78, w, h * 0.22);
+          ctx.fillStyle = '#c9d8ea';
+          ctx.beginPath(); ctx.moveTo(0, h * 0.78);
+          for (var x = 0; x <= w; x += 20) ctx.lineTo(x, h * 0.78 + Math.sin(x * 0.02) * 6);
+          ctx.lineTo(w, h * 0.86); ctx.lineTo(0, h * 0.86); ctx.fill();
+          village(ctx, w * 0.18, h * 0.86, w * 0.20, 0.1, t);
+          // a lone cold hearth: two stones and ash
+          ctx.fillStyle = '#5a6f8a';
+          ctx.beginPath(); ctx.arc(w * 0.72, h * 0.9, 10, 0, 7); ctx.arc(w * 0.78, h * 0.92, 8, 0, 7); ctx.fill();
+          flakes(ctx, w, h, t, 60);
+        }
+      },
+      {
+        text: 'Ember, last cub of the flame-foxes, keeps the final spark alive beneath her tail.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#0a1424', '#1a2c46');
+          ctx.fillStyle = '#e8f0fa'; ctx.fillRect(0, h * 0.72, w, h * 0.28);
+          ember(ctx, w * 0.5, h * 0.62, h * 0.24, { t: t, dir: 1, glow: 1 });
+          flakes(ctx, w, h, t, 40);
+        }
+      },
+      {
+        text: 'Across the frozen sea the Great Beacon still calls — and trapped in its frozen light is Lumi, the aurora-wisp who once guided Ember home. Ember sets out.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#071022', '#16294a');
+          aurora(ctx, w, h * 0.7, t, 0.35);
+          ridge(ctx, w, h * 0.6, 40, '#0e1c33', 7);
+          ctx.fillStyle = '#d7e4f2'; ctx.fillRect(0, h * 0.7, w, h * 0.3);
+          beacon(ctx, w * 0.78, h * 0.72, h * 0.5, false, t);
+          // Lumi dim inside the beacon light
+          lumi(ctx, w * 0.78, h * 0.72 - h * 0.56, h * 0.035, { t: t, sad: true });
+          ember(ctx, w * 0.18, h * 0.86, h * 0.10, { t: t, dir: 1, moving: false });
+          flakes(ctx, w, h, t, 55);
+        }
+      }
+    ],
+
+    after1: [
+      {
+        text: 'The ice sings under Ember’s paws. Every slide carries her further from shore — but the spark in her tail does not go out.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#081226', '#17304f');
+          ridge(ctx, w, h * 0.5, 70, '#0f2038', 5);
+          ctx.fillStyle = '#d9e6f4'; ctx.fillRect(0, h * 0.66, w, h * 0.34);
+          // cracks in the ice
+          ctx.strokeStyle = 'rgba(90,140,190,.5)'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.3, h * 0.8); ctx.lineTo(w * 0.42, h * 0.88); ctx.lineTo(w * 0.38, h);
+          ctx.moveTo(w * 0.62, h * 0.75); ctx.lineTo(w * 0.7, h * 0.84);
+          ctx.stroke();
+          ember(ctx, w * 0.2, h * 0.8, h * 0.09, { t: t, dir: 1, moving: true });
+          // distant beacon
+          beacon(ctx, w * 0.85, h * 0.66, h * 0.22, false, t);
+          flakes(ctx, w, h, t, 50);
+        }
+      }
+    ],
+
+    after3: [
+      {
+        text: 'Night deepens. Snow hides the cracks in the sea — and hides the way back.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#050b18', '#101f38');
+          ridge(ctx, w, h * 0.5, 80, '#0b1830', 9);
+          ctx.fillStyle = '#cfdcec'; ctx.fillRect(0, h * 0.62, w, h * 0.38);
+          // a crevasse: dark split in the ice
+          ctx.fillStyle = '#0a1526';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5, h * 0.66); ctx.lineTo(w * 0.62, h); ctx.lineTo(w * 0.74, h);
+          ctx.lineTo(w * 0.58, h * 0.66); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(140,190,240,.4)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.66); ctx.lineTo(w * 0.58, h * 0.66); ctx.stroke();
+          // Ember hesitates at the edge, small and glowing
+          ember(ctx, w * 0.36, h * 0.8, h * 0.08, { t: t, dir: 1, moving: false });
+          flakes(ctx, w, h, t, 80, 18);
+        }
+      }
+    ],
+
+    after5: [
+      {
+        text: 'The aurora stirs. In its green fire, Ember glimpses Lumi flickering inside a far tower of ice.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#06121f', '#123049');
+          aurora(ctx, w, h * 0.8, t, 0.8);
+          ridge(ctx, w, h * 0.58, 50, '#0e2138', 4);
+          ctx.fillStyle = '#d5e3f1'; ctx.fillRect(0, h * 0.72, w, h * 0.28);
+          beacon(ctx, w * 0.8, h * 0.74, h * 0.42, false, t);
+          lumi(ctx, w * 0.8, h * 0.74 - h * 0.47, h * 0.03, { t: t, sad: true });
+          ember(ctx, w * 0.22, h * 0.85, h * 0.09, { t: t, dir: 1, moving: true });
+          flakes(ctx, w, h, t, 40);
+        }
+      }
+    ],
+
+    after7: [
+      {
+        text: 'Halfway. The wind tries to snuff Ember’s spark, but she curls around it with her body — and keeps sliding.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#04091a', '#0e1c36');
+          // wind streaks
+          ctx.strokeStyle = 'rgba(200,220,245,.20)'; ctx.lineWidth = 2;
+          for (var i = 0; i < 9; i++) {
+            var yy = (i * 73 + t * 140) % h;
+            ctx.beginPath(); ctx.moveTo(w * 0.05, yy); ctx.lineTo(w * 0.05 + 120 + (i % 3) * 60, yy - 8); ctx.stroke();
+          }
+          ctx.fillStyle = '#c6d6e8'; ctx.fillRect(0, h * 0.74, w, h * 0.26);
+          // Ember low against the wind, big glow
+          ember(ctx, w * 0.42, h * 0.78, h * 0.13, { t: t, dir: 1, moving: true, glow: 1 });
+          flakes(ctx, w, h, t, 90, 30);
+        }
+      }
+    ],
+
+    after9: [
+      {
+        text: 'The Beacon is close. Its frozen light reaches down — and whispers her name.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#07101f', '#1b2f4e');
+          aurora(ctx, w, h * 0.6, t, 0.5);
+          ctx.fillStyle = '#dbe7f4'; ctx.fillRect(0, h * 0.7, w, h * 0.3);
+          beacon(ctx, w * 0.72, h * 0.72, h * 0.62, false, t);
+          lumi(ctx, w * 0.72, h * 0.72 - h * 0.69, h * 0.04, { t: t, sad: true });
+          ember(ctx, w * 0.2, h * 0.88, h * 0.11, { t: t, dir: 1, moving: true });
+          flakes(ctx, w, h, t, 45);
+        }
+      }
+    ],
+
+    ending: [
+      {
+        text: 'Ember slides at last into the heart of the Beacon — and offers up the last spark of the village hearth.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#07101f', '#1b2f4e');
+          ctx.fillStyle = '#dbe7f4'; ctx.fillRect(0, h * 0.72, w, h * 0.28);
+          beacon(ctx, w * 0.68, h * 0.74, h * 0.6, false, t);
+          ember(ctx, w * 0.42, h * 0.86, h * 0.10, { t: t, dir: 1, moving: false });
+          // the spark leaving the tail, arcing toward the lamp
+          var p = (Math.sin(t * 2) + 1) / 2;
+          ctx.fillStyle = 'rgba(255,200,110,.9)';
+          ctx.beginPath();
+          ctx.arc(lerp(w * 0.38, w * 0.68, p), lerp(h * 0.72, h * 0.2, p) - Math.sin(p * Math.PI) * h * 0.12, 6, 0, 7);
+          ctx.fill();
+          flakes(ctx, w, h, t, 30);
+        }
+      },
+      {
+        text: 'Fire meets frozen light. The Beacon roars awake, and the whole ice sea turns to aurora.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#0a1830', '#24406a');
+          aurora(ctx, w, h, t, 1.0);
+          ctx.fillStyle = '#e4eef8'; ctx.fillRect(0, h * 0.74, w, h * 0.26);
+          beacon(ctx, w * 0.5, h * 0.76, h * 0.62, true, t);
+          lumi(ctx, w * 0.5, h * 0.76 - h * 0.72, h * 0.05, { t: t, sad: false });
+          ember(ctx, w * 0.18, h * 0.88, h * 0.10, { t: t, dir: 1, moving: false });
+        }
+      },
+      {
+        text: 'Lumi is free. Two lights now guide each other over the ice — and far away, the hearths of Hollow are warm again.',
+        draw: function (ctx, w, h, t) {
+          sky(ctx, w, h, '#0a1830', '#1c3a5e');
+          aurora(ctx, w, h * 0.7, t, 0.9);
+          ctx.fillStyle = '#e0eaf6'; ctx.fillRect(0, h * 0.72, w, h * 0.28);
+          village(ctx, w * 0.08, h * 0.88, w * 0.16, 1, t);
+          beacon(ctx, w * 0.86, h * 0.74, h * 0.4, true, t);
+          // Ember and Lumi together, running side by side
+          ember(ctx, w * 0.5, h * 0.86, h * 0.08, { t: t, dir: 1, moving: true });
+          lumi(ctx, w * 0.6, h * 0.76 + Math.sin(t * 3) * 6, h * 0.04, { t: t, sad: false });
+          flakes(ctx, w, h, t, 30);
+        }
+      }
+    ]
+  };
+
+  // story beat shown after winning level i (before loading level i+1)
+  var between = { 0: 'after1', 2: 'after3', 4: 'after5', 6: 'after7', 8: 'after9' };
+
+  // ============================================================
+  // Scene player (DOM). Skippable; never blocks the test hook.
+  // ============================================================
+  var player = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function play(key, onDone) {
+    var panels = scenes[key];
+    if (!panels || !panels.length || typeof document === 'undefined') { if (onDone) onDone(); return; }
+    var ov = $('overlay-story'), cv = $('storycanvas'), tx = $('storytext');
+    player = { key: key, i: 0, panels: panels, onDone: onDone, t0: now(), ctx: cv.getContext('2d') };
+    ov.classList.add('on');
+    $('btn-story-next').style.display = '';
+    $('btn-skip').style.display = '';
+    tx.textContent = panels[0].text;
+    sizeStory();
+    if (!player.raf) loop();
+  }
+
+  function sizeStory() {
+    var cv = $('storycanvas');
+    var w = Math.min(820, window.innerWidth - 40), h = Math.round(w * 9 / 16);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    cv.width = w * 2; cv.height = h * 2; // 2x for crispness
+    cv.getContext('2d').setTransform(2, 0, 0, 2, 0, 0);
+  }
+
+  function loop() {
+    if (!player) return;
+    var cv = $('storycanvas');
+    var w = cv.width / 2, h = cv.height / 2;
+    var t = (now() - player.t0) / 1000;
+    var p = player.panels[player.i];
+    p.draw(player.ctx, w, h, t);
+    player.raf = requestAnimationFrame(loop);
+  }
+
+  function advance() {
+    if (!player) return false;
+    if (player.i < player.panels.length - 1) {
+      player.i++;
+      player.t0 = now();
+      $('storytext').textContent = player.panels[player.i].text;
+      $('btn-story-next').style.display = (player.i === player.panels.length - 1) ? 'none' : '';
+      return true;
+    }
+    finish();
+    return true;
+  }
+
+  function skip() { if (player) finish(); }
+
+  function finish() {
+    var cb = player && player.onDone;
+    cancelAnimationFrame(player.raf);
+    player = null;
+    $('overlay-story').classList.remove('on');
+    if (cb) cb();
+  }
+
+  function hide() { if (player) finish(); }
+  function active() { return !!player; }
+
+  function now() { return performance.now(); }
+
+  return {
+    scenes: scenes, between: between,
+    ember: ember, lumi: lumi,
+    beacon: beacon, village: village, aurora: aurora, flakes: flakes, ridge: ridge, sky: sky,
+    play: play, advance: advance, skip: skip, hide: hide, active: active
+  };
+})();
+
+if (typeof window !== 'undefined') window.STORY = STORY;
+</script>
+<script>
+'use strict';
+/* ============================================================
+   FROSTSLIDE — game logic + rendering
+   Pure logic first (testable without a DOM), UI after.
+   ============================================================ */
+
+// ---------- Pure logic ----------
+var DIRS = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+
+function isWall(rows, r, c) {
+  if (r < 0 || r >= rows.length) return true;          // outside = wall
+  if (c < 0 || c >= rows[r].length) return true;       // ragged rows: past end = wall
+  return rows[r][c] === '#';
+}
+
+// Slide from pos in dir. Returns {pos:[r,c], won:bool}.
+// Stops when the next cell is a wall; stops on the goal if passed over.
+function computeSlide(rows, pos, dir) {
+  var d = DIRS[dir], r = pos[0], c = pos[1];
+  var G = null, H = rows.length;
+  for (var i = 0; i < H && !G; i++) { var j = rows[i].indexOf('G'); if (j >= 0) G = [i, j]; }
+  while (true) {
+    var nr = r + d[0], nc = c + d[1];
+    if (isWall(rows, nr, nc)) break;
+    r = nr; c = nc;
+    if (G && r === G[0] && c === G[1]) break;
+  }
+  return { pos: [r, c], won: !!(G && r === G[0] && c === G[1]) };
+}
+
+function findChar(rows, ch) {
+  for (var r = 0; r < rows.length; r++) {
+    var c = rows[r].indexOf(ch);
+    if (c >= 0) return [r, c];
+  }
+  return null;
+}
+
+// Minimum moves to win, or -1.
+function solve(rows) {
+  var S = findChar(rows, 'S'), G = findChar(rows, 'G');
+  if (!S || !G) return -1;
+  if (S[0] === G[0] && S[1] === G[1]) return 0;
+  var seen = {}, q = [S], d = 0;
+  seen[S[0] + ',' + S[1]] = true;
+  var dirs = ['up', 'down', 'left', 'right'];
+  while (q.length) {
+    var next = [];
+    for (var i = 0; i < q.length; i++) {
+      var pos = q[i];
+      for (var k = 0; k < 4; k++) {
+        var res = computeSlide(rows, pos, dirs[k]);
+        if (res.won) return d + 1;
+        var key = res.pos[0] + ',' + res.pos[1];
+        if (!(key in seen) && !(res.pos[0] === pos[0] && res.pos[1] === pos[1])) {
+          seen[key] = true; next.push(res.pos);
+        }
+      }
+    }
+    q = next; d++;
+  }
+  return -1;
+}
+
+var LEVEL_NAMES = [
+  'First Steps', 'The Bend', 'Crosswind', 'Long Way Round', 'Ice Maze',
+  'The Gauntlet', 'Drift', 'Whiteout', 'Crevasse', 'The Long Night'
+];
+
+var LEVELS = [
+  ['....#',
+   '#.##G',
+   '#..S.',
+   '..###'],
+  ['....#G#.',
+   '##.#S...',
+   '.#....##',
+   '..###.#.'],
+  ['.##.G.#',
+   '#S#.#..',
+   '#...#.#',
+   '...##.#',
+   '......#'],
+  ['#S#..',
+   '...#.',
+   'G...#',
+   '#..##'],
+  ['.....##',
+   '.#.##..',
+   'G.##...',
+   '#..####',
+   '.#....#',
+   '#.##.S#',
+   '..##.#.'],
+  ['.....##.#',
+   '.G#...##.',
+   '..##....#',
+   '..##.##.#',
+   '#..##.#S.',
+   '...###.##'],
+  ['S..#.#..',
+   '##.....G',
+   '.#...#.#',
+   '####...#'],
+  ['#..##..#',
+   '...##..G',
+   '.#.##.##',
+   '#S..#.#.',
+   '..#.....',
+   '...##...'],
+  ['....#...',
+   '##.G..#.',
+   '..#####.',
+   'S.#...#.',
+   '#...#...'],
+  ['.#.G#..S',
+   '#......#',
+   '.#.#..#.',
+   '.#...#..',
+   '#.#.....',
+   '........',
+   '#...#...']
+];
+
+// ---------- Game state ----------
+var game = null;          // current game state object
+var bestStore = {};       // level index -> best moves (from localStorage)
+var renderFn = null;      // set by the UI so logic can trigger a repaint
+var onWinFn = null;       // set by the UI: called when a level is won
+var hideWinFn = null;     // set by the UI: hides the win overlay
+var showGameFn = null;    // set by the UI: switches to the game screen
+
+function newGame(rows, levelIndex) {
+  var S = findChar(rows, 'S');
+  game = {
+    rows: rows.map(function (r) { return r; }),
+    level: levelIndex,
+    player: S ? S.slice() : [0, 0],
+    start: S ? S.slice() : [0, 0],
+    moves: 0,
+    won: false,
+    facing: 1,
+    history: [],
+    optimal: solve(rows),
+    anim: null            // {from:[r,c], to:[r,c], t0:ms, dur:ms}
+  };
+  return game;
+}
+
+function doMove(dir) {
+  if (!game || game.won) return false;
+  var res = computeSlide(game.rows, game.player, dir);
+  if (res.pos[0] === game.player[0] && res.pos[1] === game.player[1]) return false; // no move
+  game.history.push({ player: game.player.slice(), moves: game.moves });
+  var from = displayPos(); // animate from wherever we are currently drawn
+  game.player = res.pos;
+  game.facing = dir === 'left' ? -1 : dir === 'right' ? 1 : (game.facing || 1);
+  game.moves++;
+  game.won = res.won;
+  var dist = Math.abs(res.pos[0] - from[0]) + Math.abs(res.pos[1] - from[1]);
+  game.anim = { from: from.slice(), to: res.pos.slice(), t0: now(), dur: Math.min(320, 90 + dist * 45) };
+  if (game.won && onWinFn) onWinFn();
+  if (renderFn) renderFn();
+  return true;
+}
+
+function doUndo() {
+  if (!game || !game.history.length) return false;
+  var h = game.history.pop();
+  var from = displayPos();
+  game.player = h.player;
+  game.moves = h.moves;
+  game.won = false;
+  game.anim = { from: from.slice(), to: h.player.slice(), t0: now(), dur: 120 };
+  if (hideWinFn) hideWinFn();
+  if (renderFn) renderFn();
+  return true;
+}
+
+function doRestart() {
+  if (!game) return false;
+  var from = displayPos();
+  game.player = game.start.slice();
+  game.moves = 0;
+  game.won = false;
+  game.history = [];
+  game.anim = { from: from.slice(), to: game.start.slice(), t0: now(), dur: 120 };
+  if (hideWinFn) hideWinFn();
+  if (renderFn) renderFn();
+  return true;
+}
+
+function displayPos() {
+  // Logical position, but if an animation is mid-flight use its interpolated value.
+  if (!game) return [0, 0];
+  if (!game.anim) return game.player.slice();
+  var t = (now() - game.anim.t0) / game.anim.dur;
+  if (t >= 1) { game.anim = null; return game.player.slice(); }
+  if (t < 0) t = 0;
+  var e = 1 - Math.pow(1 - t, 3); // ease-out cubic
+  return [
+    game.anim.from[0] + (game.anim.to[0] - game.anim.from[0]) * e,
+    game.anim.from[1] + (game.anim.to[1] - game.anim.from[1]) * e
+  ];
+}
+
+function now() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+
+// ---------- Test hook API ----------
+var __game = {
+  levels: function () { return LEVELS.map(function (r) { return r.slice(); }); },
+  load: function (i) {
+    if (typeof i !== 'number' || i < 0 || i >= LEVELS.length) return false;
+    newGame(LEVELS[i], i);
+    if (showGameFn) showGameFn();
+    return true;
+  },
+  loadGrid: function (rows) {
+    if (!rows || !rows.length) return false;
+    newGame(rows.map(String), -1);
+    if (showGameFn) showGameFn();
+    return true;
+  },
+  move: function (dir) { return doMove(dir); },
+  undo: function () { return doUndo(); },
+  restart: function () { return doRestart(); },
+  state: function () {
+    return game ? {
+      level: game.level,
+      player: [game.player[0], game.player[1]],
+      moves: game.moves,
+      won: game.won
+    } : null;
+  },
+  solve: function (rows) { return solve(rows); }
+};
+if (typeof window !== 'undefined') window.__game = __game;
+if (typeof globalThis !== 'undefined') globalThis.__game = __game;
+
+/* ============================================================
+   UI (browser only)
+   ============================================================ */
+if (typeof document !== 'undefined') (function () {
+
+  var canvas = document.getElementById('board');
+  var ctx = canvas.getContext('2d');
+  renderFn = render;
+  onWinFn = onWin;
+  hideWinFn = hideWinOverlay;
+  showGameFn = showGameScreen;
+  var editCanvas = document.getElementById('editboard');
+  var editCtx = editCanvas.getContext('2d');
+  var CELL = 56, DPR = Math.min(2, window.devicePixelRatio || 1);
+
+  // --- world themes: the journey changes as Ember travels ---
+  // floor: two alternating tiles; wall: ice-block colour; fx: per-theme touch
+  var THEMES = [
+    { name: 'the shore',      fa: '#132339', fb: '#152740', wa: [40, 66, 98],   crack: 0, theme: 'th-shore' },
+    { name: 'the shore',      fa: '#132339', fb: '#152740', wa: [40, 66, 98],   crack: 0, theme: 'th-shore' },
+    { name: 'the ice field',  fa: '#122640', fb: '#142a47', wa: [44, 76, 112],  crack: 1, theme: 'th-ice' },
+    { name: 'the ice field',  fa: '#122640', fb: '#142a47', wa: [44, 76, 112],  crack: 1, theme: 'th-ice' },
+    { name: 'the crevasse',   fa: '#171f3d', fb: '#1a2344', wa: [56, 62, 110],  crack: 2, theme: 'th-deep' },
+    { name: 'the crevasse',   fa: '#171f3d', fb: '#1a2344', wa: [56, 62, 110],  crack: 2, theme: 'th-deep' },
+    { name: 'the whiteout',   fa: '#10293a', fb: '#123042', wa: [40, 84, 104],  crack: 1, theme: 'th-aurora' },
+    { name: 'the whiteout',   fa: '#10293a', fb: '#123042', wa: [40, 84, 104],  crack: 1, theme: 'th-aurora' },
+    { name: 'the beacon coast', fa: '#152238', fb: '#182740', wa: [58, 74, 106], crack: 2, theme: 'th-beacon' },
+    { name: 'the beacon coast', fa: '#152238', fb: '#182740', wa: [58, 74, 106], crack: 2, theme: 'th-beacon' }
+  ];
+  function themeFor() {
+    var i = game && game.level >= 0 ? game.level : 4;
+    return THEMES[i];
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function show(id) {
+    ['screen-title', 'screen-game', 'screen-final', 'screen-editor'].forEach(function (s) {
+      $(s).classList.toggle('on', s === id);
+    });
+  }
+
+  // --- best scores ---
+  try { bestStore = JSON.parse(localStorage.getItem('frostslide_best') || '{}'); } catch (e) { bestStore = {}; }
+  function saveBest(i, m) {
+    if (bestStore[i] === undefined || m < bestStore[i]) {
+      bestStore[i] = m;
+      try { localStorage.setItem('frostslide_best', JSON.stringify(bestStore)); } catch (e) {}
+    }
+  }
+
+  // --- screens ---
+  function showGameScreen() {
+    STORY.hide(); // a scene never gets in the way of a level load
+    show('screen-game');
+    hideWinOverlay();
+    var th = themeFor();
+    document.body.dataset.theme = th.theme;
+    var name = game.level >= 0 ? ('Level ' + (game.level + 1) + ' — ' + LEVEL_NAMES[game.level]) : 'Custom level';
+    $('lvlname').textContent = name;
+    updateHud();
+    sizeBoard();
+  }
+  function updateHud() { $('moves').textContent = game.moves + (game.moves === 1 ? ' move' : ' moves'); }
+
+  function onWin() {
+    if (game.level >= 0) saveBest(game.level, game.moves);
+    setTimeout(showWinOverlay, Math.min(320, game.anim ? game.anim.dur : 0) + 120);
+  }
+  function showWinOverlay() {
+    if (!game || !game.won) return;
+    var custom = game.level < 0;
+    $('win-title').textContent = custom ? 'Custom level cleared!' : (game.level === 9 ? 'The Long Night ends!' : 'Level clear!');
+    var t = game.moves + (game.moves === 1 ? ' move' : ' moves') + ', best is ' + game.optimal;
+    if (!custom && game.moves === game.optimal) t += ' — perfect!';
+    $('win-text').innerHTML = t;
+    $('btn-next').textContent = (game.level === 9) ? 'Finish ▶' : 'Next ▶';
+    $('overlay-win').classList.add('on');
+  }
+  function hideWinOverlay() { $('overlay-win').classList.remove('on'); }
+
+  function showFinal() {
+    hideWinOverlay();
+    show('screen-final');
+    var total = 0, done = 0;
+    for (var i = 0; i < 10; i++) if (bestStore[i] !== undefined) { total += bestStore[i]; done++; }
+    $('final-stats').textContent = 'Levels cleared: ' + done + '/10 · best total: ' + total + ' moves';
+  }
+
+  function showTitle() {
+    hideWinOverlay();
+    show('screen-title');
+    buildPicker();
+  }
+
+  function buildPicker() {
+    var p = $('picker'); p.innerHTML = '';
+    for (var i = 0; i < 10; i++) {
+      (function (i) {
+        var b = document.createElement('button');
+        var unlocked = i === 0 || bestStore[i - 1] !== undefined;
+        b.textContent = i + 1;
+        b.title = LEVEL_NAMES[i];
+        if (!unlocked) b.classList.add('locked');
+        if (bestStore[i] !== undefined) {
+          var s = document.createElement('span'); s.className = 'b'; s.textContent = bestStore[i];
+          b.appendChild(s);
+        }
+        if (unlocked) b.onclick = function () { __game.load(i); };
+        p.appendChild(b);
+      })(i);
+    }
+  }
+
+  // --- board sizing & rendering ---
+  function sizeBoard() {
+    if (!game) return;
+    var rows = game.rows.length, cols = Math.max.apply(null, game.rows.map(function (r) { return r.length; }));
+    var maxW = Math.min(window.innerWidth - 30, 760);
+    var maxH = window.innerHeight - 260;
+    CELL = Math.max(24, Math.min(64, Math.floor(maxW / cols), Math.floor(maxH / rows)));
+    canvas.width = cols * CELL * DPR; canvas.height = rows * CELL * DPR;
+    canvas.style.width = cols * CELL + 'px'; canvas.style.height = rows * CELL + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    render();
+  }
+
+  function hashNoise(r, c) { var x = Math.sin(r * 127.1 + c * 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  function render() {
+    if (!game || typeof canvas === 'undefined' || !canvas.width) return;
+    updateHud();
+    var rows = game.rows.length;
+    var cols = Math.max.apply(null, game.rows.map(function (r) { return r.length; }));
+    ctx.clearRect(0, 0, cols * CELL, rows * CELL);
+    var t = now() / 1000;
+
+    var TH = themeFor();
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var x = c * CELL, y = r * CELL;
+        if (isWall(game.rows, r, c)) {
+          // ice block: tinted by theme, faceted, sometimes cracked
+          var n = hashNoise(r, c);
+          ctx.fillStyle = 'rgb(' + (TH.wa[0] + n * 14 | 0) + ',' + (TH.wa[1] + n * 16 | 0) + ',' + (TH.wa[2] + n * 18 | 0) + ')';
+          roundRect(x + 1, y + 1, CELL - 2, CELL - 2, 6); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.10)';
+          ctx.fillRect(x + 4, y + 3, CELL - 8, 4);
+          // diagonal facet
+          ctx.strokeStyle = 'rgba(180,220,255,.10)';
+          ctx.beginPath(); ctx.moveTo(x + CELL * 0.2, y + CELL - 4); ctx.lineTo(x + CELL - 6, y + CELL * 0.25); ctx.stroke();
+          if (TH.crack && hashNoise(c, r) > 0.55) { // crack lines
+            ctx.strokeStyle = 'rgba(10,20,38,.5)';
+            ctx.beginPath();
+            ctx.moveTo(x + CELL * 0.25, y + 4);
+            ctx.lineTo(x + CELL * 0.5, y + CELL * 0.5);
+            ctx.lineTo(x + CELL * (TH.crack > 1 ? 0.75 : 0.4), y + CELL - 4);
+            ctx.stroke();
+          }
+        } else {
+          ctx.fillStyle = ((r + c) & 1) ? TH.fa : TH.fb;
+          ctx.fillRect(x, y, CELL, CELL);
+          ctx.strokeStyle = 'rgba(120,170,220,.07)';
+          ctx.strokeRect(x + .5, y + .5, CELL - 1, CELL - 1);
+          // wind-blown snow specks on some floor tiles
+          if (hashNoise(r * 3, c * 7) > 0.82) {
+            ctx.fillStyle = 'rgba(220,235,255,.10)';
+            ctx.beginPath();
+            ctx.ellipse(x + CELL * 0.5, y + CELL * 0.75, CELL * 0.3, CELL * 0.08, 0, 0, 7);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    // start pad: where Ember set out
+    var s = game.start;
+    ctx.strokeStyle = 'rgba(160,215,255,.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(s[1] * CELL + CELL / 2, s[0] * CELL + CELL / 2, CELL * 0.3, 0, 7); ctx.stroke();
+
+    // goal: the Beacon's light — Lumi, frozen inside, waits there
+    var g = findChar(game.rows, 'G');
+    if (g) {
+      var gx = g[1] * CELL + CELL / 2, gy = g[0] * CELL + CELL / 2;
+      var pulse = 0.75 + 0.25 * Math.sin(t * 3);
+      var grad = ctx.createRadialGradient(gx, gy, 2, gx, gy, CELL * 0.55);
+      grad.addColorStop(0, 'rgba(140,225,255,' + (0.85 * pulse) + ')');
+      grad.addColorStop(1, 'rgba(140,225,255,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(g[1] * CELL - CELL / 2, g[0] * CELL - CELL / 2, CELL * 2, CELL * 2);
+      // icy lantern frame around the cell
+      ctx.strokeStyle = 'rgba(191,234,255,.6)'; ctx.lineWidth = 2;
+      roundRect(g[1] * CELL + 3, g[0] * CELL + 3, CELL - 6, CELL - 6, 8); ctx.stroke();
+      STORY.lumi(ctx, gx, gy, CELL * 0.20, { t: t, sad: true });
+    }
+
+    // player: Ember the flame-fox
+    var p = displayPos();
+    var px = p[1] * CELL + CELL / 2, py = p[0] * CELL + CELL / 2;
+    ctx.fillStyle = 'rgba(0,0,0,.3)';
+    ctx.beginPath(); ctx.ellipse(px, py + CELL * 0.3, CELL * 0.26, CELL * 0.1, 0, 0, 7); ctx.fill();
+    STORY.ember(ctx, px, py - CELL * 0.02, CELL * 0.34,
+      { t: t, dir: game.facing || 1, moving: !!game.anim });
+
+    // drifting snow over the whole board
+    STORY.flakes(ctx, cols * CELL, rows * CELL, t, 26, 10);
+
+    if (game.anim) requestAnimationFrame(render);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // --- editor ---
+  var edRows = (function () { var r = []; for (var i = 0; i < 8; i++) r.push('........'); return r; })();
+  var edTool = 'wall';
+
+  function edSize() {
+    var cols = edRows[0].length;
+    var maxW = Math.min(window.innerWidth - 40, 700), maxH = window.innerHeight - 300;
+    var cell = Math.max(20, Math.min(48, Math.floor(maxW / cols), Math.floor(maxH / edRows.length)));
+    editCanvas.width = cols * cell * DPR; editCanvas.height = edRows.length * cell * DPR;
+    editCanvas.style.width = cols * cell + 'px'; editCanvas.style.height = edRows.length * cell + 'px';
+    editCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    edRender(cell);
+  }
+
+  function edRender(cell) {
+    cell = cell || 36;
+    editCtx.clearRect(0, 0, edRows[0].length * cell, edRows.length * cell);
+    for (var r = 0; r < edRows.length; r++) {
+      for (var c = 0; c < edRows[r].length; c++) {
+        var x = c * cell, y = r * cell, ch = edRows[r][c];
+        if (ch === '#') {
+          editCtx.fillStyle = '#3a5c86';
+          editCtx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        } else {
+          editCtx.fillStyle = ((r + c) & 1) ? '#101d30' : '#122136';
+          editCtx.fillRect(x, y, cell, cell);
+        }
+        editCtx.strokeStyle = 'rgba(120,170,220,.12)';
+        editCtx.strokeRect(x + .5, y + .5, cell - 1, cell - 1);
+        if (ch === 'S' || ch === 'G') {
+          editCtx.fillStyle = ch === 'S' ? '#ffb547' : '#8fe0ff';
+          editCtx.font = 'bold ' + (cell * 0.5) + 'px sans-serif';
+          editCtx.textAlign = 'center'; editCtx.textBaseline = 'middle';
+          editCtx.fillText(ch, x + cell / 2, y + cell / 2 + 1);
+        }
+      }
+    }
+  }
+
+  function edCellFromEvent(e) {
+    var rect = editCanvas.getBoundingClientRect();
+    var cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    var cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+    var cell = rect.width / edRows[0].length;
+    var c = Math.floor(cx / cell), r = Math.floor(cy / cell);
+    if (r < 0 || c < 0 || r >= edRows.length || c >= edRows[r].length) return null;
+    return [r, c];
+  }
+
+  function edPaint(cell) {
+    var r = cell[0], c = cell[1], ch = edRows[r][c];
+    if (edTool === 'wall') edRows[r] = edRows[r].substring(0, c) + '#' + edRows[r].substring(c + 1);
+    else if (edTool === 'floor') edRows[r] = edRows[r].substring(0, c) + '.' + edRows[r].substring(c + 1);
+    else if (edTool === 'S' || edTool === 'G') {
+      // clear any existing S/G, then set
+      edRows = edRows.map(function (row) {
+        var out = '';
+        for (var i = 0; i < row.length; i++) {
+          out += (row[i] === edTool) ? '.' : row[i];
+        }
+        return out;
+      });
+      edRows[r] = edRows[r].substring(0, c) + edTool + edRows[r].substring(c + 1);
+    }
+    $('editsolve').textContent = ''; $('editsolve').className = '';
+    edRender();
+  }
+
+  var edPainting = false;
+  editCanvas.addEventListener('mousedown', function (e) { edPainting = true; var c = edCellFromEvent(e); if (c) edPaint(c); });
+  window.addEventListener('mouseup', function () { edPainting = false; });
+  editCanvas.addEventListener('mousemove', function (e) { if (edPainting) { var c = edCellFromEvent(e); if (c) edPaint(c); } });
+  editCanvas.addEventListener('touchstart', function (e) { e.preventDefault(); var c = edCellFromEvent(e); if (c) edPaint(c); }, { passive: false });
+  editCanvas.addEventListener('touchmove', function (e) { e.preventDefault(); var c = edCellFromEvent(e); if (c) edPaint(c); }, { passive: false });
+
+  var TOOL_IDS = { wall: 'tool-wall', floor: 'tool-floor', S: 'tool-S', G: 'tool-G' };
+  function setTool(t) {
+    edTool = t;
+    Object.keys(TOOL_IDS).forEach(function (k) {
+      $(TOOL_IDS[k]).classList.toggle('sel', k === t);
+    });
+  }
+  Object.keys(TOOL_IDS).forEach(function (k) {
+    $(TOOL_IDS[k]).onclick = function () { setTool(k); };
+  });
+
+  $('ed-clear').onclick = function () {
+    edRows = []; for (var i = 0; i < 8; i++) edRows.push('........');
+    $('editsolve').textContent = ''; edRender();
+  };
+  $('ed-check').onclick = function () {
+    var el = $('editsolve');
+    var s = findChar(edRows, 'S'), g = findChar(edRows, 'G');
+    if (!s || !g) { el.textContent = 'Place one S and one G first.'; el.className = 'bad'; return; }
+    var m = solve(edRows);
+    if (m < 0) { el.textContent = 'Not solvable — the goal cannot be reached.'; el.className = 'bad'; }
+    else { el.textContent = 'Solvable! Minimum: ' + m + (m === 1 ? ' move.' : ' moves.'); el.className = 'ok'; }
+  };
+  $('ed-play').onclick = function () {
+    var s = findChar(edRows, 'S'), g = findChar(edRows, 'G');
+    if (!s || !g) { $('editmsg').textContent = 'Need one S and one G before playing!'; return; }
+    __game.loadGrid(edRows);
+  };
+  $('btn-ed-back').onclick = showTitle;
+
+  // --- input: keyboard, buttons, swipe ---
+  var KEYMAP = {
+    ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right'
+  };
+  window.addEventListener('keydown', function (e) {
+    if (STORY.active()) { // a scene is showing: any key advances, nothing else
+      if (e.key === 'Escape') { STORY.skip(); return; }
+      e.preventDefault();
+      STORY.advance();
+      return;
+    }
+    if (!$('screen-game').classList.contains('on')) return;
+    var dir = KEYMAP[e.key];
+    if (dir) { e.preventDefault(); doMove(dir); return; }
+    if (e.key === 'u' || e.key === 'U') doUndo();
+    if (e.key === 'r' || e.key === 'R') doRestart();
+    if (e.key === 'Escape') showTitle();
+  });
+
+  document.querySelectorAll('#dpad button').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); doMove(b.dataset.dir); });
+  });
+  $('btn-undo').onclick = doUndo;
+  $('btn-restart').onclick = doRestart;
+  $('btn-menu').onclick = showTitle;
+  $('btn-start').onclick = function () {
+    STORY.play('opening', function () { __game.load(0); });
+  };
+  $('btn-replay').onclick = function () { hideWinOverlay(); doRestart(); };
+
+  // story scene buttons: click canvas / next advances, skip bails straight out
+  $('storycanvas').addEventListener('click', function () { STORY.advance(); });
+  $('btn-story-next').onclick = function () { STORY.advance(); };
+  $('btn-skip').onclick = function () { STORY.skip(); };
+  $('btn-next').onclick = function () {
+    hideWinOverlay();
+    if (!game) { showTitle(); return; }
+    if (game.level === 9) {
+      STORY.play('ending', showFinal);
+      return;
+    }
+    var beat = STORY.between[game.level];
+    if (beat) STORY.play(beat, function () { __game.load(game.level + 1); });
+    else __game.load(game.level + 1);
+  };
+  $('btn-final-title').onclick = showTitle;
+
+  // swipe on canvas
+  var touchStart = null;
+  canvas.addEventListener('touchstart', function (e) {
+    touchStart = [e.touches[0].clientX, e.touches[0].clientY];
+  }, { passive: true });
+  canvas.addEventListener('touchend', function (e) {
+    if (!touchStart) return;
+    var dx = e.changedTouches[0].clientX - touchStart[0];
+    var dy = e.changedTouches[0].clientY - touchStart[1];
+    touchStart = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    doMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  }, { passive: true });
+
+  window.addEventListener('resize', function () {
+    if (game && $('screen-game').classList.contains('on')) sizeBoard();
+    if ($('screen-editor').classList.contains('on')) edSize();
+  });
+
+  // open the editor from the title screen via keyboard 'e'
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'e' && $('screen-title').classList.contains('on') && !STORY.active()) {
+      show('screen-editor'); edSize();
+    }
+  });
+  $('hint-title').textContent += ' · E editor';
+
+  // --- animated title art: Ember before the distant Beacon ---
+  var titleCanvas = document.getElementById('titleart');
+  var titleCtx = titleCanvas ? titleCanvas.getContext('2d') : null;
+  function titleLoop() {
+    if (titleCtx && $('screen-title').classList.contains('on') && !STORY.active()) {
+      var w = 620, h = 190;
+      titleCtx.setTransform(1, 0, 0, 1, 0, 0);
+      titleCtx.clearRect(0, 0, titleCanvas.width, titleCanvas.height);
+      var s = titleCanvas.width / w;
+      titleCtx.setTransform(s, 0, 0, s, 0, 0);
+      var t = now() / 1000;
+      STORY.aurora(titleCtx, w, h * 0.8, t, 0.4);
+      STORY.ridge(titleCtx, w, h * 0.62, 30, '#0e1e36', 6);
+      titleCtx.fillStyle = '#d8e5f3';
+      titleCtx.fillRect(0, h * 0.78, w, h * 0.22);
+      STORY.village(titleCtx, 30, h * 0.86, 90, 0.35, t);
+      STORY.beacon(titleCtx, w - 70, h * 0.8, 88, false, t);
+      STORY.ember(titleCtx, w * 0.42, h * 0.86, 26, { t: t, dir: 1, moving: false });
+      STORY.flakes(titleCtx, w, h, t, 34);
+    }
+    requestAnimationFrame(titleLoop);
+  }
+  titleLoop();
+
+  function scenes_key(k) { return STORY.scenes[k] ? k : 'opening'; }
+
+  // deep links for testing/screenshots: game.html#play=N or #editor
+  buildPicker();
+  var m = (location.hash || '').match(/play=(\d+)/);
+  if (m) { __game.load(Math.min(9, parseInt(m[1], 10))); }
+  else if ((location.hash || '') === '#editor') { show('screen-editor'); edSize(); }
+  else if ((location.hash || '').indexOf('#story') === 0) {
+    var sk = (location.hash || '').slice(7) || 'opening';
+    STORY.play(scenes_key(sk), function () {});
+  }
+  else if ((location.hash || '') === '#hooktest') {
+    // verify the test hook acts immediately even while a scene is showing
+    var out = [];
+    STORY.play('opening', function () {});
+    out.push('sceneActive=' + STORY.active());
+    __game.load(0);
+    out.push('load=' + JSON.stringify(__game.state()) + ' sceneAfterLoad=' + STORY.active());
+    STORY.play('opening', function () {});
+    var moved = __game.move('right');
+    out.push('moveDuringScene=' + moved + ' ' + JSON.stringify(__game.state()));
+    var lv = __game.levels().length, sol = __game.solve(__game.levels()[9]);
+    out.push('levels=' + lv + ' solveL10=' + sol);
+    STORY.skip();
+    document.title = out.join(' | ');
+  }
+})();
+</script>
+</body>
+</html>

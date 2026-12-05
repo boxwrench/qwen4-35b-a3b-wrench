@@ -160,5 +160,11 @@
   21.3,
   "Owner's data task (2026-12-05): a year of daily Bitcoin prices, and Qwen tells the story and looks for correlations itself (it fetched the S&P 500, VIX, gold, the dollar, oil and the 10-year yield). It wrote “The Year Bitcoin Stopped Being Gold”: four charts, a lag slider, a hot take, a case against itself and four share cards. Our checker: 29/31, with all 17 answers exact; the misses are three lagged correlations that differ from our recomputation (its +0.43 recomputes as +0.47; it paired days differently) and two share cards that carry those figures.",
   "bench/btc/task.md; check: bench-suite-local/wtf/check_btc.py (Inkling repo)"
+ ],
+ "showcase_game-story": [
+  "Frostslide: Ember's Crossing (story pass)",
+  22.5,
+  "The owner's redo of the polish pass: same mechanics, but a visual narrative with characters. From the same first build, in 232 s Qwen made Ember, a flame-fox cub carrying her village's last spark across the ice to free Lumi, an aurora-wisp trapped in the Beacon. There is an opening scene, illustrated scenes after levels 1, 3, 5, 7 and 9, a board that changes through five stretches of the journey, and an ending. The hidden playtester passed it 14/14. Video: a full playthrough with every scene.",
+  "showcase-polish/tasks/game_story.md (results/briefs/q4rad-sc-game-story-S4r-high.txt); hidden grader check_game.py, unchanged"
  ]
 }

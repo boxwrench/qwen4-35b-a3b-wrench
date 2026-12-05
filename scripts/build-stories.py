@@ -66,6 +66,10 @@ def card(s):
         cards_html = ('<h3>Share cards it made</h3><div class="cards">' +
                       "".join(f'<a href="assets/stories/{lab}/{p.name}"><img loading="lazy" src="assets/stories/{lab}/{p.name}" alt="Share card {i}"></a>' for i, p in enumerate(cards, 1)) +
                       "</div>")
+        xs = sorted((out / "x").glob("*-x.png")) if (out / "x").is_dir() else []
+        if xs:
+            cards_html += ('<p class="facts">Ready to post on X (the same cards with a credit strip): ' +
+                           " · ".join(f'<a download href="assets/stories/{lab}/x/{p.name}">card {i}</a>' for i, p in enumerate(xs, 1)) + "</p>")
     facts = [f"checker {score}", f"{run.get('wall_s', 'n/a')} s of work"]
     if meta.get("tokens") not in (None, "n/a"): facts.append(f"{int(meta['tokens']):,} tokens written")
     facts += ["Radiance, 2x R9700, high reasoning", "one run"]

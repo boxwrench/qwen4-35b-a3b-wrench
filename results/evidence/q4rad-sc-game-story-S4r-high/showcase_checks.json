@@ -1,0 +1,89 @@
+{
+ "arm": "game",
+ "passed": 14,
+ "total": 14,
+ "checks": [
+  {
+   "check": "game.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "game.html loads and defines window.__game",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "10 levels in the documented format",
+   "pass": true,
+   "detail": "10"
+  },
+  {
+   "check": "every built-in level is solvable",
+   "pass": true,
+   "detail": "[2, 3, 4, 5, 6, 7, 8, 9, 11, 13]"
+  },
+  {
+   "check": "level 1 takes 1-3 moves",
+   "pass": true,
+   "detail": "2"
+  },
+  {
+   "check": "level 10 needs at least 10 moves",
+   "pass": true,
+   "detail": "13"
+  },
+  {
+   "check": "difficulty grows (last 3 levels average \u2265 2x the first 3)",
+   "pass": true,
+   "detail": "[2, 3, 4, 5, 6, 7, 8, 9, 11, 13]"
+  },
+  {
+   "check": "each level is won by its optimal solution, with the move count right",
+   "pass": true,
+   "detail": "[True, True, True, True, True, True, True, True, True, True]"
+  },
+  {
+   "check": "movement follows the rules (random walks on 22 grids)",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "undo steps back one move",
+   "pass": true,
+   "detail": "{'level': 4, 'player': [4, 5], 'moves': 1, 'won': False}"
+  },
+  {
+   "check": "restart returns to S with 0 moves",
+   "pass": true,
+   "detail": "{'level': 4, 'player': [5, 5], 'moves': 0, 'won': False}"
+  },
+  {
+   "check": "solve() matches the true minimum on 43 grids (incl. unsolvable)",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "README.md and screenshot.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "best_moves": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  11,
+  13
+ ]
+}

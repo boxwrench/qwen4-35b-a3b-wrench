@@ -160,5 +160,11 @@
     "order": 22.4,
     "summary": "Qwen's own Frostslide game handed back with one instruction: it works, now make it visually nicer and bring it to life. In 173 s it added a starfield and aurora, bevelled ice blocks, a rotating beacon, a motion trail with squash and stretch, snow puffs on impact and a sparkle burst on a win. The same hidden playtester passed it 14/14 again, so nothing broke. Video: the same six levels and moves as the first build.",
     "source": "showcase-polish/tasks/game_polish.md (results/briefs/q4rad-sc-game-polish-S4r-high.txt); hidden grader check_game.py, unchanged"
+  },
+  "showcase_game-story": {
+    "name": "Frostslide: Ember's Crossing (story pass)",
+    "order": 22.5,
+    "summary": "The owner's redo of the polish pass: same mechanics, but a visual narrative with characters. From the same first build, in 232 s Qwen made Ember, a flame-fox cub carrying her village's last spark across the ice to free Lumi, an aurora-wisp trapped in the Beacon. There is an opening scene, illustrated scenes after levels 1, 3, 5, 7 and 9, a board that changes through five stretches of the journey, and an ending. The hidden playtester passed it 14/14. Video: a full playthrough with every scene.",
+    "source": "showcase-polish/tasks/game_story.md (results/briefs/q4rad-sc-game-story-S4r-high.txt); hidden grader check_game.py, unchanged"
   }
 }

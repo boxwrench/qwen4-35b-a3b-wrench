@@ -19,7 +19,7 @@
   <div class="wrap masthead-row">
     <div class="masthead-title">
       <h1>Qwen4-35B-A3B <span class="middot">·</span> on R9700s <span class="middot">·</span> a results site</h1>
-      <p class="masthead-sub">One model, 38 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
+      <p class="masthead-sub">One model, 39 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
@@ -102,13 +102,13 @@
     <span class="strip-item-nums">216 s · checker 14/14</span>
     <span class="strip-item-reason">Graded showcase task: Frostslide, an original ice-slide puzzle; hidden grader 14/14 in 216 s.</span>
   </span>
-</a></li><li><a class="strip-item" href="#run-q4rad-sc-game-polish-S4r-high">
+</a></li><li><a class="strip-item" href="#run-q4rad-sc-game-story-S4r-high">
   <span class="rank">#9</span>
-  <img src="assets/runs/q4rad-sc-game-polish-S4r-high/video-poster.jpg" alt="" loading="lazy">
+  <img src="assets/runs/q4rad-sc-game-story-S4r-high/video-poster.jpg" alt="" loading="lazy">
   <span class="strip-item-body">
-    <span class="strip-item-title">Frostslide polish pass · high effort</span>
-    <span class="strip-item-nums">173 s · checker 14/14</span>
-    <span class="strip-item-reason">Owner request 2026-12-05: Qwen polished its own Frostslide (“it works; make it nicer, bring it to life”). Hidden playtester 14/14 again after 173 s; by eye: starfield and aurora, bevelled ice, a rotating beacon, a sliding trail with squash and stretch, snow puffs and a win burst.</span>
+    <span class="strip-item-title">Frostslide: Ember&#x27;s Crossing (story pass) · high effort</span>
+    <span class="strip-item-nums">232 s · checker 14/14</span>
+    <span class="strip-item-reason">Owner&#x27;s redo of the polish pass, 2026-12-05: same mechanics, a visual narrative with characters. Hidden playtester 14/14 after 232 s; by eye: Ember the flame-fox, Lumi the aurora-wisp, an opening, five illustrated scenes between levels, a changing world and an ending. The “make it nicer” pass is kept in all runs.</span>
   </span>
 </a></li><li><a class="strip-item" href="#run-q4rad-wtf-S4r-high">
   <span class="rank">#10</span>
@@ -173,14 +173,14 @@
     </figcaption>
   </figure>
 </section>
-<section class="lead game-polish" id="game-polish" aria-label="Frostslide polish pass">
-  <p class="kicker">Showcase game · can Qwen polish its own working game? · Radiance · 2x R9700 · high reasoning</p>
+<section class="lead game-polish" id="game-polish" aria-label="Frostslide brief ladder">
+  <p class="kicker">Showcase game · does saying what you want change the game? · Radiance · 2x R9700 · high reasoning</p>
   <figure class="lead-hero panel">
-    <div class="lead-media"><video controls preload="none" playsinline poster="assets/game/polish-poster.jpg" aria-label="Frostslide before and after the polish pass, side by side"><source src="assets/game/polish.mp4" type="video/mp4"></video></div>
+    <div class="lead-media"><video controls preload="none" playsinline poster="assets/game/ladder-poster.jpg" aria-label="Frostslide three ways, side by side"><source src="assets/game/ladder.mp4" type="video/mp4"></video></div>
     <figcaption class="lead-cap">
-      <span class="lead-title">Frostslide, before and after: which would you rather play?</span>
-      <span class="lead-nums">first build 216 s · polish pass 173 s more · hidden playtester 14/14 both times · one run each</span>
-      <span class="lead-reason">We handed Qwen its own game with one instruction: it works, now make it visually nicer and bring it to life. Both halves play the same six levels with the same moves through the game's test hook. Brief: results/briefs/q4rad-sc-game-polish-S4r-high.txt; both versions are playable from their cards below.</span>
+      <span class="lead-title">Frostslide three ways: which would you rather play?</span>
+      <span class="lead-nums">first build 216 s · “make it nicer” +173 s · “a visual narrative with characters” +232 s · hidden playtester 14/14 all three · one run each</span>
+      <span class="lead-reason">Both follow-up passes started from the same first build. “Make it nicer and bring it to life” got surface effects (stars, bevels, a trail); naming a story and characters got Ember the flame-fox, Lumi the aurora-wisp, scenes between levels and an ending. All three play the same six levels with the same moves here; the story pass's own card has the full playthrough with every scene. Briefs: results/briefs/q4rad-sc-game-polish-S4r-high.txt and q4rad-sc-game-story-S4r-high.txt.</span>
     </figcaption>
   </figure>
 </section>
@@ -309,7 +309,7 @@
 </article><article class="machine panel" id="machine-radiance">
   <header class="machine-head">
     <h3>2× AMD Radeon AI PRO R9700 (tp 2)</h3>
-    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 23 runs</p>
+    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 24 runs</p>
   </header>
   <p class="machine-desc">Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.</p>
   <p class="machine-facts">About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).</p>
@@ -321,7 +321,12 @@
   <figcaption>Cold first token: Radiance (accent) vs llama.cpp (grey) at the same prompt depths — 9 s against 69 s at 120K (NOTES.md).</figcaption>
 </figure></div>
   <ul class="runchips" aria-label="Runs on this machine">
-    <li><a class="chip" href="#run-q4rad-sc-game-polish-S4r-high">
+    <li><a class="chip" href="#run-q4rad-sc-game-story-S4r-high">
+  <span class="chip-app">Frostslide: Ember&#x27;s Crossing (story pass)</span>
+  <span class="tag">high</span>
+  <span class="chip-num">232 s</span>
+  <span class="chip-num">checker 14/14</span>
+</a></li><li><a class="chip" href="#run-q4rad-sc-game-polish-S4r-high">
   <span class="chip-app">Frostslide polish pass</span>
   <span class="tag">high</span>
   <span class="chip-num">173 s</span>
@@ -1285,12 +1290,28 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
     
   </div>
 </article>
+  </section><section class="strip" id="app-showcase_game-story" aria-label="Frostslide: Ember&#x27;s Crossing (story pass) runs">
+  <header class="strip-head">
+    <h3>Frostslide: Ember&#x27;s Crossing (story pass) <span class="count">1 run</span></h3>
+    <p class="strip-summary">The owner&#x27;s redo of the polish pass: same mechanics, but a visual narrative with characters. From the same first build, in 232 s Qwen made Ember, a flame-fox cub carrying her village&#x27;s last spark across the ice to free Lumi, an aurora-wisp trapped in the Beacon. There is an opening scene, illustrated scenes after levels 1, 3, 5, 7 and 9, a board that changes through five stretches of the journey, and an ending. The hidden playtester passed it 14/14. Video: a full playthrough with every scene. <span class="src">(showcase-polish/tasks/game_story.md (results/briefs/q4rad-sc-game-story-S4r-high.txt); hidden grader check_game.py, unchanged)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-sc-game-story-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-sc-game-story-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-sc-game-story-S4r-high/video-poster.jpg" aria-label="Frostslide: Ember&#x27;s Crossing (story pass), high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-sc-game-story-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-sc-game-story-S4r-high">Frostslide: Ember&#x27;s Crossing (story pass)</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 14/14</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 232 s</span><span class="tag">stopped at 2% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-05 (UTC) · 54 turns · 42,257 tokens · verdict source: showcase_checks.json</p>
+    
+  </div>
+</article>
   </section>
 </section>
 
 <section class="archive panel" aria-label="Archive">
   <p class="kicker">Archive</p>
-  <p class="archive-counts">38 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 55 videos · 77 stills — every number, every prompt, newest first.</p>
+  <p class="archive-counts">39 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 57 videos · 83 stills — every number, every prompt, newest first.</p>
   <p><a class="btn" href="runs.html">Runs log →</a>
   <a class="btn" href="classic.html">Classic page →</a></p>
   <p class="archive-note">The runs log is generated from the same evidence folders; the classic page is the first version of this site, kept verbatim with the Inkling comparison.</p>

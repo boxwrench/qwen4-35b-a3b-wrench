@@ -1400,17 +1400,17 @@ def desert_html():
 
 
 def game_polish_html():
-    """Frostslide before/after: the first build and Qwen's polish pass, same levels and moves (docs/assets/game/polish.mp4)."""
-    if not (DOCS / "assets" / "game" / "polish.mp4").is_file():
+    """Frostslide brief ladder: first build, "make it nicer", "a story with characters" (docs/assets/game/ladder.mp4)."""
+    if not (DOCS / "assets" / "game" / "ladder.mp4").is_file():
         return ""
-    return '''<section class="lead game-polish" id="game-polish" aria-label="Frostslide polish pass">
-  <p class="kicker">Showcase game · can Qwen polish its own working game? · Radiance · 2x R9700 · high reasoning</p>
+    return '''<section class="lead game-polish" id="game-polish" aria-label="Frostslide brief ladder">
+  <p class="kicker">Showcase game · does saying what you want change the game? · Radiance · 2x R9700 · high reasoning</p>
   <figure class="lead-hero panel">
-    <div class="lead-media"><video controls preload="none" playsinline poster="assets/game/polish-poster.jpg" aria-label="Frostslide before and after the polish pass, side by side"><source src="assets/game/polish.mp4" type="video/mp4"></video></div>
+    <div class="lead-media"><video controls preload="none" playsinline poster="assets/game/ladder-poster.jpg" aria-label="Frostslide three ways, side by side"><source src="assets/game/ladder.mp4" type="video/mp4"></video></div>
     <figcaption class="lead-cap">
-      <span class="lead-title">Frostslide, before and after: which would you rather play?</span>
-      <span class="lead-nums">first build 216 s · polish pass 173 s more · hidden playtester 14/14 both times · one run each</span>
-      <span class="lead-reason">We handed Qwen its own game with one instruction: it works, now make it visually nicer and bring it to life. Both halves play the same six levels with the same moves through the game's test hook. Brief: results/briefs/q4rad-sc-game-polish-S4r-high.txt; both versions are playable from their cards below.</span>
+      <span class="lead-title">Frostslide three ways: which would you rather play?</span>
+      <span class="lead-nums">first build 216 s · \u201cmake it nicer\u201d +173 s · \u201ca visual narrative with characters\u201d +232 s · hidden playtester 14/14 all three · one run each</span>
+      <span class="lead-reason">Both follow-up passes started from the same first build. \u201cMake it nicer and bring it to life\u201d got surface effects (stars, bevels, a trail); naming a story and characters got Ember the flame-fox, Lumi the aurora-wisp, scenes between levels and an ending. All three play the same six levels with the same moves here; the story pass's own card has the full playthrough with every scene. Briefs: results/briefs/q4rad-sc-game-polish-S4r-high.txt and q4rad-sc-game-story-S4r-high.txt.</span>
     </figcaption>
   </figure>
 </section>'''
