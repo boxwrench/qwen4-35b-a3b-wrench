@@ -12,8 +12,10 @@
     "turns": 83,
     "arm_name": "Voxel8: Alpine Village",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
-    "posters": [],
+    "video": "assets/runs/q4rad-voxel8-alpine-village-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-voxel8-alpine-village-S4r-high/video-poster.jpg"
+    ],
     "stills": [],
     "live": null,
     "eye": null,
@@ -102,8 +104,10 @@
     "turns": 42,
     "arm_name": "Voxel8: Pirate Cove",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
-    "posters": [],
+    "video": "assets/runs/q4rad-voxel8-pirate-cove-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-voxel8-pirate-cove-S4r-high/video-poster.jpg"
+    ],
     "stills": [],
     "live": null,
     "eye": null,
@@ -146,8 +150,10 @@
     "turns": 87,
     "arm_name": "Voxel8: Mediterranean Harbor",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
-    "posters": [],
+    "video": "assets/runs/q4rad-voxel8-mediterranean-harbor-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-voxel8-mediterranean-harbor-S4r-high/video-poster.jpg"
+    ],
     "stills": [],
     "live": null,
     "eye": null,

@@ -225,8 +225,7 @@ def validate_assisted(mid, assisted):
     rtext = _norm(results_path.read_text(encoding="utf-8"))
     for t in tasks:
         for field in ("id", "app", "title", "prompt", "prompt_source", "wall",
-                      "deliverables", "summary", "problem", "assistance",
-                      "video", "poster"):
+                      "deliverables", "summary", "problem", "assistance"):
             if not (t.get(field) or "").strip():
                 die(f"{assisted['tasks_file']}: task {t.get('id', '?')} is "
                     f"missing '{field}'")
@@ -235,7 +234,7 @@ def validate_assisted(mid, assisted):
                 die(f"{assisted['tasks_file']}: task {t['id']} {k} is not "
                     f"verbatim in RESULTS.md: {t[k][:60]!r}...")
         for k in ("video", "poster"):
-            if not (DOCS / t[k]).is_file():
+            if t.get(k) and not (DOCS / t[k]).is_file():
                 die(f"{assisted['tasks_file']}: task {t['id']} {k} "
                     f"{t[k]!r} does not exist under docs/")
     return tasks
@@ -1295,8 +1294,8 @@ def reference_machine_html(machine):
             dcls = "tag good" if deliv == "yes" else "tag warn"
             cards.append(f'''<article class="card mini nimo-card" id="nimo-{e(t["id"])}">
   <div class="card-media">
-    <video controls preload="none" playsinline poster="{e(t["poster"])}" aria-label="Showcase clip for assisted task {e(t['id'])}, {e(t['title'])} — made by the coordinator, not by Qwen"><source src="{e(t["video"])}" type="video/mp4"></video>
-    <p class="media-note">Showcase clip made by the coordinator, not by Qwen.</p>
+    {(f'<video controls preload="none" playsinline poster="{e(t["poster"] or "")}" aria-label="Video for assisted task {e(t["id"])}, {e(t["title"])}"><source src="{e(t["video"])}" type="video/mp4"></video>') if t.get("video") else '<div class="nov" style="aspect-ratio:16/9;display:grid;place-items:center;opacity:.7">No scene produced</div>'}
+    <p class="media-note">{e(t.get("media_note") or "")}</p>
   </div>
   <div class="card-body">
     <h4 class="card-title">{e(t["title"])} <span class="effort-tag">{e(t["id"])}</span></h4>
