@@ -70,9 +70,10 @@
   "summary": "1920×1080, 24 fps, 240-frame film, blend, poster and scripts.",
   "problem": "Initial frame nearly black; volume replaced with fog sheets; late sky clipped; coordinator fixed code, reviewed frames, completed render and encode.",
   "assistance": "coordinator fixed code, reviewed frames, completed render and encode (RESULTS.md).",
-  "video": "assets/strix-assisted/05-blender-pagoda-at-dawn-cinematic-shot-no-kit.mp4",
-  "poster": "assets/strix-assisted/05-blender-pagoda-at-dawn-cinematic-shot-no-kit.jpg",
-  "media_note": "Showcase clip made by the coordinator, not by Qwen."
+  "video": "assets/strix-assisted/05-dawn-tour.mp4",
+  "poster": "assets/strix-assisted/05-dawn-tour.jpg",
+  "media_note": "Showcase camera tour made by us, not by Qwen (20 s; our camera path, Qwen's scene and its own dawn lighting). Re-rendered on 2x R9700 with Blender 5.2.0 at 256 samples. One fix to Qwen's scene: its mist material still had Blender's default surface shader connected, which made the mist box opaque and black, so the original render switched the mist off; with that link removed the authored mist renders. Qwen's own 10 s shot with the same fix: assets/strix-assisted/05-dawn-shot-fixed.mp4. Scripts: scripts/rerender/.",
+  "orig_video": "assets/strix-assisted/05-blender-pagoda-at-dawn-cinematic-shot-no-kit.mp4"
  },
  {
   "id": "06",
