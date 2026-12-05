@@ -1,0 +1,59 @@
+{
+  "arm_dir": "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-voxel8-pirate-cove-S4r-high/voxel8",
+  "html": "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-voxel8-pirate-cove-S4r-high/voxel8/index.html",
+  "mode": "generic",
+  "checks": {
+    "one_html": true,
+    "no_console_errors": true,
+    "canvas_fills_window": true,
+    "frames_change": true,
+    "drag_orbits": true,
+    "wheel_zooms": true,
+    "frame_time": true
+  },
+  "passed": 7,
+  "total": 7,
+  "details": {
+    "html_files": [
+      "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-voxel8-pirate-cove-S4r-high/voxel8/index.html"
+    ],
+    "url": "http://127.0.0.1:38115/index.html",
+    "chrome": "Chrome/158.0.8127.88",
+    "viewport": {
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "canvases": [
+        {
+          "w": 1280,
+          "h": 800,
+          "cw": 1280,
+          "ch": 800,
+          "left": 0,
+          "top": 0,
+          "visible": true
+        }
+      ]
+    },
+    "frame_diff_1s": 1.6197916666666667,
+    "drag_diff": 39.55859375,
+    "zoom_diff": 17.856770833333332,
+    "frame_time": {
+      "frames": 11,
+      "elapsed": 10840.599999904633,
+      "avgMs": 985.5090909004211
+    }
+  },
+  "screenshots": [
+    "scene_frame_5s.png",
+    "scene_frame_6s.png",
+    "scene_before_drag.png",
+    "scene_after_drag.png",
+    "scene_before_zoom.png",
+    "scene_after_zoom.png",
+    "scene_frame_30s.png",
+    "scene_frame_60s.png"
+  ],
+  "console_errors": [],
+  "exceptions": [],
+  "fatal": null
+}

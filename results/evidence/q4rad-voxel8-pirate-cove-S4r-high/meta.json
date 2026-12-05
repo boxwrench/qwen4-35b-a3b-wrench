@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-voxel8-pirate-cove-S4r-high",
+  "prompt": "Design and create a very creative, elaborate, and detailed voxel art scene of a tropical pirate cove with a hidden sea cave, palm-lined sandy beach, wooden docks, a clifftop fortress, and a detailed pirate galleon moored in turquoise waters. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file. Save the result as index.html in the current folder.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 716,
+  "model_s": "287.9",
+  "tool_s": "428.5",
+  "tokens": 57741,
+  "turns": 42,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

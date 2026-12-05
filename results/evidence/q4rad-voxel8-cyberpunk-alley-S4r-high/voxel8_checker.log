@@ -1,0 +1,9 @@
+scene-check: PASS 7/7
+  one_html: pass
+  no_console_errors: pass
+  canvas_fills_window: pass
+  frames_change: pass
+  drag_orbits: pass
+  wheel_zooms: pass
+  frame_time: pass
+  frame time: 17 frames in 10533 ms (619.6 ms/frame)

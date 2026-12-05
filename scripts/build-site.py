@@ -751,7 +751,9 @@ def load_runs(label_to_machine):
 
         runs.append({
             "label": label,
-            "arm": run.get("arm", label),
+            "arm": (("voxel8-" + label.split("voxel8-", 1)[1].rsplit("-S", 1)[0])
+                    if run.get("arm") == "voxel8" and "voxel8-" in label
+                    else run.get("arm", label)),
             "effort": effort,
             "machine": machine,
             "wall_s": run.get("wall_s"),
@@ -1569,6 +1571,7 @@ def build_page(runs, featured, today, machines):
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
+      <a href="all.html">All runs (videos)</a>
       <a href="classic.html">Classic page</a>
       <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">This repo</a>
       <a href="https://boxwrench.github.io/inkling-2-mini-wrench/">Inkling page</a>

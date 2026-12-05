@@ -26,7 +26,7 @@ if ! grep -q "voxel8" "$HARNESS/bench-suite-local/run_pi.sh"; then
   echo "  cd ../inkling-2-mini-3d-coder && patch -p1 < ../qwen4-35b-a3b/ember/run_pi.voxel8.patch" >&2
   exit 1
 fi
-if ! curl -s -m 3 "http://127.0.0.1:$PORT/v1/models" | grep -q qwen; then
+if ! curl -s -m 3 -H "Authorization: Bearer $Q4_API_KEY" "http://127.0.0.1:$PORT/v1/models" | grep -q qwen; then
   echo "ERROR: Radiance server not reachable at http://127.0.0.1:$PORT/v1/models." >&2
   echo "Start the Radiance server first, then re-run this script. This script never starts or stops Radiance itself." >&2
   exit 1

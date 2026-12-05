@@ -15,6 +15,81 @@ Notes per run: model time vs tool time, failures, repeats. Mark each claim
 
 ---
 
+## ITERATION 0 (top of queue) — planned: 8-World Voxel benchmark, Qwen4 on Radiance, high, one run per world
+
+**Status: planned. No run started.**
+
+- Benchmark: 8-World Voxel Art Benchmark
+  (https://github.com/ivanfioravanti/8-world-voxel-benchmark,
+  read-only reference at `../reference/8-world-voxel-benchmark/`;
+  no licence file — we only link to it and quote each world's
+  3-sentence prompt, which the benchmark shows verbatim; see
+  `prompts/VOXEL8.md`).
+- Method: 8 runs, one per world, n=1 each, each in its own isolated
+  work folder (pi harness arm `voxel8`, see
+  `ember/run_pi.voxel8.patch`), high reasoning on Radiance
+  (same pi harness and budget clock variant S4r, cap 1800 s per
+  world). The world's prompt is used verbatim (`prompts/base/`
+  `voxel8-<world>.txt`: the quoted block from its `prompt.md` plus
+  `Save the result as index.html in the current folder.`), behind
+  the harness `ENV_NOTE` and three.js-vendor line as in the
+  `voxel_vision` arm. The model does not get the benchmark's
+  `AGENTS.md`, stats or video chores; it verifies with `chrome-shot`
+  as in the lighthouse arm. The harness records the 16 s, 30 fps,
+  1280x720 controlled-clock video and the contact sheet. Start with
+  `bash scripts/run-voxel8.sh` (it never starts Radiance itself).
+- Questions it answers (hints until repeated):
+  - Can Qwen4 on Radiance (high, S4r, 1800 s) produce eight distinct,
+    correct-page single-file voxel worlds from 3-sentence prompts
+    alone, offline with the vendored three.js?
+  - What is the generic checker pass rate (7 checks: one HTML, zero
+    console errors, canvas fills window, frames change, drag orbits,
+    wheel zooms, frame time) and where do worlds fail?
+  - How do wall time and output tokens compare with the voxel pagoda
+    run, and which worlds need the full cap?
+  - By eye (checker frames + video frames), which scenes hold their
+    subject (moat/drawbridge, harbour/lighthouse, sky-island
+    underside, galleon/cave, pyramid/cenote, rope bridges, neon/rain,
+    dusk/train) and which are blank, broken or unframed?
+- What is recorded per world: `results/runs/<label>/voxel8/run.json`,
+  session log, `voxel8_checker.log`, `lighthouse_checks.json`,
+  checker frames, `index.html`; `results/evidence/<label>/run.json`,
+  `meta.json`, `voxel8_checker.log`, frames, `video.mp4`,
+  `video-poster.jpg`; plus
+  `results/evidence/voxel8-contact-sheet.png` (4x2, Pillow, header
+  with model and engine, one tile per world; missing worlds are
+  honest empty tiles).
+- How results will appear on the site (`scripts/build-site.py`
+  data): one app strip `8 worlds` for arm `voxel8` (add `voxel8` to
+  `docs/data/arms.json`; `docs/data/apps.json` derives from it),
+  with eight evidence rows labelled
+  `q4rad-voxel8-medieval-castle-S4r-high`,
+  `q4rad-voxel8-mediterranean-harbor-S4r-high`,
+  `q4rad-voxel8-floating-sky-island-S4r-high`,
+  `q4rad-voxel8-pirate-cove-S4r-high`,
+  `q4rad-voxel8-jungle-temple-S4r-high`,
+  `q4rad-voxel8-treehouse-village-S4r-high`,
+  `q4rad-voxel8-cyberpunk-alley-S4r-high`,
+  `q4rad-voxel8-alpine-village-S4r-high`, each with its live page,
+  video, poster and overlay meta, plus the contact sheet as the
+  overview. Numbers come from the evidence files only; nothing is
+  invented before a run exists.
+
+### Result rows (empty, planned)
+
+| Label | Env | Format | Rung | Brief file | Wall | Stopped at | Cap hit? | Output tokens | Turns | Screenshots | Decode tok/s (client) | Render (engine, time) | Checker | By-eye: shows | By-eye: weak | Overlay file |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| planned | voxel | HTML | base | prompts/base/voxel8-medieval-castle.txt | | | | | | | | | | | | |
+| planned | voxel | HTML | base | prompts/base/voxel8-mediterranean-harbor.txt | | | | | | | | | | | | |
+| planned | voxel | HTML | base | prompts/base/voxel8-floating-sky-island.txt | | | | | | | | | | | | |
+| planned | voxel | HTML | base | prompts/base/voxel8-pirate-cove.txt | | | | | | | | | | | | |
+| planned | voxel | HTML | base | prompts/base/voxel8-jungle-temple.txt | | | | | | | | | | | | |
+| planned | voxel | HTML | base | prompts/base/voxel8-treehouse-village.txt | | | | | | | | | | | | |
+| planned | voxel | HTML | base | prompts/base/voxel8-cyberpunk-alley.txt | | | | | | | | | | | | |
+| planned | voxel | HTML | base | prompts/base/voxel8-alpine-village.txt | | | | | | | | | | | | |
+
+---
+
 ## ITERATION 1 — planned: deep space, F3D, L0 vs L1 vs L2
 
 **Status: planned. No run started.**

@@ -1,0 +1,59 @@
+{
+  "arm_dir": "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-voxel8-cyberpunk-alley-S4r-high/voxel8",
+  "html": "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-voxel8-cyberpunk-alley-S4r-high/voxel8/index.html",
+  "mode": "generic",
+  "checks": {
+    "one_html": true,
+    "no_console_errors": true,
+    "canvas_fills_window": true,
+    "frames_change": true,
+    "drag_orbits": true,
+    "wheel_zooms": true,
+    "frame_time": true
+  },
+  "passed": 7,
+  "total": 7,
+  "details": {
+    "html_files": [
+      "/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-voxel8-cyberpunk-alley-S4r-high/voxel8/index.html"
+    ],
+    "url": "http://127.0.0.1:41495/index.html",
+    "chrome": "Chrome/158.0.8127.88",
+    "viewport": {
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "canvases": [
+        {
+          "w": 1280,
+          "h": 800,
+          "cw": 1280,
+          "ch": 800,
+          "left": 0,
+          "top": 0,
+          "visible": true
+        }
+      ]
+    },
+    "frame_diff_1s": 5.41015625,
+    "drag_diff": 29.968424479166668,
+    "zoom_diff": 17.9111328125,
+    "frame_time": {
+      "frames": 17,
+      "elapsed": 10532.799999713898,
+      "avgMs": 619.5764705714057
+    }
+  },
+  "screenshots": [
+    "scene_frame_5s.png",
+    "scene_frame_6s.png",
+    "scene_before_drag.png",
+    "scene_after_drag.png",
+    "scene_before_zoom.png",
+    "scene_after_zoom.png",
+    "scene_frame_30s.png",
+    "scene_frame_60s.png"
+  ],
+  "console_errors": [],
+  "exceptions": [],
+  "fatal": null
+}

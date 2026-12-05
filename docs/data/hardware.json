@@ -1,251 +1,387 @@
 {
-  "updated": "2026-12-04",
-  "note": "The machine list for the site. scripts/build-site.py renders every entry here; no HTML editing. Adding a machine = add an entry (status planned needs no numbers at all). Moving a run = move its label between the evidence lists. Every speed point, fact and caption must be copied from a named file in this repo (speed.md, NOTES.md, FACTS.md, results/*.md); anything not measured stays out.",
-  "machines": [
-    {
-      "id": "machine-llamacpp",
-      "name": "1× AMD Radeon AI PRO R9700",
-      "sub": "llama.cpp Vulkan · Q4_K_M · context 131,072",
-      "description": "One RDNA 4 card running the Q4_K_M GGUF through llama.cpp's Vulkan backend. All fifteen q4-* runs on this page were measured here, unattended.",
-      "status": "populated",
-      "engines": ["llama.cpp Vulkan"],
-      "evidence": [
-        "q4-lighthouse-S4r-low",
-        "q4-shader-cottage-S4r-low",
-        "q4-shader-space-S4r-low",
-        "q4-voxel-vision-S4r-low",
-        "q4-showpiece-S4r-low",
-        "q4-lighthouse-S4r-high",
-        "q4-shader-space-S4r-high",
-        "q4-shader-cottage-S4r-high",
-        "q4-voxel-vision-S4r-high",
-        "q4-showpiece-S4r-high",
-        "q4-bl-t3-S4r-high",
-        "q4-gd-t3-S4r-high",
-        "q4-pymovie-S4r-high",
-        "q4-film3d-S4r-high",
-        "q4-unity-pagoda-S4r-high"
-      ],
-      "facts": "About 21.9 GB resident — the 14.1 GB n-gram table stays on disk (FACTS.md). Decode 75.5 → 63.8 tok/s from 150 to 120K prompt tokens; cold first token 0.35 → 69.19 s (speed.md, one pass per depth).",
-      "speed": {
-        "depths": ["150", "9.5K", "38K", "75K", "120K"],
-        "charts": [
-          {
-            "name": "Decode",
-            "y_max": 90,
-            "y_format": "int",
-            "caption": "Decode tok/s vs prompt tokens — speed.md, one pass per depth. Cross-check (llama-bench, other R9700): 78.9 → 66.0 tok/s.",
-            "placeholder": false,
-            "series": [
-              {
-                "name": "Decode",
-                "kind": "line",
-                "color": "var(--accent)",
-                "points": [75.5, 73.7, 73.4, 67.9, 63.8]
-              }
-            ]
-          },
-          {
-            "name": "Cold first token",
-            "y_max": 80,
-            "y_format": "int",
-            "caption": "Cold first token (TTFT) seconds vs prompt tokens — speed.md. Prefill is the wall: 69 s at 120K.",
-            "placeholder": false,
-            "series": [
-              {
-                "name": "Cold first token",
-                "kind": "line",
-                "color": "var(--accent)",
-                "points": [0.35, 4.05, 16.74, 37.65, 69.19]
-              }
-            ]
-          }
+ "updated": "2026-12-04",
+ "note": "The machine list for the site. scripts/build-site.py renders every entry here; no HTML editing. Adding a machine = add an entry (status planned needs no numbers at all). Moving a run = move its label between the evidence lists. Every speed point, fact and caption must be copied from a named file in this repo (speed.md, NOTES.md, FACTS.md, results/*.md); anything not measured stays out.",
+ "machines": [
+  {
+   "id": "machine-llamacpp",
+   "name": "1× AMD Radeon AI PRO R9700",
+   "sub": "llama.cpp Vulkan · Q4_K_M · context 131,072",
+   "description": "One RDNA 4 card running the Q4_K_M GGUF through llama.cpp's Vulkan backend. All fifteen q4-* runs on this page were measured here, unattended.",
+   "status": "populated",
+   "engines": [
+    "llama.cpp Vulkan"
+   ],
+   "evidence": [
+    "q4-lighthouse-S4r-low",
+    "q4-shader-cottage-S4r-low",
+    "q4-shader-space-S4r-low",
+    "q4-voxel-vision-S4r-low",
+    "q4-showpiece-S4r-low",
+    "q4-lighthouse-S4r-high",
+    "q4-shader-space-S4r-high",
+    "q4-shader-cottage-S4r-high",
+    "q4-voxel-vision-S4r-high",
+    "q4-showpiece-S4r-high",
+    "q4-bl-t3-S4r-high",
+    "q4-gd-t3-S4r-high",
+    "q4-pymovie-S4r-high",
+    "q4-film3d-S4r-high",
+    "q4-unity-pagoda-S4r-high"
+   ],
+   "facts": "About 21.9 GB resident — the 14.1 GB n-gram table stays on disk (FACTS.md). Decode 75.5 → 63.8 tok/s from 150 to 120K prompt tokens; cold first token 0.35 → 69.19 s (speed.md, one pass per depth).",
+   "speed": {
+    "depths": [
+     "150",
+     "9.5K",
+     "38K",
+     "75K",
+     "120K"
+    ],
+    "charts": [
+     {
+      "name": "Decode",
+      "y_max": 90,
+      "y_format": "int",
+      "caption": "Decode tok/s vs prompt tokens — speed.md, one pass per depth. Cross-check (llama-bench, other R9700): 78.9 → 66.0 tok/s.",
+      "placeholder": false,
+      "series": [
+       {
+        "name": "Decode",
+        "kind": "line",
+        "color": "var(--accent)",
+        "points": [
+         75.5,
+         73.7,
+         73.4,
+         67.9,
+         63.8
         ]
-      }
-    },
-    {
-      "id": "machine-radiance",
-      "name": "2× AMD Radeon AI PRO R9700 (tp 2)",
-      "sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-      "description": "Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.",
-      "status": "populated",
-      "engines": ["Radiance 2.5.0, iq8r int8 + DFlash2"],
-      "evidence": [
-        "q4rad-lighthouse-S4r-high",
-        "q4rad-shader-cottage-S4r-high",
-        "q4rad-showpiece-S4r-high",
-        "q4rad-voxel-vision-S4r-high",
-        "q4rad-pymovie-S4r-high",
-        "q4rad-unity-v2-S4r-high"
-      ],
-      "facts": "About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).",
-      "byeye_pending_note": "By-eye note pending — the checker verdict stands on its own.",
-      "speed": {
-        "depths": ["near 0", "9K", "37K", "74K", "120K"],
-        "charts": [
-          {
-            "name": "Decode",
-            "y_max": 260,
-            "y_format": "int",
-            "caption": "Decode: the band is Radiance on real generated code at high reasoning (NOTES.md); the line is the llama.cpp depth curve for scale. The 745 tok/s counting-prompt figure was inflated — see Method & limits.",
-            "placeholder": false,
-            "series": [
-              {
-                "name": "llama.cpp decode (reference)",
-                "kind": "line",
-                "color": "var(--muted-strong)",
-                "points": [75.5, 73.7, 73.4, 67.9, 63.8]
-              },
-              {
-                "name": "Radiance decode",
-                "kind": "band",
-                "band": [200, 245],
-                "band_label": "Radiance ≈200–245 tok/s (real code, reasoning on)"
-              }
-            ]
-          },
-          {
-            "name": "Cold first token",
-            "y_max": 80,
-            "y_format": "int",
-            "caption": "Cold first token: Radiance (accent) vs llama.cpp (grey) at the same prompt depths — 9 s against 69 s at 120K (NOTES.md).",
-            "placeholder": false,
-            "series": [
-              {
-                "name": "llama.cpp TTFT",
-                "kind": "line",
-                "color": "var(--muted-strong)",
-                "points": [0.35, 4.05, 16.74, 37.65, 69.19]
-              },
-              {
-                "name": "Radiance TTFT",
-                "kind": "line",
-                "color": "var(--accent)",
-                "points": [0.04, 0.66, 2.7, 5.5, 9.0]
-              }
-            ]
-          }
+       }
+      ]
+     },
+     {
+      "name": "Cold first token",
+      "y_max": 80,
+      "y_format": "int",
+      "caption": "Cold first token (TTFT) seconds vs prompt tokens — speed.md. Prefill is the wall: 69 s at 120K.",
+      "placeholder": false,
+      "series": [
+       {
+        "name": "Cold first token",
+        "kind": "line",
+        "color": "var(--accent)",
+        "points": [
+         0.35,
+         4.05,
+         16.74,
+         37.65,
+         69.19
         ]
-      }
-    },
-    {
-      "id": "machine-rx7900xt",
-      "name": "AMD Radeon RX 7900 XT",
-      "sub": "planned",
-      "description": "A Radeon RX 7900 XT graphics card, listed as planned hardware for these runs. Nothing has been measured on it yet — no results exist for Qwen4-35B-A3B on this card.",
-      "status": "planned",
-      "engines": [],
-      "evidence": [],
-      "planned": {
-        "status_line": "Qwen4 results: not run yet",
-        "will_measure": "When populated, this machine will be measured for decode speed and time-to-first-token against context depth, on the same task set, at reasoning effort high — the same two charts as the machines above.",
-        "extra_note": "This slot stays planned for model inference. It is not the RX 7900 XT eGPU on the Strix Halo machine, which only rendered the Blender and Unity scenes of the assisted runs and never ran the model (owner's note, 2026-12-04)."
-      },
-      "speed": {
-        "depths": ["150", "9.5K", "38K", "75K", "120K"],
-        "charts": [
-          {
-            "name": "Decode",
-            "y_max": 90,
-            "y_format": "int",
-            "caption": "Decode speed vs context depth — no data yet. The dashed line is a placeholder where the measured line will go; no numbers exist for this machine.",
-            "placeholder": true,
-            "series": []
-          },
-          {
-            "name": "Cold first token",
-            "y_max": 80,
-            "y_format": "int",
-            "caption": "Time-to-first-token vs context depth — no data yet. Placeholder only; no numbers exist for this machine.",
-            "placeholder": true,
-            "series": []
-          }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "machine-radiance",
+   "name": "2× AMD Radeon AI PRO R9700 (tp 2)",
+   "sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+   "description": "Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.",
+   "status": "populated",
+   "engines": [
+    "Radiance 2.5.0, iq8r int8 + DFlash2"
+   ],
+   "evidence": [
+    "q4rad-lighthouse-S4r-high",
+    "q4rad-shader-cottage-S4r-high",
+    "q4rad-showpiece-S4r-high",
+    "q4rad-voxel-vision-S4r-high",
+    "q4rad-pymovie-S4r-high",
+    "q4rad-unity-v2-S4r-high",
+    "q4rad-voxel8-medieval-castle-S4r-high",
+    "q4rad-voxel8-mediterranean-harbor-S4r-high",
+    "q4rad-voxel8-floating-sky-island-S4r-high",
+    "q4rad-voxel8-pirate-cove-S4r-high",
+    "q4rad-voxel8-jungle-temple-S4r-high",
+    "q4rad-voxel8-treehouse-village-S4r-high",
+    "q4rad-voxel8-cyberpunk-alley-S4r-high",
+    "q4rad-voxel8-alpine-village-S4r-high"
+   ],
+   "facts": "About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).",
+   "byeye_pending_note": "By-eye note pending — the checker verdict stands on its own.",
+   "speed": {
+    "depths": [
+     "near 0",
+     "9K",
+     "37K",
+     "74K",
+     "120K"
+    ],
+    "charts": [
+     {
+      "name": "Decode",
+      "y_max": 260,
+      "y_format": "int",
+      "caption": "Decode: the band is Radiance on real generated code at high reasoning (NOTES.md); the line is the llama.cpp depth curve for scale. The 745 tok/s counting-prompt figure was inflated — see Method & limits.",
+      "placeholder": false,
+      "series": [
+       {
+        "name": "llama.cpp decode (reference)",
+        "kind": "line",
+        "color": "var(--muted-strong)",
+        "points": [
+         75.5,
+         73.7,
+         73.4,
+         67.9,
+         63.8
         ]
-      }
-    },
-    {
-      "id": "machine-strix-halo",
-      "name": "AMD Strix Halo (the owner's Nimo machine)",
-      "sub": "reference numbers + assisted runs · measured elsewhere",
-      "description": "A 128 GB AMD Strix Halo (gfx1151: integrated GPU plus NPU) — the owner's Nimo machine, where the eight creative-bench tasks below were run. It has no autonomous runs by this repo's scripts. What it shows is (a) reference measurements copied unchanged from the owner's other machine's documentation and (b) a separate group of assisted task runs. Inference for both ran on the machine's integrated GPU; the RX 7900 XT eGPU on this machine only rendered the Blender and Unity scenes — it did not run the model (owner's note, 2026-12-04).",
-      "status": "reference",
-      "engines": ["gufo (reference numbers only; a different engine than the R9700 machines)"],
-      "evidence": [],
-      "planned": {
-        "status_line": "task runs: planned",
-        "will_measure": "Autonomous task runs on this machine are planned with the same task set and reasoning effort high as the R9700 runs. Until they exist, this machine shows only the reference measurements and the assisted group, and nothing here is merged into the autonomous comparisons or rankings.",
-        "extra_note": null
-      },
-      "reference": {
-        "dir": "results/reference/strix-halo",
-        "files": ["BENCHMARKS.md", "QUALITY.md", "SOURCE.md"],
-        "badge": "measured elsewhere — not by this repo's scripts",
-        "source_note": "Copied unchanged from the owner's Nimo machine (a 128 GB AMD Strix Halo, gfx1151, iGPU plus NPU), from the \"gufo\" engine's docs, measured 2026-12-03. Not measured by this repo's scripts. (SOURCE.md)",
-        "differences": "Differences from the R9700 numbers, stated plainly from SOURCE.md: other engine (gufo, not llama.cpp or Radiance); other quantisation (UD-Q4_K_XL with a Q8_0 MTP sidecar); decode is greedy chat requests of 700 tokens (not sampled at temperature 1.0); prefill measured with the engine's own bench. No coding-task runs exist for Qwen4 on this machine yet. Do not compare these numbers with the R9700 numbers as if the method were the same.",
-        "chart_note": "These numbers are kept off the speed chart on purpose. The chart's machines share one method (llama.cpp / Radiance, same task set, sampled decode); these are a different engine, quantisation and decode (greedy chat, 700 tokens, MTP sidecar), at context depths the chart does not cover. A shared axis would claim the same method, so they stay in a separate table below (SOURCE.md).",
-        "tables": [
-          {
-            "name": "Prefill, tok/s",
-            "source": "BENCHMARKS.md",
-            "columns": ["GPU only", "GPU + NPU (two-bank)"],
-            "rows": [
-              ["-p 2048", "3,042", "3,063"],
-              ["-p 4096", "2,980", "3,140"],
-              ["-p 8192", "2,786", "3,306"],
-              ["-p 16384", "not measured", "3,131"],
-              ["8192 after 32k", "not measured", "2,888"],
-              ["8192 after 64k", "not measured", "2,908"],
-              ["8192 after 128k", "not measured", "2,715"],
-              ["8192 after 256k", "not measured", "2,388"]
-            ]
-          },
-          {
-            "name": "Decode, tok/s",
-            "source": "BENCHMARKS.md",
-            "columns": ["plain", "MTP", "MTP acceptance"],
-            "rows": [
-              ["prose", "58", "78.1", "0.69"],
-              ["code", "58", "94.3", "0.84"],
-              ["JSON", "58", "101.1", "0.83"]
-            ]
-          },
-          {
-            "name": "Plain decode at depth",
-            "source": "BENCHMARKS.md",
-            "columns": ["depth 0", "32k", "64k", "128k", "256k"],
-            "rows": [
-              ["tok/s", "58.2", "54.0", "55.1", "54.1", "51.7"]
-            ]
-          }
+       },
+       {
+        "name": "Radiance decode",
+        "kind": "band",
+        "band": [
+         200,
+         245
         ],
-        "cache_note": "A repeated 12.6k-token prompt restores from the cache in about 2 ms; an edit after the first 8192 tokens prefills only the remainder (time to first token 4.8 s to 1.7 s). (BENCHMARKS.md)",
-        "quality": [
-          "GPU against the CPU reference: final-position logits over 64 positions, cosine 0.9909 minimum and 0.9968 mean, top-1 agreement 0.938. (QUALITY.md)",
-          "Sparse WMMA attention at 16 heads against the previous sparse path: KL 0.0054 mean on a 3,473-token real-text prompt, top-1 identical; the F16 residual mode shows the same 0.005 against its exact counterpart. (QUALITY.md)",
-          "GDN convolution in the projection epilogue: bit-identical logits. (QUALITY.md)",
-          "Two-bank NPU prefill against GPU-only: KL 0.0066 mean and 0.068 maximum over the last 64 positions of a 12,646-token real-text prompt, top-1 agreement 0.969. It is not bit-identical, so greedy text can differ. (QUALITY.md)",
-          "Needle-in-a-haystack, perplexity and task scores are not measured. (QUALITY.md)"
+        "band_label": "Radiance ≈200–245 tok/s (real code, reasoning on)"
+       }
+      ]
+     },
+     {
+      "name": "Cold first token",
+      "y_max": 80,
+      "y_format": "int",
+      "caption": "Cold first token: Radiance (accent) vs llama.cpp (grey) at the same prompt depths — 9 s against 69 s at 120K (NOTES.md).",
+      "placeholder": false,
+      "series": [
+       {
+        "name": "llama.cpp TTFT",
+        "kind": "line",
+        "color": "var(--muted-strong)",
+        "points": [
+         0.35,
+         4.05,
+         16.74,
+         37.65,
+         69.19
         ]
-      },
-      "assisted": {
-        "label": "assisted runs, other setup",
-        "dir": "results/reference/strix-halo-tasks",
-        "tasks_file": "docs/data/nimo-tasks.json",
-        "group_note": "Eight creative-bench tasks on the owner's Nimo machine, each with a fresh Qwen4 session, high reasoning, and GPU-only inference because FastFlowLM occupies the NPU. Qwen has no vision encoder; checks use numerical methods unless otherwise stated. The coordinator may redirect or stop unproductive work as requested. (RESULTS.md header)",
-        "caveats": [
-          "A human coordinator intervened in several tasks: redirects after the model exhausted its output, code fixes, and finishing renders (SUMMARY.md; per-task assistance lines quoted on each card from RESULTS.md).",
-          "The showcase clips were made by the coordinator, not by Qwen — silent screen recordings of the finished work (showcase-README.md).",
-          "Tasks 04 (Unity) and 08 (OpenSCAD) produced nothing (RESULTS.md).",
-          "Kits and the Unity version differ from the R9700 runs — Unity 6.3 on this machine, 6.0 on the R9700 runs (owner's note, 2026-12-04).",
-          "Prompt wording of tasks 03–06 had small transcription deviations: the coordinator transcribed them and lost some backticks or apostrophes; task 07 onward used direct extraction of the original text (RESULTS.md).",
-          "Inference ran on the machine's iGPU; the RX 7900 XT eGPU only rendered the Blender and Unity scenes — it did not run the model (owner's note, 2026-12-04).",
-          "This group is labelled “assisted runs, other setup”: it is never merged into the autonomous-run comparisons or rankings, and Strix Halo is not ranked against the R9700 setups."
-        ],
-        "extra_notes": [
-          "Independent coordinator visual review of task 01: the 6-second still shows a readable striped lighthouse, water and sky, but several rocks appear suspended in mid-air. Qwen's numerical checks did not catch this. No model-generated visual assessment was possible. (RESULTS.md)",
-          "Task 06 coordinator rechecked seeking at 21 seconds in two fresh SwiftShader browser sessions: the PNG hashes matched. This is one timestamp, not exhaustive proof for the whole timeline. A browser 404 was logged, and the dark/cropped shots remain a visual limitation. (RESULTS.md)"
+       },
+       {
+        "name": "Radiance TTFT",
+        "kind": "line",
+        "color": "var(--accent)",
+        "points": [
+         0.04,
+         0.66,
+         2.7,
+         5.5,
+         9.0
         ]
-      }
-    }
-  ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "machine-rx7900xt",
+   "name": "AMD Radeon RX 7900 XT",
+   "sub": "planned",
+   "description": "A Radeon RX 7900 XT graphics card, listed as planned hardware for these runs. Nothing has been measured on it yet — no results exist for Qwen4-35B-A3B on this card.",
+   "status": "planned",
+   "engines": [],
+   "evidence": [],
+   "planned": {
+    "status_line": "Qwen4 results: not run yet",
+    "will_measure": "When populated, this machine will be measured for decode speed and time-to-first-token against context depth, on the same task set, at reasoning effort high — the same two charts as the machines above.",
+    "extra_note": "This slot stays planned for model inference. It is not the RX 7900 XT eGPU on the Strix Halo machine, which only rendered the Blender and Unity scenes of the assisted runs and never ran the model (owner's note, 2026-12-04)."
+   },
+   "speed": {
+    "depths": [
+     "150",
+     "9.5K",
+     "38K",
+     "75K",
+     "120K"
+    ],
+    "charts": [
+     {
+      "name": "Decode",
+      "y_max": 90,
+      "y_format": "int",
+      "caption": "Decode speed vs context depth — no data yet. The dashed line is a placeholder where the measured line will go; no numbers exist for this machine.",
+      "placeholder": true,
+      "series": []
+     },
+     {
+      "name": "Cold first token",
+      "y_max": 80,
+      "y_format": "int",
+      "caption": "Time-to-first-token vs context depth — no data yet. Placeholder only; no numbers exist for this machine.",
+      "placeholder": true,
+      "series": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "machine-strix-halo",
+   "name": "AMD Strix Halo (the owner's Nimo machine)",
+   "sub": "reference numbers + assisted runs · measured elsewhere",
+   "description": "A 128 GB AMD Strix Halo (gfx1151: integrated GPU plus NPU) — the owner's Nimo machine, where the eight creative-bench tasks below were run. It has no autonomous runs by this repo's scripts. What it shows is (a) reference measurements copied unchanged from the owner's other machine's documentation and (b) a separate group of assisted task runs. Inference for both ran on the machine's integrated GPU; the RX 7900 XT eGPU on this machine only rendered the Blender and Unity scenes — it did not run the model (owner's note, 2026-12-04).",
+   "status": "reference",
+   "engines": [
+    "gufo (reference numbers only; a different engine than the R9700 machines)"
+   ],
+   "evidence": [],
+   "planned": {
+    "status_line": "task runs: planned",
+    "will_measure": "Autonomous task runs on this machine are planned with the same task set and reasoning effort high as the R9700 runs. Until they exist, this machine shows only the reference measurements and the assisted group, and nothing here is merged into the autonomous comparisons or rankings.",
+    "extra_note": null
+   },
+   "reference": {
+    "dir": "results/reference/strix-halo",
+    "files": [
+     "BENCHMARKS.md",
+     "QUALITY.md",
+     "SOURCE.md"
+    ],
+    "badge": "measured elsewhere — not by this repo's scripts",
+    "source_note": "Copied unchanged from the owner's Nimo machine (a 128 GB AMD Strix Halo, gfx1151, iGPU plus NPU), from the \"gufo\" engine's docs, measured 2026-12-03. Not measured by this repo's scripts. (SOURCE.md)",
+    "differences": "Differences from the R9700 numbers, stated plainly from SOURCE.md: other engine (gufo, not llama.cpp or Radiance); other quantisation (UD-Q4_K_XL with a Q8_0 MTP sidecar); decode is greedy chat requests of 700 tokens (not sampled at temperature 1.0); prefill measured with the engine's own bench. No coding-task runs exist for Qwen4 on this machine yet. Do not compare these numbers with the R9700 numbers as if the method were the same.",
+    "chart_note": "These numbers are kept off the speed chart on purpose. The chart's machines share one method (llama.cpp / Radiance, same task set, sampled decode); these are a different engine, quantisation and decode (greedy chat, 700 tokens, MTP sidecar), at context depths the chart does not cover. A shared axis would claim the same method, so they stay in a separate table below (SOURCE.md).",
+    "tables": [
+     {
+      "name": "Prefill, tok/s",
+      "source": "BENCHMARKS.md",
+      "columns": [
+       "GPU only",
+       "GPU + NPU (two-bank)"
+      ],
+      "rows": [
+       [
+        "-p 2048",
+        "3,042",
+        "3,063"
+       ],
+       [
+        "-p 4096",
+        "2,980",
+        "3,140"
+       ],
+       [
+        "-p 8192",
+        "2,786",
+        "3,306"
+       ],
+       [
+        "-p 16384",
+        "not measured",
+        "3,131"
+       ],
+       [
+        "8192 after 32k",
+        "not measured",
+        "2,888"
+       ],
+       [
+        "8192 after 64k",
+        "not measured",
+        "2,908"
+       ],
+       [
+        "8192 after 128k",
+        "not measured",
+        "2,715"
+       ],
+       [
+        "8192 after 256k",
+        "not measured",
+        "2,388"
+       ]
+      ]
+     },
+     {
+      "name": "Decode, tok/s",
+      "source": "BENCHMARKS.md",
+      "columns": [
+       "plain",
+       "MTP",
+       "MTP acceptance"
+      ],
+      "rows": [
+       [
+        "prose",
+        "58",
+        "78.1",
+        "0.69"
+       ],
+       [
+        "code",
+        "58",
+        "94.3",
+        "0.84"
+       ],
+       [
+        "JSON",
+        "58",
+        "101.1",
+        "0.83"
+       ]
+      ]
+     },
+     {
+      "name": "Plain decode at depth",
+      "source": "BENCHMARKS.md",
+      "columns": [
+       "depth 0",
+       "32k",
+       "64k",
+       "128k",
+       "256k"
+      ],
+      "rows": [
+       [
+        "tok/s",
+        "58.2",
+        "54.0",
+        "55.1",
+        "54.1",
+        "51.7"
+       ]
+      ]
+     }
+    ],
+    "cache_note": "A repeated 12.6k-token prompt restores from the cache in about 2 ms; an edit after the first 8192 tokens prefills only the remainder (time to first token 4.8 s to 1.7 s). (BENCHMARKS.md)",
+    "quality": [
+     "GPU against the CPU reference: final-position logits over 64 positions, cosine 0.9909 minimum and 0.9968 mean, top-1 agreement 0.938. (QUALITY.md)",
+     "Sparse WMMA attention at 16 heads against the previous sparse path: KL 0.0054 mean on a 3,473-token real-text prompt, top-1 identical; the F16 residual mode shows the same 0.005 against its exact counterpart. (QUALITY.md)",
+     "GDN convolution in the projection epilogue: bit-identical logits. (QUALITY.md)",
+     "Two-bank NPU prefill against GPU-only: KL 0.0066 mean and 0.068 maximum over the last 64 positions of a 12,646-token real-text prompt, top-1 agreement 0.969. It is not bit-identical, so greedy text can differ. (QUALITY.md)",
+     "Needle-in-a-haystack, perplexity and task scores are not measured. (QUALITY.md)"
+    ]
+   },
+   "assisted": {
+    "label": "assisted runs, other setup",
+    "dir": "results/reference/strix-halo-tasks",
+    "tasks_file": "docs/data/nimo-tasks.json",
+    "group_note": "Eight creative-bench tasks on the owner's Nimo machine, each with a fresh Qwen4 session, high reasoning, and GPU-only inference because FastFlowLM occupies the NPU. Qwen has no vision encoder; checks use numerical methods unless otherwise stated. The coordinator may redirect or stop unproductive work as requested. (RESULTS.md header)",
+    "caveats": [
+     "A human coordinator intervened in several tasks: redirects after the model exhausted its output, code fixes, and finishing renders (SUMMARY.md; per-task assistance lines quoted on each card from RESULTS.md).",
+     "The showcase clips were made by the coordinator, not by Qwen — silent screen recordings of the finished work (showcase-README.md).",
+     "Tasks 04 (Unity) and 08 (OpenSCAD) produced nothing (RESULTS.md).",
+     "Kits and the Unity version differ from the R9700 runs — Unity 6.3 on this machine, 6.0 on the R9700 runs (owner's note, 2026-12-04).",
+     "Prompt wording of tasks 03–06 had small transcription deviations: the coordinator transcribed them and lost some backticks or apostrophes; task 07 onward used direct extraction of the original text (RESULTS.md).",
+     "Inference ran on the machine's iGPU; the RX 7900 XT eGPU only rendered the Blender and Unity scenes — it did not run the model (owner's note, 2026-12-04).",
+     "This group is labelled “assisted runs, other setup”: it is never merged into the autonomous-run comparisons or rankings, and Strix Halo is not ranked against the R9700 setups."
+    ],
+    "extra_notes": [
+     "Independent coordinator visual review of task 01: the 6-second still shows a readable striped lighthouse, water and sky, but several rocks appear suspended in mid-air. Qwen's numerical checks did not catch this. No model-generated visual assessment was possible. (RESULTS.md)",
+     "Task 06 coordinator rechecked seeking at 21 seconds in two fresh SwiftShader browser sessions: the PNG hashes matched. This is one timestamp, not exhaustive proof for the whole timeline. A browser 404 was logged, and the dark/cropped shots remain a visual limitation. (RESULTS.md)"
+    ]
+   }
+  }
+ ]
 }

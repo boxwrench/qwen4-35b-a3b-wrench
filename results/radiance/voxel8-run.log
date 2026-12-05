@@ -1,0 +1,76 @@
+=== q4rad-voxel8-medieval-castle-S4r-high WORLD=medieval-castle ===
+=== q4rad-voxel8-medieval-castle-S4r-high arm=voxel8 variant=S4r effort=high cap=1800 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== q4rad-voxel8-medieval-castle-S4r-high exit 0 ===
+=== q4rad-voxel8-mediterranean-harbor-S4r-high WORLD=mediterranean-harbor ===
+=== q4rad-voxel8-mediterranean-harbor-S4r-high arm=voxel8 variant=S4r effort=high cap=1800 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== q4rad-voxel8-mediterranean-harbor-S4r-high exit 0 ===
+=== q4rad-voxel8-floating-sky-island-S4r-high WORLD=floating-sky-island ===
+=== q4rad-voxel8-floating-sky-island-S4r-high arm=voxel8 variant=S4r effort=high cap=1800 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== q4rad-voxel8-floating-sky-island-S4r-high exit 0 ===
+=== q4rad-voxel8-pirate-cove-S4r-high WORLD=pirate-cove ===
+=== q4rad-voxel8-pirate-cove-S4r-high arm=voxel8 variant=S4r effort=high cap=1800 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== q4rad-voxel8-pirate-cove-S4r-high exit 0 ===
+=== q4rad-voxel8-jungle-temple-S4r-high WORLD=jungle-temple ===
+=== q4rad-voxel8-jungle-temple-S4r-high arm=voxel8 variant=S4r effort=high cap=1800 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== q4rad-voxel8-jungle-temple-S4r-high exit 0 ===
+=== q4rad-voxel8-treehouse-village-S4r-high WORLD=treehouse-village ===
+=== q4rad-voxel8-treehouse-village-S4r-high arm=voxel8 variant=S4r effort=high cap=1800 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== q4rad-voxel8-treehouse-village-S4r-high exit 0 ===
+=== q4rad-voxel8-cyberpunk-alley-S4r-high WORLD=cyberpunk-alley ===
+=== q4rad-voxel8-cyberpunk-alley-S4r-high arm=voxel8 variant=S4r effort=high cap=1800 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== q4rad-voxel8-cyberpunk-alley-S4r-high exit 0 ===
+=== q4rad-voxel8-alpine-village-S4r-high WORLD=alpine-village ===
+=== q4rad-voxel8-alpine-village-S4r-high arm=voxel8 variant=S4r effort=high cap=1800 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=1800
+=== q4rad-voxel8-alpine-village-S4r-high exit 0 ===
+=== recording 16s 30fps videos ===
+q4rad-voxel8-medieval-castle-S4r-high start 15:42:21
+    raise TimeoutError(f"{method} timed out after {timeout}ms")
+TimeoutError: Page.captureScreenshot timed out after 60000ms
+q4rad-voxel8-medieval-castle-S4r-high done 15:43:24 
+q4rad-voxel8-mediterranean-harbor-S4r-high start 15:43:25
+    raise TimeoutError(f"{method} timed out after {timeout}ms")
+TimeoutError: Runtime.evaluate timed out after 60000ms
+q4rad-voxel8-mediterranean-harbor-S4r-high done 15:44:33 
+q4rad-voxel8-floating-sky-island-S4r-high start 15:44:33
+frame 432/480 423s
+wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-floating-sky-island-S4r-high/video.mp4 (480 frames, 16.0s @ 30fps, 469s)
+q4rad-voxel8-floating-sky-island-S4r-high done 15:52:31 4795410
+q4rad-voxel8-pirate-cove-S4r-high start 15:52:31
+    raise TimeoutError(f"{method} timed out after {timeout}ms")
+TimeoutError: Page.captureScreenshot timed out after 60000ms
+q4rad-voxel8-pirate-cove-S4r-high done 15:53:34 
+q4rad-voxel8-jungle-temple-S4r-high start 15:53:34
+frame 432/480 543s
+wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-jungle-temple-S4r-high/video.mp4 (480 frames, 16.0s @ 30fps, 602s)
+q4rad-voxel8-jungle-temple-S4r-high done 16:03:40 4312285
+q4rad-voxel8-treehouse-village-S4r-high start 16:03:40
+    raise TimeoutError(f"{method} timed out after {timeout}ms")
+TimeoutError: Page.captureScreenshot timed out after 60000ms
+q4rad-voxel8-treehouse-village-S4r-high done 16:04:44 
+q4rad-voxel8-cyberpunk-alley-S4r-high start 16:04:44
+frame 432/480 400s
+wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-cyberpunk-alley-S4r-high/video.mp4 (480 frames, 16.0s @ 30fps, 446s)
+q4rad-voxel8-cyberpunk-alley-S4r-high done 16:12:18 7079360
+q4rad-voxel8-alpine-village-S4r-high start 16:12:18
+    raise TimeoutError(f"{method} timed out after {timeout}ms")
+TimeoutError: Page.captureScreenshot timed out after 60000ms
+q4rad-voxel8-alpine-village-S4r-high done 16:13:22 
+=== exporting evidence ===
+evidence: 29 runs
+Wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-floating-sky-island-S4r-high/meta.json
+Wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-pirate-cove-S4r-high/meta.json
+Wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-jungle-temple-S4r-high/meta.json
+Wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-treehouse-village-S4r-high/meta.json
+Wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-cyberpunk-alley-S4r-high/meta.json
+Wrote /home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-alpine-village-S4r-high/meta.json
+=== building contact sheet ===
+medieval-castle: wall=444 s tokens=45,985 checker=7/7 frame=/home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-medieval-castle-S4r-high/scene_frame_5s.png
+mediterranean-harbor: wall=1,067 s tokens=100,079 checker=7/7 frame=/home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-mediterranean-harbor-S4r-high/scene_frame_5s.png
+floating-sky-island: wall=451 s tokens=40,707 checker=7/7 frame=/home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-floating-sky-island-S4r-high/scene_frame_5s.png
+pirate-cove: wall=716 s tokens=57,741 checker=7/7 frame=/home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-pirate-cove-S4r-high/scene_frame_5s.png
+jungle-temple: wall=984 s tokens=90,608 checker=7/7 frame=/home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-jungle-temple-S4r-high/scene_frame_5s.png
+treehouse-village: wall=720 s tokens=75,968 checker=7/7 frame=/home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-treehouse-village-S4r-high/scene_frame_5s.png
+cyberpunk-alley: wall=825 s tokens=80,709 checker=7/7 frame=/home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-cyberpunk-alley-S4r-high/scene_frame_5s.png
+alpine-village: wall=871 s tokens=72,592 checker=7/7 frame=/home/boxwrench/models/qwen4-35b-a3b/results/evidence/q4rad-voxel8-alpine-village-S4r-high/scene_frame_5s.png
+wrote results/evidence/voxel8-contact-sheet.png 1920x1080
+=== VOXEL8 done ===

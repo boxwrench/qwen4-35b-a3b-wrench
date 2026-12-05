@@ -19,10 +19,11 @@
   <div class="wrap masthead-row">
     <div class="masthead-title">
       <h1>Qwen4-35B-A3B <span class="middot">·</span> on R9700s <span class="middot">·</span> a results site</h1>
-      <p class="masthead-sub">One model, 21 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
+      <p class="masthead-sub">One model, 29 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
+      <a href="all.html">All runs (videos)</a>
       <a href="classic.html">Classic page</a>
       <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">This repo</a>
       <a href="https://boxwrench.github.io/inkling-2-mini-wrench/">Inkling page</a>
@@ -194,7 +195,7 @@
 </article><article class="machine panel" id="machine-radiance">
   <header class="machine-head">
     <h3>2× AMD Radeon AI PRO R9700 (tp 2)</h3>
-    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 6 runs</p>
+    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 14 runs</p>
   </header>
   <p class="machine-desc">Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.</p>
   <p class="machine-facts">About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).</p>
@@ -206,7 +207,47 @@
   <figcaption>Cold first token: Radiance (accent) vs llama.cpp (grey) at the same prompt depths — 9 s against 69 s at 120K (NOTES.md).</figcaption>
 </figure></div>
   <ul class="runchips" aria-label="Runs on this machine">
-    <li><a class="chip" href="#run-q4rad-unity-v2-S4r-high">
+    <li><a class="chip" href="#run-q4rad-voxel8-alpine-village-S4r-high">
+  <span class="chip-app">Voxel8: Alpine Village</span>
+  <span class="tag">high</span>
+  <span class="chip-num">871 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-voxel8-cyberpunk-alley-S4r-high">
+  <span class="chip-app">Voxel8: Cyberpunk Alley</span>
+  <span class="tag">high</span>
+  <span class="chip-num">825 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-voxel8-treehouse-village-S4r-high">
+  <span class="chip-app">Voxel8: Treehouse Village</span>
+  <span class="tag">high</span>
+  <span class="chip-num">720 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-voxel8-jungle-temple-S4r-high">
+  <span class="chip-app">Voxel8: Jungle Temple</span>
+  <span class="tag">high</span>
+  <span class="chip-num">984 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-voxel8-pirate-cove-S4r-high">
+  <span class="chip-app">Voxel8: Pirate Cove</span>
+  <span class="tag">high</span>
+  <span class="chip-num">716 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-voxel8-floating-sky-island-S4r-high">
+  <span class="chip-app">Voxel8: Floating Sky Island</span>
+  <span class="tag">high</span>
+  <span class="chip-num">451 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-voxel8-mediterranean-harbor-S4r-high">
+  <span class="chip-app">Voxel8: Mediterranean Harbor</span>
+  <span class="tag">high</span>
+  <span class="chip-num">1,067 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-voxel8-medieval-castle-S4r-high">
+  <span class="chip-app">Voxel8: Medieval Castle</span>
+  <span class="tag">high</span>
+  <span class="chip-num">444 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-unity-v2-S4r-high">
   <span class="chip-app">Unity pagoda garden</span>
   <span class="tag">high</span>
   <span class="chip-num">1,922 s</span>
@@ -797,12 +838,156 @@ Deliver pagoda.scad, pagoda.stl, a few rendered views (PNG) from different angle
   <summary>Earlier iterations (1) — one click, nothing removed</summary>
   <p class="older-note">Older runs are not in the page source. They load from <code>data/site-data.json</code> the first time this is opened, so the page stays fast at 500 runs; nothing is removed, only loaded on demand.</p>
   <div class="mini-grid" data-older-grid="unity_pagoda"></div>
-</details></section>
+</details></section><section class="strip" id="app-voxel8-medieval-castle" aria-label="Voxel8: Medieval Castle runs">
+  <header class="strip-head">
+    <h3>Voxel8: Medieval Castle <span class="count">1 run</span></h3>
+    <p class="strip-summary">8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a medieval castle perched on a scenic hillside with a moat, surrounding forest, and lively details like banners and torches. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.
+
+Save the result as index.html in the current folder. <span class="src">(prompts/base/voxel8-medieval-castle.txt; benchmark repo (link only))</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-voxel8-medieval-castle-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-voxel8-medieval-castle-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-voxel8-medieval-castle-S4r-high/video-poster.jpg" aria-label="Voxel8: Medieval Castle, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-voxel8-medieval-castle-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-voxel8-medieval-castle-S4r-high">Voxel8: Medieval Castle</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 444 s</span><span class="tag">stopped at 24% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-04 (UTC) · 60 turns · 45,985 tokens · verdict source: lighthouse_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-voxel8-mediterranean-harbor" aria-label="Voxel8: Mediterranean Harbor runs">
+  <header class="strip-head">
+    <h3>Voxel8: Mediterranean Harbor <span class="count">1 run</span></h3>
+    <p class="strip-summary">8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a Mediterranean cliffside harbor town with colorful pastel houses, terracotta roofs, stone staircases, a turquoise sea, sailboats, and a lighthouse. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.
+
+Save the result as index.html in the current folder. <span class="src">(prompts/base/voxel8-mediterranean-harbor.txt; benchmark repo (link only))</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-voxel8-mediterranean-harbor-S4r-high">
+  <div class="card-media"><div class="media-empty">No video or still recorded for this run — numbers only.</div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-voxel8-mediterranean-harbor-S4r-high">Voxel8: Mediterranean Harbor</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 1,067 s</span><span class="tag">stopped at 59% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-04 (UTC) · 87 turns · 100,079 tokens · verdict source: lighthouse_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-voxel8-floating-sky-island" aria-label="Voxel8: Floating Sky Island runs">
+  <header class="strip-head">
+    <h3>Voxel8: Floating Sky Island <span class="count">1 run</span></h3>
+    <p class="strip-summary">8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a floating sky island suspended among clouds with waterfalls pouring off the edge, hanging roots, ancient towers or windmills, lush trees, and a docked steampunk airship. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.
+
+Save the result as index.html in the current folder. <span class="src">(prompts/base/voxel8-floating-sky-island.txt; benchmark repo (link only))</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-voxel8-floating-sky-island-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-voxel8-floating-sky-island-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-voxel8-floating-sky-island-S4r-high/video-poster.jpg" aria-label="Voxel8: Floating Sky Island, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-voxel8-floating-sky-island-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-voxel8-floating-sky-island-S4r-high">Voxel8: Floating Sky Island</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 451 s</span><span class="tag">stopped at 25% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-04 (UTC) · 50 turns · 40,707 tokens · verdict source: lighthouse_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-voxel8-pirate-cove" aria-label="Voxel8: Pirate Cove runs">
+  <header class="strip-head">
+    <h3>Voxel8: Pirate Cove <span class="count">1 run</span></h3>
+    <p class="strip-summary">8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a tropical pirate cove with a hidden sea cave, palm-lined sandy beach, wooden docks, a clifftop fortress, and a detailed pirate galleon moored in turquoise waters. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.
+
+Save the result as index.html in the current folder. <span class="src">(prompts/base/voxel8-pirate-cove.txt; benchmark repo (link only))</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-voxel8-pirate-cove-S4r-high">
+  <div class="card-media"><div class="media-empty">No video or still recorded for this run — numbers only.</div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-voxel8-pirate-cove-S4r-high">Voxel8: Pirate Cove</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 716 s</span><span class="tag">stopped at 40% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-04 (UTC) · 42 turns · 57,741 tokens · verdict source: lighthouse_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-voxel8-jungle-temple" aria-label="Voxel8: Jungle Temple runs">
+  <header class="strip-head">
+    <h3>Voxel8: Jungle Temple <span class="count">1 run</span></h3>
+    <p class="strip-summary">8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of an overgrown ancient jungle temple and stepped stone pyramid surrounded by dense tropical foliage, waterfalls, a glowing turquoise cenote, hanging vines, and flickering torches. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.
+
+Save the result as index.html in the current folder. <span class="src">(prompts/base/voxel8-jungle-temple.txt; benchmark repo (link only))</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-voxel8-jungle-temple-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-voxel8-jungle-temple-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-voxel8-jungle-temple-S4r-high/video-poster.jpg" aria-label="Voxel8: Jungle Temple, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-voxel8-jungle-temple-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-voxel8-jungle-temple-S4r-high">Voxel8: Jungle Temple</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 984 s</span><span class="tag">stopped at 54% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-04 (UTC) · 127 turns · 90,608 tokens · verdict source: lighthouse_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-voxel8-treehouse-village" aria-label="Voxel8: Treehouse Village runs">
+  <header class="strip-head">
+    <h3>Voxel8: Treehouse Village <span class="count">1 run</span></h3>
+    <p class="strip-summary">8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a giant treehouse village nestled in an enchanted forest, with gnarled ancient trees, cozy wooden huts, swaying rope bridges, hanging lanterns, glowing mushrooms, and a winding stream. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.
+
+Save the result as index.html in the current folder. <span class="src">(prompts/base/voxel8-treehouse-village.txt; benchmark repo (link only))</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-voxel8-treehouse-village-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-voxel8-treehouse-village-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-voxel8-treehouse-village-S4r-high/video-poster.jpg" aria-label="Voxel8: Treehouse Village, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-voxel8-treehouse-village-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-voxel8-treehouse-village-S4r-high">Voxel8: Treehouse Village</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 720 s</span><span class="tag">stopped at 40% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-04 (UTC) · 92 turns · 75,968 tokens · verdict source: lighthouse_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-voxel8-cyberpunk-alley" aria-label="Voxel8: Cyberpunk Alley runs">
+  <header class="strip-head">
+    <h3>Voxel8: Cyberpunk Alley <span class="count">1 run</span></h3>
+    <p class="strip-summary">8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a rainy cyberpunk neon alley and street-side noodle shop, with stacked vertical architecture, glowing signs, tangled cables, steam vents, wet reflective streets, and hovering vehicles. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.
+
+Save the result as index.html in the current folder. <span class="src">(prompts/base/voxel8-cyberpunk-alley.txt; benchmark repo (link only))</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-voxel8-cyberpunk-alley-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-voxel8-cyberpunk-alley-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-voxel8-cyberpunk-alley-S4r-high/video-poster.jpg" aria-label="Voxel8: Cyberpunk Alley, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-voxel8-cyberpunk-alley-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-voxel8-cyberpunk-alley-S4r-high">Voxel8: Cyberpunk Alley</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 825 s</span><span class="tag">stopped at 46% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-04 (UTC) · 74 turns · 80,709 tokens · verdict source: lighthouse_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-voxel8-alpine-village" aria-label="Voxel8: Alpine Village runs">
+  <header class="strip-head">
+    <h3>Voxel8: Alpine Village <span class="count">1 run</span></h3>
+    <p class="strip-summary">8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a cozy snowy alpine village at dusk nestled in the mountains, with timber chalets, warm glowing windows, chimney smoke, snow-laden pine trees, a frozen river, and an arched stone bridge with a tiny train. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.
+
+Save the result as index.html in the current folder. <span class="src">(prompts/base/voxel8-alpine-village.txt; benchmark repo (link only))</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-voxel8-alpine-village-S4r-high">
+  <div class="card-media"><div class="media-empty">No video or still recorded for this run — numbers only.</div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-voxel8-alpine-village-S4r-high">Voxel8: Alpine Village</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 871 s</span><span class="tag">stopped at 48% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-04 (UTC) · 83 turns · 72,592 tokens · verdict source: lighthouse_checks.json</p>
+    
+  </div>
+</article>
+  </section>
 </section>
 
 <section class="archive panel" aria-label="Archive">
   <p class="kicker">Archive</p>
-  <p class="archive-counts">21 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 31 videos · 50 stills — every number, every prompt, newest first.</p>
+  <p class="archive-counts">29 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 36 videos · 55 stills — every number, every prompt, newest first.</p>
   <p><a class="btn" href="runs.html">Runs log →</a>
   <a class="btn" href="classic.html">Classic page →</a></p>
   <p class="archive-note">The runs log is generated from the same evidence folders; the classic page is the first version of this site, kept verbatim with the Inkling comparison.</p>

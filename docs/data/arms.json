@@ -1,62 +1,110 @@
 {
-  "pagoda_showpiece": [
-    "Dusk showpiece",
-    1,
-    "Four rounded white slabs with glowing perforated bands, thin upturned eaves with bells, a ringed spire, a huge pale moon, hazy layered ridges, cherry trees, pines, torii, stairs, lanterns and a bridge over the pond — the best of all the runs by eye.",
-    "byeye.md, llama.cpp high run"
-  ],
-  "lighthouse": [
-    "Lighthouse",
-    2,
-    "Sunset gradient sky, red-and-white striped lighthouse with a lit lamp on a low-poly rock; a night frame with stars. Flat, very dark sea; by eye the low run was better.",
-    "byeye.md, llama.cpp runs"
-  ],
-  "shader_cottage": [
-    "Cottage islet",
-    3,
-    "Cottage with glowing windows on a rocky islet, sun glints on the sea, foam round the rocks, streaky clouds.",
-    "byeye.md, llama.cpp high run"
-  ],
-  "shader_space": [
-    "Ringed planet",
-    4,
-    "A bold blue veined ringed planet, floating rocks with coloured crystals, stars.",
-    "byeye.md, llama.cpp high run"
-  ],
-  "voxel_vision": [
-    "Voxel pagoda",
-    5,
-    "A detailed black-and-red voxel pagoda with a gold finial, voxel cherry trees and fallen petals, orange-to-night sky, distant mountains.",
-    "byeye.md, llama.cpp high run"
-  ],
-  "pymovie": [
-    "Pagoda movie (2D)",
-    6,
-    "A short film titled “The Pagoda Light”: a silhouette pagoda under a starry night, a spark, a flash with expanding rings, lanterns rising among petals, then a dawn sky with title cards.",
-    "runs-tools.md"
-  ],
-  "pymovie3d": [
-    "Pagoda film (3D)",
-    7,
-    "A clean low-poly 3D film in six shots: push-in, low orbit, door close-up, lantern tilt, crane to the finial, wide pull-back.",
-    "runs-tools.md"
-  ],
-  "bl_t3": [
-    "Blender dawn pagoda",
-    8,
-    "A five-tier pagoda in still water with real reflections, stone lanterns, pre-dawn mist, birds and a small sun rising while the camera pushes in and cranes up.",
-    "runs-tools.md, by eye"
-  ],
-  "gd_t3": [
-    "Godot pagoda world",
-    9,
-    "A voxel five-tier pagoda in red and dark blue with a gold finial, a pond and trees; a walker can climb it; the ending shows a title card.",
-    "byeye.md"
-  ],
-  "unity_pagoda": [
-    "Unity pagoda garden",
-    10,
-    "A five-tier red-lacquer pagoda with lit windows on every tier and lanterns under every eave, a torii at the start of a stone path, a pond that mirrors the lantern light, stone lanterns, pines and maples and a blue-to-orange dusk sky with bloom.",
-    "by eye — the lead run's stills, UNITY-README.md"
-  ]
+ "pagoda_showpiece": [
+  "Dusk showpiece",
+  1,
+  "Four rounded white slabs with glowing perforated bands, thin upturned eaves with bells, a ringed spire, a huge pale moon, hazy layered ridges, cherry trees, pines, torii, stairs, lanterns and a bridge over the pond — the best of all the runs by eye.",
+  "byeye.md, llama.cpp high run"
+ ],
+ "lighthouse": [
+  "Lighthouse",
+  2,
+  "Sunset gradient sky, red-and-white striped lighthouse with a lit lamp on a low-poly rock; a night frame with stars. Flat, very dark sea; by eye the low run was better.",
+  "byeye.md, llama.cpp runs"
+ ],
+ "shader_cottage": [
+  "Cottage islet",
+  3,
+  "Cottage with glowing windows on a rocky islet, sun glints on the sea, foam round the rocks, streaky clouds.",
+  "byeye.md, llama.cpp high run"
+ ],
+ "shader_space": [
+  "Ringed planet",
+  4,
+  "A bold blue veined ringed planet, floating rocks with coloured crystals, stars.",
+  "byeye.md, llama.cpp high run"
+ ],
+ "voxel_vision": [
+  "Voxel pagoda",
+  5,
+  "A detailed black-and-red voxel pagoda with a gold finial, voxel cherry trees and fallen petals, orange-to-night sky, distant mountains.",
+  "byeye.md, llama.cpp high run"
+ ],
+ "pymovie": [
+  "Pagoda movie (2D)",
+  6,
+  "A short film titled “The Pagoda Light”: a silhouette pagoda under a starry night, a spark, a flash with expanding rings, lanterns rising among petals, then a dawn sky with title cards.",
+  "runs-tools.md"
+ ],
+ "pymovie3d": [
+  "Pagoda film (3D)",
+  7,
+  "A clean low-poly 3D film in six shots: push-in, low orbit, door close-up, lantern tilt, crane to the finial, wide pull-back.",
+  "runs-tools.md"
+ ],
+ "bl_t3": [
+  "Blender dawn pagoda",
+  8,
+  "A five-tier pagoda in still water with real reflections, stone lanterns, pre-dawn mist, birds and a small sun rising while the camera pushes in and cranes up.",
+  "runs-tools.md, by eye"
+ ],
+ "gd_t3": [
+  "Godot pagoda world",
+  9,
+  "A voxel five-tier pagoda in red and dark blue with a gold finial, a pond and trees; a walker can climb it; the ending shows a title card.",
+  "byeye.md"
+ ],
+ "unity_pagoda": [
+  "Unity pagoda garden",
+  10,
+  "A five-tier red-lacquer pagoda with lit windows on every tier and lanterns under every eave, a torii at the start of a stone path, a pond that mirrors the lantern light, stone lanterns, pines and maples and a blue-to-orange dusk sky with bloom.",
+  "by eye — the lead run's stills, UNITY-README.md"
+ ],
+ "voxel8-medieval-castle": [
+  "Voxel8: Medieval Castle",
+  11,
+  "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a medieval castle perched on a scenic hillside with a moat, surrounding forest, and lively details like banners and torches. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+  "prompts/base/voxel8-medieval-castle.txt; benchmark repo (link only)"
+ ],
+ "voxel8-mediterranean-harbor": [
+  "Voxel8: Mediterranean Harbor",
+  12,
+  "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a Mediterranean cliffside harbor town with colorful pastel houses, terracotta roofs, stone staircases, a turquoise sea, sailboats, and a lighthouse. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+  "prompts/base/voxel8-mediterranean-harbor.txt; benchmark repo (link only)"
+ ],
+ "voxel8-floating-sky-island": [
+  "Voxel8: Floating Sky Island",
+  13,
+  "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a floating sky island suspended among clouds with waterfalls pouring off the edge, hanging roots, ancient towers or windmills, lush trees, and a docked steampunk airship. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+  "prompts/base/voxel8-floating-sky-island.txt; benchmark repo (link only)"
+ ],
+ "voxel8-pirate-cove": [
+  "Voxel8: Pirate Cove",
+  14,
+  "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a tropical pirate cove with a hidden sea cave, palm-lined sandy beach, wooden docks, a clifftop fortress, and a detailed pirate galleon moored in turquoise waters. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+  "prompts/base/voxel8-pirate-cove.txt; benchmark repo (link only)"
+ ],
+ "voxel8-jungle-temple": [
+  "Voxel8: Jungle Temple",
+  15,
+  "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of an overgrown ancient jungle temple and stepped stone pyramid surrounded by dense tropical foliage, waterfalls, a glowing turquoise cenote, hanging vines, and flickering torches. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+  "prompts/base/voxel8-jungle-temple.txt; benchmark repo (link only)"
+ ],
+ "voxel8-treehouse-village": [
+  "Voxel8: Treehouse Village",
+  16,
+  "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a giant treehouse village nestled in an enchanted forest, with gnarled ancient trees, cozy wooden huts, swaying rope bridges, hanging lanterns, glowing mushrooms, and a winding stream. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+  "prompts/base/voxel8-treehouse-village.txt; benchmark repo (link only)"
+ ],
+ "voxel8-cyberpunk-alley": [
+  "Voxel8: Cyberpunk Alley",
+  17,
+  "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a rainy cyberpunk neon alley and street-side noodle shop, with stacked vertical architecture, glowing signs, tangled cables, steam vents, wet reflective streets, and hovering vehicles. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+  "prompts/base/voxel8-cyberpunk-alley.txt; benchmark repo (link only)"
+ ],
+ "voxel8-alpine-village": [
+  "Voxel8: Alpine Village",
+  18,
+  "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a cozy snowy alpine village at dusk nestled in the mountains, with timber chalets, warm glowing windows, chimney smoke, snow-laden pine trees, a frozen river, and an arched stone bridge with a tiny train. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+  "prompts/base/voxel8-alpine-village.txt; benchmark repo (link only)"
+ ]
 }

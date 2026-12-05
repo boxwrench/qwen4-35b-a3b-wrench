@@ -58,5 +58,53 @@
     "order": 10,
     "summary": "A five-tier red-lacquer pagoda with lit windows on every tier and lanterns under every eave, a torii at the start of a stone path, a pond that mirrors the lantern light, stone lanterns, pines and maples and a blue-to-orange dusk sky with bloom.",
     "source": "by eye — the lead run's stills, UNITY-README.md"
+  },
+  "voxel8-medieval-castle": {
+    "name": "Voxel8: Medieval Castle",
+    "order": 11,
+    "summary": "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a medieval castle perched on a scenic hillside with a moat, surrounding forest, and lively details like banners and torches. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+    "source": "prompts/base/voxel8-medieval-castle.txt; benchmark repo (link only)"
+  },
+  "voxel8-mediterranean-harbor": {
+    "name": "Voxel8: Mediterranean Harbor",
+    "order": 12,
+    "summary": "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a Mediterranean cliffside harbor town with colorful pastel houses, terracotta roofs, stone staircases, a turquoise sea, sailboats, and a lighthouse. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+    "source": "prompts/base/voxel8-mediterranean-harbor.txt; benchmark repo (link only)"
+  },
+  "voxel8-floating-sky-island": {
+    "name": "Voxel8: Floating Sky Island",
+    "order": 13,
+    "summary": "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a floating sky island suspended among clouds with waterfalls pouring off the edge, hanging roots, ancient towers or windmills, lush trees, and a docked steampunk airship. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+    "source": "prompts/base/voxel8-floating-sky-island.txt; benchmark repo (link only)"
+  },
+  "voxel8-pirate-cove": {
+    "name": "Voxel8: Pirate Cove",
+    "order": 14,
+    "summary": "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a tropical pirate cove with a hidden sea cave, palm-lined sandy beach, wooden docks, a clifftop fortress, and a detailed pirate galleon moored in turquoise waters. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+    "source": "prompts/base/voxel8-pirate-cove.txt; benchmark repo (link only)"
+  },
+  "voxel8-jungle-temple": {
+    "name": "Voxel8: Jungle Temple",
+    "order": 15,
+    "summary": "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of an overgrown ancient jungle temple and stepped stone pyramid surrounded by dense tropical foliage, waterfalls, a glowing turquoise cenote, hanging vines, and flickering torches. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+    "source": "prompts/base/voxel8-jungle-temple.txt; benchmark repo (link only)"
+  },
+  "voxel8-treehouse-village": {
+    "name": "Voxel8: Treehouse Village",
+    "order": 16,
+    "summary": "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a giant treehouse village nestled in an enchanted forest, with gnarled ancient trees, cozy wooden huts, swaying rope bridges, hanging lanterns, glowing mushrooms, and a winding stream. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+    "source": "prompts/base/voxel8-treehouse-village.txt; benchmark repo (link only)"
+  },
+  "voxel8-cyberpunk-alley": {
+    "name": "Voxel8: Cyberpunk Alley",
+    "order": 17,
+    "summary": "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a rainy cyberpunk neon alley and street-side noodle shop, with stacked vertical architecture, glowing signs, tangled cables, steam vents, wet reflective streets, and hovering vehicles. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+    "source": "prompts/base/voxel8-cyberpunk-alley.txt; benchmark repo (link only)"
+  },
+  "voxel8-alpine-village": {
+    "name": "Voxel8: Alpine Village",
+    "order": 18,
+    "summary": "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a cozy snowy alpine village at dusk nestled in the mountains, with timber chalets, warm glowing windows, chimney smoke, snow-laden pine trees, a frozen river, and an arched stone bridge with a tiny train. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
+    "source": "prompts/base/voxel8-alpine-village.txt; benchmark repo (link only)"
   }
 }
