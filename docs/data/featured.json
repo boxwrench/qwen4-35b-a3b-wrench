@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-04",
- "lead_count": 6,
+ "lead_count": 8,
  "new_window_days": 14,
  "featured": [
   {
@@ -15,21 +15,31 @@
   },
   {
    "rank": 3,
+   "label": "q4rad-iter5-desert-F3D-L2-S4r-high",
+   "reason": "Favourite of the desert wording ladder (Iteration 5), by eye: knife-edge ridges, rippled sand, a lone walker with a long shadow; film check 8/8."
+  },
+  {
+   "rank": 4,
+   "label": "q4rad-fishtank-iso-S4r-high",
+   "reason": "Owner request 2026-12-05; by eye: a clean isometric glass tank with schools of fish, plants, bubbles and light rippling on the sand; browser check 7/7 in 623 s."
+  },
+  {
+   "rank": 5,
    "label": "q4rad-unity-v2-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04, by eye: the run's own 1280x720 stills (docs/assets/qwen4/unity-turntable.jpg, unity-torii.jpg, unity-pond.jpg, unity-steps.jpg) — lit windows on every tier, glowing eave lanterns with bloom, a pond that mirrors the lantern light — clearly above the first Unity run (stylised primitives, no real reflections or shadows; results/runs-tools.md) and the Blender shot (pale, washed-out sky; results/runs-tools.md)."
   },
   {
-   "rank": 4,
+   "rank": 6,
    "label": "q4-bl-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md, by eye: a five-tier pagoda in still water with real reflections, mist, birds and a rising sun; no automatic grader exists, judged by eye."
   },
   {
-   "rank": 5,
+   "rank": 7,
    "label": "q4-film3d-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. Checker 9/9 (results/evidence/q4-film3d-S4r-high/pymovie3d_checker.log) and results/runs-tools.md, by eye: a clean low-poly 3D film in six shots with a generated soundtrack."
   },
   {
-   "rank": 6,
+   "rank": 8,
    "label": "q4-gd-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md: grader 7/7 with 0 script errors, and by eye a walker can climb the voxel pagoda to a title-card ending."
   }

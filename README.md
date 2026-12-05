@@ -22,9 +22,21 @@ The [8-World Voxel Art Benchmark](https://github.com/ivanfioravanti/8-world-voxe
 
 The assisted bench's Blender dawn shot had its authored mist switched off because it rendered black. The cause was in the scene, not the GPU: Qwen's mist material still had Blender's default surface shader connected, which made the 340 x 560 m mist box opaque. With that one link removed, the shot was re-rendered on 2x R9700 (Blender 5.2.0, 256 samples), and a 20 s showcase camera tour was added (our camera path, Qwen's scene and its own dawn lighting; not made by Qwen). Scripts: `scripts/rerender/`.
 
-### Running now: Iteration 5, the desert wording ladder
+### Iteration 5: does prompt wording change film quality? (desert, n=1 per rung)
 
-Does prompt wording change film quality? Three runs of the same desert film brief: L0 base, L1 base plus a generic push, L2 base plus concrete light, palette, depth and desert cues ([experiments/ITERATIONS.md](experiments/ITERATIONS.md)). Results will be added when the runs finish; only the favourite gets a showcase video.
+Same desert film brief, one run each on Radiance (high, cap 7,200 s); all three passed the film check 8/8 (MP4 with audio, 20-40 s, at least 854x480, five shots, README, scripts). Briefs: `results/briefs/desert-F3D-{base,Q1,C1-ENV}.txt`.
+
+| Rung | Added to the brief | Wall | By eye (10 frames each) |
+|---|---|---|---|
+| L0 | nothing (base) | 2,778 s | Rolling dunes, low sun, rocks, a grass tuft; flat soft light, weak long shadows; one shot has the camera inside a dune (frames 253-277, also caught by the new camera check) |
+| L1 | generic push ("stunning, cinematic, award-winning") | 3,427 s | Moodier: hazy orange light, sun disc, silhouetted ridges; but one colour throughout and two near-abstract close shots of blank sand |
+| L2 | concrete cues (one light, three colours, depth layers, lens; knife-edge ridges, rippled sand, long shadows, heat haze) | 2,583 s | Clearly best: knife-edge ridges, close rippled sand, a lone walker with a long shadow, a wide dune sea, a gold-to-navy sky |
+
+Reading (a hint at n=1, not a law): concrete, checkable cues helped most and cost no extra time; the generic push changed the mood but not the craft. L2 is the favourite and the only one featured on the page.
+
+### Isometric fish tank (owner request)
+
+One three.js page on Radiance (high): an orthographic isometric glass tank on a turntable with sand, rippling light, rocks, plants, a sunken column, bubbles and schools of colourful fish. Browser check 7/7 in 623 s. Prompt: `prompts/base/fish-tank-iso.txt`.
 
 ## Earlier — 2026-12-04 (and just before)
 

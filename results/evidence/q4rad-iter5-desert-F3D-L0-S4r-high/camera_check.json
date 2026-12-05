@@ -1,0 +1,35 @@
+{
+ "frames_checked": 120,
+ "flagged": [
+  {
+   "frame": 253,
+   "camera": "Cam3_Close",
+   "object": "Dunes",
+   "share": 0.8
+  },
+  {
+   "frame": 259,
+   "camera": "Cam3_Close",
+   "object": "Dunes",
+   "share": 0.8
+  },
+  {
+   "frame": 265,
+   "camera": "Cam3_Close",
+   "object": "Dunes",
+   "share": 0.8
+  },
+  {
+   "frame": 271,
+   "camera": "Cam3_Close",
+   "object": "Dunes",
+   "share": 0.91
+  },
+  {
+   "frame": 277,
+   "camera": "Cam3_Close",
+   "object": "Dunes",
+   "share": 1.0
+  }
+ ]
+}

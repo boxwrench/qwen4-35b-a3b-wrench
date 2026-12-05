@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-iter5-desert-F3D-L1-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: film_env  revise: 0
+=== film_env 19:13:35 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-iter5-desert-F3D-L1-S4r-high/128834c5614f/work (cap 7200s, MemAvailable 141687 MB)
+film_env exit 0 wall 3427s
+   film_env checker: film-check: PASS 8/8
+=== done 20:10:43

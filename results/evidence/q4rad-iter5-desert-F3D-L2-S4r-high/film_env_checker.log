@@ -1,0 +1,11 @@
+film-env checks for /home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-iter5-desert-F3D-L2-S4r-high/film_env
+  mp4_found: pass (out/dunes_golden_hour.mp4)
+  video_stream: pass
+  audio_stream: pass
+  duration_20_40s: pass (26.0 s)
+  min_854x480: pass (1280x720)
+  five_shots: pass (5 hard cuts detected)
+  readme: pass
+  scripts: pass
+  info camera-check: no .blend delivered [not counted]
+film-check: PASS 8/8

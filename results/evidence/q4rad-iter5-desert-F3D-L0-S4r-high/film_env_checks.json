@@ -1,0 +1,10 @@
+{
+ "mp4_found": true,
+ "video_stream": true,
+ "audio_stream": true,
+ "duration_20_40s": true,
+ "min_854x480": true,
+ "five_shots": true,
+ "readme": true,
+ "scripts": true
+}

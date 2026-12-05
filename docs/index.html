@@ -19,7 +19,7 @@
   <div class="wrap masthead-row">
     <div class="masthead-title">
       <h1>Qwen4-35B-A3B <span class="middot">·</span> on R9700s <span class="middot">·</span> a results site</h1>
-      <p class="masthead-sub">One model, 29 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
+      <p class="masthead-sub">One model, 33 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
@@ -44,7 +44,7 @@
         <p class="live-row"><a class="btn" href="assets/live/qwen4-voxel-high/index.html" target="_blank" rel="noopener">Open it live — orbit and walk (new tab)</a></p>
       </figcaption>
     </figure>
-    <ol class="filmstrip" aria-label="Ranks 2 to 6">
+    <ol class="filmstrip" aria-label="Ranks 2 to 8">
       <li><a class="strip-item" href="#run-q4-showpiece-S4r-high">
   <span class="rank">#2</span>
   <img src="assets/qwen4/showpiece-high.jpg" alt="" loading="lazy">
@@ -53,8 +53,24 @@
     <span class="strip-item-nums">2,264 s · checker 7/7</span>
     <span class="strip-item-reason">Lead chosen by the owner, 2026-12-04: the llama.cpp high-reasoning dusk-pagoda showpiece (the classic page&#x27;s lead). The Radiance showpiece run is still listed under Radiance runs and in the runs log.</span>
   </span>
-</a></li><li><a class="strip-item" href="#run-q4rad-unity-v2-S4r-high">
+</a></li><li><a class="strip-item" href="#run-q4rad-iter5-desert-F3D-L2-S4r-high">
   <span class="rank">#3</span>
+  <img src="assets/runs/q4rad-iter5-desert-F3D-L2-S4r-high/video-poster.jpg" alt="" loading="lazy">
+  <span class="strip-item-body">
+    <span class="strip-item-title">Desert film (wording ladder) · high effort</span>
+    <span class="strip-item-nums">2,583 s · checker 8/8</span>
+    <span class="strip-item-reason">Favourite of the desert wording ladder (Iteration 5), by eye: knife-edge ridges, rippled sand, a lone walker with a long shadow; film check 8/8.</span>
+  </span>
+</a></li><li><a class="strip-item" href="#run-q4rad-fishtank-iso-S4r-high">
+  <span class="rank">#4</span>
+  <img src="assets/runs/q4rad-fishtank-iso-S4r-high/video-poster.jpg" alt="" loading="lazy">
+  <span class="strip-item-body">
+    <span class="strip-item-title">Isometric fish tank · high effort</span>
+    <span class="strip-item-nums">623 s · checker 7/7</span>
+    <span class="strip-item-reason">Owner request 2026-12-05; by eye: a clean isometric glass tank with schools of fish, plants, bubbles and light rippling on the sand; browser check 7/7 in 623 s.</span>
+  </span>
+</a></li><li><a class="strip-item" href="#run-q4rad-unity-v2-S4r-high">
+  <span class="rank">#5</span>
   <img src="assets/qwen4/unity-turntable.jpg" alt="" loading="lazy">
   <span class="strip-item-body">
     <span class="strip-item-title">Unity pagoda garden · high effort</span>
@@ -62,7 +78,7 @@
     <span class="strip-item-reason">Curated by Qwen, 2026-12-04, by eye: the run&#x27;s own 1280x720 stills (docs/assets/qwen4/unity-turntable.jpg, unity-torii.jpg, unity-pond.jpg, unity-steps.jpg) — lit windows on every tier, glowing eave lanterns with bloom, a pond that mirrors the lantern light — clearly above the first Unity run (stylised primitives, no real reflections or shadows; results/runs-tools.md) and the Blender shot (pale, washed-out sky; results/runs-tools.md).</span>
   </span>
 </a></li><li><a class="strip-item" href="#run-q4-bl-t3-S4r-high">
-  <span class="rank">#4</span>
+  <span class="rank">#6</span>
   <img src="assets/qwen4/blender-high.jpg" alt="" loading="lazy">
   <span class="strip-item-body">
     <span class="strip-item-title">Blender dawn pagoda · high effort</span>
@@ -70,7 +86,7 @@
     <span class="strip-item-reason">Curated by Qwen, 2026-12-04. results/runs-tools.md, by eye: a five-tier pagoda in still water with real reflections, mist, birds and a rising sun; no automatic grader exists, judged by eye.</span>
   </span>
 </a></li><li><a class="strip-item" href="#run-q4-film3d-S4r-high">
-  <span class="rank">#5</span>
+  <span class="rank">#7</span>
   <img src="assets/qwen4/film3d.jpg" alt="" loading="lazy">
   <span class="strip-item-body">
     <span class="strip-item-title">Pagoda film (3D) · high effort</span>
@@ -78,7 +94,7 @@
     <span class="strip-item-reason">Curated by Qwen, 2026-12-04. Checker 9/9 (results/evidence/q4-film3d-S4r-high/pymovie3d_checker.log) and results/runs-tools.md, by eye: a clean low-poly 3D film in six shots with a generated soundtrack.</span>
   </span>
 </a></li><li><a class="strip-item" href="#run-q4-gd-t3-S4r-high">
-  <span class="rank">#6</span>
+  <span class="rank">#8</span>
   <img src="assets/qwen4/godot-high.jpg" alt="" loading="lazy">
   <span class="strip-item-body">
     <span class="strip-item-title">Godot pagoda world · high effort</span>
@@ -214,7 +230,7 @@
 </article><article class="machine panel" id="machine-radiance">
   <header class="machine-head">
     <h3>2× AMD Radeon AI PRO R9700 (tp 2)</h3>
-    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 14 runs</p>
+    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 18 runs</p>
   </header>
   <p class="machine-desc">Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.</p>
   <p class="machine-facts">About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).</p>
@@ -226,7 +242,27 @@
   <figcaption>Cold first token: Radiance (accent) vs llama.cpp (grey) at the same prompt depths — 9 s against 69 s at 120K (NOTES.md).</figcaption>
 </figure></div>
   <ul class="runchips" aria-label="Runs on this machine">
-    <li><a class="chip" href="#run-q4rad-voxel8-alpine-village-S4r-high">
+    <li><a class="chip" href="#run-q4rad-fishtank-iso-S4r-high">
+  <span class="chip-app">Isometric fish tank</span>
+  <span class="tag">high</span>
+  <span class="chip-num">623 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-iter5-desert-F3D-L2-S4r-high">
+  <span class="chip-app">Desert film (wording ladder)</span>
+  <span class="tag">high</span>
+  <span class="chip-num">2,583 s</span>
+  <span class="chip-num">checker 8/8</span>
+</a></li><li><a class="chip" href="#run-q4rad-iter5-desert-F3D-L1-S4r-high">
+  <span class="chip-app">Desert film (wording ladder)</span>
+  <span class="tag">high</span>
+  <span class="chip-num">3,427 s</span>
+  <span class="chip-num">checker 8/8</span>
+</a></li><li><a class="chip" href="#run-q4rad-iter5-desert-F3D-L0-S4r-high">
+  <span class="chip-app">Desert film (wording ladder)</span>
+  <span class="tag">high</span>
+  <span class="chip-num">2,778 s</span>
+  <span class="chip-num">checker 8/8</span>
+</a></li><li><a class="chip" href="#run-q4rad-voxel8-alpine-village-S4r-high">
   <span class="chip-app">Voxel8: Alpine Village</span>
   <span class="tag">high</span>
   <span class="chip-num">871 s</span>
@@ -1001,12 +1037,48 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
     
   </div>
 </article>
-  </section>
+  </section><section class="strip" id="app-fishtank_iso" aria-label="Isometric fish tank runs">
+  <header class="strip-head">
+    <h3>Isometric fish tank <span class="count">1 run</span></h3>
+    <p class="strip-summary">A glass tank on a turntable in orthographic isometric view: sand with rippling light, rocks, plants, a sunken column, bubbles and schools of orange, yellow and blue fish (by eye, n=1). Prompt: prompts/base/fish-tank-iso.txt. <span class="src">(prompts/base/fish-tank-iso.txt; by eye 2026-12-05)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-fishtank-iso-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-fishtank-iso-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-fishtank-iso-S4r-high/video-poster.jpg" aria-label="Isometric fish tank, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-fishtank-iso-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-fishtank-iso-S4r-high">Isometric fish tank</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 623 s</span><span class="tag">stopped at 23% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-05 (UTC) · 73 turns · 57,161 tokens · verdict source: voxel8_checker.log</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-film_env" aria-label="Desert film (wording ladder) runs">
+  <header class="strip-head">
+    <h3>Desert film (wording ladder) <span class="count">3 runs</span></h3>
+    <p class="strip-summary">Iteration 5: the same desert film brief at three wordings (L0 base, L1 plus a generic push, L2 plus concrete light, palette, depth and desert cues), one run each on Radiance. By eye (n=1), L2 is clearly best: knife-edge ridges, rippled sand, a lone walker with a long shadow, a gold-to-navy sky. L1 is moodier than L0 but repeats near-abstract close shots. L0 has a shot with the camera inside a dune. <span class="src">(experiments/ITERATIONS.md; by eye 2026-12-05)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-iter5-desert-F3D-L2-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-iter5-desert-F3D-L2-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-iter5-desert-F3D-L2-S4r-high/video-poster.jpg" aria-label="Desert film (wording ladder), high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-iter5-desert-F3D-L2-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-iter5-desert-F3D-L2-S4r-high">Desert film (wording ladder)</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 8/8</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 2,583 s</span><span class="tag">stopped at 36% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-05 (UTC) · 169 turns · 144,909 tokens · verdict source: film_env_checker.log</p>
+    
+  </div>
+</article>
+  <details class="older" data-app="film_env" data-count="2">
+  <summary>Earlier iterations (2) — one click, nothing removed</summary>
+  <p class="older-note">Older runs are not in the page source. They load from <code>data/site-data.json</code> the first time this is opened, so the page stays fast at 500 runs; nothing is removed, only loaded on demand.</p>
+  <div class="mini-grid" data-older-grid="film_env"></div>
+</details></section>
 </section>
 
 <section class="archive panel" aria-label="Archive">
   <p class="kicker">Archive</p>
-  <p class="archive-counts">29 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 44 videos · 62 stills — every number, every prompt, newest first.</p>
+  <p class="archive-counts">33 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 48 videos · 66 stills — every number, every prompt, newest first.</p>
   <p><a class="btn" href="runs.html">Runs log →</a>
   <a class="btn" href="classic.html">Classic page →</a></p>
   <p class="archive-note">The runs log is generated from the same evidence folders; the classic page is the first version of this site, kept verbatim with the Inkling comparison.</p>

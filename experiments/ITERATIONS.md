@@ -321,7 +321,7 @@ default, not a finding.
 
 ## ITERATION 5 — running: desert, F3D, L0 vs L1 vs L2 (replaces the six-environment sweep)
 
-**Status: running (2026-12-05).** Owner rule: every iteration must answer a question we need, and only the
+**Status: done (2026-12-05). Result: L2 (concrete cues) clearly best by eye; L1 moodier but not better crafted; L0 plain with one camera-inside-dune shot. All three film check 8/8; walls 2,778 / 3,427 / 2,583 s. Details in README.** Owner rule: every iteration must answer a question we need, and only the
 favourite run gets a showcase video.
 
 - Question: does prompt wording change film quality? L0 = base brief, L1 = base + Q1 (generic push),

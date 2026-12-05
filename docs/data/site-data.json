@@ -1,5 +1,97 @@
 [
   {
+    "label": "q4rad-fishtank-iso-S4r-high",
+    "arm": "fishtank_iso",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 623,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "23%",
+    "checker": "checker 7/7",
+    "tokens": 57161,
+    "turns": 73,
+    "arm_name": "Isometric fish tank",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-fishtank-iso-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-fishtank-iso-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "voxel8_checker.log"
+  },
+  {
+    "label": "q4rad-iter5-desert-F3D-L2-S4r-high",
+    "arm": "film_env",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 2583,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "36%",
+    "checker": "checker 8/8",
+    "tokens": 144909,
+    "turns": 169,
+    "arm_name": "Desert film (wording ladder)",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-iter5-desert-F3D-L2-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-iter5-desert-F3D-L2-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "film_env_checker.log"
+  },
+  {
+    "label": "q4rad-iter5-desert-F3D-L1-S4r-high",
+    "arm": "film_env",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 3427,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "48%",
+    "checker": "checker 8/8",
+    "tokens": 66059,
+    "turns": 98,
+    "arm_name": "Desert film (wording ladder)",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-iter5-desert-F3D-L1-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-iter5-desert-F3D-L1-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "film_env_checker.log"
+  },
+  {
+    "label": "q4rad-iter5-desert-F3D-L0-S4r-high",
+    "arm": "film_env",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 2778,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "39%",
+    "checker": "checker 8/8",
+    "tokens": 77834,
+    "turns": 114,
+    "arm_name": "Desert film (wording ladder)",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-iter5-desert-F3D-L0-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-iter5-desert-F3D-L0-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "film_env_checker.log"
+  },
+  {
     "label": "q4rad-voxel8-alpine-village-S4r-high",
     "arm": "voxel8-alpine-village",
     "effort": "high",

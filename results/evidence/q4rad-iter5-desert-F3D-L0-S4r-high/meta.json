@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-iter5-desert-F3D-L0-S4r-high",
+  "prompt": "Make a 20 to 40 second 3D film with Python scripts driving Blender (no generative models). At least five shots, wide and close. Include a generated soundtrack. Deliver an MP4 with video and audio, the scripts, and a README. Subject: desert dunes at golden hour with long shadows.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.5.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 2778,
+  "model_s": "469.1",
+  "tool_s": "2253.7",
+  "tokens": 77834,
+  "turns": 114,
+  "render": "Blender Cycles/EEVEE on CPU (inside the run)",
+  "wording": "S4r",
+  "notes": "n/a"
+}

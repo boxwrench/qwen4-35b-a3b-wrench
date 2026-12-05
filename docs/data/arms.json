@@ -106,5 +106,17 @@
   18,
   "8-World Voxel Art Benchmark (github.com/ivanfioravanti/8-world-voxel-benchmark), one run per world, high reasoning on Radiance, n=1. Prompt verbatim: Design and create a very creative, elaborate, and detailed voxel art scene of a cozy snowy alpine village at dusk nestled in the mountains, with timber chalets, warm glowing windows, chimney smoke, snow-laden pine trees, a frozen river, and an arched stone bridge with a tiny train. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file.\n\nSave the result as index.html in the current folder.",
   "prompts/base/voxel8-alpine-village.txt; benchmark repo (link only)"
+ ],
+ "fishtank_iso": [
+  "Isometric fish tank",
+  19,
+  "A glass tank on a turntable in orthographic isometric view: sand with rippling light, rocks, plants, a sunken column, bubbles and schools of orange, yellow and blue fish (by eye, n=1). Prompt: prompts/base/fish-tank-iso.txt.",
+  "prompts/base/fish-tank-iso.txt; by eye 2026-12-05"
+ ],
+ "film_env": [
+  "Desert film (wording ladder)",
+  20,
+  "Iteration 5: the same desert film brief at three wordings (L0 base, L1 plus a generic push, L2 plus concrete light, palette, depth and desert cues), one run each on Radiance. By eye (n=1), L2 is clearly best: knife-edge ridges, rippled sand, a lone walker with a long shadow, a gold-to-navy sky. L1 is moodier than L0 but repeats near-abstract close shots. L0 has a shot with the camera inside a dune.",
+  "experiments/ITERATIONS.md; by eye 2026-12-05"
  ]
 }

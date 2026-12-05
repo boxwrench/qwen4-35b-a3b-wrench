@@ -1,0 +1,3 @@
+=== q4rad-fishtank-iso-S4r-high 20:54:07 ===
+=== q4rad-fishtank-iso-S4r-high arm=voxel8 variant=S4r effort=high cap=2700 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=2700
+=== q4rad-fishtank-iso-S4r-high exit 0 21:05:37 ===
