@@ -1,0 +1,4 @@
+Make a 20 to 40 second 3D film with Python scripts driving Blender (no generative models). At least five shots, wide and close. Include a generated soundtrack. Deliver an MP4 with video and audio, the scripts, and a README. Subject: desert dunes at golden hour with long shadows.
+
+Make it stunning, cinematic, and award-winning. Aim for a beautiful, polished, professional result that will impress viewers.
+# recipe: desert F3D Q1

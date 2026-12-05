@@ -6,6 +6,8 @@ Adding anything is a **data change plus a rebuild**:
 
 ```
 python3 scripts/build-site.py            # regenerate everything
+python3 scripts/build-runs-log.py        # runs.html
+python3 scripts/build-all-view.py        # all.html (every run's video; reads site-data.json, so run after build-site)
 python3 scripts/build-site.py --today 2026-12-04   # deterministic rebuild
 ```
 
@@ -63,6 +65,17 @@ The build **fails loudly** on: a run with no `run.json`; a run not listed in
 `hardware.json`; a machine with a duplicate label; `speed.json` numbers without
 a `source` file; evidence stills or media named in the data but missing on
 disk; a broken local `href`/`src` in the generated page.
+
+## Checklist for a new run (2026-12-05)
+
+1. Evidence: `results/evidence/<label>/` with `run.json`, checker log, `meta.json` (`scripts/overlay-meta.py`) and a `video.mp4` that really moves (check two frames 12 s apart differ; a still dressed as a video is a fault).
+2. Machine: add the label to the machine's `evidence` list in `docs/data/hardware.json` or the build stops.
+3. Rebuild all three pages (above), commit, push.
+4. Front page: only the favourite of each iteration is featured (`docs/data/featured.json`); every run stays in the runs log and `all.html`.
+5. Showcase tours or extra renders only for the favourite (owner rule, 2026-12-05).
+6. Public text names hardware, never local hostnames.
+
+Voxel8 worlds: `bash scripts/publish-voxel8.sh [world ...]` copies evidence and records each world's video; `bash scripts/build-voxel8-grid.sh` builds the all-worlds grid video. Per-world card names come from `docs/data/arms.json` (`voxel8-<world>` keys; `build-site.py` maps a `voxel8` run to its world's key).
 
 ## Adding a machine
 

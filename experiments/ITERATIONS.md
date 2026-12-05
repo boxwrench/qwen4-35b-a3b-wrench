@@ -318,3 +318,43 @@ Expected reading (hints until repeated): L0 plain; L2 + G1 helps
 through glow, fog and scatter. Whether the GPU renderer changes the
 picture is open until Run E is made; the software renderer is the
 default, not a finding.
+
+## ITERATION 5 — running: desert, F3D, L0 vs L1 vs L2 (replaces the six-environment sweep)
+
+**Status: running (2026-12-05).** Owner rule: every iteration must answer a question we need, and only the
+favourite run gets a showcase video.
+
+- Question: does prompt wording change film quality? L0 = base brief, L1 = base + Q1 (generic push),
+  L2 = base + C1 + ENV (concrete light, palette, depth and desert cues). One run each, n=1, Radiance, high, cap 7,200 s.
+- Labels: `q4rad-iter5-desert-F3D-L0-S4r-high`, `...-L1-...`, `...-L2-...`. Briefs: `results/briefs/desert-F3D-{base,Q1,C1-ENV}.txt`.
+- Checker: `bench-suite-local/pymovie3d/check_film_env.py` (mp4, audio, 20-40 s, 854x480, five shots, README, scripts). By eye separately.
+- Dropped: the planned sweep of six environments at L0 only (desert, arctic, tank, reef, deepsea, valley). It had no
+  comparison, so it could not teach anything beyond "the model can make different subjects". Only desert L0 ran.
+- Iteration 1 (the same ladder on space) is now redundant: run it only if the desert ladder is inconclusive.
+
+## NEXT CANDIDATES — prepared 2026-12-05, not queued (owner picks)
+
+Each answers one question with one new run against a run that already exists (same engine: Radiance 2.5.0,
+2x R9700, high, S4r clock, same cap), so the cost is one run each. All n=1: a result is a hint, and a
+surprising one gets a repeat before it changes how we work. Ranked by how much the answer changes our
+day-to-day setup. Commands assume `export Q4_API_KEY=...` (from radiance-compose/.env, never printed).
+
+| # | Question | New run | Baseline (exists) | Cost | What we do with the answer |
+|---|---|---|---|---|---|
+| A | Does a second "review and improve" pass in the same session beat one pass? | `pagoda_showpiece` with `REVISE=1` (pass 2 at high, cap 1,800 s) | `q4rad-showpiece-S4r-high` (1 pass) | about 1 h | If clearly better, budget a revision pass by default; if not, keep single pass. |
+| B | Does the screenshot loop (vision tools) matter? | `voxel_novision` | `q4rad-voxel-vision-S4r-high` | about 30 min | If vision barely helps, drop it where it costs time; if it helps a lot, keep it everywhere and add it to the briefs that lack it. |
+| C | Is `xhigh` reasoning worth it over `high`? | `pagoda_showpiece` at `xhigh` | `q4rad-showpiece-S4r-high` | about 45 min, plus a 1-minute smoke check that pi passes `xhigh` through to Radiance | Sets the default effort. |
+| D | Does the Blender starter kit help or hurt? | `bl_t3` on Radiance with `KIT=` (no kit) and with the kit | `q4-bl-t3-S4r-high` is llama.cpp, so both arms are new (2 runs) | about 2.5 h | Decides whether new apps get a kit before their first run. |
+| E | Does letting a GPU render queue do the final render (model renders previews only) give a better film in the same cap? | `pymovie3d` with `BL_DEFER=1`, then `scripts/render-queue.sh --go` | a new `pymovie3d` run on Radiance without defer (2 runs; the existing film run is llama.cpp) | about 3 h plus a render window | Decides the film pipeline: CPU renders inside the run, or GPU renders after it. |
+
+Commands (one line each; labels follow the existing pattern):
+- A: `REVISE=1 bash scripts/run-qwen4-bench.sh q4rad-showpiece-REVISE-S4r-high pagoda_showpiece S4r high 3600`
+- B: `bash scripts/run-qwen4-bench.sh q4rad-voxel-novision-S4r-high voxel_novision S4r high 2700`
+- C: `bash scripts/run-qwen4-bench.sh q4rad-showpiece-S4r-xhigh pagoda_showpiece S4r xhigh 3600` (smoke check first)
+- D: `KIT= bash scripts/run-qwen4-bench.sh q4rad-bl-t3-nokit-S4r-high bl_t3 S4r high 5400` and the same without `KIT=` as `q4rad-bl-t3-S4r-high`
+- E: `BL_DEFER=1 bash scripts/run-qwen4-bench.sh q4rad-film3d-defer-S4r-high pymovie3d S4r high 7200` and `q4rad-film3d-S4r-high` without it
+(all with `Q4_EXTERNAL=1 Q4_PORT=8000`; D needs a check that an empty `KIT=` really disables the kit in `run-qwen4-bench.sh`, which sets `KIT=blender` for `bl_*` arms.)
+
+Not proposed: more environment sweeps at one wording (no comparison), Unity and Godot ladders (the wording question is
+answered once by the desert ladder), quantisation tests (Radiance int8 vs llama.cpp Q4 is already documented in the
+quality batch).

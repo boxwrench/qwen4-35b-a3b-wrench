@@ -1,5 +1,7 @@
 # PAGE-PLAN — Qwen4-35B-A3B results site, phase 1 (plan only)
 
+> **Status (2026-12-05): built.** The site described here went live on 2026-12-04; this file is kept as the design record. How to add runs: [ADDING.md](ADDING.md).
+
 Status: plan. Nothing here is built yet. Every number quoted below is copied from a
 named file in this repo (`results/evidence/*`, `results/*.md`, `FACTS.md`,
 `docs/index.html`, `docs/runs.html`, `docs/OVERLAY.md`); the build must not invent any.

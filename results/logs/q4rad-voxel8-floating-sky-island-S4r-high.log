@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-voxel8-floating-sky-island-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: voxel8  revise: 0
+=== voxel8 14:14:33 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-voxel8-floating-sky-island-S4r-high/97e85319495d/work (cap 1800s, MemAvailable 141783 MB)
+voxel8 exit 0 wall 451s
+   voxel8 checker: scene-check: PASS 7/7
+=== done 14:23:24

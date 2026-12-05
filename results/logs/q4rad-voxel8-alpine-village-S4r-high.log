@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-voxel8-alpine-village-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: voxel8  revise: 0
+=== voxel8 15:24:21 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-voxel8-alpine-village-S4r-high/e39e7a80f025/work (cap 1800s, MemAvailable 141235 MB)
+voxel8 exit 0 wall 871s
+   voxel8 checker: scene-check: PASS 7/7
+=== done 15:42:21

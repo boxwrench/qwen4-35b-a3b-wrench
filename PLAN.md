@@ -1,5 +1,7 @@
 # Comparison plan: Qwen4-35B-A3B versus Inkling 2 Mini 3D Coder
 
+> **Status (2026-12-05): historical.** This was the first comparison plan (2026-12-03). It has been carried out; current and planned work lives in [experiments/ITERATIONS.md](experiments/ITERATIONS.md) and results in [README.md](README.md).
+
 Rule: one run per cell, no sweeps, stop when a decision is clear.
 
 Sources: model facts and Inkling reference numbers are from FACTS.md. Task caps and budget-clock settings are from LOOM-LEDGER.md (last 15 rows, E049 to E063) and HANDOFF.md status section (2026-12-03). Launcher and budget-clock pattern is from experiments/run-t49-ratio.sh. Production lessons are from PRODUCTION-INSIGHTS.md at the repo root.

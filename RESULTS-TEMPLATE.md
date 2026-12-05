@@ -1,5 +1,7 @@
 # Results (to fill)
 
+> **Status (2026-12-05): historical template.** Measured results are in [results/RESULTS.md](results/RESULTS.md) and [README.md](README.md); per-run data is in `results/evidence/`.
+
 Fill tables as runs finish. Every number needs a named file. Read values from FACTS.md are marked with the source. Empty Qwen columns stay empty until measured.
 
 ## Speed

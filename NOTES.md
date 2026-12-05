@@ -1,5 +1,7 @@
 # Notes (running)
 
+> **Status (2026-12-05): frozen.** Running notes from the first two days. Newer findings are in [README.md](README.md), [experiments/ITERATIONS.md](experiments/ITERATIONS.md) and [results/optimizations/NOTES.md](results/optimizations/NOTES.md).
+
 Add one dated entry per run or finding. Keep entries short. Name the evidence file for each claim.
 
 Entry format:

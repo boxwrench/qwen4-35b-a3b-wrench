@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-voxel8-mediterranean-harbor-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: voxel8  revise: 0
+=== voxel8 13:53:18 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-voxel8-mediterranean-harbor-S4r-high/67dd7e5bc2fa/work (cap 1800s, MemAvailable 141850 MB)
+voxel8 exit 0 wall 1067s
+   voxel8 checker: scene-check: PASS 7/7
+=== done 14:14:33
