@@ -1,0 +1,15 @@
+PASS game.html exists 
+PASS game.html loads and defines window.__game 
+PASS 10 levels in the documented format   10
+PASS every built-in level is solvable   [2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
+PASS level 1 takes 1-3 moves   2
+PASS level 10 needs at least 10 moves   13
+PASS difficulty grows (last 3 levels average ≥ 2x the first 3)   [2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
+PASS each level is won by its optimal solution, with the move count right   [True, True, True, True, True, True, True, True, True, True]
+PASS movement follows the rules (random walks on 22 grids)   []
+PASS undo steps back one move   {'level': 4, 'player': [4, 5], 'moves': 1, 'won': False}
+PASS restart returns to S with 0 moves   {'level': 4, 'player': [5, 5], 'moves': 0, 'won': False}
+PASS solve() matches the true minimum on 43 grids (incl. unsolvable)   []
+PASS no uncaught page errors   []
+PASS README.md and screenshot.png delivered 
+passed 14/14

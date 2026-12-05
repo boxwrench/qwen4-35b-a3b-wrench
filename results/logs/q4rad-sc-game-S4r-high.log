@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-sc-game-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: showcase  revise: 0
+=== showcase 01:07:18 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-sc-game-S4r-high/33f2714bc368/work (cap 14400s, MemAvailable 139970 MB)
+showcase exit 0 wall 216s
+   showcase checker (game): passed 14/14
+=== done 01:10:55

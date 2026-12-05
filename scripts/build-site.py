@@ -753,6 +753,7 @@ def load_runs(label_to_machine):
             "arm": (("voxel8-" + label.split("voxel8-", 1)[1].rsplit("-S", 1)[0])
                     if run.get("arm") == "voxel8" and "voxel8-" in label
                     else "fishtank_iso" if "fishtank-iso" in label
+                    else ("showcase_" + label.split("q4rad-sc-")[1].split("-S4r")[0]) if "q4rad-sc-" in label
                     else ("desert_" + label.split("-F3D-")[1][:2]) if "iter5-desert-F3D-" in label
                     else run.get("arm", label)),
             "effort": effort,

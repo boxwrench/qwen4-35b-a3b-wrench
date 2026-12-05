@@ -1,5 +1,51 @@
 [
   {
+    "label": "q4rad-sc-game-S4r-high",
+    "arm": "showcase_game",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 216,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "1%",
+    "checker": "checker 14/14",
+    "tokens": 45797,
+    "turns": 46,
+    "arm_name": "Frostslide (graded showcase)",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-sc-game-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-sc-game-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "showcase_checks.json"
+  },
+  {
+    "label": "q4rad-sc-orrery-S4r-high",
+    "arm": "showcase_orrery",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 426,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "4%",
+    "checker": "checker 21/21",
+    "tokens": 81839,
+    "turns": 64,
+    "arm_name": "Orrery (graded showcase)",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-sc-orrery-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-sc-orrery-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "showcase_checks.json"
+  },
+  {
     "label": "q4rad-wtf-S4r-high",
     "arm": "wtf",
     "effort": "high",

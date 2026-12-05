@@ -1,0 +1,112 @@
+{
+ "arm": "orrery",
+ "passed": 21,
+ "total": 21,
+ "checks": [
+  {
+   "check": "orrery.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "orrery.html loads and defines window.__orrery",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "mercury positions within 3.9e-05 AU on 20 dates (1800-2050)",
+   "pass": true,
+   "detail": "worst 3.06e-16 AU"
+  },
+  {
+   "check": "venus positions within 7.2e-05 AU on 20 dates (1800-2050)",
+   "pass": true,
+   "detail": "worst 4.72e-16 AU"
+  },
+  {
+   "check": "earth positions within 1.0e-04 AU on 20 dates (1800-2050)",
+   "pass": true,
+   "detail": "worst 3.20e-14 AU"
+  },
+  {
+   "check": "mars positions within 1.5e-04 AU on 20 dates (1800-2050)",
+   "pass": true,
+   "detail": "worst 1.42e-15 AU"
+  },
+  {
+   "check": "jupiter positions within 5.2e-04 AU on 20 dates (1800-2050)",
+   "pass": true,
+   "detail": "worst 4.16e-15 AU"
+  },
+  {
+   "check": "saturn positions within 9.5e-04 AU on 20 dates (1800-2050)",
+   "pass": true,
+   "detail": "worst 1.07e-14 AU"
+  },
+  {
+   "check": "uranus positions within 1.9e-03 AU on 20 dates (1800-2050)",
+   "pass": true,
+   "detail": "worst 2.23e-14 AU"
+  },
+  {
+   "check": "neptune positions within 3.0e-03 AU on 20 dates (1800-2050)",
+   "pass": true,
+   "detail": "worst 2.07e-14 AU"
+  },
+  {
+   "check": "orbits are inclined correctly (Mars z)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "next mars opposition after JD 2461378.5 within 1 day",
+   "pass": true,
+   "detail": "got 2461456.1557013504, want 2461456.16"
+  },
+  {
+   "check": "next mars opposition after JD 2447892.5 within 1 day",
+   "pass": true,
+   "detail": "got 2448223.3497689636, want 2448223.35"
+  },
+  {
+   "check": "next jupiter opposition after JD 2461378.5 within 1 day",
+   "pass": true,
+   "detail": "got 2461447.545630401, want 2461447.55"
+  },
+  {
+   "check": "next saturn opposition after JD 2461378.5 within 1 day",
+   "pass": true,
+   "detail": "got 2461696.591281659, want 2461696.59"
+  },
+  {
+   "check": "next jupiter opposition after JD 2396909.5 within 1 day",
+   "pass": true,
+   "detail": "got 2397221.0701828515, want 2397221.07"
+  },
+  {
+   "check": "setDate/getDate round-trip (2461378.5)",
+   "pass": true,
+   "detail": "2461378.5"
+  },
+  {
+   "check": "setDate/getDate round-trip (2461468.5)",
+   "pass": true,
+   "detail": "2461468.5"
+  },
+  {
+   "check": "the view changes with the date",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "README.md and screenshot.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

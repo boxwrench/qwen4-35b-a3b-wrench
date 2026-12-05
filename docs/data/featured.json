@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-04",
- "lead_count": 11,
+ "lead_count": 13,
  "new_window_days": 14,
  "featured": [
   {
@@ -35,26 +35,36 @@
   },
   {
    "rank": 7,
+   "label": "q4rad-sc-orrery-S4r-high",
+   "reason": "Graded showcase task: hidden grader 21/21 in 426 s; planets placed to about 3e-16 AU of the reference."
+  },
+  {
+   "rank": 8,
+   "label": "q4rad-sc-game-S4r-high",
+   "reason": "Graded showcase task: Frostslide, an original ice-slide puzzle; hidden grader 14/14 in 216 s."
+  },
+  {
+   "rank": 9,
    "label": "q4rad-wtf-S4r-high",
    "reason": "The WTF index data story: 27/27 on our checker (all 18 answers exact), four charts, a date slider, and an honest README; 187 s."
   },
   {
-   "rank": 8,
+   "rank": 10,
    "label": "q4rad-unity-v2-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04, by eye: the run's own 1280x720 stills (docs/assets/qwen4/unity-turntable.jpg, unity-torii.jpg, unity-pond.jpg, unity-steps.jpg) — lit windows on every tier, glowing eave lanterns with bloom, a pond that mirrors the lantern light — clearly above the first Unity run (stylised primitives, no real reflections or shadows; results/runs-tools.md) and the Blender shot (pale, washed-out sky; results/runs-tools.md)."
   },
   {
-   "rank": 9,
+   "rank": 11,
    "label": "q4-bl-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md, by eye: a five-tier pagoda in still water with real reflections, mist, birds and a rising sun; no automatic grader exists, judged by eye."
   },
   {
-   "rank": 10,
+   "rank": 12,
    "label": "q4-film3d-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. Checker 9/9 (results/evidence/q4-film3d-S4r-high/pymovie3d_checker.log) and results/runs-tools.md, by eye: a clean low-poly 3D film in six shots with a generated soundtrack."
   },
   {
-   "rank": 11,
+   "rank": 13,
    "label": "q4-gd-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md: grader 7/7 with 0 script errors, and by eye a walker can climb the voxel pagoda to a title-card ending."
   }

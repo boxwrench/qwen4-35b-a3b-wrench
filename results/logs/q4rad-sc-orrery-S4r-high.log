@@ -1,0 +1,5 @@
+=== capability (pi) q4rad-sc-orrery-S4r-high  model: local/qwen4-35b-a3b  thinking: high  arms: showcase  revise: 0
+=== showcase 01:00:10 in /home/boxwrench/models/qwen4-35b-a3b/results/pi-iso-q4rad-sc-orrery-S4r-high/6e2750020a1e/work (cap 10800s, MemAvailable 140295 MB)
+showcase exit 0 wall 426s
+   showcase checker (orrery): passed 21/21
+=== done 01:07:18

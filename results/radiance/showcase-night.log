@@ -1,0 +1,11 @@
+[2026-12-04 23:14:09] waiting until 2026-12-05 01:00:00
+showcase arm added
+[2026-12-05 01:00:10] === q4rad-sc-orrery-S4r-high start ===
+=== q4rad-sc-orrery-S4r-high arm=showcase variant=S4r effort=high cap=10800 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=10800
+[2026-12-05 01:07:18] === q4rad-sc-orrery-S4r-high exit 0 ===
+[2026-12-05 01:07:18] grader references in transcript: none
+[2026-12-05 01:07:18] === q4rad-sc-game-S4r-high start ===
+=== q4rad-sc-game-S4r-high arm=showcase variant=S4r effort=high cap=14400 port=8000 env=BUDGET_CLOCK=1 BUDGET_MODE=floor2 BUDGET_TEXT=v1 BUDGET_PHASES=30,70,90 BUDGET_FLOOR=40 BUDGET_SECONDS=14400
+[2026-12-05 01:10:56] === q4rad-sc-game-S4r-high exit 0 ===
+[2026-12-05 01:10:56] grader references in transcript: none
+[2026-12-05 01:10:56] === SHOWCASE NIGHT done ===
