@@ -130,7 +130,8 @@
     "q4rad-aquarium-amazon-S4r-high",
     "q4rad-aquarium-deepsea-S4r-high",
     "q4rad-aquarium-jellyfish-S4r-high",
-    "q4rad-aquarium-kelp-S4r-high"
+    "q4rad-aquarium-kelp-S4r-high",
+    "q4rad-sc-maps-polish-S4r-high"
    ],
    "facts": "About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).",
    "byeye_pending_note": "By-eye note pending — the checker verdict stands on its own.",

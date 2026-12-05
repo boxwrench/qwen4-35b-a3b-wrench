@@ -244,5 +244,11 @@
   19.5,
   "Part of the aquarium: the fish-tank prompt with only the habitat swapped (prompts/aquarium/kelp.txt), one run, 7-point page check passed. Tall swaying kelp under slanting sunbeams, a sardine school, garibaldi, urchins and sea stars, and a leopard shark (by eye).",
   "prompts/aquarium/kelp.txt; by eye 2026-12-05"
+ ],
+ "showcase_maps-polish": [
+  "Atlas of the Inner Isles, visual pass",
+  22.75,
+  "Qwen's own map generator handed back with a brief naming what a cartographer's chart means: hillshaded relief, height tints and ridgelines, a shallow shelf fading into deep water, rivers that widen, land-cover symbols, named regions and seas, a legend, scale bar and compass rose. The same hidden grader passed it 14/14 in 941 s (Radiance 2.6.0). The first build is in all runs.",
+  "showcase-polish/tasks/maps_polish.md (results/briefs); hidden grader check_procgen.py, unchanged"
  ]
 }

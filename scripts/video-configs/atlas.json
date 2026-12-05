@@ -1,0 +1,14 @@
+{
+ "video": "results/evidence/q4rad-sc-maps-polish-S4r-high/playthrough.mp4",
+ "hero": {
+  "video": "results/evidence/q4rad-sc-maps-polish-S4r-high/playthrough.mp4",
+  "t": 5,
+  "crop": "880:495:56:260"
+ },
+ "kicker": "A world-map generator by Qwen4-35B-A3B, then one visual pass",
+ "title": "Atlas of the Inner Isles",
+ "sub": "Every island grows from a seed: rivers run to the sea, towns get names and roads. Then Qwen made it look like a cartographer's chart.",
+ "end_title": "Make your own island",
+ "end_url": "boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub": "Every rule holds on 20 hidden test seeds, before and after the visual pass (14/14)."
+}

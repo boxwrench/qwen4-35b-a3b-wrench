@@ -70,8 +70,8 @@
   },
   {
    "rank": 14,
-   "label": "q4rad-sc-procgen-S4r-high",
-   "reason": "Graded showcase task: “Atlas of the Inner Isles” map generator; 14/14 in 1,233 s, rules hold on 20 seeds."
+   "label": "q4rad-sc-maps-polish-S4r-high",
+   "reason": "Map generator, after one visual pass: hillshaded relief, a glowing shallow shelf, forests, named regions and seas, legend and compass; the same hidden grader 14/14 in 941 s. The first build is in all runs."
   },
   {
    "rank": 15,

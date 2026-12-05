@@ -33,7 +33,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <p><a href="index.html">&larr; back to main page</a> &middot; <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></p>
 <h1>Runs log</h1>
 <p>Every run we do &mdash; successes and failures &mdash; is public here with its prompt, settings and numbers. No hand-made cards: this page is generated from the evidence folders with <code>scripts/build-runs-log.py</code>. Runs are sorted newest first by finish time (<code>run.json</code> <code>end</code>), <strong>one run per row</strong>, and <strong>n=1 unless marked</strong> (one run per task and wording unless a label says otherwise). Missing values are shown as <code>n/a</code>; nothing is invented. The checker counts and the by-eye notes are kept separate and never merged.</p>
-<p class="count" id="count">53 runs shown</p>
+<p class="count" id="count">54 runs shown</p>
 <form class="filters" onsubmit="return false">
 <label>Task<select id="f-task"><option value="">All</option><option value="3D film (Blender/Cycles)">3D film (Blender/Cycles)</option>
 <option value="Blender tour">Blender tour</option>
@@ -53,6 +53,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <option value="voxel8">voxel8</option>
 <option value="wtf">wtf</option></select></label>
 <label>Engine<select id="f-engine"><option value="">All</option><option value="Radiance 2.5.0, iq8r int8 + DFlash2">Radiance 2.5.0, iq8r int8 + DFlash2</option>
+<option value="Radiance 2.6.0, iq8r int8 + DFlash2">Radiance 2.6.0, iq8r int8 + DFlash2</option>
 <option value="llama.cpp Vulkan, Q4_K_M">llama.cpp Vulkan, Q4_K_M</option>
 <option value="n/a">n/a</option></select></label>
 <label>Reasoning effort<select id="f-effort"><option value="">All</option><option value="high">high</option>
@@ -61,6 +62,96 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 </form>
 </header>
 <main id="runs">
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-maps-polish-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-05 22:12 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-maps-polish-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-05 22:12 UTC</td></tr>
+<tr><th>Wall time</th><td>941 s (15.7 min)</td></tr>
+<tr><th>Model time</th><td>562.9 s</td></tr>
+<tr><th>Tool time</th><td>351.7 s</td></tr>
+<tr><th>Tokens</th><td>125,457</td></tr>
+<tr><th>Turns</th><td>114</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>6.35%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-sc-maps-polish-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre># Visual pass: make your atlas beautiful
+
+This folder holds &quot;Atlas of the Inner Isles&quot;, the world-map generator you made earlier from the brief below
+(`worldgen.html`, `worldgen.js`, `README.md`, `map1-3.png`, your tests and tools). It is right: an automated checker
+passed every rule on 20 seeds. Now make the maps look like the work of a master cartographer.
+
+Keep every rule, the seed behaviour (same seed and size, same map), the speed (a 256-cell map in well under 3 seconds)
+and the `window.__gen` test hook exactly as they are, because the same checker runs again afterwards. What we want:
+
+- **Terrain you can read:** hillshading from one light direction so relief stands out, smooth hypsometric tints from
+  lowland green through upland browns to snow, and visible ridgelines on the mountains.
+- **Water that looks like water:** crisp coastlines, a pale shallow shelf fading into deep blue, and rivers that widen
+  as they run to the sea.
+- **Land cover:** forests, grassland, marsh or desert placed by elevation and moisture, drawn as tasteful patterns or
+  symbols, not flat blobs.
+- **Cartography:** town symbols sized by importance, roads that read as roads, labels with halos in a fine map
+  typeface (the island, a few regions and seas named too), a legend, a scale bar and a compass rose.
+
+Everything is still generated from the seed by your own code; local files only, no network. Deliver the updated files,
+three fresh screenshots `map1.png`, `map2.png`, `map3.png`, and a section at the end of `README.md` saying what you
+changed.
+
+## The original brief
+
+# Showcase: a rule-abiding world map generator
+
+Make `worldgen.html` (local files only, no network): a procedural generator of island maps that look like a lovingly
+drawn fantasy atlas page (your style: coastline, relief shading, rivers, towns with names, roads), with a seed box and a
+&quot;new map&quot; button. The maps have to obey geography rules exactly; a checker generates many seeds and tests every rule.
+
+## Rules (for every seed)
+
+The map is a square grid of `size × size` cells with a height in `[0, 1]` per cell and a sea level; cells below sea level
+are ocean, the rest land. Neighbours are the 8 surrounding cells.
+
+1. **Deterministic:** the same seed and size always give the same map; different seeds give different maps.
+2. **Land:** between 30% and 70% of cells are land.
+3. **Rivers:** at least 3. Each river is a path of neighbouring cells that starts on land in the upper 40% of land
+   heights, never goes uphill (each cell&#x27;s height ≤ the previous one&#x27;s), and ends either in the ocean (last cell is ocean)
+   or by joining another river (last cell is a cell of another river).
+4. **Towns:** 6 to 20, each on a land cell that isn&#x27;t a river cell, every pair at least 8 cells apart (Chebyshev
+   distance: max(|dx|, |dy|)).
+5. **Roads:** paths of neighbouring cells, all on land. Every town is connected to every other town through the road
+   network (roads connect where they share a cell; a road must touch a town cell or another road at both ends). Roads
+   are gentle: along a road, no step changes height by more than 0.05. A road may cross a river (a bridge) but not run
+   along one: never more than 2 river cells in a row on a road.
+6. **Fast:** `generate(seed, 256)` takes under 3 seconds.
+
+## Test hook (required)
+
+Expose `window.__gen.generate(seed, size)` (seed: an integer; size: 64 to 256), which also draws the map, and returns:
+
+```js
+{ size, sea,              // sea level
+  height: [...],          // size*size numbers, row-major: index = y*size + x
+  rivers: [[[x, y], ...], ...],
+  towns:  [{x, y, name}, ...],
+  roads:  [[[x, y], ...], ...] }
+```
+
+## Deliver
+
+`worldgen.html` (+ local files), `README.md` (your approach to each rule, and how you tested it over many seeds), and
+three screenshots `map1.png`, `map2.png`, `map3.png` of maps you like.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
 
 <article class="run" data-task="voxel8" data-engine="Radiance 2.5.0, iq8r int8 + DFlash2"
  data-effort="high" data-outcome="finished">
@@ -84,7 +175,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>37.06%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-aquarium-kelp-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-kelp-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-kelp-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful kelp forest aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: rocky reef, tall golden-green kelp swaying from the floor to the surface, orange garibaldi, a school of silver sardines, sea urchins and sea stars on the rocks, and a leopard shark cruising past. Show the glass with soft reflections and edges, and sunbeams slanting down through the kelp. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>
@@ -113,7 +204,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>48.39%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-aquarium-jellyfish-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-jellyfish-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-jellyfish-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful jellyfish aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: deep blue water, a dozen moon jellyfish pulsing and drifting at different depths with long trailing tentacles, and a few tiny glowing particles. Show the glass with soft reflections and edges, and soft light from below whose colour slowly shifts. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>
@@ -142,7 +233,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>31.45%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-aquarium-deepsea-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-deepsea-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-deepsea-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful deep-sea aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: dark silt and volcanic rock, a glowing anglerfish with its lure, bioluminescent jellyfish pulsing, a few ghostly deep-sea fish, and drifting marine snow. Show the glass with soft reflections and edges, and almost no light except the creatures&#x27; own glow. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>
@@ -171,7 +262,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>39.85%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-aquarium-amazon-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-amazon-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-amazon-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful Amazon planted freshwater aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: dark soil and tangled driftwood roots, dense green plants and floating leaves, a school of neon tetras moving as one, a pair of tall angelfish, and a catfish grazing on the wood. Show the glass with soft reflections and edges, and dappled light falling through the leaves. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>
@@ -200,7 +291,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>21.3%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-aquarium-reef-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-reef-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-reef-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful coral reef aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: white sand, branching and brain corals in many colours, swaying sea anemones with a pair of clownfish, a school of blue and yellow tangs, a sea star on the rocks and a small sea turtle gliding through. Show the glass with soft reflections and edges, and sunlight rippling across the sand. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>

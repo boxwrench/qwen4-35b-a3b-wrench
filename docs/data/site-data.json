@@ -1,5 +1,28 @@
 [
   {
+    "label": "q4rad-sc-maps-polish-S4r-high",
+    "arm": "showcase_maps-polish",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 941,
+    "finished_utc": "2026-12-05",
+    "stopped_at": "6%",
+    "checker": "checker 14/14",
+    "tokens": 125457,
+    "turns": 114,
+    "arm_name": "Atlas of the Inner Isles, visual pass",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-sc-maps-polish-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-sc-maps-polish-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "showcase_checks.json"
+  },
+  {
     "label": "q4rad-aquarium-kelp-S4r-high",
     "arm": "aquarium_kelp",
     "effort": "high",

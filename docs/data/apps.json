@@ -209,6 +209,12 @@
     "summary": "The showcase suite's rule-abiding map generator, verbatim: “Atlas of the Inner Isles”, parchment charts with snow-capped peaks, rivers to the sea, named towns and roads. Hidden grader 14/14 in 1,233 s: every rule holds on 20 seeds, the same seed gives the same map, and a 256-cell map takes about 0.4 s.",
     "source": "ERNIE suite showcase/tasks/procgen.md; hidden grader check_procgen.py"
   },
+  "showcase_maps-polish": {
+    "name": "Atlas of the Inner Isles, visual pass",
+    "order": 22.75,
+    "summary": "Qwen's own map generator handed back with a brief naming what a cartographer's chart means: hillshaded relief, height tints and ridgelines, a shallow shelf fading into deep water, rivers that widen, land-cover symbols, named regions and seas, a legend, scale bar and compass rose. The same hidden grader passed it 14/14 in 941 s (Radiance 2.6.0). The first build is in all runs.",
+    "source": "showcase-polish/tasks/maps_polish.md (results/briefs); hidden grader check_procgen.py, unchanged"
+  },
   "showcase_gearbox": {
     "name": "12:1 gearbox (graded showcase)",
     "order": 22.8,
