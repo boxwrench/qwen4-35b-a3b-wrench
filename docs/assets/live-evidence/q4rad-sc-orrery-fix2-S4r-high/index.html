@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orrery — the eight planets, truly placed</title>
+<style>
+  :root{
+    --bg:#070a12; --panel:rgba(13,18,30,.88); --line:#2a3550; --text:#dfe6f3;
+    --dim:#8b97b0; --accent:#f0b34a; --accent2:#6fb2ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);
+    font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text)}
+  #scene{position:absolute;inset:0;display:block;cursor:grab}
+  #scene.dragging{cursor:grabbing}
+  .panel{position:absolute;background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;backdrop-filter:blur(6px)}
+  #ui{top:12px;left:12px;width:300px;max-height:calc(100% - 24px);overflow-y:auto}
+  #ui h1{margin:0 0 2px;font-size:17px;letter-spacing:.4px}
+  #ui h1 span{color:var(--accent)}
+  #sub{color:var(--dim);font-size:11.5px;margin-bottom:10px}
+  .row{display:flex;gap:6px;align-items:center;margin:7px 0;flex-wrap:wrap}
+  .row label{color:var(--dim);font-size:12px;min-width:52px}
+  input[type=date]{background:#0d1424;color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:4px 6px;font:inherit;font-size:13px;color-scheme:dark}
+  button{background:#182338;color:var(--text);border:1px solid var(--line);border-radius:6px;
+    padding:4px 9px;font:inherit;font-size:12.5px;cursor:pointer}
+  button:hover{background:#22304c;border-color:#3d4c70}
+  button.primary{background:#3a2f14;border-color:#7a6226;color:#ffd98a}
+  button.primary:hover{background:#4a3c19}
+  input[type=range]{flex:1;accent-color:var(--accent)}
+  select{background:#0d1424;color:var(--text);border:1px solid var(--line);border-radius:6px;
+    padding:4px 6px;font:inherit;font-size:12.5px}
+  #speedval{font-size:11.5px;color:var(--dim);min-width:110px;text-align:right}
+  #dateReadout{font-size:12px;color:var(--accent2);margin-top:2px}
+  h2{font-size:12.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);
+    margin:14px 0 6px;border-top:1px solid var(--line);padding-top:10px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  td,th{padding:3px 4px;text-align:left}
+  th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  .oppdate{font-variant-numeric:tabular-nums}
+  .jump{padding:2px 7px;font-size:11.5px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  #note{top:12px;right:12px;width:330px;max-height:calc(100% - 24px);overflow-y:auto;font-size:12.5px;color:var(--dim)}
+  #note summary{cursor:pointer;color:var(--text);font-size:13px}
+  #note p{margin:8px 0}
+  #note b{color:var(--text)}
+  #scaleNote{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+    color:var(--dim);font-size:11.5px;background:var(--panel);border:1px solid var(--line);
+    border-radius:20px;padding:4px 14px;white-space:nowrap}
+  .chk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim);margin:6px 0;cursor:pointer}
+  .chk input{accent-color:var(--accent)}
+  @media (max-width:900px){ #note{display:none} }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="panel" id="ui">
+  <h1>ORRERY <span>· J2000 ecliptic</span></h1>
+  <div id="sub">Heliocentric positions from JPL approximate elements (1800–2050). Angles always true; planet sizes and orbit spread set by the sliders below.</div>
+
+  <div class="row">
+    <input type="date" id="datepicker" min="1800-01-01" max="2050-12-31">
+    <button id="btnToday" class="primary" title="Jump to today">Today</button>
+  </div>
+  <div id="dateReadout"></div>
+
+  <div class="row">
+    <button id="btnBack" title="Step back one day">−1 d</button>
+    <button id="btnPlay" class="primary" style="min-width:64px">▶ Play</button>
+    <button id="btnFwd" title="Step forward one day">+1 d</button>
+  </div>
+  <div class="row">
+    <label>Speed</label>
+    <input type="range" id="speed" min="-1" max="1" step="0.01" value="0.33">
+    <span id="speedval"></span>
+  </div>
+
+  <h2>Next oppositions</h2>
+  <table id="oppTable">
+    <tr><th>Planet</th><th>Date (next after shown date)</th><th></th></tr>
+  </table>
+
+  <h2>View</h2>
+  <div class="row" title="Planet size: from true relative radii (Actual, 1×) through larger factors. The slider snaps to the sticky stops 1×, 10×, 100×, 1,000× and 3,000× as you drag. All planets scale together, staying in true proportion to each other. The Sun is capped so it cannot swallow the inner orbits.">
+    <label>Size</label>
+    <input type="range" id="sizeSlider" min="0" max="1000" step="1" value="750">
+    <span id="sizeVal" style="font-size:11.5px;color:var(--dim);min-width:96px;text-align:right"></span>
+  </div>
+  <div class="row" title="Orbit spread: from true linear AU distances through gentle (r^0.75), medium (r^0.55) and strong (r^0.40) range compression that spreads the inner planets. The slider snaps to the four named stops. Planet angles are always true in every setting.">
+    <label>Spread</label>
+    <input type="range" id="spreadSlider" min="0" max="1000" step="1" value="667">
+    <span id="spreadVal" style="font-size:11.5px;color:var(--dim);min-width:150px;text-align:right"></span>
+  </div>
+  <div class="row">
+    <label>Focus</label>
+    <select id="focusSel">
+      <option value="">Whole system</option>
+      <option value="sun">Sun</option>
+      <option value="mercury">Mercury</option>
+      <option value="venus">Venus</option>
+      <option value="earth">Earth</option>
+      <option value="mars">Mars</option>
+      <option value="jupiter">Jupiter</option>
+      <option value="saturn">Saturn</option>
+      <option value="uranus">Uranus</option>
+      <option value="neptune">Neptune</option>
+    </select>
+  </div>
+  <label class="chk"><input type="checkbox" id="labels" checked> Show labels</label>
+  <label class="chk"><input type="checkbox" id="orbits" checked> Show orbit paths</label>
+  <div style="color:var(--dim);font-size:11.5px;margin-top:4px">Drag to rotate · wheel to zoom · double-click to reset view</div>
+</div>
+
+<div class="panel" id="note">
+  <details open>
+    <summary>How these positions are computed</summary>
+    <p>Each planet is placed from the <b>JPL approximate Keplerian elements</b> (valid 1800–2050) at
+    epoch J2000 (JD 2451545.0) and their rates <i>per Julian century</i>. For time
+    <i>T</i> = (JD − 2451545.0)/36525, each element is taken as <i>element + rate·T</i>. The mean anomaly
+    is <i>M = L − ϖ</i>; Kepler's equation <i>M = E − e·sin E</i> is solved by Newton iteration, giving
+    radius <i>r = a(1 − e·cos E)</i> and true anomaly. The position is then rotated by the argument of
+    perihelion, inclination <i>I</i> and node <i>Ω</i> into the <b>J2000 ecliptic frame</b>
+    (x toward the vernal equinox, z toward the north ecliptic pole), in AU.</p>
+    <p><b>Accuracy:</b> these are JPL's published linear-rate approximations, accurate to a few arcminutes
+    of longitude over 1800–2050 — far better than the eye can judge, but not for e.g. eclipse prediction
+    (that needs full numerical integration / VSOP87 / DE series, good to arcseconds). Planet positions
+    ignore mutual perturbations and light-time. "Earth" is the Earth–Moon barycentre, as given.
+    Oppositions below are when a planet's heliocentric ecliptic longitude equals Earth's (Earth exactly
+    between Sun and planet), found by bisection on that difference.</p>
+  </details>
+</div>
+
+<div id="scaleNote"></div>
+
+<script>
+"use strict";
+/* ---------------- orbital elements (JPL approx., J2000 + per-century rates) ---------------- */
+const EL = {
+  mercury:{a:0.38709927,e:0.20563593,I:7.00497902,L:252.25032350,w:77.45779628,O:48.33076593,
+           da:0.00000037,de:0.00001906,dI:-0.00594749,dL:149472.67411175,dw:0.16047689,dO:-0.12534081},
+  venus:  {a:0.72333566,e:0.00677672,I:3.39467605,L:181.97909950,w:131.60246718,O:76.67984255,
+           da:0.00000390,de:-0.00004107,dI:-0.00078890,dL:58517.81538729,dw:0.00268329,dO:-0.27769418},
+  earth:  {a:1.00000261,e:0.01671123,I:-0.00001531,L:100.46457166,w:102.93768193,O:0.0,
+           da:0.00000562,de:-0.00004392,dI:-0.01294668,dL:35999.37244981,dw:0.32327364,dO:0.0},
+  mars:   {a:1.52371034,e:0.09339410,I:1.84969142,L:-4.55343205,w:-23.94362959,O:49.55953891,
+           da:0.00001847,de:0.00007882,dI:-0.00813131,dL:19140.30268499,dw:0.44441088,dO:-0.29257343},
+  jupiter:{a:5.20288700,e:0.04838624,I:1.30439695,L:34.39644051,w:14.72847983,O:100.47390909,
+           da:-0.00011607,de:-0.00013253,dI:-0.00183714,dL:3034.74612775,dw:0.21252668,dO:0.20469106},
+  saturn: {a:9.53667594,e:0.05386179,I:2.48599187,L:49.95424423,w:92.59887831,O:113.66242448,
+           da:-0.00125060,de:-0.00050991,dI:0.00193609,dL:1222.49362201,dw:-0.41897216,dO:-0.28867794},
+  uranus: {a:19.18916464,e:0.04725744,I:0.77263783,L:313.23810451,w:170.95427630,O:74.01692503,
+           da:-0.00196176,de:-0.00004397,dI:-0.00242939,dL:428.48202785,dw:0.40805281,dO:0.04240589},
+  neptune:{a:30.06992276,e:0.00859048,I:1.77004347,L:-55.12002969,w:44.96476227,O:131.78422574,
+           da:0.00026291,de:0.00005105,dI:0.00035372,dL:218.45945325,dw:-0.32241464,dO:-0.01262724},
+};
+const NAMES = Object.keys(EL);
+const ORDER = ["mercury","venus","earth","mars","jupiter","saturn","uranus","neptune"];
+const COLORS = {
+  mercury:"#b8a998", venus:"#e8c66a", earth:"#5f9fe8", mars:"#e06a45",
+  jupiter:"#d9a86c", saturn:"#e3cf9a", uranus:"#8fd4d9", neptune:"#5f7fe0",
+};
+const SHOW_R = { // display radii, roughly ~ real-radius-proportional, not to distance scale
+  mercury:2.2, venus:3.4, earth:3.6, mars:2.8, jupiter:8.5, saturn:7.4, uranus:5.4, neptune:5.2,
+};
+/* true radii in km, for the "actual size" mode */
+const RADIUS_KM = {sun:696000, mercury:2439.7, venus:6051.8, earth:6371.0, mars:3389.5,
+  jupiter:69911, saturn:58232, uranus:25362, neptune:24622};
+const KM_PER_AU = 1.495978707e8;
+
+const D2R = Math.PI/180;
+const wrap180 = x => ((x+180)%360+360)%360-180;
+
+/* Heliocentric position, AU, J2000 ecliptic frame (x->vernal equinox, z->north pole). */
+function positionAU(name, jd){
+  const p = EL[name];
+  if(!p) throw new Error("unknown planet: "+name);
+  const T = (jd-2451545.0)/36525.0;
+  const a=p.a+p.da*T, e=p.e+p.de*T,
+        I=(p.I+p.dI*T)*D2R, L=p.L+p.dL*T, wp=(p.w+p.dw*T)*D2R, O=(p.O+p.dO*T)*D2R;
+  let M = ((L - (p.w+p.dw*T)) % 360) * D2R;
+  let E = M;
+  for(let i=0;i<30;i++){
+    const d = (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E));
+    E -= d;
+    if(Math.abs(d) < 1e-12) break;
+  }
+  const nu = Math.atan2(Math.sqrt(1-e*e)*Math.sin(E), Math.cos(E)-e);
+  const r  = a*(1-e*Math.cos(E));
+  const u  = (wp - O) + nu;                 // argument of perihelion + true anomaly
+  const cu=Math.cos(u), su=Math.sin(u), co=Math.cos(O), so=Math.sin(O), ci=Math.cos(I);
+  return [
+    r*(co*cu - so*su*ci),
+    r*(so*cu + co*su*ci),
+    r*(su*Math.sin(I)),
+  ];
+}
+
+function eclLon(name, jd){
+  const p = positionAU(name, jd);
+  return Math.atan2(p[1], p[0])/D2R;
+}
+
+/* First opposition (planet's heliocentric ecliptic longitude == Earth's) after jd. */
+function nextOppositionAU(name, jd){
+  if(name==="mercury"||name==="venus"||name==="earth") throw new Error("no oppositions for "+name);
+  const f = j => wrap180(eclLon(name,j) - eclLon("earth",j));
+  // "after jd": if we are sitting exactly on an opposition, move past it first
+  if(Math.abs(f(jd)) < 1e-6) jd += 1;
+  const step = 2;
+  let j = jd, prev = f(j);
+  while(j < jd + 2400){
+    const v = f(j+step);
+    // a true crossing changes sign with small values; a |180| jump is the wrap at conjunction
+    if((prev<0)!==(v<0) && Math.abs(prev)<90 && Math.abs(v)<90){
+      let lo=j, hi=j+step;
+      for(let i=0;i<60;i++){
+        const mid=(lo+hi)/2;
+        if((f(mid)<0)!==(prev<0)) hi=mid; else lo=mid;
+      }
+      return (lo+hi)/2;
+    }
+    j += step; prev = v;
+  }
+  return null;
+}
+
+/* ---------------- JD <-> calendar (UTC) ---------------- */
+const JD_EPOCH_MS = Date.UTC(2000,0,1,12,0,0); // JD 2451545.0
+const jdToDate = jd => new Date(JD_EPOCH_MS + (jd-2451545.0)*86400000);
+const dateToJd = d  => 2451545.0 + (d.getTime()-JD_EPOCH_MS)/86400000;
+const fmtDate = jd => {
+  const d = jdToDate(jd);
+  const y=d.getUTCFullYear(), m=String(d.getUTCMonth()+1).padStart(2,"0"), dd=String(d.getUTCDate()).padStart(2,"0");
+  return `${y<0? "-"+String(-y).padStart(4,"0") : String(y).padStart(4,"0")}-${m}-${dd}`;
+};
+const isoToDateInput = jd => fmtDate(jd);
+
+/* ---------------- app state ---------------- */
+let currentJD = dateToJd(new Date());
+let playing = false;
+let daysPerSec = 0;
+let showLabels = true, showOrbits = true;
+let focusName = null;                          // null = whole system, else "sun" or planet name
+let yaw = 0.9, pitch = 0.42, camDist = 240;   // camera
+let camTarget = [0,0,0];                       // world point the camera looks at
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+let W=0, H=0, DPR=1;
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  canvas.style.width = W+"px"; canvas.style.height = H+"px";
+  buildBackground();
+}
+window.addEventListener("resize", resize);
+
+/* ---- planet size slider: true relative radii × factor, sticky stops ---- */
+let sizeFactor = 1000;                    // 1 = actual (true relative radii)
+const SIZE_STOPS = [[0,1],[250,10],[500,100],[750,1000],[900,3000]];
+function sizeSnap(v){                     // nearest sticky stop within a sticky zone, else null
+  v=+v; let best=null,bd=1e9;
+  for(const [sv,f] of SIZE_STOPS){ const d=Math.abs(v-sv); if(d<bd){bd=d;best=[sv,f];} }
+  return bd<=55 ? best[1] : null;
+}
+function sizeFromSlider(v){               // log-interpolated between stops when not snapped
+  v=+v;
+  const sn=sizeSnap(v); if(sn!==null) return sn;
+  let lo=SIZE_STOPS[0], hi=SIZE_STOPS[SIZE_STOPS.length-1];
+  for(let i=0;i<SIZE_STOPS.length-1;i++)
+    if(v>=SIZE_STOPS[i][0] && v<=SIZE_STOPS[i+1][0]){ lo=SIZE_STOPS[i]; hi=SIZE_STOPS[i+1]; break; }
+  const t=(v-lo[0])/(hi[0]-lo[0]||1);
+  return Math.pow(10, Math.log10(lo[1]) + t*(Math.log10(hi[1])-Math.log10(lo[1])));
+}
+function fmtFactor(f){
+  if(f<1.02) return "Actual · 1×";
+  const s = f>=100 ? Math.round(f).toLocaleString("en-US") : f>=10 ? Math.round(f) : f.toFixed(1);
+  return s+"×";
+}
+
+/* ---- orbit spread slider: dispR = C·r^p, sticky named stops ----
+   every mode maps Neptune's orbit to the same 63 display units */
+let spreadP = 0.55, spreadC = 9.691;
+const NEP_AU = 30.06992276, NEP_UNITS = 63;
+const SPREAD_STOPS = [
+  [0,   "True distances (linear AU)", 1.00],
+  [333, "Gentle spread (r^0.75)",     0.75],
+  [667, "Medium spread (r^0.55)",     0.55],
+  [1000,"Strong spread (r^0.40)",     0.40],
+];
+function spreadFromSlider(v){
+  v=+v; let lo=SPREAD_STOPS[0], hi=SPREAD_STOPS[SPREAD_STOPS.length-1];
+  for(let i=0;i<SPREAD_STOPS.length-1;i++)
+    if(v>=SPREAD_STOPS[i][0] && v<=SPREAD_STOPS[i+1][0]){ lo=SPREAD_STOPS[i]; hi=SPREAD_STOPS[i+1]; break; }
+  const t=(v-lo[0])/(hi[0]-lo[0]||1);
+  const p = lo[2] + t*(hi[2]-lo[2]);
+  spreadP = p; spreadC = NEP_UNITS/Math.pow(NEP_AU,p);
+}
+function spreadSnapName(v){
+  v=+v; let best=null,bd=1e9;
+  for(const s of SPREAD_STOPS){ const d=Math.abs(v-s[0]); if(d<bd){bd=d;best=s;} }
+  return bd<=55 ? best[1] : `r^${spreadP.toFixed(2)} (between stops)`;
+}
+/* display radius from AU (range compression per spread mode; angles unaffected) */
+const dispR = au => spreadC*Math.pow(au, spreadP);
+/* world-space radius of a body: true radius × sizeFactor, in units where 1 AU at
+   1 AU distance = spreadC units — all bodies exactly proportional to each other */
+function bodyTrueRadius(name){ return RADIUS_KM[name]/KM_PER_AU*sizeFactor*spreadC; }
+/* the Sun is capped so it never swallows Mercury's orbit (stated on screen) */
+const SUN_CAP_FRAC = 0.30;
+function sunRadiusUnits(){ return Math.min(bodyTrueRadius("sun"), SUN_CAP_FRAC*dispR(0.307)); }
+function sunCapped(){ return bodyTrueRadius("sun") > SUN_CAP_FRAC*dispR(0.307); }
+function bodyWorldRadius(name){ return name==="sun" ? sunRadiusUnits() : bodyTrueRadius(name); }
+
+/* ---------------- deep-space background, rendered once to an offscreen canvas ----------------
+   The sky is fixed in screen space: base gradients, a few soft nebulae, a Milky Way band
+   built from ~1100 glow blobs, dark dust lanes, and ~3500 stars of varied size, brightness
+   and colour. Only a handful of bright "twinklers" are redrawn per frame on top. */
+function mulberry(seed){ let s=seed>>>0; return ()=>{ s=s+0x6D2B79F5|0;
+  let t=Math.imul(s^s>>>15,1|s); t=(t+Math.imul(t^t>>>7,61|t))^t; return ((t^t>>>14)>>>0)/4294967296; };
+}
+const STAR_TINTS = [
+  [255,255,255],[207,216,255],[170,191,255],[244,240,224],[255,233,196],
+  [255,210,161],[255,179,122],[255,155,107],[159,182,255],[255,244,232],
+];
+let bgCanvas = null;
+let twinkleStars = [];                    // bright stars redrawn each frame with soft pulsing
+function buildBackground(){
+  const w = canvas.width, h = canvas.height;
+  if(w<2||h<2) return;
+  if(!bgCanvas) bgCanvas = document.createElement("canvas");
+  bgCanvas.width=w; bgCanvas.height=h;
+  const g = bgCanvas.getContext("2d");
+  const rnd = mulberry(20260213);
+  const gauss = ()=> (rnd()+rnd()+rnd()+rnd()-2)/2;   // ~normal, sd≈0.29
+
+  /* base: very dark blue, slightly lighter toward the galactic middle */
+  const bgGrad = g.createRadialGradient(w*0.5,h*0.42,0, w*0.5,h*0.5, Math.max(w,h)*0.8);
+  bgGrad.addColorStop(0,"#0b0f1e"); bgGrad.addColorStop(0.55,"#070a14"); bgGrad.addColorStop(1,"#03050b");
+  g.fillStyle=bgGrad; g.fillRect(0,0,w,h);
+
+  /* distant nebulae: a few large, very soft coloured glows */
+  const NEB = [
+    [0.16,0.74,0.26,"46,96,150",0.085], [0.86,0.18,0.20,"118,54,128",0.075],
+    [0.72,0.88,0.17,"38,116,116",0.07 ], [0.05,0.12,0.13,"64,74,158",0.06 ],
+    [0.52,0.06,0.11,"128,62,92",0.055], [0.94,0.62,0.12,"52,84,140",0.05 ],
+  ];
+  for(const [nx,ny,nr,col,al] of NEB){
+    const R=nr*Math.min(w,h)*(0.8+rnd()*0.5);
+    const x=nx*w+(rnd()-0.5)*w*0.08, y=ny*h+(rnd()-0.5)*h*0.08;
+    const ng=g.createRadialGradient(x,y,0,x,y,R);
+    ng.addColorStop(0,`rgba(${col},${al})`);
+    ng.addColorStop(0.45,`rgba(${col},${al*0.45})`);
+    ng.addColorStop(1,`rgba(${col},0)`);
+    g.fillStyle=ng; g.beginPath(); g.arc(x,y,R,0,7); g.fill();
+    /* a few embedded faint stars so the nebula reads as a region, not a stain */
+    for(let i=0;i<26;i++){
+      const a2=rnd()*Math.PI*2, d2=Math.sqrt(rnd())*R*0.8;
+      g.fillStyle=`rgba(${col},${0.10+rnd()*0.2})`;
+      g.fillRect(x+Math.cos(a2)*d2, y+Math.sin(a2)*d2, 1, 1);
+    }
+  }
+
+  /* Milky Way: a great-circle band across the sky, glowing, with dark dust lanes */
+  const cx=w*0.5, cy=h*0.46, ang=-0.52+(rnd()-0.5)*0.08;
+  const dx=Math.cos(ang), dy=Math.sin(ang), px=-dy, py=dx;
+  const L=Math.hypot(w,h);
+  const onBand = t => [cx+dx*t, cy+dy*t];
+  /* broad glow: blobs hugging the band, brightness falling off from the ridge */
+  for(let i=0;i<1100;i++){
+    const t=(rnd()-0.5)*2*L*0.62;
+    const off=gauss()*h*0.085;
+    const x=cx+dx*t+px*off, y=cy+dy*t+py*off;
+    if(x<-70||x>w+70||y<-70||y>h+70) continue;
+    const R=(9+rnd()*46)*(1-Math.min(1,Math.abs(off)/(h*0.13))*0.45);
+    const a=(0.010+rnd()*0.026)*Math.exp(-Math.abs(off)/(h*0.085));
+    const gg=g.createRadialGradient(x,y,0,x,y,R);
+    const warm=rnd()<0.3;
+    gg.addColorStop(0, warm?`rgba(255,236,205,${a})`:`rgba(203,214,244,${a})`);
+    gg.addColorStop(1,"rgba(150,170,220,0)");
+    g.fillStyle=gg; g.beginPath(); g.arc(x,y,R,0,7); g.fill();
+  }
+  /* brighter galactic-core glow at one end of the band */
+  {
+    const [x0,y0]=onBand(L*0.30);
+    const R=Math.min(w,h)*0.34;
+    const cg=g.createRadialGradient(x0,y0,0,x0,y0,R);
+    cg.addColorStop(0,"rgba(255,238,205,0.10)");
+    cg.addColorStop(0.5,"rgba(230,214,190,0.045)");
+    cg.addColorStop(1,"rgba(200,190,170,0)");
+    g.fillStyle=cg; g.beginPath(); g.arc(x0,y0,R,0,7); g.fill();
+  }
+  /* dust lanes: dark, elongated blobs slightly off the band's bright ridge */
+  for(let i=0;i<80;i++){
+    const t=(rnd()-0.5)*2*L*0.6;
+    const off=gauss()*h*0.045 + h*0.014;
+    const x=cx+dx*t+px*off, y=cy+dy*t+py*off;
+    const R=(12+rnd()*42);
+    const a=0.10+rnd()*0.15;
+    const gg=g.createRadialGradient(x,y,0,x,y,R);
+    gg.addColorStop(0,`rgba(4,6,12,${a})`); gg.addColorStop(1,"rgba(4,6,12,0)");
+    g.save(); g.translate(x,y); g.rotate(ang); g.scale(1.6,0.5); g.translate(-x,-y);
+    g.fillStyle=gg; g.beginPath(); g.arc(x,y,R,0,7); g.fill(); g.restore();
+  }
+  /* stars: uniform field + extra clustering inside the Milky Way band */
+  twinkleStars = [];
+  const starAt = (x,y,bright)=>{
+    const tint=STAR_TINTS[(rnd()*STAR_TINTS.length)|0];
+    const big = bright!==undefined;
+    const r = big ? 1.1+rnd()*1.3 : (rnd()<0.85 ? 0.4+rnd()*0.8 : 1.0+rnd()*1.0);
+    const al = big ? 0.85+rnd()*0.15 : 0.22+rnd()*0.6;
+    if(r>0.9){                                  // soft halo for the brighter ones
+      const hg=g.createRadialGradient(x,y,0,x,y,r*4);
+      hg.addColorStop(0,`rgba(${tint[0]},${tint[1]},${tint[2]},${al*0.35})`);
+      hg.addColorStop(1,`rgba(${tint[0]},${tint[1]},${tint[2]},0)`);
+      g.fillStyle=hg; g.beginPath(); g.arc(x,y,r*4,0,7); g.fill();
+    }
+    g.fillStyle=`rgba(${tint[0]},${tint[1]},${tint[2]},${al})`;
+    g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+    return {x,y,r,tint,al};
+  };
+  for(let i=0;i<2400;i++) starAt(rnd()*w, rnd()*h);                 // uniform field
+  for(let i=0;i<1200;i++){                                           // band stars
+    const t=(rnd()-0.5)*2*L*0.62, off=gauss()*h*0.10;
+    starAt(cx+dx*t+px*off, cy+dy*t+py*off);
+  }
+  for(let i=0;i<26;i++){                                             // handful of bright ones
+    const x=rnd()*w, y=rnd()*h;
+    const s=starAt(x,y,true);
+    if(twinkleStars.length<14) twinkleStars.push({...s,
+      phase:rnd()*Math.PI*2, speed:0.6+rnd()*1.6, amp:0.18+rnd()*0.22});
+  }
+}
+
+/* camera basis + projection */
+function camBasis(){
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  // right, up, forward (forward points from target to camera)
+  const right=[cy, -sy, 0];
+  const up   =[-sp*sy, -sp*cy, cp];
+  const fwd  =[ cp*sy,  cp*cy, sp];
+  return {right,up,fwd};
+}
+function project(pt, basis){
+  // pt world; camera at camTarget + camDist*fwd
+  const x=pt[0]-camTarget[0], y=pt[1]-camTarget[1], z=pt[2]-camTarget[2];
+  const cx = x*basis.right[0]+y*basis.right[1]+z*basis.right[2];
+  const cy2= x*basis.up[0]   +y*basis.up[1]   +z*basis.up[2];
+  const cz = x*basis.fwd[0]  +y*basis.fwd[1]  +z*basis.fwd[2];
+  const depth = camDist - cz;                 // distance along view axis
+  if(depth <= 1e-9) return null;              // behind (or at) the camera
+  const f = 900;                              // focal length in px at DPR-scaled units
+  return {x: W/2 + cx*f/depth*DPR, y: H/2 - cy2*f/depth*DPR, depth, scale: f/depth};
+}
+
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);
+  // pre-rendered deep-space background (offscreen canvas, built once per resize)
+  if(bgCanvas) ctx.drawImage(bgCanvas,0,0);
+  else { ctx.fillStyle="#05070e"; ctx.fillRect(0,0,canvas.width,canvas.height); }
+  // the few bright "twinklers" pulse softly on top of the static sky
+  const tt = performance.now()/1000;
+  for(const s of twinkleStars){
+    const a = Math.max(0.08, Math.min(1, s.al + s.amp*Math.sin(tt*s.speed + s.phase)));
+    const [r0,g0,b0] = s.tint;
+    const hg = ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*4);
+    hg.addColorStop(0, `rgba(${r0},${g0},${b0},${a*0.35})`);
+    hg.addColorStop(1, `rgba(${r0},${g0},${b0},0)`);
+    ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(s.x,s.y,s.r*4,0,7); ctx.fill();
+    ctx.fillStyle=`rgba(${r0},${g0},${b0},${a})`;
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7); ctx.fill();
+  }
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+
+  const basis = camBasis();
+
+  // collect draw items with depths
+  const items = [];
+  const labelQueue = [];
+
+  const pos = {};
+  for(const n of ORDER) pos[n] = positionAU(n, currentJD);
+
+  // camera target follows the focused body
+  if(focusName && focusName!=="sun"){
+    const pr = pos[focusName];
+    const rr = Math.hypot(pr[0],pr[1],pr[2]);
+    const dr = dispR(rr);
+    camTarget = [pr[0]/rr*dr, pr[1]/rr*dr, pr[2]/rr*dr];
+  } else {
+    camTarget = [0,0,0];
+  }
+
+  const sunP = project([0,0,0], basis);
+  if(sunP) items.push({depth:sunP.depth, kind:"sun", p:sunP});
+
+  for(const n of ORDER){
+    const pr = pos[n];
+    // display position: keep direction, scale radius
+    const rr = Math.hypot(pr[0],pr[1],pr[2]);
+    const dr = dispR(rr);
+    const disp = [pr[0]/rr*dr, pr[1]/rr*dr, pr[2]/rr*dr];
+    const p = project(disp, basis);
+    if(p) items.push({depth:p.depth, kind:"planet", name:n, p, au:rr});
+
+    if(showOrbits){
+      // orbit polyline in display space
+      const N = 240;
+      let prevPt = null;
+      for(let i=0;i<=N;i++){
+        // use planet's own period via mean motion from a
+        const T=(currentJD-2451545)/36525, a=EL[n].a+EL[n].da*T;
+        const periodDays = 365.25*Math.pow(a,1.5);
+        const jj = currentJD + (i/N)*periodDays;
+        const q = positionAU(n, jj);
+        const r2 = Math.hypot(q[0],q[1],q[2]);
+        const d2 = dispR(r2);
+        const pt = project([q[0]/r2*d2, q[1]/r2*d2, q[2]/r2*d2], basis);
+        if(prevPt && pt){
+          items.push({depth:(prevPt.depth+pt.depth)/2, kind:"orbit",
+            a:{x:prevPt.x/DPR,y:prevPt.y/DPR}, b:{x:pt.x/DPR,y:pt.y/DPR}, name:n});
+        }
+        prevPt = pt;
+      }
+    }
+  }
+
+  items.sort((A,B)=>B.depth-A.depth); // far first
+
+  for(const it of items){
+    if(it.kind==="orbit"){
+      ctx.globalAlpha = 0.28;
+      ctx.strokeStyle = COLORS[it.name];
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(it.a.x,it.a.y); ctx.lineTo(it.b.x,it.b.y); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    else if(it.kind==="sun"){
+      const p=it.p;
+      const rad = Math.max(sunRadiusUnits()*p.scale, 1.2);
+      const glow = Math.min(rad*3.5, 0.30*dispR(0.307)*p.scale*1.4 + rad*2);
+      const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,rad*3.5);
+      g.addColorStop(0,"rgba(255,240,200,0.9)");
+      g.addColorStop(0.15,"rgba(255,205,110,0.35)");
+      g.addColorStop(0.45,"rgba(255,160,60,0.07)");
+      g.addColorStop(1,"rgba(255,140,40,0)");
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(p.x,p.y,glow,0,7); ctx.fill();
+      ctx.fillStyle="#fff3d0";
+      ctx.beginPath(); ctx.arc(p.x,p.y,rad*0.9,0,7); ctx.fill();
+    }
+    else if(it.kind==="planet"){
+      const p=it.p;
+      const rad = bodyTrueRadius(it.name)*p.scale;
+      if(rad < 0.9){
+        // true disk is sub-pixel: a tiny marker shows where it is, without claiming size
+        ctx.fillStyle=COLORS[it.name];
+        ctx.fillRect(p.x-0.8, p.y-0.8, 1.6, 1.6);
+      } else {
+      // light from sun: direction from planet to sun in screen space
+      const sp = sunP ? {x:sunP.x,y:sunP.y} : {x:W/2,y:H/2};
+      let lx=sp.x-p.x, ly=sp.y-p.y; const ll=Math.hypot(lx,ly)||1; lx/=ll; ly/=ll;
+      const g = ctx.createRadialGradient(p.x+lx*rad*0.45,p.y+ly*rad*0.45,rad*0.15,p.x,p.y,rad);
+      const c = COLORS[it.name];
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.25, c);
+      g.addColorStop(1, shade(c,-0.65));
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(p.x,p.y,rad,0,7); ctx.fill();
+      ctx.strokeStyle="rgba(0,0,0,0.4)"; ctx.lineWidth=1; ctx.stroke();
+      }
+      // saturn ring
+      if(it.name==="saturn" && rad>=1.5){
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(-0.5);
+        ctx.strokeStyle="rgba(227,207,154,0.75)";
+        ctx.lineWidth=Math.max(1,rad*0.28);
+        ctx.beginPath(); ctx.ellipse(0,0,rad*1.9,rad*0.62,0,0,7); ctx.stroke();
+        ctx.restore();
+      }
+      if(showLabels) labelQueue.push({name:it.name, x:p.x, y:p.y, rad});
+    }
+  }
+
+  // labels last, on top of everything, with a dark stroke for legibility over the glare
+  if(labelQueue.length){
+    ctx.font="12px 'Segoe UI',system-ui,sans-serif";
+    ctx.lineWidth=3; ctx.lineJoin="round";
+    const placed=[];
+    for(const L of labelQueue){
+      let lx=L.x+L.rad+5, ly=L.y-L.rad-3;
+      const w=L.name.length*6.6+4, h=16;
+      // nudge down until it no longer overlaps a previously placed label
+      let guard=0;
+      const hit=()=>placed.some(b=> lx-1 < b.x+b.w && lx+w > b.x && ly-12 < b.y+b.h && ly+3 > b.y);
+      while(hit() && guard++ < 14) ly += h;
+      if(ly > H-8) ly = H-8;
+      placed.push({x:lx-1, y:ly-12, w, h});
+      ctx.strokeStyle="rgba(5,8,16,0.85)";
+      ctx.strokeText(L.name, lx, ly);
+      ctx.fillStyle="rgba(228,234,246,0.95)";
+      ctx.fillText(L.name, lx, ly);
+    }
+  }
+}
+
+function shade(hex, amt){ // amt -1..1
+  const n=parseInt(hex.slice(1),16);
+  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  if(amt<0){r*=1+amt;g*=1+amt;b*=1+amt;}else{r+=(255-r)*amt;g+=(255-g)*amt;b+=(255-b)*amt;}
+  return `rgb(${r|0},${g|0},${b|0})`;
+}
+
+/* ---------------- oppositions panel ---------------- */
+let oppCache = {jd:null, rows:[]};
+function refreshOpps(force){
+  if(!force && oppCache.jd!==null && Math.abs(oppCache.jd-currentJD)<0.5 && playing) return;
+  const rows=[];
+  for(const n of ["mars","jupiter","saturn"]){
+    const jd = nextOppositionAU(n, currentJD);
+    rows.push({name:n, jd});
+  }
+  oppCache={jd:currentJD, rows};
+  const tbl=document.getElementById("oppTable");
+  tbl.innerHTML = "<tr><th>Planet</th><th>Next opposition after shown date</th><th></th></tr>" +
+    rows.map(r=>{
+      const d = r.jd!==null ? fmtDate(r.jd) : "—";
+      return `<tr><td><span class="dot" style="background:${COLORS[r.name]}"></span>${r.name}</td>
+        <td class="oppdate">${d}</td>
+        <td><button class="jump" data-jd="${r.jd}">go</button></td></tr>`;
+    }).join("");
+  tbl.querySelectorAll("button.jump").forEach(b=>{
+    b.onclick=()=> setDate(parseFloat(b.dataset.jd));
+  });
+}
+
+/* ---------------- UI wiring ---------------- */
+const $ = id => document.getElementById(id);
+function setDate(jd){
+  if(!isFinite(jd)) return;
+  currentJD = jd;
+  $("datepicker").value = isoToDateInput(jd);
+  $("dateReadout").textContent = fmtDate(jd)+"  ·  JD "+jd.toFixed(2);
+  refreshOpps(true);
+  draw();               // also redrawn next rAF tick
+}
+function todayJD(){ return 2451545.0 + (Date.now()-JD_EPOCH_MS)/86400000; }
+
+$("btnToday").onclick = ()=> setDate(todayJD());
+$("datepicker").onchange = e=>{
+  const v = e.target.value;
+  if(!v) return;
+  const [y,m,d]=v.split("-").map(Number);
+  setDate(dateToJd(new Date(Date.UTC(y,m-1,d,12))));
+};
+$("btnPlay").onclick = ()=>{
+  playing=!playing;
+  $("btnPlay").textContent = playing?"❚❚ Pause":"▶ Play";
+};
+$("btnFwd").onclick = ()=> setDate(currentJD+1);
+$("btnBack").onclick = ()=> setDate(currentJD-1);
+function onSizeSlider(){
+  let v = parseFloat($("sizeSlider").value);
+  if(!isFinite(v)) v = 750;
+  sizeFactor = sizeFromSlider(v);
+  const sn = sizeSnap(v);
+  $("sizeVal").textContent = sn!==null ? fmtFactor(sn) : fmtFactor(sizeFactor);
+  updateScaleNote();
+}
+function onSpreadSlider(){
+  let v = parseFloat($("spreadSlider").value);
+  if(!isFinite(v)) v = 667;
+  spreadFromSlider(v);
+  $("spreadVal").textContent = spreadSnapName(v);
+  updateScaleNote();
+}
+$("sizeSlider").oninput = onSizeSlider;
+$("spreadSlider").oninput = onSpreadSlider;
+$("sizeSlider").onchange = applyFocus;      // re-frame focus zoom after a drag
+$("spreadSlider").onchange = applyFocus;
+$("focusSel").onchange = applyFocus;
+$("labels").onchange = e=> showLabels=e.target.checked;
+$("orbits").onchange = e=> showOrbits=e.target.checked;
+
+function speedFromSlider(s){
+  if(Math.abs(s)<0.02) return 0;
+  const sign = s<0?-1:1;
+  return sign*Math.pow(10, 3*Math.abs(s)-1); // 0.1 .. 1000 days/sec
+}
+function updateSpeedUI(){
+  const s=parseFloat($("speed").value);
+  daysPerSec = speedFromSlider(s);
+  const d=daysPerSec;
+  $("speedval").textContent = d===0 ? "paused" :
+    (Math.abs(d)<1 ? d.toFixed(2)+" d/s" : Math.abs(d)<60? d.toFixed(1)+" d/s" : (d/365.25).toFixed(2)+" yr/s"+(d<0?" (back)":""));
+}
+$("speed").oninput = updateSpeedUI;
+updateSpeedUI();
+
+/* point the camera at the focused body, framing its disk at ~30 px radius */
+function applyFocus(){
+  focusName = $("focusSel").value || null;
+  if(focusName){
+    const rU = bodyWorldRadius(focusName);
+    camDist = Math.max(0.004, Math.min(1500, 900*rU/30));
+  } else {
+    camDist = 240;
+  }
+}
+
+function updateScaleNote(){
+  const sn = sizeSnap(parseFloat($("sizeSlider").value)||0);
+  const dist = $("spreadVal").textContent || spreadSnapName(parseFloat($("spreadSlider").value)||0);
+  const size = sn!==null
+    ? (sn===1 ? "Sizes: actual — true relative radii" : `Sizes: ${fmtFactor(sn)} of true relative radii`)
+    : `Sizes: ≈${fmtFactor(sizeFactor)} of true relative radii`;
+  const cap = sunCapped()
+    ? " · Sun capped at 30% of Mercury's orbit (its true size would swallow the inner planets)"
+    : " · Sun at true scale relative to the planets";
+  $("scaleNote").textContent = `Distances: ${dist} · ${size}${cap} · angles always true`;
+}
+
+/* camera interaction */
+let dragging=false, lastX=0, lastY=0;
+canvas.addEventListener("mousedown", e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.classList.add("dragging");});
+window.addEventListener("mouseup", ()=>{dragging=false;canvas.classList.remove("dragging");});
+window.addEventListener("mousemove", e=>{
+  if(!dragging) return;
+  yaw   += (e.clientX-lastX)*0.005;
+  pitch += (e.clientY-lastY)*0.005;
+  pitch = Math.max(-1.5, Math.min(1.5, pitch));
+  lastX=e.clientX; lastY=e.clientY;
+});
+canvas.addEventListener("wheel", e=>{
+  e.preventDefault();
+  camDist *= Math.exp(e.deltaY*0.001);
+  camDist = Math.max(0.004, Math.min(1500, camDist));
+},{passive:false});
+canvas.addEventListener("dblclick", ()=>{
+  yaw=0.9; pitch=0.42; $("focusSel").value=""; focusName=null; camDist=240;
+});
+
+/* ---------------- main loop ---------------- */
+let lastT = performance.now();
+function frame(t){
+  const dt = Math.min(0.1,(t-lastT)/1000); lastT=t;
+  if(playing && daysPerSec!==0){
+    currentJD += daysPerSec*dt;
+    $("datepicker").value = isoToDateInput(currentJD);
+    $("dateReadout").textContent = fmtDate(currentJD)+"  ·  JD "+currentJD.toFixed(2);
+    if(!dragging) refreshOpps(false);
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- test hooks ---------------- */
+window.__orrery = {
+  position(name, jd){ return positionAU(name, jd); },
+  nextOpposition(name, jd){ return nextOppositionAU(name, jd); },
+  setDate(jd){ setDate(jd); },
+  getDate(){ return currentJD; },
+};
+
+/* init */
+resize();                       // sizes the canvas and builds the starfield background
+onSizeSlider();
+onSpreadSlider();
+updateScaleNote();
+applyFocus();                      // honour a pre-selected Focus option
+$("datepicker").value = isoToDateInput(currentJD);
+$("dateReadout").textContent = fmtDate(currentJD)+"  ·  JD "+currentJD.toFixed(2);
+refreshOpps(true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

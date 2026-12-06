@@ -292,5 +292,11 @@
   22.1,
   "A viewer wrote that the compress-distances switch felt inverted and that an actual-size switch would be cool. Qwen relabelled the switch for what it does (spreading the inner planets with r^0.55; off is true linear AU), added an Actual sizes switch (Sun and planets at true relative radii) with a Focus menu that zooms the camera onto any body, and a scale note that always says what is to scale. The same hidden grader: 21/21 in 133 s (Radiance 2.6.0).",
   "showcase-polish/tasks/orrery_fix.md (results/briefs); hidden grader check_orrery.py, unchanged"
+ ],
+ "showcase_orrery-fix2": [
+  "Orrery, size and spread sliders",
+  22.15,
+  "Second viewer fix: planet size and orbit spread became sliders with sticky stops (Actual to 3,000x; true linear distances to strong spread), the Sun is capped so it never swallows the inner orbits and the scale note says so, and a new night sky (coloured stars, soft twinkle, a Milky Way band with dust lanes) drawn once to an offscreen canvas. The same hidden grader: 21/21 in 194 s (Radiance 2.6.0).",
+  "showcase-polish/tasks/orrery_fix2.md (results/briefs); hidden grader check_orrery.py, unchanged"
  ]
 }

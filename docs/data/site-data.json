@@ -1,5 +1,26 @@
 [
   {
+    "label": "q4rad-sc-orrery-fix2-S4r-high",
+    "arm": "showcase_orrery-fix2",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 194,
+    "finished_utc": "2026-12-06",
+    "stopped_at": "3%",
+    "checker": "checker 21/21",
+    "tokens": 40353,
+    "turns": 53,
+    "arm_name": "Orrery, size and spread sliders",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": null,
+    "posters": [],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "showcase_checks.json"
+  },
+  {
     "label": "q4rad-sc-orrery-fix-S4r-high",
     "arm": "showcase_orrery-fix",
     "effort": "high",

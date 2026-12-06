@@ -138,7 +138,8 @@
     "q4rad-cad-geneva-r2-S4r-high",
     "q4rad-sc-maps-dm-S4r-high",
     "q4rad-sc-orrery-polish-S4r-high",
-    "q4rad-sc-orrery-fix-S4r-high"
+    "q4rad-sc-orrery-fix-S4r-high",
+    "q4rad-sc-orrery-fix2-S4r-high"
    ],
    "facts": "About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).",
    "byeye_pending_note": "By-eye note pending — the checker verdict stands on its own.",
