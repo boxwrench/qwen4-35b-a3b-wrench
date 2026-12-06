@@ -35,8 +35,8 @@
   },
   {
    "rank": 7,
-   "label": "q4rad-sc-orrery-S4r-high",
-   "reason": "Graded showcase task: hidden grader 21/21 in 426 s; planets placed to about 3e-16 AU of the reference."
+   "label": "q4rad-sc-orrery-fix2-S4r-high",
+   "reason": "The orrery after a viewer's feedback: planet size and orbit spread became sliders with sticky stops (Actual to 3,000x; true distances to strong spread), the Sun is capped so it never swallows the inner orbits, and a new night sky; the same hidden grader 21/21. The original build (21/21) stays in all runs."
   },
   {
    "rank": 8,

@@ -12,8 +12,10 @@
     "turns": 53,
     "arm_name": "Orrery, size and spread sliders",
     "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
-    "video": null,
-    "posters": [],
+    "video": "assets/runs/q4rad-sc-orrery-fix2-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-sc-orrery-fix2-S4r-high/video-poster.jpg"
+    ],
     "stills": [],
     "live": null,
     "eye": null,

@@ -1,0 +1,8 @@
+{"video":"results/evidence/q4rad-sc-orrery-fix2-S4r-high/playthrough.mp4",
+ "hero":{"video":"results/evidence/q4rad-sc-orrery-fix2-S4r-high/playthrough.mp4","t":27,"crop":"900:506:500:120"},
+ "kicker":"An orrery by Qwen4-35B-A3B, improved from a viewer's feedback",
+ "title":"Actual size, or a thousand times bigger",
+ "sub":"Sliders for planet size and orbit spread with sticky stops, a capped Sun that never swallows the inner orbits, and a new night sky.",
+ "end_title":"Try the sliders",
+ "end_url":"boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub":"Same hidden grader as the original: 21/21."}
