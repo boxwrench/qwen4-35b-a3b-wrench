@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Side-by-side check of the page against the source clip at matched moments.
-  python3 compare.py [page_dir=.] [--source source] [--n 6] [--out compare.png] [--zoom x,y,w,h]
+  python3 compare.py [page_dir=.] [--source source] [--n 6 | --times 0,4] [--height 360] [--out compare.png] [--zoom x,y,w,h]
 Picks n evenly spaced source frames, renders the page (window.__loop.seek, captions off) at the same times, and writes
 compare.png: source on the top row, your render below, then the two blended 50/50 (a feature in the wrong place shows as a
 double image), each labelled with frame number and time. --zoom adds a third
@@ -14,19 +14,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent)); import _chrome as C
 ap = argparse.ArgumentParser(); ap.add_argument("dir", nargs="?", default="."); ap.add_argument("--source", default="source")
 ap.add_argument("--n", type=int, default=6); ap.add_argument("--out", default="compare.png"); ap.add_argument("--zoom", default=None)
 ap.add_argument("--page", default="index.html")
+ap.add_argument("--times", default=None, help="comma-separated seconds to compare instead of --n evenly spaced frames, e.g. 0,4")
+ap.add_argument("--height", type=int, default=360, help="cell height in pixels; use 720 for a close look at faces")
 a = ap.parse_args()
 root = Path(a.dir).resolve(); src = root / a.source
 info = json.loads((src / "info.json").read_text()); durs = info["frame_durations_ms"]; nf = info["frames"]
-idx = [round(k * (nf - 1) / (a.n - 1)) for k in range(a.n)] if a.n > 1 else [0]
+if a.times:   # nearest source frame to each requested time
+    starts = [sum(durs[:i]) / 1000 for i in range(nf)]
+    idx = [min(range(nf), key=lambda i: abs(starts[i] - float(t))) for t in a.times.split(",")]
+else:
+    idx = [round(k * (nf - 1) / (a.n - 1)) for k in range(a.n)] if a.n > 1 else [0]
 times = [sum(durs[:i]) / 1000 for i in idx]
 srcs = [Image.open(src / "frames" / f"f{i + 1:03d}.png").convert("RGB") for i in idx]
-sw, sh = srcs[0].size; cell_h = 360; cell_w = round(cell_h * sw / sh)
+sw, sh = srcs[0].size; cell_h = a.height; cell_w = round(cell_h * sw / sh)
 server = C.start_server(root); tmp = Path(__import__("tempfile").mkdtemp(prefix="compare-"))
 chrome, ws = C.launch_chrome(C.find_chrome(), str(tmp / "profile")); cdp = C.CDP(ws); shots = []
 try:
     t = cdp.send("Target.createTarget", {"url": "about:blank"}); s = cdp.send("Target.attachToTarget", {"targetId": t["targetId"], "flatten": True})["sessionId"]
     for d in ("Page", "Runtime"): cdp.send(d + ".enable", {}, s)
-    vw = 720 if sw >= sh else round(720 * sw / sh); vh = round(vw * sh / sw)
+    base = max(720, cell_h); vw = base if sw >= sh else round(base * sw / sh); vh = round(vw * sh / sw)
     cdp.send("Emulation.setDeviceMetricsOverride", {"width": vw, "height": vh, "deviceScaleFactor": 1, "mobile": False}, s)
     cdp.send("Page.navigate", {"url": f"http://127.0.0.1:{server.server_address[1]}/{a.page}?clean=1&top=&bottom="}, s, C.NAV_TIMEOUT_MS)
     for _ in range(120):

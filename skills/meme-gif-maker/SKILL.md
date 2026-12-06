@@ -7,7 +7,7 @@ description: Turn a GIF or video clip into a real-time three.js homage of it (sa
 
 The goal is a 3D remake that reads as the same clip at a glance: same framing and camera distance, same composition,
 same poses at the same moments, same palette and light, same comic timing. Built with your own geometry: the clip is
-reference only. Doing it well takes 15 to 40 minutes of build, compare and fix; do not hand back after a first draft.
+reference only. Doing it well takes 20 to 45 minutes, most of it in the close-up loop (step 6); do not hand back after a first draft.
 
 `SKILL` is the absolute path of the folder holding this file (set it first: `SKILL=/path/to/meme-gif-maker`). Python 3,
 Pillow, ffmpeg and Chrome are installed. Wrap long commands in `timeout`. Do every step; the checks are how you see your work.
@@ -33,12 +33,18 @@ Pillow, ffmpeg and Chrome are installed. Wrap long commands in `timeout`. Do eve
      no network; include `caption.js` and put the requested text in `window.MEME_DEFAULTS = {top, bottom}`.
 4. **Self-check:** `timeout 120s python3 "$SKILL/scripts/check.py" .` must pass.
 5. **Export early:** render the requested outputs once now (step 8) so they exist even if time runs out.
-6. **Compare:** `timeout 200s python3 "$SKILL/scripts/compare.py" . --n 6` (add `--zoom x,y,w,h`, fractions of the
-   frame, for a face, e.g. `--zoom 0.15,0.2,0.7,0.45`), then open `compare.png` and look, starting with the overlay row (doubles mean misplaced features). Write down in README
-   the three biggest differences, in this order of importance: framing and camera, feature placement and proportions,
-   pose and head angle, timing, expression, composition and props, palette and light.
-7. **Fix, one issue per pass, up to three passes:** fix the biggest difference, re-run compare.py, look at the new
-   compare.png, confirm the difference shrank. Check the loop seam (first and last frames match). Stop after three passes.
+6. **Close-up loop (most of the work, about ten rounds):** after every edit render two telling moments large beside the
+   source, `timeout 120s python3 "$SKILL/scripts/compare.py" . --times 0,T --height 720 --out look.png` (T = the key
+   moment from your beat sheet), open look.png, name the single most visible flaw and fix only that. Typical flaws, in
+   the order successful runs fixed them: camera inside or too far from the subject; parts floating or detached (lips,
+   ears, brows not attached to the head); eyes sunken, bulging or the wrong size; expression wrong for the beat (say it
+   in words, e.g. "sly, narrowed eyes, one-sided smirk", and check the render against the words); exposure and colour.
+   Keep going until the close-up reads right, then move on.
+7. **Full compare, then up to three framing and timing passes:** `timeout 200s python3 "$SKILL/scripts/compare.py" . --n 6`
+   (add `--zoom x,y,w,h` for a face), open compare.png and start with the overlay row: doubles mean misplaced features
+   or wrong framing. Write the three biggest differences in README (framing and camera, feature placement, pose and head
+   angle, timing, expression, composition, palette), fix one per pass, re-run, confirm it shrank. Check the loop seam
+   (first and last frames match).
 8. **Render the outputs requested** (only those), with the requested captions:
    `timeout 400s python3 "$SKILL/scripts/render.py" . --mp4 meme.mp4 --gif meme.gif --top 'TOP TEXT' --bottom 'BOTTOM TEXT'`
    (`--label 'text'` adds a small corner label; the GIF is 600 px on its longer side, 15 fps). Look at one exported frame.
