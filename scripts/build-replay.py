@@ -103,7 +103,7 @@ footer{{display:flex;gap:10px;align-items:center;padding:8px 16px;border-top:1px
 <footer><button id="play">Pause</button><select id="speed"><option value="0">fit to 2 min</option><option value="10">10×</option><option value="30">30×</option><option value="1">1×</option></select>
 <input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock"></span></footer>
 <script>
-const META={json.dumps(meta)}; const EV={json.dumps(ev)};
+const META={json.dumps(meta).replace("</", "<\\/")}; const EV={json.dumps(ev).replace("</", "<\\/")};
 const term=document.getElementById('term'), img=document.getElementById('img'), cap=document.getElementById('cap'), clock=document.getElementById('clock'), scrub=document.getElementById('scrub');
 const esc=s=>s.replace(/[&<>]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;'}})[c]);
 const fmt=t=>{{t=Math.max(0,t);return 't+'+String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}};
