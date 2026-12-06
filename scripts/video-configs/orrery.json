@@ -1,7 +1,7 @@
 {
- "video": "results/evidence/q4rad-sc-orrery-S4r-high/video.mp4",
+ "video": "results/evidence/q4rad-sc-orrery-S4r-high/playthrough.mp4",
  "hero": {
-  "video": "results/evidence/q4rad-sc-orrery-S4r-high/video.mp4",
+  "video": "results/evidence/q4rad-sc-orrery-S4r-high/playthrough.mp4",
   "t": 7,
   "crop": "592:333:330:262"
  },
