@@ -61,6 +61,51 @@ Graded with hidden checkers; no transcript referenced them. Showcase briefs verb
 
 From here on Qwen also gets follow-up passes on its own work (seeded with its deliverable, told what failed, same checker). Videos: `docs/assets/game/lantern.mp4` (before/after), and each run's card.
 
+### Aquarium: one prompt, six tanks (Radiance 2.5.0, high)
+
+The fish-tank prompt with only the habitat swapped (`prompts/aquarium/*.txt`): coral reef, Amazon planted, deep sea, jellyfish, kelp forest. All five pass the 7-point page check (583, 1,081, 858, 1,312 and 1,007 s). With the original tank they make `docs/aquarium.html`, a page of live three.js tanks, and a wall video. By eye: the kelp forest and deep sea are the strongest; the reef and Amazon tanks draw the lid as a heavy black outline; the jellyfish tank is seen front-on rather than isometric.
+
+### Atlas: visual pass, then a dungeon master's tool (Radiance 2.6.0)
+
+Both passes start from Qwen's own map generator and are re-graded by the unchanged hidden grader (`check_procgen.py`). **Visual pass:** hillshaded relief, height tints, a shallow shelf fading into deep water, land-cover symbols, named regions and seas, legend, scale bar, compass; 14/14 in 941 s. **Dungeon-master pass:** seeded world options (land amount, island or archipelago, climate, town and river counts, 0-5 kingdoms with borders), 0-40 adventure sites (some secret), rename and notes, markers to drop and drag, a hex or square grid with a travel-time measure (foot and horse), town details with rumours, a player-map switch that hides secrets, PNG export and JSON save and load. With default options the maps are byte-identical to before: 14/14 in 2,682 s.
+
+### CAD mechanisms: engine, walking leg, Geneva drive (Radiance 2.6.0, run in parallel)
+
+Owner-designed briefs (`results/briefs/q4rad-cad-*`), each asking for STLs in assembled position, an `assembly.json`, a 720p turning animation and an interactive three.js viewer of the STLs. Hidden checkers (kept outside the repo) turn each mechanism through a full revolution and measure every pair of parts for collisions, plus feature probes; each was validated on a reference design (passes) and a sabotaged one (fails).
+
+| Task | Result | Time |
+|---|---|---|
+| Inline-four engine (crank, 4 rods, 4 pistons, cut-away block) | 12/12; Qwen ran its own 360-step collision sweep before finishing | 4,883 s |
+| Theo Jansen walking leg (crank, six links, frame) | 11/11 | 939 s |
+| Geneva drive, first try | 0/13: its first reply was 32,768 tokens of thinking with no tool call, and the harness stops on a truncated reply | 133 s |
+| Geneva drive, second try | 11/13: a colliding design (223 mm³) and no README, render or animation, cut off the same way after 35 replies | 2,550 s |
+
+The engine and walking-leg viewers are live on the site with their STLs, and each CAD run has a watch-it-build replay (below).
+
+### Orrery: a skipped visual pass and two viewer fixes
+
+**Visual pass (Radiance 2.5.0):** 1/21. Its final page does not load in headless CPU Chrome, so the grader timed out, and it hung its own headless checks twice. Skipped at the owner's request; it never produced a screenshot of its own. **Viewer fix 1:** a viewer said the compress-distances switch felt inverted (turning compression on spread the inner planets apart) and asked for an actual-size switch; Qwen relabelled the switch for what it does and added Actual sizes with a Focus menu: 21/21 in 133 s. **Viewer fix 2:** true sizes make every planet vanish, so size and spread became sliders with sticky stops (Actual to 3,000x; true linear distances to strong spread), the Sun is capped so it never swallows the inner orbits, and a new night sky is drawn once to an offscreen canvas: 21/21 in 194 s (both on Radiance 2.6.0).
+
+### Radiance 2.6.0 and running sessions in parallel
+
+**Upgrade:** a brief matched test before switching (`scripts/depth-curve.py`, code prompt, 600 tokens, high reasoning, one run per row): mean decode 267 tok/s on 2.5.0 and 284 on 2.6.0 (about 6% faster, within noise), prefill about 14k tok/s on both, and both answer 17 x 23 = 391. `stilldeadcode/radiance:latest` now points at 2.6.0; the old image is kept as `2.5.0-local`. 2.6.0 also carries the fix for the multi-session GPU fault reported upstream.
+
+**Concurrency** (per-reply decode speed from the session logs, `scripts/concurrency-speed.py`, replies of at least 200 tokens):
+
+| Sessions generating at once | Replies | Per session | Total |
+|---|---|---|---|
+| 1 | 469 | 224 tok/s | 224 tok/s |
+| 2 | 82 | 164 tok/s | 329 tok/s (+47%) |
+| 3 | 4 | about 124 tok/s | about 373 tok/s (few samples) |
+
+Agents spend much of their time in tools, so parallel sessions overlap less than the table suggests, and wall-clock gains are larger. About an hour of 2-3 sessions showed no GPU faults or evictions. Runs made in parallel are not comparable on speed with the earlier one-at-a-time runs. Launcher: `scripts/run-parallel.sh` (slot count read live from `results/radiance/parallel-slots`).
+
+### Tooling added today
+
+- **Chrome hang guard** (`scripts/chrome-hang-guard.sh`): headless Chrome with `--virtual-time-budget` never returns on a page that animates forever, and the agent's shell calls have no timeout. The guard stops such a Chrome after 180 s so the call returns an error; every kill is logged (`results/radiance/chrome-guard.log`). It stops when `results/radiance/guard-stop` exists.
+- **Watch-it-build replays** (`scripts/build-replay.py`, pages under `docs/build/<label>/`): built from a run's session log alone. Left, the commands and code Qwen wrote, typed out over the time it spent generating them; right, the image it was looking at (the log embeds every render it read). Replays exist for the planetary second pass and the three CAD runs. Fix: the embedded event data now escapes `</`, because runs that wrote HTML cut the page's script short.
+- **Designed videos** (`scripts/build-compare-video.py` for "which would you pick?" comparisons, `scripts/build-trailer.py` for single runs, configs in `scripts/video-configs/`): titles and labels are HTML rendered in headless Chrome, clips composited with ffmpeg. Every video opens on a hero frame (the best moment with the title over it), so the first frame works as a thumbnail.
+
 ### Data stories (new page: `docs/stories.html`)
 
 Qwen's data articles, published as they came out with the checker result and our notes, for readers to judge. **The Year Bitcoin Stopped Being Gold** (one year of daily Bitcoin prices; it fetched six outside series itself): 29/31 in 674 s, all 17 answers exact. Its headline link, yesterday's S&P 500 against today's Bitcoin (r = +0.43), may be partly a timestamp effect, since CoinGecko stamps each day at 00:00 UTC. Three lagged correlations differ from our recomputation, and two share cards carry those figures. The cards are also on the page with a credit strip, ready to post on X. **The WTF index** (Bitcoin, DDR5 memory, real wages): 27/27 in 187 s.

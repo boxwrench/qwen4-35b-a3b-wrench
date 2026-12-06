@@ -332,6 +332,32 @@ favourite run gets a showcase video.
   comparison, so it could not teach anything beyond "the model can make different subjects". Only desert L0 ran.
 - Iteration 1 (the same ladder on space) is now redundant: run it only if the desert ladder is inconclusive.
 
+## ITERATIONS 6+ — done 2026-12-05: follow-up passes and new task families
+
+**Policy change (owner, 2026-12-05):** after the one-shot record was established, Qwen may get follow-up passes on its
+own work: seed the work folder with its deliverable, say plainly what failed or what to improve, re-grade with the same
+hidden checker, and keep the first run in the record. Specific briefs beat vague ones.
+
+- **Frostslide brief ladder.** Question: does saying what you want change a working game more than "make it nicer"?
+  Answer: yes. "Make it nicer" (173 s) gave surface effects; "a visual narrative with characters" (232 s) gave Ember's
+  Crossing (characters, cut-scenes, an ending). All three 14/14.
+- **Lantern Keeper visual pass (Godot).** Question: can a named visual brief (2D light and shadow, characters, a temple)
+  lift a prototype-looking game without breaking it? Answer: yes, 22/22 kept, a clear look upgrade (1,158 s).
+- **Planetary fix.** Question: when the only failure is a file format (0/35, geometry sound), does telling Qwen exactly
+  what failed fix it? Answer: yes, 35/35 in 250 s, plus the housing and views asked for.
+- **Aquarium.** Question: does one prompt with only the habitat swapped hold up across five subjects? Answer: all five
+  7/7; by eye two strong, two with a heavy lid outline, one not isometric.
+- **CAD mechanisms (engine, Jansen leg, Geneva).** Question: can Qwen build moving mechanisms that a checker turns
+  through a full revolution? Answer: engine 12/12 and walking leg 11/11; the Geneva drive twice hit the 32,768-token
+  output limit inside one thinking reply (0/13, then 11/13). The limit, not the geometry, ended both runs.
+- **Atlas passes.** Question: can a working generator gain a cartographer's look, then a full dungeon-master toolset,
+  with the default output unchanged? Answer: yes, 14/14 both times; default maps byte-identical.
+- **Orrery passes.** Question: does a heavy visual rewrite survive the headless grader, and can viewer feedback be acted
+  on in small passes? Answer: the heavy rewrite did not load headlessly (1/21, skipped); two small passes from viewer
+  feedback (relabelled switch and actual sizes; then size and spread sliders and a new night sky) kept 21/21.
+- **Side result: parallel sessions.** Two sessions at once gave +47% total throughput (164 tok/s each, 329 total) on
+  Radiance 2.6.0 with no GPU faults; three sessions about +63% on few samples.
+
 ## NEXT CANDIDATES — prepared 2026-12-05, not queued (owner picks)
 
 **Owner review, 2026-12-05:** A, C, D and E dropped — the answers seem intuitive, so they would not teach us
