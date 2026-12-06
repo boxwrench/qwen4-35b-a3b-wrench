@@ -19,7 +19,7 @@ Work in the requested output folder. Commands below use `$SKILL` for the absolut
    ```sh
    timeout 120s python3 "$SKILL/scripts/check.py" .
    ```
-6. Render only the requested outputs. Pass requested captions with `--top` and `--bottom`; omit them to use defaults. `--label` adds an optional corner label. For example:
+6. Export early: as soon as the self-check passes, render the requested outputs once, so they exist even if time runs out; then refine and re-render. Render only the requested outputs. Pass requested captions with `--top` and `--bottom`; omit them to use defaults. `--label` adds an optional corner label. For example:
    ```sh
    timeout 300s python3 "$SKILL/scripts/render.py" . --mp4 meme.mp4 --gif meme.gif --top 'TOP TEXT' --bottom 'BOTTOM TEXT'
    ```

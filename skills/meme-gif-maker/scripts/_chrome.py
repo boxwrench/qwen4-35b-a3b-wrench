@@ -1,5 +1,5 @@
 """Minimal headless-Chrome driver (stdlib only): WebSocket + CDP client, Chrome launcher, static file server.
-Trimmed from the Inkling bench harness (bench-suite-local/lighthouse/check_lighthouse.py) for the meme-gif-maker skill."""
+Trimmed from the Inkling bench harness for the meme-gif-maker skill."""
 import argparse
 import base64
 import json
