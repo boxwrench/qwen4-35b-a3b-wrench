@@ -1,0 +1,42 @@
+# Qwen4-35B-A3B on Radiance 2.6 (2x R9700, tp2, port 8000) for the DSH harness, reasoning: high.
+# Matched to the pi runs (configs/pi-models.json as run-qwen4-bench.sh rewrites it): context 131072, maxTokens 32768,
+# text + image input, thinking high -> high, medium -> high. Sampling is not set here because dsh has no sampling
+# fields; the server's defaults for requests that send none are temperature 1.0, top_k 20, top_p 0.95 (from the
+# container), the same values pi sends.
+# The key is read from RADIANCE_API_KEY (set from radiance-compose/.env by the launcher); never put it in this file.
+# Web: web_fetch stays on (direct HTTP, like curl in pi); web_search is off because it would send queries to DeepSeek's
+# cloud search with the account key in ~/.dsh/agent.env.
+# Check it composes with:  dsh --profile headless --patch configs/qwen4-radiance-high.cordis.yml --dump-config
+- id: llm-pi-ai
+  config:
+    providers:
+      model-under-test:
+        displayName: Qwen4-35B-A3B (Radiance tp2)
+        api: openai-completions
+        baseURL: http://127.0.0.1:8000/v1
+        apiKeyEnv: RADIANCE_API_KEY
+        reasoning: high
+        timeoutMs: 1800000
+        streamIdleTimeoutMs: 900000
+        compat:
+          supportsDeveloperRole: false
+          supportsReasoningEffort: true
+          maxTokensField: max_tokens
+        models:
+          - id: qwen4-35b-a3b
+            name: Qwen4-35B-A3B (Radiance tp2)
+            contextWindow: 131072
+            maxTokens: 32768
+            input: [text, image]
+            reasoningEfforts: {low: low, medium: high, high: high}
+- id: agent-default-model
+  config:
+    provider: model-under-test
+    model: qwen4-35b-a3b
+    reasoningEffort: high
+- id: tool-web
+  config:
+    search: false
+    fetch: true
+- id: web-search-deepseek
+  disabled: true
