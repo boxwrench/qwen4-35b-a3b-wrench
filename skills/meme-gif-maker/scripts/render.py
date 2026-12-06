@@ -14,7 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent)); import _chrome as C
 ap = argparse.ArgumentParser(); ap.add_argument("dir", nargs="?", default=".")
 ap.add_argument("--mp4", nargs="?", const="meme.mp4"); ap.add_argument("--gif", nargs="?", const="meme.gif"); ap.add_argument("--top", default=None); ap.add_argument("--bottom", default=None)
 ap.add_argument("--label", default=None); ap.add_argument("--loops", type=int, default=1)
-ap.add_argument("--gif-width", type=int, default=600)   # longer side of the GIF; ap.add_argument("--gif-fps", type=int, default=15); ap.add_argument("--page", default="index.html")
+ap.add_argument("--gif-width", type=int, default=600)  # longer side of the GIF
+ap.add_argument("--gif-fps", type=int, default=15); ap.add_argument("--page", default="index.html")
 a = ap.parse_args()
 if not (a.mp4 or a.gif): sys.exit("give --mp4 and/or --gif")
 if a.loops < 1 or a.gif_width < 2 or a.gif_fps < 1: ap.error("loops, GIF width and GIF fps must be positive")
