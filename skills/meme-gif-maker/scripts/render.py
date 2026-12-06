@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent)); import _chrome as C
 ap = argparse.ArgumentParser(); ap.add_argument("dir", nargs="?", default=".")
 ap.add_argument("--mp4", nargs="?", const="meme.mp4"); ap.add_argument("--gif", nargs="?", const="meme.gif"); ap.add_argument("--top", default=None); ap.add_argument("--bottom", default=None)
 ap.add_argument("--label", default=None); ap.add_argument("--loops", type=int, default=1)
-ap.add_argument("--gif-width", type=int, default=600); ap.add_argument("--gif-fps", type=int, default=15); ap.add_argument("--page", default="index.html")
+ap.add_argument("--gif-width", type=int, default=600)   # longer side of the GIF; ap.add_argument("--gif-fps", type=int, default=15); ap.add_argument("--page", default="index.html")
 a = ap.parse_args()
 if not (a.mp4 or a.gif): sys.exit("give --mp4 and/or --gif")
 if a.loops < 1 or a.gif_width < 2 or a.gif_fps < 1: ap.error("loops, GIF width and GIF fps must be positive")
@@ -65,7 +65,7 @@ if a.mp4:
                     "-c:v", "libx264", "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.mp4], check=True)
     print("mp4", a.mp4, os.path.getsize(a.mp4))
 if a.gif:
-    vf = (f"fps={a.gif_fps},scale={a.gif_width}:-2:flags=lanczos{lab.replace('h*0.032', '15')},split[a][b];"
+    vf = (f"fps={a.gif_fps},scale='if(gt(iw,ih),{a.gif_width},-2)':'if(gt(iw,ih),-2,{a.gif_width})':flags=lanczos{lab.replace('h*0.032', '15')},split[a][b];"
           "[a]palettegen=stats_mode=diff:max_colors=192[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(loop), "-filter_complex", vf, "-loop", "0", a.gif], check=True)
     print("gif", a.gif, os.path.getsize(a.gif))

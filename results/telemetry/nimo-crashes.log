@@ -1,0 +1,2 @@
+2026-12-06 08:55:11 amdgpu gfxhub page fault (SQC data, PERMISSION_FAULTS 0x3) in loom-serve; IREE DATA_LOSS gpu.event_wait; 2 concurrent agent sessions (~39k and ~45k context), ~21 min into the load; restarted by hand at 10:06
+2026-12-06 10:52:50 same fault signature; 1 agent session (door-peek meme, ~46 min into the load); restarted by hand at 10:55

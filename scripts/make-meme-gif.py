@@ -42,7 +42,7 @@ try:
     mp4 = out.with_suffix(".loop.mp4")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", str(fr / "f%05d.png"), "-vf", "scale=1920:-2",
                     "-c:v", "libx264", "-crf", "19", "-pix_fmt", "yuv420p", str(mp4)], check=True)
-    vf = (f"fps=15,scale=600:-2:flags=lanczos,drawtext=fontfile={FONT}:text='{label}':x=w-tw-10:y=h-th-9:fontsize=15:"
+    vf = (f"fps=15,scale='if(gt(iw,ih),600,-2)':'if(gt(iw,ih),-2,600)':flags=lanczos,drawtext=fontfile={FONT}:text='{label}':x=w-tw-10:y=h-th-9:fontsize=15:"
           "fontcolor=white@0.92:box=1:boxcolor=black@0.45:boxborderw=5,split[a][b];[a]palettegen=stats_mode=diff:max_colors=192[p];"
           "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(mp4), "-filter_complex", vf, "-loop", "0", str(out)], check=True)
