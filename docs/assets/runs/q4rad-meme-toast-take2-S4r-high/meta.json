@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-meme-toast-take2-S4r-high",
+  "prompt": "A smiling man in a tuxedo raises a champagne glass toward the viewer in a toast while fireworks burst in the night behind him.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.6.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "n/a",
+  "wall_s": 2730,
+  "model_s": "2133.6",
+  "tool_s": "449.8",
+  "tokens": 350068,
+  "turns": 353,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "decode_tok_s in the run's meta.json was a llama.cpp depth-curve fallback, not a Radiance measurement; real decode at high reasoning on generated code is about 200-245 tok/s (NOTES.md)."
+}

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Confused Man — 3D loop</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden}
+  canvas{display:block}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+const DURATION = 3.54;
+
+// ---------------------------------------------------------------- renderer
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1c20);
+
+// camera: medium shot, slightly below eye level, like the source
+const camera = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.05, 60);
+camera.position.set(-0.12, 1.40, 1.85);
+camera.lookAt(-0.34, 1.24, 0);
+
+// ---------------------------------------------------------------- helpers
+function mat(color, rough=0.85, metal=0.0, extra={}) {
+  return new THREE.MeshStandardMaterial(Object.assign({color, roughness:rough, metalness:metal}, extra));
+}
+const M = {
+  suit:   mat(0x2b2d33, 0.8),
+  suitDk: mat(0x22242a, 0.8),
+  shirt:  mat(0xe8e6df, 0.7),
+  skin:   mat(0xd9a988, 0.8),
+  hair:   mat(0x241d18, 0.9),
+  shoe:   mat(0x17171a, 0.4),
+  coat:   mat(0x776c68, 0.85),          // folded jacket (mauve-grey like source)
+  wall:   mat(0xc9beb0, 0.95),
+  wall2:  mat(0xd6cec2, 0.95),
+  floor:  mat(0x3d2f24, 0.55),
+  wood:   mat(0x5d3f26, 0.6),
+  glow:   new THREE.MeshStandardMaterial({color:0x55361b, emissive:0x3a2410, emissiveIntensity:0.0, roughness:0.7}),
+  white:  mat(0xf2ece0, 0.8),
+  metal:  mat(0x8f9296, 0.35, 0.7),
+  dark:   mat(0x26262a, 0.6),
+  art:    mat(0x3a3f55, 0.9),
+  glass:  new THREE.MeshStandardMaterial({color:0xcfe0e4, roughness:0.05, metalness:0.1, transparent:true, opacity:0.22}),
+  flame:  new THREE.MeshBasicMaterial({color:0xff9a3d}),
+  eye:    mat(0x14161a, 0.3),
+};
+
+function box(w,h,d,m,x=0,y=0,z=0,shadow=true){
+  const g=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  g.position.set(x,y,z); g.castShadow=shadow; g.receiveShadow=true; return g;
+}
+function cap(r,len,m){ // capsule centered
+  const g=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,4,10),m);
+  g.castShadow=true; g.receiveShadow=true; return g;
+}
+function sph(r,m,x=0,y=0,z=0){
+  const g=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);
+  g.position.set(x,y,z); g.castShadow=true; g.receiveShadow=true; return g;
+}
+
+// ---------------------------------------------------------------- the room
+const room = new THREE.Group(); scene.add(room);
+
+// floor with procedural herringbone-ish wood
+function herringboneTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=256;
+  const g=c.getContext('2d');
+  g.fillStyle='#c9b2a0'; g.fillRect(0,0,256,256);
+  // very subtle deterministic mottling so the floor isn't dead flat
+  for(let i=0;i<60;i++){
+    const x=(i*53)%256, y=(i*97)%256;
+    g.fillStyle=`rgba(${150+(i%3)*6},${126+(i%3)*5},${108+(i%3)*4},0.05)`;
+    g.fillRect(x,y,26,14);
+  }
+  const tx=new THREE.CanvasTexture(c);
+  tx.wrapS=tx.wrapT=THREE.RepeatWrapping; tx.repeat.set(26,15);
+  tx.colorSpace=THREE.SRGBColorSpace;
+  return tx;
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(24,14), new THREE.MeshStandardMaterial({map:herringboneTexture(), roughness:0.5}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; room.add(floor);
+
+// back wall with a warm slatted panel section
+const wall = box(24, 6, 0.1, M.wall, 0, 3, -3.2, false); wall.receiveShadow=true; room.add(wall);
+const slats = new THREE.Group();
+for (let i=0;i<8;i++){
+  slats.add(box(0.12, 5.4, 0.06, M.wood, 2.45+i*0.16, 2.7, -3.13, false));
+}
+const slatGlow=new THREE.Mesh(new THREE.BoxGeometry(1.5,5.4,0.02), new THREE.MeshBasicMaterial({color:0xc07a34}));
+slatGlow.position.set(2.95,2.7,-3.155); slats.add(slatGlow);
+room.add(slats);
+// one large plum canvas, centre-right like the source
+room.add(box(1.9, 1.15, 0.08, mat(0x3a2c22,0.8), 0.75, 1.85, -3.1, false));
+room.add(new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.0, 0.09), new THREE.MeshBasicMaterial({color:0x463650})).translateX(0.75).translateY(1.85).translateZ(-3.09));
+room.add(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.02), new THREE.MeshBasicMaterial({color:0x4e3d59})).translateX(0.5).translateY(1.95).translateZ(-3.02));
+room.add(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.02), new THREE.MeshBasicMaterial({color:0x3f3049})).translateX(1.15).translateY(1.7).translateZ(-3.02));
+
+// side wall (right, with soft light)
+const wallR = box(0.1, 6, 14, M.wall2, 7.5, 3, 0, false); wallR.receiveShadow=true; room.add(wallR);
+
+// shelf unit with reel-to-reel deck + records (left)
+const shelf = new THREE.Group(); shelf.position.set(-1.6, 0, -2.9); room.add(shelf);
+shelf.add(box(1.5, 0.06, 0.55, M.white, 0, 0.35, 0));
+shelf.add(box(1.5, 0.06, 0.55, M.white, 0, 0.05, 0));
+shelf.add(box(1.5, 0.06, 0.55, M.white, 0, 0.85, 0));
+shelf.add(box(1.5, 0.06, 0.55, M.white, 0, 1.35, 0));
+shelf.add(box(0.06, 1.7, 0.55, M.white, -0.75, 0.85, 0));
+shelf.add(box(0.06, 1.7, 0.55, M.white, 0.75, 0.85, 0));
+// records
+for(let s=0;s<3;s++) for(let i=0;i<11;i++){
+  const rc=[0x2a3240,0x402a26,0x24343a,0x3a3a3e,0x4a3a26][(i+s*3)%5];
+  shelf.add(box(0.045,0.46,0.38, mat(rc,0.85),
+    -0.62+i*0.058, (s===0?0.31:s===1?0.64:1.14), 0));
+}
+shelf.add(box(0.4,0.34,0.4, M.white, 0.45,1.05,0));
+// reel-to-reel deck
+const deck = new THREE.Group(); deck.position.set(0,1.38,0); shelf.add(deck);
+deck.add(box(0.95,0.55,0.4, mat(0x17171a,0.5), 0,0.28,0));
+for(const rx of [-0.22,0.22]){
+  // big silver tape reels like the source deck
+  const reel=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.06,20), mat(0x9aa0a8,0.4,0.7));
+  reel.rotation.x=Math.PI/2; reel.position.set(rx,0.34,0.2); deck.add(reel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.05,8), M.dark);
+  hub.rotation.x=Math.PI/2; hub.position.set(rx,0.34,0.21); deck.add(hub);
+  for(let k=0;k<3;k++){
+    const a=k*2.094+0.5;
+    const hole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.02,10), M.dark);
+    hole.rotation.x=Math.PI/2; hole.position.set(rx+Math.cos(a)*0.09,0.34+Math.sin(a)*0.09,0.235); deck.add(hole);
+  }
+}
+deck.add(box(0.5,0.03,0.02, mat(0x2a2118,0.6), 0,0.16,0.22));
+deck.add(box(0.16,0.08,0.02, mat(0x8a2f2f,0.5), -0.35,0.1,0.21));
+for(let k=0;k<3;k++) deck.add(sph(0.022,M.metal,0.28+k*0.06,0.1,0.21));
+
+// candle on a small stand (far left, like source)
+const candleG = new THREE.Group(); candleG.position.set(-2.05, 0, -2.5); candleG.scale.y=1.25; room.add(candleG);
+candleG.add(box(0.06,1.0,0.06, mat(0x3a2c1c,0.8), 0,0.5,0));
+candleG.add(new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.06,0.34,10), mat(0xe8dcc0,0.7)).translateY(1.17));
+const flame = sph(0.035, M.flame, 0, 1.42, 0); flame.scale.y=2.0; candleG.add(flame);
+const candleLight = new THREE.PointLight(0xff9a3c, 6, 5, 2);
+candleLight.position.set(-2.05, 1.75, -2.4); scene.add(candleLight);
+
+// white chairs + glass table (right side, like source)
+function chair(x,z,ry){
+  const c=new THREE.Group(); c.position.set(x,0,z); c.rotation.y=ry; room.add(c);
+  // white slipcover: boxy fabric body, short wood legs
+  const body=box(0.66,0.5,0.62,M.white,0,0.45,0); c.add(body);
+  const back=box(0.66,0.85,0.16,M.white,0,0.95,-0.25); back.rotation.x=-0.1; c.add(back);
+  for(const [lx,lz] of [[-0.25,-0.22],[0.25,-0.22],[-0.25,0.22],[0.25,0.22]]){
+    const leg=box(0.06,0.2,0.06,M.wood,lx,0.1,lz); leg.castShadow=true; c.add(leg);
+  }
+  return c;
+}
+chair(0.35,-2.6,-0.45); chair(1.45,-2.9,-0.7);
+const table=new THREE.Group(); table.position.set(0.95,0,-2.8); room.add(table);
+table.add(box(1.0,0.04,0.6,M.glass,0,0.55,0));
+table.add(box(0.9,0.5,0.02,M.glass,0,0.28,0.28));
+
+// ---------------------------------------------------------------- the man
+// rig: manRoot -> torsoG(yaw) -> [chest, headG, armL, armR], legs static
+const man = new THREE.Group(); man.position.set(-0.4, 0, 0); scene.add(man);
+
+// legs (static, slight stance)
+for(const s of [-1,1]){
+  const leg=cap(0.085,0.6,M.suitDk); leg.position.set(s*0.12,0.46,0); leg.rotation.z=s*0.04; man.add(leg);
+  const shoe=box(0.14,0.07,0.3,M.shoe,s*0.135,0.035,0.06); shoe.rotation.y=-s*0.12; man.add(shoe);
+}
+
+const torsoG=new THREE.Group(); torsoG.position.set(0,0.82,0); man.add(torsoG);
+
+// pelvis + torso
+const pelvis=sph(0.15,M.suitDk,0,0.02,0); pelvis.scale.set(1.1,0.75,0.85); torsoG.add(pelvis);
+const chest=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.22,0.5,12),M.suit);
+chest.position.y=0.42; chest.scale.z=0.75; chest.castShadow=true; torsoG.add(chest);
+// yoke smooths the shoulder line
+const yoke=box(0.34,0.09,0.15,M.suit,0,0.62,0); yoke.scale.z=0.85; yoke.castShadow=true; torsoG.add(yoke);
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.23,0.3,12),M.suit);
+skirt.position.y=0.16; skirt.scale.z=0.8; skirt.castShadow=true; torsoG.add(skirt);
+// shirt V + tie hint
+const shirtGeo=new THREE.ShapeGeometry((()=>{const s=new THREE.Shape();s.moveTo(-0.085,0.1);s.lineTo(0,-0.11);s.lineTo(0.085,0.1);s.closePath();return s;})());
+// shirt front: a curved white shell concentric with the chest (cannot z-fight)
+const shirtM=new THREE.Mesh(new THREE.CylinderGeometry(0.213,0.233,0.16,12,1,true,-0.135,0.27), M.shirt);
+shirtM.position.y=0.56; shirtM.scale.z=0.75; torsoG.add(shirtM);
+// tie — kept inside the white V so it reads as shirt+tie, not fangs
+const tie=box(0.028,0.10,0.02,mat(0x2e2622,0.8),0,0.55,0.21); tie.rotation.x=0.06; torsoG.add(tie);
+// lapels
+
+// head
+const headG=new THREE.Group(); headG.position.set(0,0.76,0); torsoG.add(headG);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.06,0.1,10),M.skin);
+neck.position.y=-0.04; neck.castShadow=true; headG.add(neck);
+headG.add(sph(0.125,M.skin,0,0.06,0)).children; // head sphere (scaled below)
+const head=headG.children[0]; head.scale.set(0.92,1.08,0.98);
+const hair=sph(0.128,M.hair,0,0.10,-0.02); hair.scale.set(1.05,0.8,1.05); headG.add(hair);
+// slicked-back mass at the nape
+const nape=sph(0.09,M.hair,0,0.03,-0.07); nape.scale.set(0.7,1.5,0.6); headG.add(nape);
+// face
+for(const s of [-1,1]){
+  const e=sph(0.015,M.eye,s*0.045,0.065,0.108); e.name=s<0?'eyeL':'eyeR'; headG.add(e);
+  const brow=box(0.038,0.012,0.012,M.hair,s*0.047,0.088,0.112); brow.name='brow'+(s<0?'L':'R'); headG.add(brow);
+}
+const nose=box(0.025,0.04,0.03,M.skin,0,0.045,0.125); headG.add(nose);
+const mouth=box(0.055,0.014,0.01,mat(0x7c4a3a,0.6),0,-0.005,0.118); headG.add(mouth);
+
+// arms — pivot groups at shoulders
+function makeArm(side){ // side: +1 = his left (screen right when facing camera), -1 = right
+  const sh=new THREE.Group(); sh.position.set(side*0.19,0.58,0); torsoG.add(sh);
+  const ball=sph(0.068,M.suit); ball.scale.set(1.1,0.7,0.95); sh.add(ball);
+  const upper=cap(0.058,0.2,M.suit); upper.position.y=-0.15; sh.add(upper);
+  const el=new THREE.Group(); el.position.y=-0.3; sh.add(el);
+  el.add(sph(0.055,M.suit));
+  const fore=cap(0.05,0.18,M.suit); fore.position.y=-0.14; el.add(fore);
+  const hand=new THREE.Group(); hand.position.y=-0.28; el.add(hand);
+  const cuff=box(0.06,0.03,0.06,M.shirt,0,0.055,0); hand.add(cuff);
+  const palm=sph(0.055,M.skin); palm.scale.set(0.85,1.15,0.6); hand.add(palm);
+  for(const fx of [-0.022,0,0.022]){
+    const fing=box(0.016,0.06,0.018,M.skin,fx,-0.085,0.01);
+    fing.rotation.x=0.4; fing.rotation.z=-fx*4; hand.add(fing);
+  }
+  return {sh, el, hand, side};
+}
+const armR=makeArm(-1), armL=makeArm(1);
+
+// folded jacket — draped over the right forearm, hanging down
+const coat=new THREE.Group(); torsoG.add(coat);
+// bundled jacket: flattened hex prism reads as cloth, not a box
+const coatBody=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.21,0.46,7),M.coat);
+coatBody.scale.set(0.85,1.35,0.62); coatBody.rotation.y=0.4; coatBody.position.y=-0.34; coatBody.castShadow=true; coat.add(coatBody);
+// fold-over at the top where it rests on the forearm
+const foldOver=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.26,12),M.coat);
+foldOver.rotation.z=Math.PI/2; foldOver.position.y=0.0; foldOver.castShadow=true; coat.add(foldOver);
+const fold1=box(0.24,0.10,0.04,mat(0x6b605c,0.85),0,-0.06,0.06); fold1.rotation.x=0.2; coat.add(fold1);
+const sleeve2=box(0.05,0.26,0.035,M.coat,0.13,-0.5,0.04); sleeve2.rotation.set(0.1,0,0.15); coat.add(sleeve2);
+const coatPivot=new THREE.Group(); torsoG.add(coatPivot);
+coatPivot.add(coat);
+coatPivot.position.set(-0.235,0.38,0.22);
+coat.rotation.set(0.12,0,0.05);
+
+// ---------------------------------------------------------------- lights
+scene.add(new THREE.AmbientLight(0xd8d2c8, 1.0));
+const key=new THREE.DirectionalLight(0xfff4e4, 1.15);
+key.position.set(2.5,4.2,3.5); key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.left=-5; key.shadow.camera.right=5; key.shadow.camera.top=5; key.shadow.camera.bottom=-1;
+key.shadow.camera.far=15; key.shadow.bias=-0.002;
+scene.add(key);
+const fill=new THREE.DirectionalLight(0xd8d4cc, 0.4); fill.position.set(-3,2.5,2); scene.add(fill);
+const warm=new THREE.PointLight(0xffa040, 3.2, 7, 2); warm.position.set(1.4,2.2,-2.6); scene.add(warm);
+
+// ---------------------------------------------------------------- animation
+// keyframe channel: array of [t, v]; smoothstep between; wraps so end==start
+function chan(keys){
+  return function(t){
+    const K=keys;
+    if(t<=K[0][0]) return K[0][1];
+    if(t>=K[K.length-1][0]) return K[K.length-1][1];
+    for(let i=0;i<K.length-1;i++){
+      if(t>=K[i][0] && t<=K[i+1][0]){
+        let u=(t-K[i][0])/(K[i+1][0]-K[i][0]);
+        u=u*u*(3-2*u); // smoothstep
+        return K[i][1]+(K[i+1][1]-K[i][1])*u;
+      }
+    }
+    return K[K.length-1][1];
+  };
+}
+const D=DURATION;
+// torso yaw (neg = look screen-left)
+const yawTorso=chan([[0,0.10],[0.3,0.0],[0.55,-0.45],[1.9,-0.5],[2.15,-0.45],[2.45,0.03],[2.8,0.15],[3.3,0.3],[3.45,0.15],[3.54,0.10]]);
+// head yaw (adds to torso)
+const yawHead=chan([[0,0.15],[0.25,0.08],[0.5,-0.72],[2.0,-0.78],[2.3,0.0],[2.45,0.0],[2.7,0.4],[3.3,0.45],[3.5,0.17],[3.54,0.15]]);
+// head tilt (roll), z
+const tiltHead=chan([[0,0.0],[1.3,0.05],[1.8,0.0],[2.6,-0.1],[3.2,-0.08],[3.54,0.0]]);
+// shoulders shrug
+const shrug=chan([[0,0],[2.4,0],[2.65,0.07],[3.0,0.09],[3.3,0.06],[3.5,0.0],[3.54,0]]);
+// body bob (little squat when shrugging)
+const bob=chan([[0,0],[2.4,0],[2.65,-0.03],[3.0,-0.028],[3.35,-0.01],[3.54,0]]);
+// idle weight-shift sway (ends match for the loop)
+const wshift=chan([[0,0],[0.9,0.012],[1.9,-0.01],[2.6,0.008],[3.3,-0.006],[3.54,0]]);
+// mouth opens while complaining (payoff beat)
+const talk=chan([[0,1],[2.4,1],[2.6,2.8],[3.3,2.8],[3.45,1],[3.54,1]]);
+// left arm (screen-right) opens out, palm up — held till late, snaps back
+const armLout=chan([[0,0],[2.4,0],[2.7,1.0],[3.25,1.05],[3.45,0.2],[3.54,0]]);
+const armLz=chan([[0,-0.35],[2.4,-0.35],[2.7,0.5],[3.25,0.55],[3.45,0.1],[3.54,-0.35]]);
+const armLx=chan([[0,-0.5],[2.4,-0.5],[2.7,-0.3],[3.25,-0.3],[3.45,-0.45],[3.54,-0.5]]);
+const armLe=chan([[0,-1.0],[2.4,-1.0],[2.7,-0.4],[3.25,-0.35],[3.45,-0.9],[3.54,-1.0]]);
+// right arm holds the draped coat; small shifts
+const armRx=chan([[0,-0.18],[0.7,-0.15],[1.3,-0.1],[1.85,-0.2],[2.6,-0.24],[3.54,-0.18]]);
+const armRe=chan([[0,-1.35],[1.3,-1.3],[1.85,-1.4],[3.54,-1.35]]);
+// palm-up amount for left hand (rotate wrist)
+const palmUp=chan([[0,0],[2.45,0],[2.75,1.1],[3.25,1.15],[3.45,0.1],[3.54,0]]);
+// eyebrows
+const browR=chan([[0,0],[2.4,0],[2.7,1],[3.3,1],[3.48,0],[3.54,0]]);
+// subtle weight-shift / sway (periodic, integer cycles)
+function sway(t){ return Math.sin(2*Math.PI*t/D); }
+
+function applyPose(t){
+  const w=sway(t)*0.012;                     // breathing sway
+  const breath=Math.sin(2*Math.PI*t*3/D)*0.008;
+  torsoG.rotation.y=yawTorso(t);
+  torsoG.rotation.z=w*0.5;
+  torsoG.position.y=0.82+bob(t)+breath;
+  torsoG.rotation.z=wshift(t);
+  mouth.scale.y=talk(t);
+  headG.rotation.y=yawHead(t);
+  headG.rotation.z=tiltHead(t);
+  headG.rotation.x=-0.04+0.03*Math.sin(2*Math.PI*t*2/D);
+  chest.scale.set(0.85*(1+breath),1,0.75*(1+breath));
+
+  const sL=shrug(t), sR=shrug(t)*0.45;
+  // right arm: forearm horizontal, coat draped over it
+  armR.sh.rotation.x=armRx(t);
+  armR.sh.rotation.z=0.18+sR*0.5;
+  armR.el.rotation.x=armRe(t);
+  // left arm: rests near the coat, swings out to the side for the gesture
+  const o=armLout(t);
+  armL.sh.rotation.x=armLx(t);
+  armL.sh.rotation.z=armLz(t)+sL*0.7;
+  armL.el.rotation.x=armLe(t);
+  armL.el.rotation.z=o*1.25;
+  armL.hand.rotation.z=palmUp(t)*1.1;
+  armL.hand.rotation.x=palmUp(t)*-0.6;
+  // flatten the hand into an open palm during the gesture
+  const pu=palmUp(t);
+  armL.hand.scale.set(1+0.35*pu, 1-0.45*pu, 1+0.15*pu);
+  // coat sways gently with the body and hangs from the right forearm
+  const elP=new THREE.Vector3(), hP=new THREE.Vector3();
+  armR.el.getWorldPosition(elP);
+  armR.hand.getWorldPosition(hP);
+  coatPivot.position.copy(torsoG.worldToLocal(elP.lerp(hP,0.55)));
+  coatPivot.position.y-=0.03;
+  coatPivot.rotation.z=0.06*sway(t)+w;
+  coatPivot.rotation.x=-0.06*sway(t+D/4);
+  coat.rotation.y=0.25+yawTorso(t)*0.15;
+
+  // brows rise
+  for(const b of [headG.getObjectByName('browL'), headG.getObjectByName('browR')]){
+    b.position.y=0.088+browR(t)*0.02;
+    b.rotation.z=0;
+  }
+  // blinks (short dips, away from the loop seam)
+  const blink=(tc)=>{ const d=Math.abs(t-tc); return d<0.07 ? 1-d/0.07 : 0; };
+  const bl=Math.max(blink(0.95), blink(2.25));
+  for(const nm of ['eyeL','eyeR']){
+    const e=headG.getObjectByName(nm);
+    e.scale.y=1-0.9*bl;
+  }
+  // candle flicker (periodic)
+  const f=1+0.25*Math.sin(2*Math.PI*t*5/D)+0.12*Math.sin(2*Math.PI*t*11/D+1.7);
+  candleLight.intensity=6*f;
+  flame.scale.set(0.9+0.15*f, 1.7+0.4*f, 0.9+0.15*f);
+  warm.intensity=5+0.5*Math.sin(2*Math.PI*t*4/D);
+}
+
+// ---------------------------------------------------------------- loop / seek
+let simTime=0, playing=true, last=performance.now();
+function renderAt(t){
+  simTime=((t % DURATION)+DURATION)%DURATION;
+  applyPose(simTime);
+  renderer.render(scene,camera);
+}
+function tick(now){
+  if(playing){
+    const dt=Math.min(0.05,(now-last)/1000);
+    renderAt(simTime+dt);
+  } else {
+    renderAt(simTime); // keep compositing the paused frame (headless capture needs it)
+  }
+  last=now;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+window.__loop = {
+  duration: DURATION,
+  seek(t){ playing=false; renderAt(t); },
+  play(){ playing=true; last=performance.now(); }
+};
+// allow ?t=SECONDS for headless filming of one moment; optional ?cam=x,y,z,lx,ly,lz
+const q=new URLSearchParams(location.search);
+if(q.has('cam')){
+  const c=q.get('cam').split(',').map(Number);
+  camera.position.set(c[0],c[1],c[2]); camera.lookAt(c[3],c[4],c[5]);
+}
+if(q.has('t')){ playing=false; renderAt(parseFloat(q.get('t'))||0); }
+window.__ready = true;
+// self-test mode (?selftest=1): exercise __loop and report via DOM
+if(new URLSearchParams(location.search).has('selftest')){
+  setTimeout(()=>{
+    const out=[];
+    try{
+      const L=window.__loop;
+      out.push('duration='+L.duration);
+      L.seek(1.234);
+      const gl=renderer.getContext();
+      const px=new Uint8Array(64*64*4);
+      gl.readPixels(384,192,64,64,gl.RGBA,gl.UNSIGNED_BYTE,px);
+      L.seek(2.5);
+      const px2=new Uint8Array(64*64*4);
+      gl.readPixels(384,192,64,64,gl.RGBA,gl.UNSIGNED_BYTE,px2);
+      L.seek(1.234);
+      const px3=new Uint8Array(64*64*4);
+      gl.readPixels(384,192,64,64,gl.RGBA,gl.UNSIGNED_BYTE,px3);
+      let sum=0,sum2=0,sum3=0;
+      for(let i=0;i<px.length;i++){sum+=px[i];sum2+=px2[i];sum3+=px3[i];}
+      out.push('deterministic='+(sum3===sum));
+      out.push('changes_with_t='+(sum2!==sum));
+      L.play();
+      out.push('ok');
+    }catch(e){ out.push('FAIL:'+e.message); }
+    const d=document.createElement('div'); d.id='selftest'; d.textContent=out.join(' | ');
+    document.body.appendChild(d);
+  },800);
+}
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+</script>
+</body>
+</html>

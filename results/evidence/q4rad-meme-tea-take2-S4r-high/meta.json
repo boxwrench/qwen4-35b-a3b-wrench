@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-meme-tea-take2-S4r-high",
+  "prompt": "A green felt puppet frog sits by a sunny window, raises a glass mug of tea, takes a sip, and lowers it with a satisfied, knowing look.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.6.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 2841,
+  "model_s": "2329.9",
+  "tool_s": "337.1",
+  "tokens": 378621,
+  "turns": 384,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-meme-blink-take2-S4r-high",
+  "prompt": "A close-up of a young man with light hair. He looks off to one side, turns his head toward us and does a slow, disbelieving double blink.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.6.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 2416,
+  "model_s": "2012.7",
+  "tool_s": "323.7",
+  "tokens": 270378,
+  "turns": 287,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

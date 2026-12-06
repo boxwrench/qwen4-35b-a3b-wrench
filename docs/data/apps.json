@@ -298,5 +298,35 @@
     "order": 23.55,
     "summary": "The same brief, retried. It got further (a design and a 3D viewer) but its drive and wheel still collided (223 mm³) and, after 35 replies, another reply hit the 32,768-token limit in thinking and the harness stopped it before the README, render and animation: 11/13.",
     "source": "showcase-cad/tasks/geneva.md (results/briefs); hidden checker check_geneva.py"
+  },
+  "meme_bushes": {
+    "name": "Meme homage: Backing into the hedge",
+    "order": 24.0,
+    "summary": "Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A plump, balding man in a white short-sleeved shirt stands in front of a tall green hedge, then slowly backs into it without turning around, until the leaves close over him and he is gone. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors.",
+    "source": "reference frames private; scene text in results/evidence/<label>/prompt.txt; checker check_meme.py"
+  },
+  "meme_blink": {
+    "name": "Meme homage: The double-take blink",
+    "order": 24.1,
+    "summary": "Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A close-up of a young man with light hair. He looks off to one side, turns his head toward us and does a slow, disbelieving double blink. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors.",
+    "source": "reference frames private; scene text in results/evidence/<label>/prompt.txt; checker check_meme.py"
+  },
+  "meme_confused": {
+    "name": "Meme homage: Looking around, lost",
+    "order": 24.2,
+    "summary": "Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A man in a dark suit, holding a folded jacket, stands in an empty, stylish living room and turns this way and that, looking around in confusion, opening his hands. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors.",
+    "source": "reference frames private; scene text in results/evidence/<label>/prompt.txt; checker check_meme.py"
+  },
+  "meme_tea": {
+    "name": "Meme homage: The tea sip",
+    "order": 24.3,
+    "summary": "Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A green felt puppet frog sits by a sunny window, raises a glass mug of tea, takes a sip, and lowers it with a satisfied, knowing look. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors.",
+    "source": "reference frames private; scene text in results/evidence/<label>/prompt.txt; checker check_meme.py"
+  },
+  "meme_toast": {
+    "name": "Meme homage: The toast",
+    "order": 24.4,
+    "summary": "Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A smiling man in a tuxedo raises a champagne glass toward the viewer in a toast while fireworks burst in the night behind him. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors.",
+    "source": "reference frames private; scene text in results/evidence/<label>/prompt.txt; checker check_meme.py"
   }
 }

@@ -761,6 +761,7 @@ def load_runs(label_to_machine):
                     else "fishtank_iso" if "fishtank-iso" in label
                     else ("aquarium_" + label.split("q4rad-aquarium-")[1].split("-S4r")[0]) if "q4rad-aquarium-" in label
                     else ("cad_" + label.split("q4rad-cad-")[1].split("-S4r")[0]) if "q4rad-cad-" in label and run.get("arm") == "showcase"
+                    else ("meme_" + label.split("q4rad-meme-")[1].split("-")[0]) if "q4rad-meme-" in label
                     else ("showcase_" + label.split("q4rad-sc-")[1].split("-S4r")[0]) if "q4rad-sc-" in label
                     else ("desert_" + label.split("-F3D-")[1][:2]) if "iter5-desert-F3D-" in label
                     else run.get("arm", label)),

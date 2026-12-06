@@ -1,0 +1,42 @@
+{
+ "arm": "meme",
+ "passed": 7,
+ "total": 7,
+ "checks": [
+  {
+   "check": "index.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "index.html loads and defines window.__loop with seek(t)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "loop lasts 1.86 s (within 5%)",
+   "pass": true,
+   "detail": "1.86"
+  },
+  {
+   "check": "seek(t) is deterministic (same t, same picture)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the scene moves through the loop (at least 4 distinct frames of 6)",
+   "pass": true,
+   "detail": "6"
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "README.md, screenshot.png and compare.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

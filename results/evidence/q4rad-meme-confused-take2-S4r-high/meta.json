@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-meme-confused-take2-S4r-high",
+  "prompt": "A man in a dark suit, holding a folded jacket, stands in an empty, stylish living room and turns this way and that, looking around in confusion, opening his hands.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.6.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 2702,
+  "model_s": "2082.2",
+  "tool_s": "480.8",
+  "tokens": 283471,
+  "turns": 272,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

@@ -50,7 +50,7 @@ footer{color:var(--mut);font-size:13px;padding-block:28px 48px;border-top:1px so
 @media(max-width:700px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}nav.top{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}html{scroll-behavior:auto}}
 </style></head><body>
-<nav class="top" aria-label="Pages"><a href="#latest">Latest</a><a href="#numbers">Numbers</a><a href="games.html">Games</a><a href="aquarium.html">Aquarium</a><a href="stories.html">Data stories</a><a href="runs.html">Runs log</a><a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></nav>
+<nav class="top" aria-label="Pages"><a href="#latest">Latest</a><a href="#numbers">Numbers</a><a href="games.html">Games</a><a href="aquarium.html">Aquarium</a><a href="memes.html">Memes</a><a href="stories.html">Data stories</a><a href="runs.html">Runs log</a><a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></nav>
 <header class="hero">
   <video autoplay muted loop playsinline poster="assets/runs/q4rad-aquarium-kelp-S4r-high/video-poster.jpg"><source src="assets/runs/q4rad-aquarium-kelp-S4r-high/video.mp4" type="video/mp4"></video>
   <div class="wrap">
@@ -58,7 +58,7 @@ footer{color:var(--mut);font-size:13px;padding-block:28px 48px;border-top:1px so
     <h1>Qwen4-35B-A3B, left alone</h1>
     <p class="lede">A 35-billion-parameter model with about 3 billion active per token, run unattended on two Radeon AI PRO R9700s. It builds games, CAD mechanisms, simulations and data stories; hidden checkers it never sees grade them.</p>
     <div class="nums">
-      <div class="num"><b>62</b><span>unattended runs</span></div>
+      <div class="num"><b>67</b><span>unattended runs</span></div>
       <div class="num"><b>10/13</b><span>graded builds at full marks</span></div>
       <div class="num"><b>~230</b><span>tok/s, one session</span></div>
       <div class="num"><b>+47%</b><span>throughput, two at once</span></div>
@@ -67,7 +67,7 @@ footer{color:var(--mut);font-size:13px;padding-block:28px 48px;border-top:1px so
 </header>
 <main>
 <section id="latest"><div class="wrap">
-  <div class="sh"><div><h2>Latest work</h2><p>Newest first. Hover to preview; every piece links to its video, a live page you can try, and for the CAD builds a replay of Qwen working.</p></div><a href="all.html">Every run (62) →</a></div>
+  <div class="sh"><div><h2>Latest work</h2><p>Newest first. Hover to preview; every piece links to its video, a live page you can try, and for the CAD builds a replay of Qwen working.</p></div><a href="all.html">Every run (67) →</a></div>
   <div class="grid"><article class="tile"><div class="media"><video muted loop playsinline preload="none" poster="assets/front/q4rad-sc-orrery-fix2-S4r-high.jpg" data-src="assets/runs/q4rad-sc-orrery-fix2-S4r-high/video.mp4"></video>
 <span class="cat">Simulation</span><span class="sc">21/21</span></div>
 <div class="tb"><h3>Orrery, improved from a viewer&#x27;s note</h3><p>Every planet where it really was, 1800 to 2050. Size and spread are now sliders, from true scale to 3,000x.</p><div class="acts"><a href="assets/runs/q4rad-sc-orrery-fix2-S4r-high/video.mp4" class="act">Watch</a><a href="assets/live-evidence/q4rad-sc-orrery-fix2-S4r-high/index.html" class="act">Try it</a></div></div></article><article class="tile"><div class="media"><video muted loop playsinline preload="none" poster="assets/front/q4rad-cad-engine-S4r-high.jpg" data-src="assets/runs/q4rad-cad-engine-S4r-high/video.mp4"></video>
@@ -106,7 +106,8 @@ footer{color:var(--mut);font-size:13px;padding-block:28px 48px;border-top:1px so
 </div></section>
 <section><div class="wrap">
   <div class="sh"><div><h2>Which would you pick?</h2><p>Same model, one thing changed: the brief, the wording, the habitat or a follow-up pass. Side by side, so you can judge.</p></div></div>
-  <div class="strip"><figure class="cmp"><video controls playsinline preload="none" poster="assets/aquarium/wall-poster.jpg"><source src="assets/aquarium/wall.mp4" type="video/mp4"></video>
+  <div class="strip"><figure class="cmp"><video controls playsinline preload="none" poster="assets/memes/reel1-poster.jpg"><source src="assets/memes/reel1.mp4" type="video/mp4"></video>
+<figcaption>Famous GIFs rebuilt in 3D: can you name them? · <a href="memes.html">open</a></figcaption></figure><figure class="cmp"><video controls playsinline preload="none" poster="assets/aquarium/wall-poster.jpg"><source src="assets/aquarium/wall.mp4" type="video/mp4"></video>
 <figcaption>One prompt, six aquariums · <a href="aquarium.html">open</a></figcaption></figure><figure class="cmp"><video controls playsinline preload="none" poster="assets/game/ladder-poster.jpg"><source src="assets/game/ladder.mp4" type="video/mp4"></video>
 <figcaption>One game, three briefs · <a href="games.html">open</a></figcaption></figure><figure class="cmp"><video controls playsinline preload="none" poster="assets/game/lantern-poster.jpg"><source src="assets/game/lantern.mp4" type="video/mp4"></video>
 <figcaption>Same Godot game, one visual pass · <a href="games.html">open</a></figcaption></figure><figure class="cmp"><video controls playsinline preload="none" poster="assets/desert/ladder-poster.jpg"><source src="assets/desert/ladder.mp4" type="video/mp4"></video>
@@ -131,6 +132,7 @@ footer{color:var(--mut);font-size:13px;padding-block:28px 48px;border-top:1px so
   <div class="explore">
     <a href="games.html"><b>Games</b><span>Play them in the browser</span></a>
     <a href="aquarium.html"><b>Aquarium</b><span>Six live tanks</span></a>
+    <a href="memes.html"><b>Meme homages</b><span>Famous GIFs, rebuilt in 3D</span></a>
     <a href="stories.html"><b>Data stories</b><span>Bitcoin, the WTF index</span></a>
     <a href="runs.html"><b>Runs log</b><span>Every number, every prompt</span></a>
     <a href="all.html"><b>All runs</b><span>Every video</span></a>

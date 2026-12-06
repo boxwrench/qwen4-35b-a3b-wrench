@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>disbelieving double blink — 3D recreation</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0e13;overflow:hidden}
+  canvas{display:block}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------- timing ----------
+const DUR = 3.2;
+
+// keyframe tracks: [t, value], smoothstep between keys. Values at 0 and DUR match for a seamless loop.
+function track(keys){
+  return (t)=>{
+    t = ((t % DUR) + DUR) % DUR;
+    if (t <= keys[0][0]) return keys[0][1];
+    for (let i=0;i<keys.length-1;i++){
+      const [t0,v0]=keys[i], [t1,v1]=keys[i+1];
+      if (t <= t1){
+        let u = (t - t0) / (t1 - t0);
+        u = u*u*(3-2*u);
+        return v0 + (v1-v0)*u;
+      }
+    }
+    return keys[keys.length-1][1];
+  };
+}
+
+// eyelid openness: 1 = fully open, 0 = fully closed
+// beat map (15fps source, t=(frame-1)/15):
+//  slow blink  : half f003, shut f004-f010, half f011, open f012
+//  quick blink : half f021, shut f022, open f023
+//  quick blink : half f026, shut f027, half f028, open f029
+//  soft droop  : f033-f036
+const openness = track([
+  [0.00,1],[0.10,1],[0.133,0.55],[0.20,0],[0.60,0],[0.667,0.5],[0.733,1],
+  [1.30,1],[1.333,0.5],[1.40,0],[1.467,0.6],[1.533,1],
+  [1.633,1],[1.667,0.5],[1.733,0],[1.80,0.4],[1.867,1],
+  [2.10,1],[2.167,0.65],[2.233,0.3],[2.267,0.15],[2.333,0.6],[2.40,1],
+  [3.20,1]
+]);
+// eyebrow raise (disbelief)
+const brow = track([
+  [0.00,0.25],[0.70,0.35],[0.90,1.0],[1.60,1.0],[2.00,0.6],[2.50,0.35],[3.20,0.25]
+]);
+// head yaw in degrees (negative = turned toward viewer's left)
+const yaw = track([
+  [0.00,-26],[0.55,-21],[1.00,-14],[1.60,-15],[2.40,-18],[2.80,-22],[3.20,-26]
+]);
+// head pitch in degrees (small)
+const pitch = track([
+  [0.00,2],[0.50,4],[1.00,1],[2.00,0],[2.80,1],[3.20,2]
+]);
+
+const D2R = Math.PI/180;
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0e13);
+
+const camera = new THREE.PerspectiveCamera(34, innerWidth/innerHeight, 0.1, 50);
+camera.position.set(0, 0.05, 4.15);
+camera.lookAt(0, -0.08, 0);
+
+// ---------- backdrop: dark room, bokeh lights, blanket blobs ----------
+function backdropTexture(){
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0a0d12'; g.fillRect(0,0,512,512);
+  // soft vertical falloff
+  let grad = g.createLinearGradient(0,0,0,512);
+  grad.addColorStop(0,'rgba(20,26,36,0.9)');
+  grad.addColorStop(0.5,'rgba(10,13,18,0)');
+  grad.addColorStop(1,'rgba(6,8,11,0.8)');
+  g.fillStyle = grad; g.fillRect(0,0,512,512);
+  // blanket-ish color blobs, bottom right / left
+  const blob=(x,y,r,col,a)=>{
+    const rg=g.createRadialGradient(x,y,0,x,y,r);
+    rg.addColorStop(0,col.replace('A',a)); rg.addColorStop(1,col.replace('A','0'));
+    g.fillStyle=rg; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  };
+  blob(400,430,160,'rgba(45,100,120,A)','0.7');
+  blob(300,510,130,'rgba(60,130,95,A)','0.55');
+  blob(90,480,140,'rgba(30,70,95,A)','0.6');
+  // bokeh string lights (kept in the central band that stays in frame)
+  const lights=[[170,120,22,'255,240,210'],[250,70,14,'255,250,230'],[320,130,18,'255,235,200'],
+    [390,60,12,'255,245,220'],[450,140,20,'255,240,210'],[140,60,12,'255,250,235'],
+    [60,190,12,'255,245,225'],[470,230,14,'255,240,215'],[220,40,11,'255,250,240'],
+    [400,210,11,'255,245,225'],[180,190,10,'255,240,215'],[440,300,10,'255,248,228'],
+    [90,300,12,'255,240,210'],[300,250,9,'255,250,240'],
+    [480,80,13,'255,240,210'],[500,180,11,'255,246,222'],[420,320,12,'255,240,212'],
+    [360,30,10,'255,250,235'],[505,300,10,'255,242,215'],[330,330,9,'255,246,224']];
+  for(const [x,y,r,col] of lights){
+    const rg=g.createRadialGradient(x,y,0,x,y,r*1.2);
+    rg.addColorStop(0,`rgba(${col},0.9)`);
+    rg.addColorStop(0.4,`rgba(${col},0.45)`);
+    rg.addColorStop(1,`rgba(${col},0)`);
+    g.fillStyle=rg; g.beginPath(); g.arc(x,y,r*1.2,0,7); g.fill();
+  }
+  const tx = new THREE.CanvasTexture(c);
+  tx.colorSpace = THREE.SRGBColorSpace;
+  return tx;
+}
+const back = new THREE.Mesh(
+  new THREE.PlaneGeometry(10, 7),
+  new THREE.MeshBasicMaterial({map:backdropTexture()})
+);
+back.position.set(0, 0.3, -4);
+scene.add(back);
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xbfd4e6, 0x2a1d14, 0.55));
+const key = new THREE.DirectionalLight(0xffe2bb, 1.5);
+key.position.set(2.2, 1.4, 3.0);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x7fb2ff, 1.1);
+rim.position.set(-3.0, 1.2, -2.0);
+scene.add(rim);
+const fill = new THREE.PointLight(0xffd9c0, 0.35, 12);
+fill.position.set(-1.5, -0.4, 2.5);
+scene.add(fill);
+
+// ---------- character ----------
+const skin = new THREE.MeshStandardMaterial({color:0xf2c9a4, roughness:0.75});
+const skinShade = new THREE.MeshStandardMaterial({color:0xddab84, roughness:0.8});
+const hairMat = new THREE.MeshStandardMaterial({color:0xd8b06a, roughness:0.9, side:THREE.DoubleSide});
+const hairDark = new THREE.MeshStandardMaterial({color:0xb98f4e, roughness:0.9, side:THREE.DoubleSide});
+
+const character = new THREE.Group();
+scene.add(character);
+const headGroup = new THREE.Group();
+character.add(headGroup);
+
+// head
+const head = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 32), skin);
+head.scale.set(0.80, 0.90, 0.88);
+headGroup.add(head);
+
+
+// hair: bowl-cut helmet + back shell + fringe teardrops (light, messy)
+const crown = new THREE.Mesh(
+  new THREE.SphereGeometry(1.0, 32, 16, 0, Math.PI*2, 0, Math.PI*0.34), hairMat);
+crown.scale.set(0.84, 1.04, 0.92);  // strictly outside the head on every axis
+crown.position.y = -0.10;
+crown.name = 'crown';
+headGroup.add(crown);
+// messy volume on top
+const buns = [
+  [-0.35, 0.80, -0.10, hairMat], [-0.10, 0.90, -0.20, hairDark],
+  [ 0.15, 0.88, -0.15, hairMat], [ 0.38, 0.77, -0.05, hairDark]
+];
+for (const [x,y,z,mat] of buns){
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), mat);
+  b.position.set(x,y,z);
+  b.scale.set(1.2, 0.62, 0.9);
+  b.name = 'bun';
+  headGroup.add(b);
+}
+
+// fringe tufts hanging over the forehead
+// fringe: three overlapping teardrops hanging over the helmet rim
+// fringe: concentric front band hugging the crown (bowl-cut hairline, no protrusions)
+{
+  const fringe = new THREE.Mesh(
+    new THREE.SphereGeometry(1.005, 32, 6, Math.PI/2 - 1.48, 2.96, Math.PI*0.22, Math.PI*0.11),
+    hairMat);
+  fringe.scale.set(0.84, 1.04, 0.92);
+  fringe.position.y = -0.10;
+  fringe.name = 'tuft';
+  headGroup.add(fringe);
+}
+
+// ears
+for (const s of [-1,1]){
+  const ear = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), skinShade);
+  ear.position.set(0.66*s, -0.05, -0.05);
+  ear.scale.set(0.5, 0.95, 0.75);
+  ear.name = 'ear';
+  headGroup.add(ear);
+}
+
+// nose
+const nose = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), skinShade);
+nose.position.set(0, -0.18, 0.822);
+nose.scale.set(0.7, 0.85, 0.5);
+nose.name = 'nose';
+headGroup.add(nose);
+
+// mouth: slight flat/serious line
+const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 10),
+  new THREE.MeshStandardMaterial({color:0x8a5a48, roughness:0.8}));
+mouth.position.set(0, -0.55, 0.687);
+mouth.scale.set(1.25, 0.13, 0.18);
+mouth.rotation.x = 0.25;
+mouth.name = 'mouth';
+headGroup.add(mouth);
+
+// eyes
+function makeEye(side){
+  const aim = new THREE.Group();           // gaze rotation
+  aim.position.set(0.23*side, 0.05, 0.645);
+  aim.scale.setScalar(1.25);
+  headGroup.add(aim);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 18),
+    new THREE.MeshStandardMaterial({color:0xd8d0c6, roughness:0.5}));
+  aim.add(ball);
+  const iris = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 12),
+    new THREE.MeshStandardMaterial({color:0x6f95ad, roughness:0.35}));
+  iris.position.set(0, 0, 0.112);
+  iris.scale.set(1,1,0.6);
+  aim.add(iris);
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 10),
+    new THREE.MeshStandardMaterial({color:0x14181c, roughness:0.3}));
+  pupil.position.set(0, 0, 0.145);
+  pupil.scale.set(1,1,0.55);
+  aim.add(pupil);
+  // upper lid: skin cap rotating on pivot
+  const lidPivot = new THREE.Group();
+  aim.add(lidPivot);
+  const lid = new THREE.Mesh(
+    new THREE.SphereGeometry(0.170, 24, 14, 0, Math.PI*2, 0, Math.PI*0.55), skin);
+  lidPivot.add(lid);
+  // dark lash line at the lid rim (only shown when the eye is open)
+  const lash = new THREE.Mesh(
+    new THREE.SphereGeometry(0.173, 24, 4, 0, Math.PI*2, Math.PI*0.50, Math.PI*0.06),
+    new THREE.MeshStandardMaterial({color:0x4a3524, roughness:0.6}));
+  lash.name = 'lash';
+  lidPivot.add(lash);
+  // horizontal closed-lid line (only shown when shut)
+  const crease = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.010, 0.010, 0.17, 8),
+    new THREE.MeshStandardMaterial({color:0x3a2a1c, roughness:0.6}));
+  crease.rotation.z = Math.PI/2;
+  crease.position.set(0, -0.005, 0.162);
+  crease.visible = false;
+  crease.name = 'crease';
+  aim.add(crease);
+  // lower lid static
+  const llid = new THREE.Mesh(
+    new THREE.SphereGeometry(0.152, 24, 10, 0, Math.PI*2, Math.PI*0.68, Math.PI*0.32), skin);
+  llid.name = 'llid';
+  aim.add(llid);
+  // brow
+  const browMesh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10),
+    new THREE.MeshStandardMaterial({color:0x7a5a30, roughness:0.9}));
+  browMesh.position.set(-0.016*side, 0.16, 0.06);
+  browMesh.scale.set(1.3, 0.7, 0.28);
+  browMesh.rotation.set(-0.30, 0.30*side, -0.06*side);
+  browMesh.name = 'brow';
+  browMesh.visible = false;  // lid rims read as brows; keep mesh for reference
+  aim.add(browMesh);
+  return {aim, lidPivot, browMesh, side, lash, crease};
+}
+const eyeL = makeEye(-1);
+const eyeR = makeEye(1);
+
+// neck + shoulders (dark shirt)
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.28, 0.45, 20),
+  new THREE.MeshStandardMaterial({color:0xa97e58, roughness:0.9}));
+neck.position.set(0, -0.92, 0.05);
+character.add(neck);
+const shirt = new THREE.Mesh(new THREE.SphereGeometry(1.25, 28, 20),
+  new THREE.MeshStandardMaterial({color:0x232830, roughness:0.9}));
+shirt.position.set(0, -1.95, -0.1);
+shirt.scale.set(2.0, 1.0, 0.9);
+character.add(shirt);
+
+// ---------- pose as pure function of t ----------
+const LID_OPEN = parseFloat(new URLSearchParams(location.search).get('lid') ?? -0.75);
+const LID_SHUT = 1.35;
+function pose(t){
+  const o = openness(t);
+  const ang = LID_OPEN + (LID_SHUT - LID_OPEN) * (1 - o);
+  eyeL.lidPivot.rotation.x = ang;
+  eyeR.lidPivot.rotation.x = ang;
+  for (const e of [eyeL, eyeR]){
+    e.crease.visible = o < 0.30;
+    e.lash.visible = o > 0.50;
+  }
+
+  const b = brow(t);
+  for (const e of [eyeL, eyeR]){
+    e.aim.scale.setScalar(1.25 + 0.10*b);
+    e.browMesh.rotation.z = (-0.12 + 0.06*b) * e.side;
+  }
+
+  const sway = Math.sin(2*Math.PI*t/DUR)*1.2*D2R + Math.sin(4*Math.PI*t/DUR + 1.3)*0.5*D2R;
+  headGroup.rotation.y = yaw(t)*D2R + sway;
+  headGroup.rotation.x = pitch(t)*D2R + Math.sin(2*Math.PI*t/DUR + 2.0)*0.6*D2R;
+  headGroup.rotation.z = Math.sin(2*Math.PI*t/DUR + 0.7)*0.8*D2R;
+  headGroup.position.y = Math.sin(2*Math.PI*t/DUR*2 + 0.5)*0.015;
+
+  // gaze held off to the side (viewer's left) the whole clip
+  const gaze = -0.14 + Math.sin(2*Math.PI*t/DUR + 0.4)*0.02;
+  eyeL.aim.rotation.y = gaze;
+  eyeR.aim.rotation.y = gaze;
+  eyeL.aim.rotation.x = 0.02;
+  eyeR.aim.rotation.x = 0.02;
+}
+
+// ---------- loop ----------
+let start = performance.now();
+let manualLast = 0;
+function renderAt(t){
+  pose(t);
+  renderer.render(scene, camera);
+}
+// real clock (seamless loop)
+let playing = true;
+function frame(now){
+  if (playing){
+    const t = ((now - start)/1000) % DUR;
+    renderAt(t);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.__loop = {
+  duration: DUR,
+  seek(t){
+    playing = false;
+    manualLast = t;
+    renderAt(t);
+  },
+  play(){
+    playing = true;
+    start = performance.now();
+  }
+};
+
+// optional: ?t=0.5 freezes at a time (used for filming stills)
+const q = new URLSearchParams(location.search);
+const hideSet = (q.get('hide')||'').split(',').filter(Boolean);
+if (hideSet.length) character.traverse(o=>{ if (o.isMesh && hideSet.includes(o.name)) o.visible = false; });
+if (q.has('t')){
+  // wait a beat so first frame is rendered, then seek
+  setTimeout(()=>window.__loop.seek(parseFloat(q.get('t'))), 60);
+}
+
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (!playing) renderAt(manualLast);
+});
+</script>
+</body>
+</html>

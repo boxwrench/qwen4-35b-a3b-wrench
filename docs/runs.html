@@ -33,7 +33,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <p><a href="index.html">&larr; back to main page</a> &middot; <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></p>
 <h1>Runs log</h1>
 <p>Every run we do &mdash; successes and failures &mdash; is public here with its prompt, settings and numbers. No hand-made cards: this page is generated from the evidence folders with <code>scripts/build-runs-log.py</code>. Runs are sorted newest first by finish time (<code>run.json</code> <code>end</code>), <strong>one run per row</strong>, and <strong>n=1 unless marked</strong> (one run per task and wording unless a label says otherwise). Missing values are shown as <code>n/a</code>; nothing is invented. The checker counts and the by-eye notes are kept separate and never merged.</p>
-<p class="count" id="count">62 runs shown</p>
+<p class="count" id="count">67 runs shown</p>
 <form class="filters" onsubmit="return false">
 <label>Task<select id="f-task"><option value="">All</option><option value="3D film (Blender/Cycles)">3D film (Blender/Cycles)</option>
 <option value="Blender tour">Blender tour</option>
@@ -64,6 +64,141 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <main id="runs">
 
 <article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-meme-toast-take2-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 02:37 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-meme-toast-take2-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 02:37 UTC</td></tr>
+<tr><th>Wall time</th><td>2730 s (45.5 min)</td></tr>
+<tr><th>Model time</th><td>2133.6 s</td></tr>
+<tr><th>Tool time</th><td>449.8 s</td></tr>
+<tr><th>Tokens</th><td>350,068</td></tr>
+<tr><th>Turns</th><td>353</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>37.83%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-meme-toast-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>A smiling man in a tuxedo raises a champagne glass toward the viewer in a toast while fireworks burst in the night behind him.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-meme-tea-take2-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 02:33 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-meme-tea-take2-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 02:33 UTC</td></tr>
+<tr><th>Wall time</th><td>2841 s (47.4 min)</td></tr>
+<tr><th>Model time</th><td>2329.9 s</td></tr>
+<tr><th>Tool time</th><td>337.1 s</td></tr>
+<tr><th>Tokens</th><td>378,621</td></tr>
+<tr><th>Turns</th><td>384</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>39.35%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-meme-tea-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>A green felt puppet frog sits by a sunny window, raises a glass mug of tea, takes a sip, and lowers it with a satisfied, knowing look.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-meme-bushes-take2-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 01:54 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-meme-bushes-take2-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 01:54 UTC</td></tr>
+<tr><th>Wall time</th><td>2973 s (49.5 min)</td></tr>
+<tr><th>Model time</th><td>2080.9 s</td></tr>
+<tr><th>Tool time</th><td>757.0 s</td></tr>
+<tr><th>Tokens</th><td>270,628</td></tr>
+<tr><th>Turns</th><td>262</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>41.18%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-meme-bushes-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>A plump, balding man in a white short-sleeved shirt stands in front of a tall green hedge, then slowly backs into it without turning around, until the leaves close over him and he is gone.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-meme-confused-take2-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 01:51 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-meme-confused-take2-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 01:51 UTC</td></tr>
+<tr><th>Wall time</th><td>2702 s (45.0 min)</td></tr>
+<tr><th>Model time</th><td>2082.2 s</td></tr>
+<tr><th>Tool time</th><td>480.8 s</td></tr>
+<tr><th>Tokens</th><td>283,471</td></tr>
+<tr><th>Turns</th><td>272</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>37.38%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-meme-confused-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>A man in a dark suit, holding a folded jacket, stands in an empty, stylish living room and turns this way and that, looking around in confusion, opening his hands.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-meme-blink-take2-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 01:45 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-meme-blink-take2-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 01:45 UTC</td></tr>
+<tr><th>Wall time</th><td>2416 s (40.3 min)</td></tr>
+<tr><th>Model time</th><td>2012.7 s</td></tr>
+<tr><th>Tool time</th><td>323.7 s</td></tr>
+<tr><th>Tokens</th><td>270,378</td></tr>
+<tr><th>Turns</th><td>287</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>33.23%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-meme-blink-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>A close-up of a young man with light hair. He looks off to one side, turns his head toward us and does a slow, disbelieving double blink.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
  data-effort="high" data-outcome="failed">
 <h3>q4rad-sc-orrery-fix2-S4r-high <span class="badge failed">failed (exit 143)</span></h3>
 <p class="sub">showcase &middot; effort high &middot; 2026-12-06 00:35 UTC</p>
@@ -85,7 +220,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>failed (exit 143)</td></tr>
 <tr><th>Budget at end</th><td>2.66%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-orrery-fix2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-orrery-fix2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-orrery-fix2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Orrery: sliders for size and spread, and a real night sky
 
 This folder holds your orrery after the last fix (`orrery.html`, `README.md`, `screenshot.png`, your tools in `tmp/`).

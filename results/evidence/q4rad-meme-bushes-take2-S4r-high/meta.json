@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-meme-bushes-take2-S4r-high",
+  "prompt": "A plump, balding man in a white short-sleeved shirt stands in front of a tall green hedge, then slowly backs into it without turning around, until the leaves close over him and he is gone.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.6.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "73.4",
+  "wall_s": 2973,
+  "model_s": "2080.9",
+  "tool_s": "757.0",
+  "tokens": 270628,
+  "turns": 262,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "n/a"
+}

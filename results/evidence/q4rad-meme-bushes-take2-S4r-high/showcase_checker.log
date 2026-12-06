@@ -1,0 +1,8 @@
+PASS index.html exists 
+PASS index.html loads and defines window.__loop with seek(t) 
+PASS loop lasts 3.5 s (within 5%)   3.5
+PASS seek(t) is deterministic (same t, same picture) 
+PASS the scene moves through the loop (at least 4 distinct frames of 6)   6
+PASS no uncaught page errors   []
+PASS README.md, screenshot.png and compare.png delivered 
+passed 7/7

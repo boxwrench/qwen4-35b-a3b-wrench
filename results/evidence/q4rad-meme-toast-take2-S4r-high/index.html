@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cheers! — 3D toast loop</title>
+<style>html,body{margin:0;height:100%;background:#050a16;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+const T = 5.4;                       // loop duration, seconds
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a1424);
+scene.fog = new THREE.Fog(0x0a1424, 8, 26);
+
+const camera = new THREE.PerspectiveCamera(32, innerWidth/innerHeight, 0.1, 60);
+camera.position.set(0.06, 1.52, 2.31);
+camera.lookAt(0, 1.513, 0);
+
+// ---------- lights ----------
+scene.add(new THREE.AmbientLight(0x3c4258, 1.5));
+scene.add(new THREE.HemisphereLight(0x33406a, 0x241a12, 0.55));
+const key = new THREE.SpotLight(0xfbf6ea, 34, 20, 0.7, 0.5, 1.6);
+key.position.set(1.6, 3.2, 3.4); key.target.position.set(0,1.3,0);
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0x6fa8ff, 1.2);
+rim.position.set(-2.5, 2.4, -3); scene.add(rim);
+const fill = new THREE.PointLight(0xffd9a8, 1.2, 8); fill.position.set(-1.2, 1.0, 1.6); scene.add(fill);
+const glassGlow = new THREE.PointLight(0xffd27a, 0, 1.8); scene.add(glassGlow);
+
+// ---------- helpers ----------
+const mat = (c, r=0.8, m=0.0, extra={}) =>
+  new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m, ...extra});
+const skin = mat(0xe8b48f, 0.75);
+const tux  = mat(0x070a10, 0.8);
+const shirt= mat(0xf4f2ea, 0.7);
+const hair = mat(0x5a3d22, 0.85);
+const dark = mat(0x14100c, 0.7);
+
+function seeded(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0;
+  let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t;
+  return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ---------- character ----------
+const man = new THREE.Group(); scene.add(man);
+
+// torso (tuxedo jacket)
+const torso = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), tux);
+torso.scale.set(0.80, 1.15, 0.50); torso.position.y = 0.62; man.add(torso);
+// hips / lower body so nothing floats
+const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.52, 0.9, 20), tux);
+hips.position.y = -0.1; man.add(hips);
+// shirt front: narrow wedge, kept high on the chest
+const shirtM = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.36, 0.09), shirt);
+shirtM.position.set(0, 1.00, 0.28); shirtM.rotation.x = -0.10; man.add(shirtM);
+// lapels
+for (const s of [-1,1]) {
+  const lap = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.50, 0.04), mat(0x06080d, 0.7));
+  lap.position.set(s*0.13, 0.95, 0.29); lap.rotation.z = s*-0.30; lap.rotation.x = -0.12; man.add(lap);
+}
+// pocket square
+const sq = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.06, 0.02), shirt);
+sq.position.set(0.20, 0.94, 0.20); sq.rotation.set(-0.10, 0.35, 0.15); man.add(sq);
+// neck + head
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.22, 14), skin);
+neck.position.y = 1.28; man.add(neck);
+
+const head = new THREE.Group(); head.position.y = 1.62; man.add(head);
+const skull = new THREE.Mesh(new THREE.SphereGeometry(0.30, 28, 22), skin);
+skull.scale.set(1.12, 1.06, 0.92); head.add(skull);
+// chin: keep it inside the skull so no intersection seam shows
+// (skull alone gives the round chin the source has)
+// hair: swept back, high hairline (no straight fringe)
+const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.305, 24, 18, 0, Math.PI*2, 0, Math.PI*0.42), hair);
+hairM.scale.set(1.10, 1.02, 1.10); hairM.position.set(0, 0.055, -0.01);
+hairM.rotation.x = 0.10; hairM.rotation.z = 0.06; head.add(hairM);
+// swept-back forelock hugging the skull top so no skin shows above the hairline
+const forelock = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 12), hair);
+forelock.scale.set(1.22, 0.55, 1.0); forelock.position.set(0, 0.17, 0.04);
+forelock.rotation.x = -0.35; head.add(forelock);
+// swept quiff + back mass so the hair reads as volume, not a flat bowl
+const quiff = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), hair);
+quiff.scale.set(1.55, 0.85, 1.05); quiff.position.set(0.06, 0.21, 0.10); quiff.rotation.set(-0.15, 0, -0.25); head.add(quiff);
+const backH = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 12), hair);
+backH.scale.set(1.05, 1.0, 0.9); backH.position.set(0, 0.02, -0.10); head.add(backH);
+// temple hair so the widened skull's sides read as hair, not skin
+for (const s of [-1,1]) {
+  const sideH = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), hair);
+  sideH.scale.set(0.5, 1.0, 0.75); sideH.position.set(s*0.28, -0.04, -0.14); head.add(sideH);
+}
+// ears
+for (const s of [-1,1]) {
+  const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), skin);
+  ear.scale.set(0.5, 0.9, 0.7); ear.position.set(s*0.32, -0.02, 0.06); head.add(ear);
+}
+// eyes
+const eyes = [];
+const brows = [];
+for (const s of [-1,1]) {
+  const eye = new THREE.Group(); eye.position.set(s*0.15, 0.03, 0.245); head.add(eye); eyes.push(eye);
+  const white = new THREE.Mesh(new THREE.SphereGeometry(0.058, 14, 10), mat(0xf6f1e6, 0.4));
+  white.scale.set(1.0, 0.62, 0.6); eye.add(white);
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), mat(0x2b1d10, 0.3));
+  pupil.position.set(0, 0.0, 0.024); eye.add(pupil);
+  // brow: ellipsoid hugging the skull (no floating slab)
+  const brow = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), hair);
+  brow.scale.set(1.15, 0.24, 0.32); brow.position.set(s*0.135, 0.078, 0.225);
+  brow.rotation.set(0, s*0.41, s*-0.10); head.add(brow); brows.push(brow);
+}
+// nose
+const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), mat(0xdfa87e, 0.75));
+nose.position.set(0, -0.05, 0.265); nose.scale.set(0.8, 0.68, 0.72); head.add(nose);
+// smile: thin confident closed-lip smirk, slightly asymmetric
+const smile = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.006, 8, 24, Math.PI*0.65), mat(0x4a1e14, 0.7));
+smile.position.set(0.012, -0.115, 0.262); smile.rotation.z = Math.PI + (Math.PI-Math.PI*0.95)/2 + 0.07;
+smile.scale.set(1.25, 1.0, 1.0);
+head.add(smile);
+// cheek smile dimples (subtle, tucked back so they don't read as blobs)
+for (const s of [-1,1]) {
+  const d = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), mat(0xc98f66, 0.9));
+  d.position.set(s*0.19, -0.10, 0.14); d.scale.set(1,0.7,0.35); head.add(d);
+}
+// bow tie
+const bow = new THREE.Group(); bow.position.set(0, 1.20, 0.30); man.add(bow);
+for (const s of [-1,1]) {
+  const wing = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.15, 4), mat(0x05060a, 0.85));
+  wing.rotation.z = s*Math.PI/2; wing.scale.z = 0.55; wing.position.x = s*0.085; bow.add(wing);
+}
+const knot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), mat(0x05060a, 0.85)); bow.add(knot);
+
+// ---------- right arm + glass (viewer's left = his right) ----------
+const shoulder = new THREE.Group(); shoulder.position.set(-0.52, 1.02, 0.05); man.add(shoulder);
+const upperLen = 0.42, foreLen = 0.40;
+const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, upperLen, 12), tux);
+upper.position.y = -upperLen/2; shoulder.add(upper);
+const elbow = new THREE.Group(); elbow.position.y = -upperLen; shoulder.add(elbow);
+const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, foreLen, 12), tux);
+fore.position.y = -foreLen/2; elbow.add(fore);
+const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.09, 12), new THREE.MeshBasicMaterial({color:0xcfcabb}));
+cuff.position.y = -foreLen + 0.11; elbow.add(cuff);
+const hand = new THREE.Group(); hand.position.y = -foreLen; elbow.add(hand);
+const palm = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), skin);
+palm.scale.set(0.72, 0.95, 0.62); hand.add(palm);
+// thumb-ish
+const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.05, 4, 8), skin);
+thumb.position.set(0.06, 0.02, 0.05); thumb.rotation.z = -0.7; hand.add(thumb);
+// knuckles wrapping the stem so the grip is not a bare ball
+for (const kx of [-0.032, 0.0, 0.032]) {
+  const kn = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), skin);
+  kn.position.set(kx, 0.085 - Math.abs(kx)*0.5, 0.045); hand.add(kn);
+}
+
+// champagne flute (lathe)
+const glassGroup = new THREE.Group();
+glassGroup.position.set(0.0, 0.05, 0.02);
+hand.add(glassGroup);
+glassGroup.scale.setScalar(1.12);
+const pts = [];
+pts.push(new THREE.Vector2(0.001, 0));
+pts.push(new THREE.Vector2(0.085, 0.004));
+pts.push(new THREE.Vector2(0.035, 0.012));
+pts.push(new THREE.Vector2(0.012, 0.030));
+pts.push(new THREE.Vector2(0.011, 0.16));
+pts.push(new THREE.Vector2(0.026, 0.19));
+pts.push(new THREE.Vector2(0.048, 0.28));
+pts.push(new THREE.Vector2(0.052, 0.40));
+pts.push(new THREE.Vector2(0.046, 0.52));
+const glassMat = new THREE.MeshPhysicalMaterial({color:0xbcd2ee, roughness:0.05, metalness:0,
+  transparent:true, opacity:0.17, side:THREE.DoubleSide, depthWrite:false,
+  emissive:0x16202e, emissiveIntensity:0.55});
+const flute = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), glassMat);
+glassGroup.add(flute);
+// crisp glass rim at the bowl lip
+const lipRim = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.0035, 8, 24),
+  new THREE.MeshBasicMaterial({color:0xbfd8ee}));
+lipRim.rotation.x = Math.PI/2; lipRim.position.y = 0.52; glassGroup.add(lipRim);
+// liquid
+const liqPts = [];
+for (let i=0;i<=8;i++){ const y=0.20+i*(0.30/8);
+  const r = 0.030 + 0.032*Math.sin((y-0.19)/0.35*Math.PI*0.9);
+  liqPts.push(new THREE.Vector2(Math.max(r,0.001), y)); }
+liqPts.push(new THREE.Vector2(0.001, 0.50));   // cap the surface: no open rim zigzag
+const liquid = new THREE.Mesh(new THREE.LatheGeometry(liqPts, 18),
+  new THREE.MeshStandardMaterial({color:0xf7c948, emissive:0x9a6b12, emissiveIntensity:0.85,
+    roughness:0.2, transparent:true, opacity:0.75}));
+glassGroup.add(liquid);
+// bubbles rising (looping)
+const bubbles = [];
+{ const rng = seeded(7);
+  for (let i=0;i<7;i++){
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.006+rng()*0.004, 6, 5),
+      new THREE.MeshBasicMaterial({color:0xfff2c0}));
+    b.userData = {x:(rng()-0.5)*0.05, z:(rng()-0.5)*0.05, ph:rng(), cyc:3+((i%3))};
+    glassGroup.add(b); bubbles.push(b);
+  } }
+
+// left arm: relaxed, slightly out; caps blended into the torso so no floating ball
+const shoulderCapL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), tux);
+shoulderCapL.position.set(0.35, 0.94, 0.0); shoulderCapL.scale.set(1.15,0.95,0.95); man.add(shoulderCapL);
+const shoulderCapR = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), tux);
+shoulderCapR.position.set(-0.42, 0.96, 0.01); shoulderCapR.scale.set(1.15,0.95,0.95); man.add(shoulderCapR);
+// armpit filler so the hanging toast arm never shows a background wedge
+const armpitR = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 8), tux);
+armpitR.position.set(-0.42, 0.82, 0.0); armpitR.scale.set(1,1.1,0.9); man.add(armpitR);
+const armpitL = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 8), tux);
+armpitL.position.set(0.42, 0.82, 0.0); armpitL.scale.set(1,1.1,0.9); man.add(armpitL);
+// trapezius: bridges neck to deltoids so the torso silhouette has no dip
+for (const s of [-1,1]) {
+  const trap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), tux);
+  trap.position.set(s*0.27, 1.03, 0.01); trap.scale.set(1.55, 0.95, 0.85); man.add(trap);
+}
+const shoulderL = new THREE.Group(); shoulderL.position.set(0.44, 0.98, 0.02); man.add(shoulderL);
+const upperL = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.55, 12), tux);
+upperL.position.y = -0.25; shoulderL.add(upperL);
+shoulderL.rotation.z = 0.12;
+
+// ---------- background: bokeh ----------
+function bokehTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(32,32,0,32,32,32);
+  grd.addColorStop(0,'rgba(255,255,255,1)');
+  grd.addColorStop(0.4,'rgba(255,255,255,0.55)');
+  grd.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0,0,64,64);
+  const t = new THREE.CanvasTexture(c); return t;
+}
+const bokehTex = bokehTexture();
+const bokehMat = new THREE.ShaderMaterial({
+  uniforms:{ uTex:{value:bokehTex}, uT:{value:0}, uDur:{value:T} },
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+  vertexShader:`
+    attribute float aSize; attribute float aPhase; attribute vec3 aColor;
+    uniform float uT; uniform float uDur;
+    varying vec3 vColor; varying float vA;
+    void main(){
+      vColor = aColor;
+      float tw = 0.65 + 0.35*sin(6.28318*(2.0*uT/uDur + aPhase));
+      vA = tw;
+      vec4 mv = modelViewMatrix * vec4(position,1.0);
+      gl_PointSize = aSize * (190.0 / -mv.z);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader:`
+    uniform sampler2D uTex; varying vec3 vColor; varying float vA;
+    void main(){
+      vec4 tex = texture2D(uTex, gl_PointCoord);
+      gl_FragColor = vec4(vColor, tex.a * vA);
+    }`
+});
+{
+  const rng = seeded(42); const N = 650;
+  const pos = new Float32Array(N*3), size = new Float32Array(N),
+        ph = new Float32Array(N), col = new Float32Array(N*3);
+  const palette = [new THREE.Color(0xe8f0ff), new THREE.Color(0xffe9c4),
+                   new THREE.Color(0xffffff), new THREE.Color(0xffd9a0),
+                   new THREE.Color(0xbfd8ff), new THREE.Color(0xffe9c4)];
+  for (let i=0;i<N;i++){
+    pos[i*3]   = (rng()-0.5)*20;
+    pos[i*3+1] = rng()*8.5 - 2.0;
+    pos[i*3+2] = -4 - rng()*11;
+    size[i] = 0.6 + rng()*1.6;
+    if (i < 40) { size[i] = 1.6 + rng()*1.6; pos[i*3+2] = -3 - rng()*3; }
+    ph[i] = rng();
+    const c = palette[(rng()*palette.length)|0];
+    col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size,1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(ph,1));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col,3));
+  scene.add(new THREE.Points(g, bokehMat));
+}
+
+// ---------- fireworks ----------
+const bursts = [];
+function makeBurst(center, color, seed){
+  const rng = seeded(seed); const N = 200;
+  const dirs = new Float32Array(N*3), pos = new Float32Array(N*6);
+  for (let i=0;i<N;i++){
+    // biased spherical shell with a couple of ring shapes
+    const th = rng()*Math.PI*2, ph = Math.acos(2*rng()-1);
+    const sp = 0.75 + rng()*0.35;
+    dirs[i*3]   = Math.sin(ph)*Math.cos(th)*sp;
+    dirs[i*3+1] = Math.cos(ph)*sp;
+    dirs[i*3+2] = Math.sin(ph)*Math.sin(th)*sp*0.5;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const m = new THREE.LineBasicMaterial({color, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false});
+  const pts = new THREE.LineSegments(g, m); scene.add(pts);
+  bursts.push({pts, dirs, center, mat:m, N});
+}
+makeBurst(new THREE.Vector3(-3.2, 3.4, -10), 0xffd27a, 11);
+makeBurst(new THREE.Vector3( 3.0, 3.8, -11), 0x9ec8ff, 22);
+makeBurst(new THREE.Vector3( 0.6, 4.2, -12), 0xff9d6b, 33);
+makeBurst(new THREE.Vector3(-1.4, 2.8, -9),  0xcfe6ff, 44);
+makeBurst(new THREE.Vector3( 2.2, 3.2, -10), 0xffe9b0, 55);
+makeBurst(new THREE.Vector3(-2.2, 3.9, -11), 0xffb066, 66);
+makeBurst(new THREE.Vector3( 1.6, 2.6, -9.5), 0xffd27a, 77);
+
+function updateFireworks(t){
+  for (let k=0;k<bursts.length;k++){
+    const b = bursts[k];
+    const p = ((t/T) + k*0.27) % 1;          // 0..1 progress, loops seamlessly
+    const life = 0.34;                        // fraction of loop
+    if (p < life){
+      const q = p/life;                       // 0..1 within burst
+      const ease = 1 - Math.pow(1-q, 2.2);
+      const R = 3.0 * ease;
+      const arr = b.pts.geometry.attributes.position.array;
+      const droop = 1.1*q*q;
+      for (let i=0;i<b.N;i++){
+        const dx = b.dirs[i*3], dy = b.dirs[i*3+1], dz = b.dirs[i*3+2];
+        // tail at 72% of the radius, tip at 100% -> radial streak
+        arr[i*6]   = b.center.x + dx*R*0.72;              arr[i*6+1] = b.center.y + dy*R*0.72 - droop;              arr[i*6+2] = b.center.z + dz*R*0.72;
+        arr[i*6+3] = b.center.x + dx*R;                   arr[i*6+4] = b.center.y + dy*R - droop;                    arr[i*6+5] = b.center.z + dz*R;
+      }
+      b.pts.geometry.attributes.position.needsUpdate = true;
+      b.mat.opacity = Math.pow(1-q, 1.3) * (q<0.05 ? q/0.05 : 1);
+      b.pts.visible = true;
+    } else b.pts.visible = false;
+  }
+}
+
+// ---------- animation ----------
+const lerp = (a,b,k)=>a+(b-a)*k;
+const clamp01 = x=>Math.min(1,Math.max(0,x));
+const easeOutBack = x=>{const c=1.55; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2);};
+const easeInOut = x=>x<0.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2;
+const sm2 = x=>x*x*(3-2*x);
+
+// pose targets for the hand (world space), solved with 2-bone IK
+const HAND_LOW   = new THREE.Vector3(-0.32, 0.38, 0.20);   // below frame at t=0, like the source start
+const HAND_TOAST = new THREE.Vector3(-0.16, 1.16, 0.72);   // up by the face, offered close to camera
+const SHOULDER_R = new THREE.Vector3(-0.52, 1.02, 0.05);
+const DOWN = new THREE.Vector3(0,-1,0);
+const ELBOW_POLE = new THREE.Vector3(-0.30, -1.0, -0.20).normalize(); // elbow points down/back
+const _d = new THREE.Vector3(), _u = new THREE.Vector3(), _n = new THREE.Vector3(),
+      _f = new THREE.Vector3(), _e = new THREE.Vector3(), _q = new THREE.Quaternion();
+
+function solveArm(target, k){
+  const L1 = upperLen, L2 = foreLen;
+  _d.copy(target).sub(SHOULDER_R);
+  let dist = Math.min(_d.length(), L1 + L2 - 0.02);
+  _d.normalize();
+  const cosA = (L1*L1 + dist*dist - L2*L2) / (2*L1*dist);
+  const A = Math.acos(Math.min(1, Math.max(-1, cosA)));
+  _n.crossVectors(_d, ELBOW_POLE);
+  if (_n.lengthSq() < 1e-6) _n.set(1,0,0);
+  _n.normalize();
+  _u.copy(_d).applyAxisAngle(_n, A);              // shoulder -> elbow
+  _e.copy(SHOULDER_R).addScaledVector(_u, L1);    // elbow position
+  shoulder.quaternion.setFromUnitVectors(DOWN, _u);
+  _f.copy(target).sub(_e).normalize();            // elbow -> hand
+  _q.setFromUnitVectors(DOWN, _f);
+  elbow.quaternion.copy(shoulder.quaternion).invert().multiply(_q);
+  // flute stays upright, tilted a touch toward the camera, no matter the arm angle
+  glassGroup.quaternion.copy(shoulder.quaternion).multiply(elbow.quaternion).invert();
+  setGlassTilt(k);
+  glassGroup.quaternion.multiply(_tiltQ);
+}
+const _tiltQ = new THREE.Quaternion();
+function setGlassTilt(k){
+  // low pose: flute tipped back out of frame; toast: offered toward the camera
+  const tx = 0.75 - 1.0*k;
+  _tiltQ.setFromEuler(new THREE.Euler(tx, 0, 0.10));
+}
+
+function armPose(t){
+  // returns {target, k}
+  const raiseT0 = 1.10, raiseT1 = 2.05;    // source: rim peeks ~f20-22, up by ~f30
+  const whipT0 = 5.00, whipT1 = 5.30;      // source holds to ~f75, whips f76-79
+  let k;
+  if (t < raiseT0) k = 0;
+  else if (t < raiseT1) k = easeInOut((t-raiseT0)/(raiseT1-raiseT0));
+  else if (t < whipT0) k = 1;
+  else if (t < whipT1) k = 1 - easeInOut((t-whipT0)/(whipT1-whipT0));
+  else k = 0;
+  const target = HAND_LOW.clone().lerp(HAND_TOAST, k);
+  // gentle hold sway (2 cycles per loop -> seamless)
+  if (k > 0.99){
+    target.x += 0.020*Math.sin(2*Math.PI*2*t/T + 0.5);
+    target.y += 0.028*Math.sin(2*Math.PI*2*t/T);
+    target.z += 0.018*Math.sin(2*Math.PI*2*t/T + 1.2);
+    // late loop: push the glass a touch closer to camera, like the source's f70s
+    const push = sm2(clamp01((t-4.3)/0.6)) * (t < whipT0 ? 1 : 0);
+    target.z += 0.26*push;
+  }
+  return {target, k};
+}
+
+function applyPose(t){
+  const a = armPose(t);
+  solveArm(a.target, a.k);
+
+  // head: slight lean toward the camera during the toast; quick dip on the whip
+  const sm = x=>x*x*(3-2*x);
+  const holdK = sm(clamp01((t-2.0)/0.4)) * (1 - sm(clamp01((t-4.55)/0.45)));
+  const dip = (t>4.78 && t<5.3) ? Math.sin(clamp01((t-4.78)/0.5)*Math.PI)*0.18 : 0;
+  const push = sm2(clamp01((t-4.3)/0.6)) * (t < 5.00 ? 1 : 0);
+  head.rotation.z = 0.10 + 0.05*Math.sin(2*Math.PI*t/T) + dip*0.4 + 0.05*push;
+  head.rotation.x = -0.04*holdK + dip + 0.02*Math.sin(2*Math.PI*2*t/T + 0.9);
+  head.rotation.y = -0.04*holdK + 0.03*Math.sin(2*Math.PI*t/T + 2.0);
+
+  // body: subtle breathing + a proud lift when toasting
+  const lift = a.k;
+  // pre-toast lean toward camera (source f1 head is larger/higher, settles by ~f30);
+  // returns at the wrap so the loop seam stays identical
+  let lean = 1 - sm(clamp01((t-0.8)/1.2));
+  if (t > 5.0) lean = sm(clamp01((t-5.0)/0.4));
+  man.position.z = 0.12*lean;
+  man.position.y = 0.10*lean;
+  torso.position.y = 0.62 + 0.012*Math.sin(2*Math.PI*2*t/T) + 0.02*lift;
+  man.rotation.y = -0.06*lift + 0.015*Math.sin(2*Math.PI*t/T);
+
+  // smile widens during the toast
+  const wide = 1 + 0.18*a.k;
+  smile.scale.set(wide, 1, 1);
+  // squint-ish brows up during toast; relaxed narrow eyes at baseline
+  for (let i=0;i<2;i++){
+    brows[i].position.y = 0.078 + 0.012*a.k;
+    eyes[i].scale.y = 0.86 - 0.06*a.k;
+  }
+
+  // bubbles rise (looping: whole cycles per loop -> seamless)
+  for (const b of bubbles){
+    const q = (t*b.userData.cyc/T + b.userData.ph) % 1;
+    b.position.set(b.userData.x, 0.21 + q*0.13, b.userData.z);
+    b.visible = q < 0.95;
+  }
+
+  // glow light follows the glass
+  const wp = new THREE.Vector3(); liquid.getWorldPosition(wp);
+  glassGlow.position.copy(wp);
+  glassGlow.intensity = 0.5*a.k + 0.15;
+
+  bokehMat.uniforms.uT.value = t;
+  updateFireworks(t);
+}
+
+// ---------- run ----------
+let pausedT = null;               // when not null, clock is frozen at this loop time
+const start = performance.now();
+function frame(){
+  const t = (pausedT !== null) ? pausedT : ((performance.now()-start)/1000) % T;
+  applyPose(t);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.__loop = {
+  duration: T,
+  seek(t){
+    t = ((t % T) + T) % T;
+    pausedT = t;
+    applyPose(t);
+    renderer.render(scene, camera);
+  }
+};
+
+// optional: ?t=1.23 to freeze at a given time (for filming)
+const q = new URLSearchParams(location.search).get('t');
+if (q !== null) window.__loop.seek(parseFloat(q));
+
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

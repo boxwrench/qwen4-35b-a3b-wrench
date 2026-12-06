@@ -31,7 +31,8 @@ TILES = [
  ("q4-voxel-vision-S4r-high", "3D scene", "Voxel pagoda", "The classic test that started the bench."),
 ]
 POSTER_CROP = {"q4rad-sc-orrery-fix2-S4r-high": "860:484:500:290"}   # keep side panels out of the big tile
-COMPARE = [("assets/aquarium/wall.mp4", "assets/aquarium/wall-poster.jpg", "One prompt, six aquariums", "aquarium.html"),
+COMPARE = [("assets/memes/reel1.mp4", "assets/memes/reel1-poster.jpg", "Famous GIFs rebuilt in 3D: can you name them?", "memes.html"),
+           ("assets/aquarium/wall.mp4", "assets/aquarium/wall-poster.jpg", "One prompt, six aquariums", "aquarium.html"),
            ("assets/game/ladder.mp4", "assets/game/ladder-poster.jpg", "One game, three briefs", "games.html"),
            ("assets/game/lantern.mp4", "assets/game/lantern-poster.jpg", "Same Godot game, one visual pass", "games.html"),
            ("assets/desert/ladder.mp4", "assets/desert/ladder-poster.jpg", "One film, three wordings", None),
@@ -134,7 +135,7 @@ footer{{color:var(--mut);font-size:13px;padding-block:28px 48px;border-top:1px s
 @media(max-width:700px){{.nums{{grid-template-columns:repeat(2,minmax(0,1fr))}}nav.top{{justify-content:flex-start}}}}
 @media(prefers-reduced-motion:reduce){{.tile{{transition:none}}html{{scroll-behavior:auto}}}}
 </style></head><body>
-<nav class="top" aria-label="Pages"><a href="#latest">Latest</a><a href="#numbers">Numbers</a><a href="games.html">Games</a><a href="aquarium.html">Aquarium</a><a href="stories.html">Data stories</a><a href="runs.html">Runs log</a><a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></nav>
+<nav class="top" aria-label="Pages"><a href="#latest">Latest</a><a href="#numbers">Numbers</a><a href="games.html">Games</a><a href="aquarium.html">Aquarium</a><a href="memes.html">Memes</a><a href="stories.html">Data stories</a><a href="runs.html">Runs log</a><a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></nav>
 <header class="hero">
   <video autoplay muted loop playsinline poster="assets/runs/q4rad-aquarium-kelp-S4r-high/video-poster.jpg"><source src="assets/runs/q4rad-aquarium-kelp-S4r-high/video.mp4" type="video/mp4"></video>
   <div class="wrap">
@@ -176,6 +177,7 @@ footer{{color:var(--mut);font-size:13px;padding-block:28px 48px;border-top:1px s
   <div class="explore">
     <a href="games.html"><b>Games</b><span>Play them in the browser</span></a>
     <a href="aquarium.html"><b>Aquarium</b><span>Six live tanks</span></a>
+    <a href="memes.html"><b>Meme homages</b><span>Famous GIFs, rebuilt in 3D</span></a>
     <a href="stories.html"><b>Data stories</b><span>Bitcoin, the WTF index</span></a>
     <a href="runs.html"><b>Runs log</b><span>Every number, every prompt</span></a>
     <a href="all.html"><b>All runs</b><span>Every video</span></a>

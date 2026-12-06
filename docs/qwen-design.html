@@ -19,7 +19,7 @@
   <div class="wrap masthead-row">
     <div class="masthead-title">
       <h1>Qwen4-35B-A3B <span class="middot">·</span> on R9700s <span class="middot">·</span> a results site</h1>
-      <p class="masthead-sub">One model, 62 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
+      <p class="masthead-sub">One model, 67 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
@@ -386,7 +386,7 @@
 </article><article class="machine panel" id="machine-radiance">
   <header class="machine-head">
     <h3>2× AMD Radeon AI PRO R9700 (tp 2)</h3>
-    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 47 runs</p>
+    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 52 runs</p>
   </header>
   <p class="machine-desc">Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.</p>
   <p class="machine-facts">About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).</p>
@@ -398,7 +398,32 @@
   <figcaption>Cold first token: Radiance (accent) vs llama.cpp (grey) at the same prompt depths — 9 s against 69 s at 120K (NOTES.md).</figcaption>
 </figure></div>
   <ul class="runchips" aria-label="Runs on this machine">
-    <li><a class="chip" href="#run-q4rad-sc-orrery-fix2-S4r-high">
+    <li><a class="chip" href="#run-q4rad-meme-toast-take2-S4r-high">
+  <span class="chip-app">Meme homage: The toast</span>
+  <span class="tag">high</span>
+  <span class="chip-num">2,730 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-meme-tea-take2-S4r-high">
+  <span class="chip-app">Meme homage: The tea sip</span>
+  <span class="tag">high</span>
+  <span class="chip-num">2,841 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-meme-bushes-take2-S4r-high">
+  <span class="chip-app">Meme homage: Backing into the hedge</span>
+  <span class="tag">high</span>
+  <span class="chip-num">2,973 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-meme-confused-take2-S4r-high">
+  <span class="chip-app">Meme homage: Looking around, lost</span>
+  <span class="tag">high</span>
+  <span class="chip-num">2,702 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-meme-blink-take2-S4r-high">
+  <span class="chip-app">Meme homage: The double-take blink</span>
+  <span class="tag">high</span>
+  <span class="chip-num">2,416 s</span>
+  <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-sc-orrery-fix2-S4r-high">
   <span class="chip-app">Orrery, size and spread sliders</span>
   <span class="tag">high</span>
   <span class="chip-num">194 s</span>
@@ -1854,12 +1879,92 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
     
   </div>
 </article>
+  </section><section class="strip" id="app-meme_bushes" aria-label="Meme homage: Backing into the hedge runs">
+  <header class="strip-head">
+    <h3>Meme homage: Backing into the hedge <span class="count">1 run</span></h3>
+    <p class="strip-summary">Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A plump, balding man in a white short-sleeved shirt stands in front of a tall green hedge, then slowly backs into it without turning around, until the leaves close over him and he is gone. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors. <span class="src">(reference frames private; scene text in results/evidence/&lt;label&gt;/prompt.txt; checker check_meme.py)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-meme-bushes-take2-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-meme-bushes-take2-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-meme-bushes-take2-S4r-high/video-poster.jpg" aria-label="Meme homage: Backing into the hedge, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-meme-bushes-take2-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-meme-bushes-take2-S4r-high">Meme homage: Backing into the hedge</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 2,973 s</span><span class="tag">stopped at 41% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-06 (UTC) · 262 turns · 270,628 tokens · verdict source: showcase_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-meme_blink" aria-label="Meme homage: The double-take blink runs">
+  <header class="strip-head">
+    <h3>Meme homage: The double-take blink <span class="count">1 run</span></h3>
+    <p class="strip-summary">Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A close-up of a young man with light hair. He looks off to one side, turns his head toward us and does a slow, disbelieving double blink. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors. <span class="src">(reference frames private; scene text in results/evidence/&lt;label&gt;/prompt.txt; checker check_meme.py)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-meme-blink-take2-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-meme-blink-take2-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-meme-blink-take2-S4r-high/video-poster.jpg" aria-label="Meme homage: The double-take blink, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-meme-blink-take2-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-meme-blink-take2-S4r-high">Meme homage: The double-take blink</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 2,416 s</span><span class="tag">stopped at 33% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-06 (UTC) · 287 turns · 270,378 tokens · verdict source: showcase_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-meme_confused" aria-label="Meme homage: Looking around, lost runs">
+  <header class="strip-head">
+    <h3>Meme homage: Looking around, lost <span class="count">1 run</span></h3>
+    <p class="strip-summary">Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A man in a dark suit, holding a folded jacket, stands in an empty, stylish living room and turns this way and that, looking around in confusion, opening his hands. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors. <span class="src">(reference frames private; scene text in results/evidence/&lt;label&gt;/prompt.txt; checker check_meme.py)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-meme-confused-take2-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-meme-confused-take2-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-meme-confused-take2-S4r-high/video-poster.jpg" aria-label="Meme homage: Looking around, lost, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-meme-confused-take2-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-meme-confused-take2-S4r-high">Meme homage: Looking around, lost</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 2,702 s</span><span class="tag">stopped at 37% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-06 (UTC) · 272 turns · 283,471 tokens · verdict source: showcase_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-meme_tea" aria-label="Meme homage: The tea sip runs">
+  <header class="strip-head">
+    <h3>Meme homage: The tea sip <span class="count">1 run</span></h3>
+    <p class="strip-summary">Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A green felt puppet frog sits by a sunny window, raises a glass mug of tea, takes a sip, and lowers it with a satisfied, knowing look. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors. <span class="src">(reference frames private; scene text in results/evidence/&lt;label&gt;/prompt.txt; checker check_meme.py)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-meme-tea-take2-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-meme-tea-take2-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-meme-tea-take2-S4r-high/video-poster.jpg" aria-label="Meme homage: The tea sip, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-meme-tea-take2-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-meme-tea-take2-S4r-high">Meme homage: The tea sip</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 2,841 s</span><span class="tag">stopped at 39% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-06 (UTC) · 384 turns · 378,621 tokens · verdict source: showcase_checks.json</p>
+    
+  </div>
+</article>
+  </section><section class="strip" id="app-meme_toast" aria-label="Meme homage: The toast runs">
+  <header class="strip-head">
+    <h3>Meme homage: The toast <span class="count">1 run</span></h3>
+    <p class="strip-summary">Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A smiling man in a tuxedo raises a champagne glass toward the viewer in a toast while fireworks burst in the night behind him. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors. <span class="src">(reference frames private; scene text in results/evidence/&lt;label&gt;/prompt.txt; checker check_meme.py)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-meme-toast-take2-S4r-high">
+  <div class="card-media"><div class="ov" data-meta="assets/runs/q4rad-meme-toast-take2-S4r-high/meta.json"><video controls preload="none" playsinline poster="assets/runs/q4rad-meme-toast-take2-S4r-high/video-poster.jpg" aria-label="Meme homage: The toast, high effort, Radiance 2.5.0 · iq8r int8 + DFlash2 run"><source src="assets/runs/q4rad-meme-toast-take2-S4r-high/video.mp4" type="video/mp4"></video></div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-meme-toast-take2-S4r-high">Meme homage: The toast</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 7/7</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 2,730 s</span><span class="tag">stopped at 38% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-06 (UTC) · 353 turns · 350,068 tokens · verdict source: showcase_checks.json</p>
+    
+  </div>
+</article>
   </section>
 </section>
 
 <section class="archive panel" aria-label="Archive">
   <p class="kicker">Archive</p>
-  <p class="archive-counts">62 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 77 videos · 107 stills — every number, every prompt, newest first.</p>
+  <p class="archive-counts">67 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 83 videos · 130 stills — every number, every prompt, newest first.</p>
   <p><a class="btn" href="runs.html">Runs log →</a>
   <a class="btn" href="classic.html">Classic page →</a></p>
   <p class="archive-note">The runs log is generated from the same evidence folders; the classic page is the first version of this site, kept verbatim with the Inkling comparison.</p>

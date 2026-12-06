@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Backing Into The Hedge — a 3D loop</title>
+<style>
+  html,body{margin:0;padding:0;background:#20242c;height:100%;overflow:hidden}
+  canvas{display:block}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------------------------------------------------------------- constants
+const DUR = 3.5;                       // loop duration (seconds)
+const TALK_END = 0.80;                 // talking phase ends here
+const BACK_START = 0.70;               // backing-up motion starts
+const GONE_T = 2.55;                   // fully swallowed by ~here
+const OUT_START = 2.95;                // comedic step back out of the hedge
+// (the step-out makes pose(3.5) == pose(0) so the loop is seamless)
+
+// ---------------------------------------------------------------- helpers
+const clamp = (x,a,b)=>Math.min(b,Math.max(a,x));
+const lerp = (a,b,u)=>a+(b-a)*u;
+const smooth = (a,b,x)=>{ x=clamp((x-a)/(b-a),0,1); return x*x*(3-2*x); };
+const easeInOut = u=>u*u*(3-2*u);
+function mulberry32(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0;
+  let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t;
+  return ((t^t>>>14)>>>0)/4294967296; }; }
+const rnd = mulberry32(20240917);      // fixed seed -> deterministic scene
+
+// keyframed, monotone-smooth interpolation (used for the foliage rise so the
+// cover timing matches the source's beats: waist ~1.1s, chest ~1.8s,
+// eyes peeking ~2.3s, gone ~2.55s)
+function keys(t, pts){
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i=0;i<pts.length-1;i++){
+    const [t0,v0] = pts[i], [t1,v1] = pts[i+1];
+    if (t <= t1){ const u = smooth(t0, t1, t); return lerp(v0, v1, u); }
+  }
+  return pts[pts.length-1][1];
+}
+
+// ---------------------------------------------------------------- renderer / scene
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fb8c6);
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 100);
+
+// lights: warm key + cool sky fill
+const hemi = new THREE.HemisphereLight(0xcfe4ee, 0x3f5a33, 1.2);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff1d6, 2.4);
+key.position.set(-6, 9, 7);
+key.castShadow = true;
+key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.left=-8; key.shadow.camera.right=8;
+key.shadow.camera.top=8; key.shadow.camera.bottom=-4;
+key.shadow.camera.far=40; key.shadow.bias=-0.002;
+scene.add(key);
+
+// ---------------------------------------------------------------- set: ground, wall, fence
+{
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 30),
+    new THREE.MeshLambertMaterial({color:0x2e5c1a}));  // dark foliage-shadow green: only visible as a sliver at the frame bottom, so it must not read as grass
+  ground.rotation.x = -Math.PI/2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+
+  // tall brown wall behind the hedge
+  const wall = new THREE.Mesh(
+    new THREE.BoxGeometry(40, 9.5, 0.4),
+    new THREE.MeshLambertMaterial({color:0x7d563c}));
+  wall.position.set(2, 4.75, -2.6); wall.receiveShadow = true;
+  scene.add(wall);
+  const band = new THREE.Mesh(
+    new THREE.BoxGeometry(40, 0.28, 0.5),
+    new THREE.MeshLambertMaterial({color:0xd9c9a8}));
+  band.position.set(2, 4.95, -2.58); scene.add(band);
+  // solid dark-green backdrop so gaps between hedge blobs read as shaded
+  // foliage instead of the brown wall (the source hedge is a continuous mass)
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(40, 8),
+    new THREE.MeshLambertMaterial({color:0x3d7a1e}));
+  backdrop.position.set(2, -0.3, -2.38); scene.add(backdrop);
+  // a few thin fence posts poking above the wall (like the source's handles)
+  const postMat = new THREE.MeshLambertMaterial({color:0x8a8f94});
+  for (const px of [-1.0, 4.6]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.5,8), postMat);
+    post.position.set(px, 4.75, -2.6); scene.add(post);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8), postMat);
+    knob.position.set(px, 5.55, -2.6); scene.add(knob);
+  }
+}
+
+// ---------------------------------------------------------------- set: the hedge
+// Background hedge: tall, bumpy-top mass filling the frame behind the man
+// (like the source's opening framing).
+const hedge = new THREE.Group();
+scene.add(hedge);
+{
+  const X0=-8, X1=10;
+  const topAt = x => 4.0 + 0.35*smooth(-2.0, 8.0, x) + 0.25*Math.sin(x*1.7);
+  const blobGeo = new THREE.IcosahedronGeometry(1, 1);
+  const blobMat = new THREE.MeshLambertMaterial({flatShading:true});
+  const N_FRONT = 450, N_BACK = 130;
+  const front = new THREE.InstancedMesh(blobGeo, blobMat, N_FRONT);
+  const back  = new THREE.InstancedMesh(blobGeo, blobMat.clone(), N_BACK);
+  back.material.color.set(0x1e4a1c);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(),
+        P = new THREE.Vector3(), S = new THREE.Vector3();
+  const cFront = new THREE.Color(), tmp = new THREE.Color();
+  const frontPos = [];
+  for (let i=0;i<N_FRONT;i++){
+    const x = lerp(X0, X1, rnd());
+    const top = topAt(x);
+    // bias blobs toward the top lip but still reach the ground
+    const y = -1.6 + (top+1.6) * (0.06 + 0.94*Math.pow(rnd(),0.6));
+    const z = -1.7 + (rnd()-0.5)*1.2;
+    const s = 0.34 + rnd()*0.4;
+    P.set(x, y, z);
+    Q.setFromEuler(new THREE.Euler(rnd()*3, rnd()*3, rnd()*3));
+    S.set(s*(0.9+rnd()*0.5), s, s);
+    M.compose(P,Q,S); front.setMatrixAt(i,M);
+    tmp.setHSL(0.285+rnd()*0.04, 0.55+rnd()*0.15, 0.30+rnd()*0.10);
+    front.setColorAt(i,tmp);
+    frontPos.push([x,y,z,s]);
+  }
+  for (let i=0;i<N_BACK;i++){
+    const x = lerp(X0, X1, rnd());
+    const y = topAt(x)*(0.35+0.65*rnd());
+    const z = -2.9 + (rnd()-0.5)*0.9;
+    const s = 0.45 + rnd()*0.5;
+    P.set(x,y,z); Q.setFromEuler(new THREE.Euler(rnd()*3,rnd()*3,rnd()*3)); S.setScalar(s);
+    M.compose(P,Q,S); back.setMatrixAt(i,M);
+    tmp.setHSL(0.31+rnd()*0.03, 0.5, 0.16+rnd()*0.06);
+    back.setColorAt(i,tmp);
+  }
+  front.castShadow = true; front.receiveShadow = true;
+  back.castShadow = true;
+  hedge.add(front, back);
+
+  // darker leaf squiggles stuck on the front surface
+  const squigGeo = new THREE.TorusGeometry(0.10, 0.028, 5, 8, Math.PI*1.4);
+  const squigMat = new THREE.MeshLambertMaterial({color:0x2a5228});
+  const squigs = new THREE.InstancedMesh(squigGeo, squigMat, 170);
+  for (let i=0;i<170;i++){
+    const [x,y,z,s] = frontPos[(rnd()*frontPos.length)|0];
+    P.set(x + (rnd()-0.5)*0.3, y + (rnd()-0.5)*0.3, z + s*0.85);
+    Q.setFromEuler(new THREE.Euler(rnd()*0.6-0.3, rnd()*0.8-0.4, rnd()*Math.PI*2));
+    S.setScalar(0.6+rnd()*0.7);
+    M.compose(P,Q,S); squigs.setMatrixAt(i,M);
+  }
+  hedge.add(squigs);
+}
+
+// ---------------------------------------------------------------- set: foreground foliage
+// A bushy wall close to the camera whose top edge RISES across the frame
+// while the man backs away — the leaves close over him from the bottom up,
+// exactly like the source. It sinks back down at the end (seamless loop).
+const veg = new THREE.Group();
+scene.add(veg);
+const VEG_DROP = 7.8;                 // how far below the frame it starts
+{
+  const blobGeo = new THREE.IcosahedronGeometry(1, 1);
+  const blobMat = new THREE.MeshLambertMaterial({flatShading:true});
+  const N = 320;
+  const wall = new THREE.InstancedMesh(blobGeo, blobMat, N + 80);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(),
+        P = new THREE.Vector3(), S = new THREE.Vector3();
+  const tmp = new THREE.Color();
+  const topPos = [];
+  for (let i=0;i<N;i++){
+    const x = lerp(-8, 12, rnd());
+    const top = 5.25 + 0.18*Math.sin(x*1.3+2.0);
+    const y = lerp(-3.4, top, Math.pow(rnd(), 0.55));  // bias toward the top lip
+    const z = 2.2 + (rnd()-0.5)*0.9;
+    const s = 0.24 + rnd()*0.26;
+    P.set(x, y, z);
+    Q.setFromEuler(new THREE.Euler(rnd()*3, rnd()*3, rnd()*3));
+    S.set(s*(0.9+rnd()*0.5), s, s);
+    M.compose(P,Q,S); wall.setMatrixAt(i,M);
+    tmp.setHSL(0.285+rnd()*0.04, 0.55+rnd()*0.15, 0.28+rnd()*0.10);
+    wall.setColorAt(i,tmp);
+    if (y > top-1.2) topPos.push([x,y,z,s]);
+  }
+  wall.castShadow = true; wall.receiveShadow = true;
+  veg.add(wall);
+  // dense closing cluster so no gap ever exposes the man once covered
+  for (let i=0;i<80;i++){
+    const x = 2.2 + (i%10)*0.6 + rnd()*0.3;
+    const y = 1.0 + Math.floor(i/10)*0.55 + rnd()*0.35;
+    const s = 0.30 + rnd()*0.22;
+    P.set(x, y, 2.6 + (rnd()-0.5)*0.3);
+    Q.setFromEuler(new THREE.Euler(rnd()*3, rnd()*3, rnd()*3));
+    S.set(s, s, s);
+    M.compose(P,Q,S); wall.setMatrixAt(N + i, M);
+    tmp.setHSL(0.30+rnd()*0.04, 0.6, 0.15+rnd()*0.08);
+    wall.setColorAt(N + i, tmp);
+  }
+  // leaf squiggles on the camera-facing surface
+  const squigGeo = new THREE.TorusGeometry(0.14, 0.04, 5, 8, Math.PI*1.4);
+  const squigMat = new THREE.MeshLambertMaterial({color:0x245c26});
+  const squigs = new THREE.InstancedMesh(squigGeo, squigMat, 190);
+  for (let i=0;i<190;i++){
+    const src = topPos.length ? topPos[(rnd()*topPos.length)|0] : [0,0,3,1];
+    P.set(src[0]+(rnd()-0.5)*0.8, src[1]-rnd()*2.2, src[2]+src[3]*0.85);
+    Q.setFromEuler(new THREE.Euler(rnd()*0.6-0.3, rnd()*0.8-0.4, rnd()*Math.PI*2));
+    S.setScalar(0.3+rnd()*0.3);
+    M.compose(P,Q,S); squigs.setMatrixAt(i,M);
+  }
+  veg.add(squigs);
+}
+
+// foliage top-edge height over time, tuned to the source's beats.
+// Wall local top ~4.9; position.y shifts it. Values below are the WORLD
+// height of the lip; -2 means "below the frame".
+const RISE_KEYS = [
+  [0.00, -2.0], [0.95, -2.0], [1.13, 1.91], [1.50, 2.23], [1.85, 2.28],
+  [2.20, 2.33], [2.35, 2.48], [2.45, 2.98], [2.70, 3.75], [2.95, 4.6],
+  [3.10, 4.0], [3.28, 2.0], [3.42, -0.5], [3.50, -2.0],
+];
+
+// ---------------------------------------------------------------- character
+// Plump, balding, white short-sleeved shirt. Stylised (not a copy of anyone).
+const SKIN = 0xe9b183, SHIRT = 0xf4f1e8, PANTS = 0x5d5346, SHOE = 0x4a3527;
+const man = new THREE.Group();
+scene.add(man);
+const parts = {};
+{
+  const skinMat = new THREE.MeshLambertMaterial({color:SKIN});
+  const shirtMat = new THREE.MeshLambertMaterial({color:SHIRT});
+  const darkMat = new THREE.MeshLambertMaterial({color:0x2b2b2b});
+
+  // torso: big rounded belly in white shirt
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(1.0, 24, 18), shirtMat);
+  torso.scale.set(0.92, 1.12, 0.86); torso.position.y = 1.62;
+  torso.castShadow = true; man.add(torso); parts.torso = torso;
+  // shirt hem: skirt the torso down past the frame bottom so the white
+  // shirt reaches the bottom edge like the source (trousers never show)
+  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.95, 3.4, 16), shirtMat);
+  hem.position.set(0, -0.25, 0.28); hem.castShadow = true; man.add(hem);
+
+  // collar
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.09, 8, 18), shirtMat);
+  collar.rotation.x = Math.PI/2; collar.position.y = 2.62; man.add(collar);
+
+  // hips / short legs (mostly hidden by hedge later)
+  const hips = new THREE.Mesh(new THREE.SphereGeometry(0.8, 20, 14),
+      new THREE.MeshLambertMaterial({color:PANTS}));
+  hips.scale.set(0.95, 0.62, 0.8); hips.position.y = 0.62; hips.castShadow = true;
+  man.add(hips);
+  for (const s of [-1,1]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.24,0.6,10),
+        new THREE.MeshLambertMaterial({color:PANTS}));
+    leg.position.set(0.05, 0.32, s*0.32); man.add(leg);
+    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10),
+        new THREE.MeshLambertMaterial({color:SHOE}));
+    shoe.scale.set(1.5,0.7,1); shoe.position.set(-0.12, 0.14, s*0.32); man.add(shoe);
+  }
+
+  // head group (so we can bob / turn it)
+  const head = new THREE.Group(); head.position.y = 3.05; man.add(head); parts.head = head;
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), skinMat);
+  skull.scale.set(1.0, 0.95, 0.92); skull.castShadow = true; head.add(skull);
+  // bald dome: hair only as a back cap + side tufts (stylised)
+  const hairMat = new THREE.MeshLambertMaterial({color:0x7a5b3a});
+  const hairCap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.60, 20, 14, 0, Math.PI*2, 0, Math.PI*0.5), hairMat);
+  hairCap.scale.set(0.72, 0.62, 0.95);
+  hairCap.rotation.z = Math.PI/2 - 0.35;      // tilt: covers back of head
+  hairCap.position.set(0.28, -0.02, 0);
+  head.add(hairCap);
+  // side tufts
+  for (const s of [-1,1]) {
+    const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), hairMat);
+    tuft.scale.set(1.05,0.6,0.7); tuft.position.set(0.34, -0.12, s*0.48); head.add(tuft);
+  }
+  // big nose (points -x: he faces -x)
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 12), skinMat);
+  nose.scale.set(1.6,1.0,0.9); nose.position.set(-0.62, -0.03, 0.10); head.add(nose);
+  // chin
+  const chin = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 12), skinMat);
+  chin.scale.set(0.9,0.8,0.95); chin.position.set(-0.26, -0.48, 0.05); head.add(chin);
+  // ears
+  for (const s of [-1,1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), skinMat);
+    ear.position.set(0.30, -0.05, s*0.56); head.add(ear);
+  }
+  // eyes (front of face, -x side, offset in z so both visible in profile-ish cam)
+  parts.eyes = []; parts.brows = [];
+  for (const s of [-1,1]) {
+    const eye = new THREE.Group();
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12),
+        new THREE.MeshLambertMaterial({color:0xffffff}));
+    white.scale.set(0.75,1,1);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), darkMat);
+    pupil.position.set(-0.10, 0.01, 0.02);
+    eye.add(white, pupil);
+    eye.position.set(-0.48, 0.16, s*0.20);
+    head.add(eye); parts.eyes.push(eye); parts.eyes.pupils = parts.eyes.pupils||[];
+    parts.eyes.pupils.push(pupil);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.045, 0.26), hairMat);
+    brow.position.set(-0.50, 0.36, s*0.21); head.add(brow); parts.brows.push(brow);
+  }
+  // mouth: small dark box we can scale (talk flap / worried "o")
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10),
+      new THREE.MeshLambertMaterial({color:0x5e2f22}));
+  mouth.position.set(-0.58, -0.22, 0.10); head.add(mouth); parts.mouth = mouth;
+
+  // arms: short white sleeve + bare forearm, held slightly out
+  parts.arms = [];
+  for (const s of [-1,1]) {
+    const arm = new THREE.Group();
+    arm.position.set(0.15, 2.50, s*0.78);
+    // shoulder ball bridging torso and sleeve
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), shirtMat);
+    shoulder.position.set(0, 0.02, 0);
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.24,0.44,12), shirtMat);
+    sleeve.position.y = -0.18; sleeve.castShadow = true;
+    const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.17,0.66,10), skinMat);
+    fore.position.y = -0.72; fore.castShadow = true;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), skinMat);
+    hand.scale.set(1.0,1.15,0.8); hand.position.y = -1.10;
+    arm.add(shoulder, sleeve, fore, hand);
+    arm.rotation.x = s*0.20;              // held slightly out from the body
+    arm.rotation.z = 0.16;                // hung a touch behind the belly
+    man.add(arm); parts.arms.push(arm);
+  }
+}
+
+// ---------------------------------------------------------------- animation
+// Everything is a pure function of time t. Poses at t=0 and t=3.5 match
+// exactly (talking envelope opens closed->talks->closed->walk in->swallowed->
+// beat of empty hedge->comical step back out to the exact start pose).
+
+function poseAt(tRaw){
+  const t = ((tRaw % DUR) + DUR) % DUR;
+
+  // ---- horizontal travel: idle, back up (+x) into the rising hedge,
+  //      stay gone, then step back out to the start pose.
+  const uBack = easeInOut(smooth(BACK_START, GONE_T, t));       // 0..1 walk in
+  const uOut  = easeInOut(smooth(OUT_START, DUR - 0.02, t));    // 0..1 walk out
+  const X_IDLE = 2.4, X_GONE = 2.9;
+  let x = lerp(X_IDLE, X_GONE, uBack);
+  x = lerp(x, X_IDLE, uOut);
+
+  const moving = Math.max(smooth(BACK_START, BACK_START+0.25, t) - smooth(GONE_T-0.15, GONE_T+0.05, t), 0)
+               * (1 - uOut);
+  const walkingOut = smooth(OUT_START, OUT_START+0.15, t) * (1 - smooth(DUR-0.12, DUR, t));
+  const motionAmt = Math.max(moving, walkingOut);
+
+  // ---- talking envelope: mouth closed at both loop ends (seamless),
+  //      flaps a few times early, then the walk eats the conversation.
+  const hold = smooth(0.70, 0.85, t) * (1 - smooth(3.25, 3.40, t));   // mouth shut while swallowed
+  const amp = 0.55 * (smooth(0.02, 0.18, t) * (1 - smooth(0.55, TALK_END, t)))
+            + 0.45 * Math.min(1, (1 - hold) + smooth(3.30, 3.45, t));  // open at both loop ends, shut mid-loop
+  const flap = Math.abs(Math.sin(2*Math.PI*(8/7)*t - 0.88));     // integer cycles / 3.5s; phase so speech starts open (f001) and is shut by ~0.56 (f006)
+  const talkOpen = amp * flap;
+
+  // ---- worry ramp: eyes widen, brows up, mouth becomes a small "o"
+  const worry = smooth(1.05, 1.9, t) * (1 - uOut);
+
+  // ---- periodic idle sway (integer cycles so the loop is seamless)
+  const sway = Math.sin(2*Math.PI*2*t/DUR);
+  const bobWalk = Math.sin(2*Math.PI*5*t) * 0.045 * motionAmt;
+
+  man.position.set(x, Math.abs(bobWalk) * 0.0 + bobWalk*0.5, 0.5);
+  man.rotation.y = 0.16 + 0.05*sway*0.3;      // mostly facing -x, a hint of 3/4
+
+  // head: little bob while talking, tilt up as leaves close in
+  parts.head.position.y = 3.05 + 0.05*Math.sin(2*Math.PI*4*t/DUR)*amp + bobWalk*0.6;
+  parts.head.rotation.z = -0.06 - 0.10*worry + 0.03*sway*amp;
+  parts.head.rotation.x = 0.10*amp*Math.sin(2*Math.PI*4*t/DUR + 1.0);
+
+  // torso squashes a little with the talk, breathes
+  const br = 1 + 0.015*Math.sin(2*Math.PI*3*t/DUR);
+  parts.torso.scale.set(0.92*(2-br), 1.12*br*(1-0.05*talkOpen), 0.86);
+
+  // face
+  const eyeWide = 1 + 0.30*worry;
+  for (const e of parts.eyes) e.scale.setScalar(eyeWide);
+  for (const p of parts.eyes.pupils) {
+    p.position.x = -0.10 + 0.03*worry;                 // pupils drift toward camera-side
+    p.position.y = 0.01 - 0.03*Math.sin(2*Math.PI*3*t/DUR)*worry; // glance
+  }
+  parts.brows.forEach((b,i)=>{
+    const s = i===0 ? -1 : 1;
+    b.position.y = 0.36 + 0.09*worry + 0.02*amp*flap;
+    b.rotation.x = s*(0.28*worry + 0.10*(1-worry));    // inner ends rise = worried
+  });
+  // mouth: talk flap only; while swallowed it is a thin pursed line (source keeps it shut)
+  const mOpen = talkOpen;
+  parts.mouth.scale.set(1 - 0.35*mOpen + 0.25*worry, 0.16 + 1.5*mOpen, 0.8 + 0.2*worry);
+
+  // arms: hang and sway; swing gently while walking (comic)
+  parts.arms.forEach((a,i)=>{
+    const s = i===0 ? -1 : 1;
+    const flapArm = Math.sin(2*Math.PI*5*t + i*Math.PI) * 0.22 * motionAmt;
+    a.rotation.z = 0.10 - s*0.30*motionAmt + flapArm*0.5;   // fore/aft swing
+    a.rotation.x = -s*(0.10 + 0.10*motionAmt) + 0.05*sway - flapArm*s*0.4;
+  });
+
+  // ---- foreground foliage rises as he backs in, sinks back for the loop
+  const lip = keys(t, RISE_KEYS);
+  const wRise = clamp((lip + 2.0) / 7.4, 0, 1);       // 0 = hidden, 1 = full
+  veg.position.y = lip - 5.25;
+  veg.position.z = 0.5 * wRise;
+  // never let a gap in the foliage betray him while he is "gone"
+  man.visible = !(lip > 4.0 && t < OUT_START + 0.15);
+
+  // ---- camera: slow dolly out while he backs away, returns on the step-out
+  const camK = smooth(BACK_START, GONE_T, t) * (1 - uOut);
+  const drift = Math.sin(2*Math.PI*t/DUR);
+  camera.position.set(
+    2.2 + 0.3*camK + 0.05*drift,
+    2.26 + 0.2*camK,
+    6.0 + 0.6*camK);
+  camera.lookAt(2.2 + 0.3*camK, 2.26 + 0.15*camK, 0);
+
+  renderer.render(scene, camera);
+}
+
+// ---------------------------------------------------------------- loop control
+let paused = false;
+let startMs = performance.now();
+window.__loop = {
+  duration: DUR,
+  seek(t){ paused = true; poseAt(t); },
+  renderer,  // exposed for debugging / perf probes only
+};
+window.addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  // re-render so a resize never leaves a cleared canvas (esp. when paused)
+  const q2 = new URLSearchParams(location.search).get('t');
+  if (paused || q2 !== null) poseAt(q2 !== null ? parseFloat(q2) : (performance.now()-startMs)/1000);
+});
+function tick(){
+  requestAnimationFrame(tick);
+  if (!paused){
+    poseAt((performance.now() - startMs)/1000);
+  }
+}
+// allow ?t=1.23 to start paused at a given time (for filming stills)
+const q = new URLSearchParams(location.search).get('t');
+if (q !== null){ poseAt(parseFloat(q)); } else { poseAt(0); tick(); }
+</script>
+</body>
+</html>
