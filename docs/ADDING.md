@@ -155,3 +155,7 @@ inlined: each collapsed section loads its runs from `data/site-data.json` the
 first time it is opened, and deep links to a collapsed run load it first. So
 the HTML stays small no matter how many runs exist, and nothing is ever
 removed — only loaded on demand.
+
+## Front page
+
+`docs/index.html` is hand-designed by `scripts/build-front.py` (curated order, categories and blurbs at the top of the script; everything else from the data). Run it after `build-site.py`, whose own page (Qwen's redesign) is kept as `docs/qwen-design.html`.
