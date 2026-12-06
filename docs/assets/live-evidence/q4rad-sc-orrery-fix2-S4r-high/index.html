@@ -453,7 +453,7 @@ function project(pt, basis){
   const depth = camDist - cz;                 // distance along view axis
   if(depth <= 1e-9) return null;              // behind (or at) the camera
   const f = 900;                              // focal length in px at DPR-scaled units
-  return {x: W/2 + cx*f/depth*DPR, y: H/2 - cy2*f/depth*DPR, depth, scale: f/depth};
+  return {x: W/2 + cx*f/depth, y: H/2 - cy2*f/depth, depth, scale: f/depth};  // CSS px (the canvas transform applies DPR); display fix by the bench maintainer, 2026-12-05
 }
 
 function draw(){
@@ -521,7 +521,7 @@ function draw(){
         const pt = project([q[0]/r2*d2, q[1]/r2*d2, q[2]/r2*d2], basis);
         if(prevPt && pt){
           items.push({depth:(prevPt.depth+pt.depth)/2, kind:"orbit",
-            a:{x:prevPt.x/DPR,y:prevPt.y/DPR}, b:{x:pt.x/DPR,y:pt.y/DPR}, name:n});
+            a:{x:prevPt.x,y:prevPt.y}, b:{x:pt.x,y:pt.y}, name:n});
         }
         prevPt = pt;
       }
