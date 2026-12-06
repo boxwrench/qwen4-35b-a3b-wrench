@@ -1,0 +1,14 @@
+{
+ "video": "results/evidence/q4rad-sc-orrery-S4r-high/video.mp4",
+ "hero": {
+  "video": "results/evidence/q4rad-sc-orrery-S4r-high/video.mp4",
+  "t": 7,
+  "crop": "592:333:330:262"
+ },
+ "kicker": "An orrery by Qwen4-35B-A3B, in one unattended run",
+ "title": "Every planet, exactly where it was",
+ "sub": "All eight planets on any date from 1800 to 2050, matching the reference to about 3e-16 AU, with the next oppositions of Mars, Jupiter and Saturn.",
+ "end_title": "Spin through the decades",
+ "end_url": "boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub": "21/21 on a hidden grader: 20 dates, five oppositions and the date-following view."
+}
