@@ -14,7 +14,11 @@ Pillow, ffmpeg and Chrome are installed. Wrap long commands in `timeout`. Do eve
 
 1. **Extract and study.** `timeout 120s python3 "$SKILL/scripts/extract.py" <clip> source`, then look at
    `source/contact.png` and several full-size frames (`source/frames/fNNN.png`).
-2. **Beat sheet** in `README.md`: loop length (from `source/info.json`), camera framing (how much of the frame the subject
+2. **Describe it, then beat sheet.** First write, at the top of `README.md`, a short paragraph describing the clip as if
+   for someone who cannot see it: who or what the subject is, the distinctive shapes that make it recognisable (head
+   shape, ears, hair, brows, eyes, nose, mouth, clothes), the expression in plain words (e.g. "sly, heavy-lidded eyes
+   and a slow one-sided grin"), the setting and the light. This paragraph is your design spec: build from it and check
+   every render against it. Then the beat sheet: loop length (from `source/info.json`), camera framing (how much of the frame the subject
    fills, angle, lens feel), composition (what is where), palette and lighting, and a timestamped list of key poses,
    expressions and movements. Note what actually moves; do not invent motion the clip does not have.
 3. **Build the page.** Copy `$SKILL/assets/template.html` to `index.html` and `$SKILL/assets/caption.js` to `caption.js`;
