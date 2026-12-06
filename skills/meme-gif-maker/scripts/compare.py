@@ -16,6 +16,7 @@ ap.add_argument("--n", type=int, default=6); ap.add_argument("--out", default="c
 ap.add_argument("--page", default="index.html")
 ap.add_argument("--times", default=None, help="comma-separated seconds to compare instead of --n evenly spaced frames, e.g. 0,4")
 ap.add_argument("--height", type=int, default=360, help="cell height in pixels; use 720 for a close look at faces")
+ap.add_argument("--grid", action="store_true", help="draw 10%% gridlines with labels on every cell, to measure positions as fractions")
 a = ap.parse_args()
 root = Path(a.dir).resolve(); src = root / a.source
 info = json.loads((src / "info.json").read_text()); durs = info["frame_durations_ms"]; nf = info["frames"]
@@ -57,6 +58,15 @@ if a.zoom:
     zx, zy, zw, zh = map(float, a.zoom.split(","))
     crop = lambda im: im.crop((round(zx * cell_w), round(zy * cell_h), round((zx + zw) * cell_w), round((zy + zh) * cell_h))).resize((cell_w, round(cell_w * zh * cell_h / (zw * cell_w))))
     rows += [[crop(c) for c in rows[0]], [crop(c) for c in rows[1]]]
+if a.grid:   # 10% gridlines, labelled, so positions can be read off as fractions of the frame
+    def gridify(im):
+        im = im.copy(); d = ImageDraw.Draw(im); w, h = im.size
+        for k in range(1, 10):
+            x, y = round(w * k / 10), round(h * k / 10); col = (255, 60, 200) if k == 5 else (0, 230, 255)
+            d.line([(x, 0), (x, h)], fill=col, width=1); d.line([(0, y), (w, y)], fill=col, width=1)
+            d.text((x + 2, 2), f".{k}", fill=col); d.text((2, y + 1), f".{k}", fill=col)
+        return im
+    rows = [[gridify(c) for c in r] for r in rows]
 pad = 22; H = sum(r[0].height + pad for r in rows); sheet = Image.new("RGB", (cell_w * len(idx), H), (18, 18, 18)); dr = ImageDraw.Draw(sheet); y = 0
 names = ["source", "your page", "overlay", "source (zoom)", "your page (zoom)"]
 for ri, r in enumerate(rows):

@@ -37,6 +37,12 @@ Pillow, ffmpeg and Chrome are installed. Wrap long commands in `timeout`. Do eve
      no network; include `caption.js` and put the requested text in `window.MEME_DEFAULTS = {top, bottom}`.
 4. **Self-check:** `timeout 120s python3 "$SKILL/scripts/check.py" .` must pass.
 5. **Export early:** render the requested outputs once now (step 8) so they exist even if time runs out.
+5b. **Measure the framing before anything else** (this is the error that survives everything else):
+   `timeout 200s python3 "$SKILL/scripts/compare.py" . --n 3 --grid --out frame.png`, open frame.png and, reading the
+   gridlines, write a small table in README for the source and for your page: top of the head (y), chin (y), where the
+   body leaves the frame or the lowest visible point (y), the subject's left and right edges (x), and two landmarks of
+   the set (for example a door edge or a shelf). Change the camera (distance or field of view first, then where it
+   aims) until every number is within 0.05 of the source. Re-measure after any camera change and again before exporting.
 6. **Close-up loop (most of the work, about ten rounds):** after every edit render two telling moments large beside the
    source, `timeout 120s python3 "$SKILL/scripts/compare.py" . --times 0,T --height 720 --out look.png` (T = the key
    moment from your beat sheet), open look.png, name the single most visible flaw and fix only that. Typical flaws, in
