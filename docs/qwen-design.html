@@ -19,7 +19,7 @@
   <div class="wrap masthead-row">
     <div class="masthead-title">
       <h1>Qwen4-35B-A3B <span class="middot">·</span> on R9700s <span class="middot">·</span> a results site</h1>
-      <p class="masthead-sub">One model, 76 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
+      <p class="masthead-sub">One model, 77 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
@@ -386,7 +386,7 @@
 </article><article class="machine panel" id="machine-radiance">
   <header class="machine-head">
     <h3>2× AMD Radeon AI PRO R9700 (tp 2)</h3>
-    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 61 runs</p>
+    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 62 runs</p>
   </header>
   <p class="machine-desc">Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.</p>
   <p class="machine-facts">About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).</p>
@@ -468,6 +468,11 @@
   <span class="tag">high</span>
   <span class="chip-num">2,416 s</span>
   <span class="chip-num">checker 7/7</span>
+</a></li><li><a class="chip" href="#run-q4rad-meme-bushes-S4r-high">
+  <span class="chip-app">Meme homage: Backing into the hedge</span>
+  <span class="tag">high</span>
+  <span class="chip-num">209 s</span>
+  <span class="chip-num">checker 6/7</span>
 </a></li><li><a class="chip" href="#run-q4rad-sc-orrery-fix2-S4r-high">
   <span class="chip-app">Orrery, size and spread sliders</span>
   <span class="tag">high</span>
@@ -1926,7 +1931,7 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
 </article>
   </section><section class="strip" id="app-meme_bushes" aria-label="Meme homage: Backing into the hedge runs">
   <header class="strip-head">
-    <h3>Meme homage: Backing into the hedge <span class="count">1 run</span></h3>
+    <h3>Meme homage: Backing into the hedge <span class="count">2 runs</span></h3>
     <p class="strip-summary">Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A plump, balding man in a white short-sleeved shirt stands in front of a tall green hedge, then slowly backs into it without turning around, until the leaves close over him and he is gone. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors. <span class="src">(reference frames private; scene text in results/evidence/&lt;label&gt;/prompt.txt; checker check_meme.py)</span></p>
   </header>
   <article class="card run-card" id="run-q4rad-meme-bushes-take2-S4r-high">
@@ -1940,7 +1945,11 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
     
   </div>
 </article>
-  </section><section class="strip" id="app-meme_blink" aria-label="Meme homage: The double-take blink runs">
+  <details class="older" data-app="meme_bushes" data-count="1">
+  <summary>Earlier iterations (1) — one click, nothing removed</summary>
+  <p class="older-note">Older runs are not in the page source. They load from <code>data/site-data.json</code> the first time this is opened, so the page stays fast at 500 runs; nothing is removed, only loaded on demand.</p>
+  <div class="mini-grid" data-older-grid="meme_bushes"></div>
+</details></section><section class="strip" id="app-meme_blink" aria-label="Meme homage: The double-take blink runs">
   <header class="strip-head">
     <h3>Meme homage: The double-take blink <span class="count">1 run</span></h3>
     <p class="strip-summary">Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A close-up of a young man with light hair. He looks off to one side, turns his head toward us and does a slow, disbelieving double blink. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors. <span class="src">(reference frames private; scene text in results/evidence/&lt;label&gt;/prompt.txt; checker check_meme.py)</span></p>
@@ -2153,7 +2162,7 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
 
 <section class="archive panel" aria-label="Archive">
   <p class="kicker">Archive</p>
-  <p class="archive-counts">76 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 87 videos · 138 stills — every number, every prompt, newest first.</p>
+  <p class="archive-counts">77 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 88 videos · 139 stills — every number, every prompt, newest first.</p>
   <p><a class="btn" href="runs.html">Runs log →</a>
   <a class="btn" href="classic.html">Classic page →</a></p>
   <p class="archive-note">The runs log is generated from the same evidence folders; the classic page is the first version of this site, kept verbatim with the Inkling comparison.</p>

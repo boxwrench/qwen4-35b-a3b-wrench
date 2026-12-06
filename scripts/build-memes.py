@@ -9,7 +9,12 @@ runs = {r["label"]: r for r in json.load(open(D / "data" / "site-data.json"))}
 REELS = [(f"assets/memes/{p.stem}.mp4", f"assets/memes/{p.stem}-poster.jpg") for p in sorted((D / "assets" / "memes").glob("reel*.mp4"))]
 ORDER = ["bushes", "confused", "tea", "toast", "blink"]   # the reel's numbering; later rounds follow in label order
 key = lambda l: (0 if "take2" in l else 1, ORDER.index(l.split("q4rad-meme-")[1].split("-")[0]) if l.split("q4rad-meme-")[1].split("-")[0] in ORDER else 99, l)
-labs = sorted([os.path.basename(p) for p in glob.glob(str(R / "results" / "evidence" / "q4rad-meme-*"))], key=key)
+# owner's pick where a meme has several runs (2026-12-06: the first bushes run, the yellow figure, reads better than take 2)
+PREFER = {"bushes": "q4rad-meme-bushes-S4r-high"}
+meme = lambda l: l.split("q4rad-meme-")[1].split("-")[0]
+key = lambda l: (0 if ("take2" in l or PREFER.get(meme(l)) == l) else 1, ORDER.index(meme(l)) if meme(l) in ORDER else 99, l)
+labs = sorted([l for l in (os.path.basename(p) for p in glob.glob(str(R / "results" / "evidence" / "q4rad-meme-*")))
+               if meme(l) not in PREFER or PREFER[meme(l)] == l], key=key)
 cards = []
 for n, lab in enumerate(labs, 1):
     r = runs.get(lab)

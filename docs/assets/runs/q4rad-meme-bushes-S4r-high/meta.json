@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-meme-bushes-S4r-high",
+  "prompt": "A plump, balding man in a white short-sleeved shirt stands in front of a tall green hedge, then slowly backs into it without turning around, until the leaves close over him and he is gone.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.6.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "n/a",
+  "wall_s": 209,
+  "model_s": "n/a",
+  "tool_s": "n/a",
+  "tokens": "n/a",
+  "turns": "n/a",
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "decode_tok_s in the run's meta.json was a llama.cpp depth-curve fallback, not a Radiance measurement; real decode at high reasoning on generated code is about 200-245 tok/s (NOTES.md)."
+}

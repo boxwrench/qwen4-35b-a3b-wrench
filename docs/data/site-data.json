@@ -312,6 +312,29 @@
     "checker_src": "showcase_checks.json"
   },
   {
+    "label": "q4rad-meme-bushes-S4r-high",
+    "arm": "meme_bushes",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 209,
+    "finished_utc": "2026-12-06",
+    "stopped_at": "3%",
+    "checker": "checker 6/7",
+    "tokens": "n/a",
+    "turns": "n/a",
+    "arm_name": "Meme homage: Backing into the hedge",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-meme-bushes-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-meme-bushes-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "showcase_checks.json"
+  },
+  {
     "label": "q4rad-sc-orrery-fix2-S4r-high",
     "arm": "showcase_orrery-fix2",
     "effort": "high",

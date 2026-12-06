@@ -33,7 +33,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <p><a href="index.html">&larr; back to main page</a> &middot; <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></p>
 <h1>Runs log</h1>
 <p>Every run we do &mdash; successes and failures &mdash; is public here with its prompt, settings and numbers. No hand-made cards: this page is generated from the evidence folders with <code>scripts/build-runs-log.py</code>. Runs are sorted newest first by finish time (<code>run.json</code> <code>end</code>), <strong>one run per row</strong>, and <strong>n=1 unless marked</strong> (one run per task and wording unless a label says otherwise). Missing values are shown as <code>n/a</code>; nothing is invented. The checker counts and the by-eye notes are kept separate and never merged.</p>
-<p class="count" id="count">76 runs shown</p>
+<p class="count" id="count">77 runs shown</p>
 <form class="filters" onsubmit="return false">
 <label>Task<select id="f-task"><option value="">All</option><option value="3D film (Blender/Cycles)">3D film (Blender/Cycles)</option>
 <option value="Blender tour">Blender tour</option>
@@ -856,6 +856,33 @@ Both may be `async`. They must not depend on the on-screen animation.
 
 <div class="links"><a href="assets/runs/q4rad-meme-blink-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-meme-blink-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>A close-up of a young man with light hair. He looks off to one side, turns his head toward us and does a slow, disbelieving double blink.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="failed">
+<h3>q4rad-meme-bushes-S4r-high <span class="badge failed">failed (exit 143)</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 00:56 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-meme-bushes-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 00:56 UTC</td></tr>
+<tr><th>Wall time</th><td>209 s (3.5 min)</td></tr>
+<tr><th>Model time</th><td>n/a</td></tr>
+<tr><th>Tool time</th><td>n/a</td></tr>
+<tr><th>Tokens</th><td>n/a</td></tr>
+<tr><th>Turns</th><td>n/a</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>failed (exit 143)</td></tr>
+<tr><th>Budget at end</th><td>2.56%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-meme-bushes-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>A plump, balding man in a white short-sleeved shirt stands in front of a tall green hedge, then slowly backs into it without turning around, until the leaves close over him and he is gone.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
 
