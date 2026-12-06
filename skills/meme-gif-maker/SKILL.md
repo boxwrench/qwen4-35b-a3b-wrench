@@ -22,6 +22,9 @@ Pillow, ffmpeg and Chrome are installed. Wrap long commands in `timeout`. Do eve
    own three.js geometry, materials, lights and animation. Never show the clip in the page (no image planes, textures or
    flipbooks of its frames) and do not ship `source/` with it. Match the framing first: if the subject fills the frame in
    the clip, it fills the frame in yours.
+   - Place the big shapes first: on one source frame, measure where the head outline, eyes, nose, mouth and ears sit
+     (as fractions of the frame width and height) and how big they are, write the numbers in README, and put yours
+     there. The overlay row of compare.png shows any feature that is off as a double image.
    - When the joke is in a face (blinks, glances, a grin, a squint), measure it quickly from the frames (eye opening,
      brow height, mouth width and corner lift, head turn per frame), build a face rig (upper and lower lids, brows, pupils,
      mouth corners, jaw) and key it to those frames.
@@ -31,9 +34,9 @@ Pillow, ffmpeg and Chrome are installed. Wrap long commands in `timeout`. Do eve
 4. **Self-check:** `timeout 120s python3 "$SKILL/scripts/check.py" .` must pass.
 5. **Export early:** render the requested outputs once now (step 8) so they exist even if time runs out.
 6. **Compare:** `timeout 200s python3 "$SKILL/scripts/compare.py" . --n 6` (add `--zoom x,y,w,h`, fractions of the
-   frame, for a face, e.g. `--zoom 0.15,0.2,0.7,0.45`), then open `compare.png` and look. Write down in README the three
-   biggest differences, in this order of importance: framing and camera, pose and head angle, timing, expression,
-   composition and props, palette and light.
+   frame, for a face, e.g. `--zoom 0.15,0.2,0.7,0.45`), then open `compare.png` and look, starting with the overlay row (doubles mean misplaced features). Write down in README
+   the three biggest differences, in this order of importance: framing and camera, feature placement and proportions,
+   pose and head angle, timing, expression, composition and props, palette and light.
 7. **Fix, one issue per pass, up to three passes:** fix the biggest difference, re-run compare.py, look at the new
    compare.png, confirm the difference shrank. Check the loop seam (first and last frames match). Stop after three passes.
 8. **Render the outputs requested** (only those), with the requested captions:

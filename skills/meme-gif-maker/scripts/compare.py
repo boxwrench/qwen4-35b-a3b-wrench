@@ -2,7 +2,8 @@
 """Side-by-side check of the page against the source clip at matched moments.
   python3 compare.py [page_dir=.] [--source source] [--n 6] [--out compare.png] [--zoom x,y,w,h]
 Picks n evenly spaced source frames, renders the page (window.__loop.seek, captions off) at the same times, and writes
-compare.png: source on the top row, your render below, each labelled with frame number and time. --zoom adds a third
+compare.png: source on the top row, your render below, then the two blended 50/50 (a feature in the wrong place shows as a
+double image), each labelled with frame number and time. --zoom adds a third
 and fourth row with the same crop of both (fractions of the frame, e.g. 0.25,0.2,0.5,0.35 for a face), for checking small
 facial movements. Read compare.png after every change: it is how you see what the viewer will see."""
 import argparse, json, sys, time
@@ -45,12 +46,13 @@ def fit(im):   # scale and centre-crop to the source cell aspect
     w, h = im.size; k = max(cell_w / w, cell_h / h); im = im.resize((round(w * k), round(h * k)))
     x, y = (im.width - cell_w) // 2, (im.height - cell_h) // 2; return im.crop((x, y, x + cell_w, y + cell_h))
 rows = [[fit(i) for i in srcs], [fit(i) for i in shots]]
+rows.append([Image.blend(a_, b_, 0.5) for a_, b_ in zip(rows[0], rows[1])])   # overlay: misplaced features show as doubles
 if a.zoom:
     zx, zy, zw, zh = map(float, a.zoom.split(","))
     crop = lambda im: im.crop((round(zx * cell_w), round(zy * cell_h), round((zx + zw) * cell_w), round((zy + zh) * cell_h))).resize((cell_w, round(cell_w * zh * cell_h / (zw * cell_w))))
     rows += [[crop(c) for c in rows[0]], [crop(c) for c in rows[1]]]
 pad = 22; H = sum(r[0].height + pad for r in rows); sheet = Image.new("RGB", (cell_w * len(idx), H), (18, 18, 18)); dr = ImageDraw.Draw(sheet); y = 0
-names = ["source", "your page", "source (zoom)", "your page (zoom)"]
+names = ["source", "your page", "overlay", "source (zoom)", "your page (zoom)"]
 for ri, r in enumerate(rows):
     for ci, im in enumerate(r):
         sheet.paste(im, (ci * cell_w, y + pad)); dr.text((ci * cell_w + 4, y + 4), f"{names[ri]}  f{idx[ci] + 1:03d}  {times[ci]:.2f}s", fill=(235, 235, 235))
