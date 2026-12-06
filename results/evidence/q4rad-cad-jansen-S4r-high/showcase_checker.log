@@ -1,0 +1,14 @@
+/home/boxwrench/.venvs/bench/lib/python3.12/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+PASS assembly.json parses 
+PASS the seven links (crank, bar_j, bar_k, tri_bde, bar_c, bar_f, foot) and a fixed frame   ['fixed', 'crank', 'bar_j', 'bar_k', 'tri_bde', 'bar_c', 'bar_f', 'foot']
+PASS every part is watertight   []
+PASS assembly fits 300 x 260 x 80   [259.  193.6  43.5]
+PASS a 5.2 mm hole at every joint in every link that meets there (at most one fused pin per joint)   []
+PASS material around each joint hole (the links are connected)   []
+PASS the foot has solid material at its tip S 
+PASS the frame holds the fixed pivots Z and Y 
+PASS linkage closes through the cycle (solver sanity) 
+PASS nothing collides through a full crank revolution (5° steps, ≤ 0.5 mm³)   worst 0.00 mm³ 
+PASS README.md, render.png and a turning animation delivered 
+passed 11/11

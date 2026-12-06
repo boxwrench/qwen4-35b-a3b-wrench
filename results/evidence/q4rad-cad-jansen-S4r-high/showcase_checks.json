@@ -1,0 +1,62 @@
+{
+ "arm": "jansen",
+ "passed": 11,
+ "total": 11,
+ "checks": [
+  {
+   "check": "assembly.json parses",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the seven links (crank, bar_j, bar_k, tri_bde, bar_c, bar_f, foot) and a fixed frame",
+   "pass": true,
+   "detail": "['fixed', 'crank', 'bar_j', 'bar_k', 'tri_bde', 'bar_c', 'bar_f', 'foot']"
+  },
+  {
+   "check": "every part is watertight",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "assembly fits 300 x 260 x 80",
+   "pass": true,
+   "detail": "[259.  193.6  43.5]"
+  },
+  {
+   "check": "a 5.2 mm hole at every joint in every link that meets there (at most one fused pin per joint)",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "material around each joint hole (the links are connected)",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "the foot has solid material at its tip S",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the frame holds the fixed pivots Z and Y",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "linkage closes through the cycle (solver sanity)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "nothing collides through a full crank revolution (5\u00b0 steps, \u2264 0.5 mm\u00b3)",
+   "pass": true,
+   "detail": "worst 0.00 mm\u00b3 "
+  },
+  {
+   "check": "README.md, render.png and a turning animation delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

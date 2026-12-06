@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-04",
- "lead_count": 21,
+ "lead_count": 23,
  "new_window_days": 14,
  "featured": [
   {
@@ -60,51 +60,61 @@
   },
   {
    "rank": 12,
+   "label": "q4rad-cad-engine-S4r-high",
+   "reason": "CAD mechanism: an inline-four with crank, rods, pistons and cut-away block; 12/12 on a hidden checker that turns it a full revolution; animation and a 3D viewer you can spin."
+  },
+  {
+   "rank": 13,
+   "label": "q4rad-cad-jansen-S4r-high",
+   "reason": "CAD mechanism: Theo Jansen's walking leg, seven links on one crank; 11/11 on a hidden checker that solves and turns the linkage; animation and a 3D viewer."
+  },
+  {
+   "rank": 14,
    "label": "q4rad-sc-gearbox-S4r-high",
    "reason": "Graded showcase task: 12:1 two-stage gearbox in OpenSCAD; hidden grader 30/30 in 1,388 s, no interference while turning."
   },
   {
-   "rank": 13,
+   "rank": 15,
    "label": "q4rad-cad-t2-S4r-high",
    "reason": "Graded CAD task: parametric board enclosure; 19/19 in 431 s, support-free, and it re-renders for a larger board."
   },
   {
-   "rank": 14,
-   "label": "q4rad-sc-maps-polish-S4r-high",
-   "reason": "Map generator, after one visual pass: hillshaded relief, a glowing shallow shelf, forests, named regions and seas, legend and compass; the same hidden grader 14/14 in 941 s. The first build is in all runs."
+   "rank": 16,
+   "label": "q4rad-sc-maps-dm-S4r-high",
+   "reason": "The atlas as a dungeon master's tool: world options, adventure sites, markers, hex grid and travel times, a player-map switch, PNG and save files; the default maps still pass the hidden grader 14/14."
   },
   {
-   "rank": 15,
+   "rank": 17,
    "label": "q4rad-sc-explainer-S4r-high",
    "reason": "Graded showcase task: an explorable Dijkstra explainer; 10/11 in 509 s, every distance correct on 37 graphs; the one miss is the grader photographing above the graph."
   },
   {
-   "rank": 16,
+   "rank": 18,
    "label": "q4rad-wtf-v3-S4r-high",
    "reason": "The WTF index data story, third brief (owner's pick, replacing the first): 47/47 on our checker in 269 s; “Memory nearly doubled. Bitcoin crashed. Your wage shrugged.” with prices in hours of work, a hot take and share cards."
   },
   {
-   "rank": 17,
+   "rank": 19,
    "label": "q4rad-btc-S4r-high",
    "reason": "The Bitcoin data story, shipped for readers to judge: our checker 29/31: all 17 answers exact; three lagged correlations differ from our recomputation (its +0.43 recomputes as +0.47, a pairing difference), and two share cards carry those figures. Its headline link, yesterday's S&P 500 against today's Bitcoin, may be a timestamp effect: CoinGecko stamps each day at 00:00 UTC."
   },
   {
-   "rank": 18,
+   "rank": 20,
    "label": "q4rad-unity-v2-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04, by eye: the run's own 1280x720 stills (docs/assets/qwen4/unity-turntable.jpg, unity-torii.jpg, unity-pond.jpg, unity-steps.jpg) — lit windows on every tier, glowing eave lanterns with bloom, a pond that mirrors the lantern light — clearly above the first Unity run (stylised primitives, no real reflections or shadows; results/runs-tools.md) and the Blender shot (pale, washed-out sky; results/runs-tools.md)."
   },
   {
-   "rank": 19,
+   "rank": 21,
    "label": "q4-bl-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md, by eye: a five-tier pagoda in still water with real reflections, mist, birds and a rising sun; no automatic grader exists, judged by eye."
   },
   {
-   "rank": 20,
+   "rank": 22,
    "label": "q4-film3d-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. Checker 9/9 (results/evidence/q4-film3d-S4r-high/pymovie3d_checker.log) and results/runs-tools.md, by eye: a clean low-poly 3D film in six shots with a generated soundtrack."
   },
   {
-   "rank": 21,
+   "rank": 23,
    "label": "q4-gd-t3-S4r-high",
    "reason": "Curated by Qwen, 2026-12-04. results/runs-tools.md: grader 7/7 with 0 script errors, and by eye a walker can climb the voxel pagoda to a title-card ending."
   }

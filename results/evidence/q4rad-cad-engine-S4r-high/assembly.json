@@ -1,0 +1,14 @@
+{
+  "parts": [
+    { "file": "crank.stl",   "role": "crank" },
+    { "file": "rod1.stl",    "role": "rod",    "cylinder": 1 },
+    { "file": "rod2.stl",    "role": "rod",    "cylinder": 2 },
+    { "file": "rod3.stl",    "role": "rod",    "cylinder": 3 },
+    { "file": "rod4.stl",    "role": "rod",    "cylinder": 4 },
+    { "file": "piston1.stl", "role": "piston", "cylinder": 1 },
+    { "file": "piston2.stl", "role": "piston", "cylinder": 2 },
+    { "file": "piston3.stl", "role": "piston", "cylinder": 3 },
+    { "file": "piston4.stl", "role": "piston", "cylinder": 4 },
+    { "file": "block.stl",   "role": "fixed",  "name": "block" }
+  ]
+}

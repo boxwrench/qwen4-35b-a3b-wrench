@@ -1,0 +1,45 @@
+# Showcase: a working Geneva drive
+
+Design a six-slot Geneva drive (the intermittent mechanism in film projectors and mechanical watches) that would work
+if printed, in OpenSCAD (`openscad` is on PATH; CadQuery or anything else that exports STL is fine too). An automated
+checker measures the parts and runs the mechanism through a full turn, so it has to be right, not just look right.
+
+## Spec (millimetres; every axis is parallel to Z)
+
+- The **drive wheel** turns about the axis through (0, 0). It carries a **pin** (diameter 6.0) whose centre is 30.0
+  from the drive axis, and a **locking disc** that holds the Geneva wheel still between indexes.
+- The **Geneva wheel** turns about the axis through (60, 0) and has **six radial slots**, wide enough for the pin.
+- Reference pose (drive angle 0): the pin centre is at (30, 0), on the line between the axes, and one slot of the
+  Geneva wheel points straight at the drive axis (along -X from its own centre).
+- Motion: the drive turns counter-clockwise seen from +Z by angle θ. While the pin is engaged (|θ| ≤ 60°) the Geneva
+  wheel's angle is ψ = -atan2(30 sin θ, 60 - 30 cos θ); for 60° < θ ≤ 180° it is held at ψ = -30°, and for
+  -180° ≤ θ < -60° at ψ = +30°. So it indexes 60° per drive turn and dwells, locked, for the rest.
+- The locking disc must really lock: while dwelling, the Geneva wheel must not be able to turn more than about 2°.
+- Both wheels have a **5.2 mm bore** on their own axis. A **base plate** (or frame) holds both shafts with 5.2 mm holes.
+- Everything keeps clear of everything else **through the whole turn**. The assembly fits in 160 × 110 × 40.
+
+Roles in `assembly.json`: `drive` (the drive wheel with its pin and locking disc, one part), `geneva`, and `fixed`
+for the base and any other part that doesn't move.
+
+## Deliver (all three mechanisms use the same format)
+
+1. The source (`.scad` or script) with the parameters at the top.
+2. One STL per part (`*.stl`), each a closed (watertight) solid **exported in its assembled position at the reference
+   pose** (drive angle 0), all in the same coordinate frame.
+3. `assembly.json`: `{"parts": [{"file": "<name>.stl", "role": "<role>", ...}, ...]}` with the roles and extra keys
+   listed above, exactly as named.
+4. `README.md`: your design, how you made sure nothing collides as it moves, and how you checked it.
+5. `render.png`, plus `turning.mp4` and `viewer.html` as described below.
+
+## Animate it
+
+We want to watch it run, so make the motion the showpiece:
+
+- **`turning.mp4`**: at least 10 seconds, 1280 x 720 or larger, at least 24 fps, the mechanism running through at least
+  one full cycle with the motion described above. Give the parts colours that tell them apart, and use a camera that
+  shows the motion clearly (a slow orbit is welcome).
+- **`viewer.html`**: an interactive 3D page that loads your STL files and runs the mechanism with the same motion: play
+  and pause, a speed control, drag to orbit, scroll to zoom. three.js r160 is at `./vendor/three.module.min.js`, with
+  addons under `./vendor/addons/` (for example `controls/OrbitControls.js`, which imports `'three'`, so use an import
+  map). There is no STL loader there; write your own small one. The page runs from a local web server
+  (`python3 -m http.server`) with no network.

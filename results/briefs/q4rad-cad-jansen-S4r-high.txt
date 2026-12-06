@@ -1,0 +1,57 @@
+# Showcase: a Theo Jansen walking leg
+
+Design one leg of Theo Jansen's Strandbeest (the wind-walking linkage) that would work if printed, in OpenSCAD
+(`openscad` is on PATH; CadQuery or anything else that exports STL is fine too): a crank, six links and a frame, so that
+turning the crank makes the foot walk. An automated checker measures the parts and turns the crank through a full
+revolution, so it has to be right, not just look right.
+
+## Spec (millimetres; the linkage moves in the XY plane, every pin axis is parallel to Z)
+
+Jansen's lengths, scaled x2: crank Z-X = 30.0; bar j X-W = 100.0; bar k X-U = 123.8; bar c Y-U = 78.6;
+bar f V-T = 78.8; triangle Y-W-V with sides Y-W = 83.0, W-V = 111.6, Y-V = 80.2; foot triangle T-U-S with sides
+U-T = 73.4, T-S = 131.4, U-S = 98.0. Z and Y are fixed pivots on the frame.
+
+Joint positions at the reference pose (crank angle 0, crank pointing along +X):
+  - Z: (0.00, 0.00)
+  - Y: (-76.00, -15.60)
+  - X: (30.00, 0.00)
+  - W: (-48.03, 62.54)
+  - V: (-149.59, 16.29)
+  - U: (-53.90, -91.03)
+  - T: (-118.46, -56.11)
+  - S: (-86.32, -183.51)
+
+- Seven moving parts, one per link: `crank` (Z-X), `bar_j` (X-W), `bar_k` (X-U), `tri_bde` (Y, W and V), `bar_c` (Y-U),
+  `bar_f` (V-T) and `foot` (T, U and the foot tip S).
+- Every joint (Z, X, W, V, U, T, Y) is a **5.2 mm hole** in each part that meets there, for a 5 mm pin. You may instead
+  fuse a pin (at most 5.0 mm across) to one of the parts at a joint. The foot tip S is solid: it is what touches the ground.
+- Stack the links in layers along Z so they never hit each other as they move. The **frame** holds the fixed pivots Z and
+  Y and keeps clear of every moving part.
+- Motion: the crank turns counter-clockwise seen from +Z. Every other link follows from the lengths above.
+- Everything keeps clear of everything else **through the whole revolution**. The assembly fits in 260 × 300 × 80.
+
+Roles in `assembly.json`: the seven part names above (as the `role`), and `fixed` for the frame and any other part that
+doesn't move.
+
+## Deliver (all three mechanisms use the same format)
+
+1. The source (`.scad` or script) with the parameters at the top.
+2. One STL per part (`*.stl`), each a closed (watertight) solid **exported in its assembled position at the reference
+   pose** (drive angle 0), all in the same coordinate frame.
+3. `assembly.json`: `{"parts": [{"file": "<name>.stl", "role": "<role>", ...}, ...]}` with the roles and extra keys
+   listed above, exactly as named.
+4. `README.md`: your design, how you made sure nothing collides as it moves, and how you checked it.
+5. `render.png`, plus `turning.mp4` and `viewer.html` as described below.
+
+## Animate it
+
+We want to watch it run, so make the motion the showpiece:
+
+- **`turning.mp4`**: at least 10 seconds, 1280 x 720 or larger, at least 24 fps, the mechanism running through at least
+  one full cycle with the motion described above. Give the parts colours that tell them apart, and use a camera that
+  shows the motion clearly (a slow orbit is welcome).
+- **`viewer.html`**: an interactive 3D page that loads your STL files and runs the mechanism with the same motion: play
+  and pause, a speed control, drag to orbit, scroll to zoom. three.js r160 is at `./vendor/three.module.min.js`, with
+  addons under `./vendor/addons/` (for example `controls/OrbitControls.js`, which imports `'three'`, so use an import
+  map). There is no STL loader there; write your own small one. The page runs from a local web server
+  (`python3 -m http.server`) with no network.

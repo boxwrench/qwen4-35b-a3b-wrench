@@ -1,0 +1,67 @@
+{
+ "arm": "engine",
+ "passed": 12,
+ "total": 12,
+ "checks": [
+  {
+   "check": "assembly.json parses",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "one crank, rods and pistons for cylinders 1-4, at least one fixed part",
+   "pass": true,
+   "detail": "['crank', 'rod', 'rod', 'rod', 'rod', 'piston', 'piston', 'piston', 'piston', 'fixed']"
+  },
+  {
+   "check": "every part is watertight",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "crankpins at radius 20, cylinders 1 and 4 up, 2 and 3 down",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "main journals on the axis at x = 0, \u00b146, \u00b192",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "each rod has a big-end hole on its crankpin and a small-end hole on its piston pin",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "each rod is solid between its ends (72 mm centres)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "each piston carries its pin at the right height",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "piston diameter at most 35.6",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the block keeps a cylinder wall behind each piston",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "nothing collides through a full revolution (15\u00b0 steps, \u2264 0.5 mm\u00b3)",
+   "pass": true,
+   "detail": "worst 0.00 mm\u00b3 "
+  },
+  {
+   "check": "README.md, render.png and a turning animation delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

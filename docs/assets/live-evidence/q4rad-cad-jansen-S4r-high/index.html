@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Theo Jansen leg — viewer</title>
+<style>
+  html,body { margin:0; height:100%; background:#101418; overflow:hidden; font-family:sans-serif; }
+  #ui { position:fixed; left:12px; bottom:12px; color:#cfd8e3; background:rgba(16,20,24,.75);
+        padding:10px 14px; border-radius:8px; user-select:none; }
+  #ui button { font-size:14px; padding:4px 14px; margin-right:10px; }
+  #ui label { font-size:13px; margin-right:6px; }
+  #ui input[type=range] { width:140px; vertical-align:middle; }
+  #hint { position:fixed; right:12px; bottom:12px; color:#7d8a99; font-size:12px; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="ui">
+  <button id="playBtn">Pause</button>
+  <label>speed <input id="speed" type="range" min="0.1" max="3" step="0.05" value="1"></label>
+  <span id="tshow">t = 0.00 s</span>
+</div>
+<div id="hint">drag: orbit &nbsp; scroll: zoom</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------------- parameters (same as jansen_leg.scad) ----------------
+const L = { crank:30.0, j:100.0, k:123.8, c:78.6, f:78.8,
+            yw:83.0, wv:111.6, yv:80.2, ut:73.4, ts:131.4, us:98.0 };
+const REF = { Z:[0,0], Y:[-76.0,-15.6], X:[30.0,0.0], W:[-48.03,62.54],
+              V:[-149.59,16.29], U:[-53.90,-91.03], T:[-118.46,-56.11], S:[-86.32,-183.51] };
+const CYCLE = 11.0;               // seconds per crank revolution
+
+// ---------------- forward kinematics ----------------
+function circInt(p0, r0, p1, r1) {
+  const dx = p1[0]-p0[0], dy = p1[1]-p0[1];
+  const d = Math.hypot(dx, dy);
+  if (d > r0+r1 || d < Math.abs(r0-r1) || d === 0) return [];
+  const a = (r0*r0 - r1*r1 + d*d) / (2*d);
+  const h = Math.sqrt(Math.max(r0*r0 - a*a, 0));
+  const mx = p0[0] + dx*a/d, my = p0[1] + dy*a/d;
+  const nx = dy/d, ny = -dx/d;
+  return [ [mx + h*nx, my + h*ny], [mx - h*nx, my - h*ny] ];
+}
+function pick(cands, prev) {
+  if (!cands.length) return null;
+  if (!prev) return cands[0];
+  let best = cands[0], bd = 1e18;
+  for (const c of cands) {
+    const d = (c[0]-prev[0])**2 + (c[1]-prev[1])**2;
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best;
+}
+function solve(thetaDeg, prev) {
+  const th = thetaDeg * Math.PI/180;
+  const X = [L.crank*Math.cos(th), L.crank*Math.sin(th)];
+  const out = { Z:REF.Z, Y:REF.Y, X };
+  const W = pick(circInt(X, L.j, REF.Y, L.yw), prev ? prev.W : REF.W);
+  const V = pick(circInt(W, L.wv, REF.Y, L.yv), prev ? prev.V : REF.V);
+  const U = pick(circInt(X, L.k, REF.Y, L.c),  prev ? prev.U : REF.U);
+  const T = pick(circInt(V, L.f, U, L.ut),     prev ? prev.T : REF.T);
+  // S: |S-U| = us, |S-T| = ts  (rigid foot triangle)
+  const dx = T[0]-U[0], dy = T[1]-U[1], d = Math.hypot(dx,dy);
+  const a = (L.us*L.us - L.ts*L.ts + d*d) / (2*d);
+  const h = Math.sqrt(Math.max(L.us*L.us - a*a, 0));
+  const mx = U[0] + dx*a/d, my = U[1] + dy*a/d;
+  const nx = dy/d, ny = -dx/d;
+  const S = pick([[mx+h*nx, my+h*ny],[mx-h*nx, my-h*ny]], prev ? prev.S : REF.S);
+  out.W=W; out.V=V; out.U=U; out.T=T; out.S=S;
+  return out;
+}
+// pose at time t (seconds), tracked continuously from t=0
+function poseAt(t) {
+  const totalDeg = 360 * t / CYCLE;
+  const step = 0.5;
+  const n = Math.max(1, Math.ceil(Math.abs(totalDeg)/step));
+  let prev = null;
+  for (let i = 1; i <= n; i++) prev = solve(totalDeg * i / n, prev);
+  return prev;
+}
+
+// ---------------- scene ----------------
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101418);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 1, 5000);
+
+const world = new THREE.Group();          // model axes: X right, Y up-screen, Z = pin axes (toward viewer)
+scene.add(world);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(200, -350, 500); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0x88aaff, 0.5); dl2.position.set(-300, 200, -200); scene.add(dl2);
+
+// ground plane under the foot (foot tip reaches y ~ -189.5)
+const grid = new THREE.GridHelper(600, 24, 0x2a3440, 0x1c242e);
+grid.position.set(-60, -190, 20);
+scene.add(grid);
+
+// ---------------- tiny STL loader (ASCII and binary) ----------------
+function parseSTL(buf) {
+  const bytes = new Uint8Array(buf);
+  // binary? 80-byte header + uint32 count, size matches
+  if (buf.byteLength >= 84) {
+    const dv = new DataView(buf);
+    const n = dv.getUint32(80, true);
+    if (84 + n*50 === buf.byteLength) {
+      const pos = new Float32Array(n*9);
+      let o = 84;
+      for (let i = 0; i < n; i++) {
+        o += 12;                                   // skip normal
+        for (let v = 0; v < 3; v++) {
+          pos[i*9+v*3+0] = dv.getFloat32(o, true);
+          pos[i*9+v*3+1] = dv.getFloat32(o+4, true);
+          pos[i*9+v*3+2] = dv.getFloat32(o+8, true);
+          o += 12;
+        }
+        o += 2;
+      }
+      return pos;
+    }
+  }
+  // ascii
+  const text = new TextDecoder().decode(bytes);
+  const pos = [];
+  const re = /vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/g;
+  let m;
+  while ((m = re.exec(text))) pos.push(+m[1], +m[2], +m[3]);
+  return new Float32Array(pos);
+}
+
+// ---------------- parts ----------------
+// A,B: reference joint pair used to rigidly place the part each frame
+const PART_DEFS = [
+  { role:'fixed',   file:'frame.stl',   color:0x9aa5b1, A:'Z', B:'Y' },
+  { role:'crank',   file:'crank.stl',   color:0xe74c3c, A:'Z', B:'X' },
+  { role:'bar_j',   file:'bar_j.stl',   color:0xe67e22, A:'X', B:'W' },
+  { role:'bar_k',   file:'bar_k.stl',   color:0xf1c40f, A:'X', B:'U' },
+  { role:'tri_bde', file:'tri_bde.stl', color:0x2ecc71, A:'Y', B:'W' },
+  { role:'bar_c',   file:'bar_c.stl',   color:0x1abc9c, A:'Y', B:'U' },
+  { role:'bar_f',   file:'bar_f.stl',   color:0x3498db, A:'V', B:'T' },
+  { role:'foot',    file:'foot.stl',    color:0x9b59b6, A:'T', B:'U' },
+];
+
+const meshes = {};
+let loaded = 0;
+const CENTER = new THREE.Vector3(-60, -60, 20);
+
+function applyPose(pose) {
+  if (!pose) return;
+  for (const def of PART_DEFS) {
+    const mesh = meshes[def.role];
+    if (!mesh) continue;
+    if (def.role === 'fixed') { mesh.position.set(0,0,0); mesh.rotation.z = 0; continue; }
+    const A = REF[def.A], B = REF[def.B];
+    const Ap = pose[def.A], Bp = pose[def.B];
+    const alpha = Math.atan2(Bp[1]-Ap[1], Bp[0]-Ap[0]) - Math.atan2(B[1]-A[1], B[0]-A[0]);
+    const ca = Math.cos(alpha), sa = Math.sin(alpha);
+    // t = Ap - R(alpha)*A
+    mesh.rotation.z = alpha;
+    mesh.position.set(Ap[0] - (ca*A[0] - sa*A[1]), Ap[1] - (sa*A[0] + ca*A[1]), 0);
+  }
+}
+
+const params = new URLSearchParams(location.search);
+const stillMode = params.has('still');
+const t0 = parseFloat(params.get('t') || '0');
+if (stillMode) {
+  document.getElementById('ui').style.display = 'none';
+  document.getElementById('hint').style.display = 'none';
+}
+
+Promise.all(PART_DEFS.map(def =>
+  fetch(def.file).then(r => r.arrayBuffer()).then(buf => {
+    const pos = parseSTL(buf);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ color:def.color, metalness:0.15, roughness:0.6,
+                                                 side:THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    meshes[def.role] = mesh;
+    world.add(mesh);
+  })
+)).then(() => {
+  try {
+  loaded = 1;
+  const pose = poseAt(t0);
+  if (!pose) throw new Error('poseAt(' + t0 + ') returned ' + pose);
+  applyPose(pose);
+  updateCamera(t0);
+  renderer.render(scene, camera);
+  loop();
+  window.__viewer_ready = true;
+  if (params.get('autotest')) runAutotest();
+  } catch (e) { document.title = 'THEN-ERR ' + e.message; }
+});
+
+function runAutotest() {
+  try {
+  const t1 = window.__viewer.time;
+  window.__viewer.step(12);                     // 0.2 s of animation
+  const t2 = window.__viewer.time;
+  window.__viewer.playing = false;
+  const t3 = window.__viewer.time;
+  window.__viewer.step(6);                      // paused: must not move
+  const t4 = window.__viewer.time;
+  document.title = 'AUTOTEST ok=' + (t1 === 0 && Math.abs(t2 - 0.2) < 0.001 &&
+    t3 === t2 && t4 === t3) + ' times=' + [t1, t2, t3, t4].map(v => v.toFixed(3)).join(',');
+  } catch (e) { document.title = 'AUTOTEST ERR ' + e.message; }
+}
+
+// ---------------- camera ----------------
+let userInteracted = false;
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(CENTER);
+controls.enableDamping = true;
+controls.addEventListener('start', () => { userInteracted = true; });
+
+function updateCamera(t) {
+  if (stillMode || !userInteracted) {
+    const R = 400, el = 38*Math.PI/180;
+    const az = (-100 + 360*t/CYCLE) * Math.PI/180;
+    camera.position.set(
+      CENTER.x + R*Math.cos(el)*Math.cos(az),
+      CENTER.y + R*Math.cos(el)*Math.sin(az),
+      CENTER.z + R*Math.sin(el));
+    camera.lookAt(CENTER);
+    if (controls) controls.target.copy(CENTER);
+  }
+}
+
+// ---------------- animation ----------------
+let playing = true, speed = 1, simT = t0, lastNow = null;
+const playBtn = document.getElementById('playBtn');
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; };
+document.getElementById('speed').oninput = e => { speed = parseFloat(e.target.value); };
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  const t = (typeof now === 'number') ? now : 0;   // direct call has no timestamp
+  if (lastNow === null) lastNow = t;
+  const dt = Math.min((t - lastNow)/1000, 0.1);
+  lastNow = t;
+  if (playing && !stillMode) simT += dt * speed;
+  if (renderer.domElement.width !== window.innerWidth ||
+      renderer.domElement.height !== window.innerHeight) {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+  applyPose(poseAt(simT));
+  updateCamera(simT);
+  controls.update();
+  renderer.render(scene, camera);
+  if (!stillMode) document.getElementById('tshow').textContent = 't = ' + simT.toFixed(2) + ' s';
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ---- self-test hook (used by headless checks; harmless in normal use) ----
+window.__viewer = {
+  step(n) {
+    for (let i = 0; i < n; i++) {
+      if (!playing) break;
+      simT += 1/60;
+      applyPose(poseAt(simT));
+      updateCamera(simT);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    document.getElementById('tshow').textContent = 't = ' + simT.toFixed(2) + ' s';
+  },
+  get time() { return simT; },
+  set playing(v) { playing = v; },
+  get playing() { return playing; },
+  set speed(v) { speed = v; },
+};
+</script>
+</body>
+</html>

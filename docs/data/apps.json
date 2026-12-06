@@ -173,6 +173,12 @@
     "summary": "Owner's data task (2026-12-05): a year of daily Bitcoin prices, and Qwen tells the story and looks for correlations itself (it fetched the S&P 500, VIX, gold, the dollar, oil and the 10-year yield). It wrote “The Year Bitcoin Stopped Being Gold”: four charts, a lag slider, a hot take, a case against itself and four share cards. Our checker: 29/31, with all 17 answers exact; the misses are three lagged correlations that differ from our recomputation (its +0.43 recomputes as +0.47; it paired days differently) and two share cards that carry those figures.",
     "source": "bench/btc/task.md; check: bench-suite-local/wtf/check_btc.py (Inkling repo)"
   },
+  "showcase_orrery-polish": {
+    "name": "Orrery, visual pass (skipped)",
+    "order": 22.05,
+    "summary": "A visual pass on the orrery. Its final page does not load in headless CPU Chrome, so the hidden grader timed out: 1/21. It also hung its own headless checks twice. Skipped at the owner's request; the original orrery (21/21) remains the featured one.",
+    "source": "showcase-polish/tasks/orrery_polish.md (results/briefs); hidden grader check_orrery.py"
+  },
   "showcase_orrery": {
     "name": "Orrery (graded showcase)",
     "order": 22.2,
@@ -215,6 +221,12 @@
     "summary": "Qwen's own map generator handed back with a brief naming what a cartographer's chart means: hillshaded relief, height tints and ridgelines, a shallow shelf fading into deep water, rivers that widen, land-cover symbols, named regions and seas, a legend, scale bar and compass rose. The same hidden grader passed it 14/14 in 941 s (Radiance 2.6.0). The first build is in all runs.",
     "source": "showcase-polish/tasks/maps_polish.md (results/briefs); hidden grader check_procgen.py, unchanged"
   },
+  "showcase_maps-dm": {
+    "name": "Atlas of the Inner Isles, for dungeon masters",
+    "order": 22.76,
+    "summary": "Owner's follow-up: the visual-pass atlas handed back to become a dungeon master's tool. Added seeded world options (land, island or archipelago, climate, towns, rivers, 0-5 kingdoms with borders), 0-40 adventure sites (some secret), rename and notes, markers to drop and drag, a hex or square grid with a travel-time measure, town details with rumours, a player-map switch that hides secrets, PNG export and JSON save and load. With default options the maps are byte-identical to before: 14/14 on the same hidden grader in 2,682 s (Radiance 2.6.0).",
+    "source": "showcase-polish/tasks/maps_dm.md (results/briefs); hidden grader check_procgen.py, unchanged"
+  },
   "showcase_gearbox": {
     "name": "12:1 gearbox (graded showcase)",
     "order": 22.8,
@@ -250,5 +262,29 @@
     "order": 23.2,
     "summary": "The harness's graded CAD brief: a parametric two-part enclosure for a 60 x 40 mm board with a USB-C opening. Hidden checker 19/19 in 431 s: both parts print support-free, walls exactly 2.0 mm, board, components and the USB-C plug clear, and it re-renders correctly for a larger 85 x 52 mm board.",
     "source": "Inkling capability/cad/tasks/t2_enclosure.md; hidden checker check_cad.py"
+  },
+  "cad_engine": {
+    "name": "Inline-four engine (CAD)",
+    "order": 23.3,
+    "summary": "Owner's CAD mechanism task: crankshaft (journals and throws at 0/180/180/0), four rods, four pistons and a cut-away block in OpenSCAD, plus a 720p animation and an interactive three.js viewer of its own STLs. A hidden checker (validated on a reference engine, and failing a sabotaged one) probes the crank phasing, rod holes and piston pins and turns the engine through a full revolution: 12/12 in 4,883 s (Radiance 2.6.0, run alongside other sessions).",
+    "source": "showcase-cad/tasks/engine.md (results/briefs); hidden checker check_engine.py"
+  },
+  "cad_jansen": {
+    "name": "Theo Jansen walking leg (CAD)",
+    "order": 23.4,
+    "summary": "Owner's CAD mechanism task: one Strandbeest leg (crank, six links, frame) from Jansen's lengths, with holes at every joint and links stacked in layers, plus an animation and a 3D viewer. The hidden checker solves the linkage through a full crank revolution and measures every pair of parts: 11/11 in 939 s (Radiance 2.6.0).",
+    "source": "showcase-cad/tasks/jansen.md (results/briefs); hidden checker check_jansen.py"
+  },
+  "cad_geneva": {
+    "name": "Geneva drive (CAD), first try",
+    "order": 23.5,
+    "summary": "Owner's CAD mechanism task: a six-slot Geneva drive with a locking disc. The run ended after 133 s: its first reply was 32,768 tokens of thinking with no tool call, and the agent harness stops on a truncated reply. Nothing delivered (0/13).",
+    "source": "showcase-cad/tasks/geneva.md (results/briefs); hidden checker check_geneva.py"
+  },
+  "cad_geneva-r2": {
+    "name": "Geneva drive (CAD), second try",
+    "order": 23.55,
+    "summary": "The same brief, retried. It got further (a design and a 3D viewer) but its drive and wheel still collided (223 mm³) and, after 35 replies, another reply hit the 32,768-token limit in thinking and the harness stopped it before the README, render and animation: 11/13.",
+    "source": "showcase-cad/tasks/geneva.md (results/briefs); hidden checker check_geneva.py"
   }
 }

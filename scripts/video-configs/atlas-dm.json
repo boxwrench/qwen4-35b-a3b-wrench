@@ -1,0 +1,14 @@
+{
+ "video": "results/evidence/q4rad-sc-maps-dm-S4r-high/playthrough.mp4",
+ "hero": {
+  "video": "results/evidence/q4rad-sc-maps-dm-S4r-high/playthrough.mp4",
+  "t": 11.5,
+  "crop": "800:450:200:360"
+ },
+ "kicker": "Qwen4-35B-A3B turned its own map generator into a dungeon master's tool",
+ "title": "Atlas of the Inner Isles, for dungeon masters",
+ "sub": "Shape the world, place adventure sites, lay a hex grid, measure travel days, then flip to a clean player map.",
+ "end_title": "Build your campaign map",
+ "end_url": "boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub": "Climate, kingdoms, sites, markers, travel times, player view, PNG and save files. The default maps still pass the hidden grader 14/14."
+}

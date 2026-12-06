@@ -1,0 +1,1 @@
+Note: this run never produced a screenshot of its own (its final page does not load in headless CPU Chrome, so the grader timed out: 1/21). The screenshot.png left in its work folder was the seed copy of the original orrery and is not included here. The skipped run is kept for the record only.

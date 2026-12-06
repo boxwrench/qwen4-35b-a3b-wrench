@@ -1,0 +1,72 @@
+{
+ "arm": "geneva",
+ "passed": 11,
+ "total": 13,
+ "checks": [
+  {
+   "check": "assembly.json parses",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "one drive, one geneva, at least one fixed part",
+   "pass": true,
+   "detail": "['drive', 'geneva', 'fixed']"
+  },
+  {
+   "check": "every part is watertight",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "assembly fits 160 x 110 x 40",
+   "pass": true,
+   "detail": "[150.  103.2  30. ]"
+  },
+  {
+   "check": "geneva wheel has six slots (counted at radius 29.5)",
+   "pass": true,
+   "detail": "6 gaps"
+  },
+  {
+   "check": "at the reference pose a slot points at the drive axis",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "drive pin present at (30, 0)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "drive has a 5.2 mm bore on its axis",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "geneva has a 5.2 mm bore on its axis",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "a fixed part has material around both shaft axes (it holds the shafts)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "nothing collides through a full drive turn (3\u00b0 steps, \u2264 0.5 mm\u00b3)",
+   "pass": false,
+   "detail": "worst 223.06 mm\u00b3 drive.stl+geneva.stl"
+  },
+  {
+   "check": "locked while dwelling: turning the geneva \u00b13\u00b0 at \u03b8 = 180\u00b0 hits the locking disc",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "README.md, render.png and a turning animation delivered",
+   "pass": false,
+   "detail": ""
+  }
+ ]
+}

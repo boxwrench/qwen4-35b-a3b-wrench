@@ -250,5 +250,41 @@
   22.75,
   "Qwen's own map generator handed back with a brief naming what a cartographer's chart means: hillshaded relief, height tints and ridgelines, a shallow shelf fading into deep water, rivers that widen, land-cover symbols, named regions and seas, a legend, scale bar and compass rose. The same hidden grader passed it 14/14 in 941 s (Radiance 2.6.0). The first build is in all runs.",
   "showcase-polish/tasks/maps_polish.md (results/briefs); hidden grader check_procgen.py, unchanged"
+ ],
+ "cad_engine": [
+  "Inline-four engine (CAD)",
+  23.3,
+  "Owner's CAD mechanism task: crankshaft (journals and throws at 0/180/180/0), four rods, four pistons and a cut-away block in OpenSCAD, plus a 720p animation and an interactive three.js viewer of its own STLs. A hidden checker (validated on a reference engine, and failing a sabotaged one) probes the crank phasing, rod holes and piston pins and turns the engine through a full revolution: 12/12 in 4,883 s (Radiance 2.6.0, run alongside other sessions).",
+  "showcase-cad/tasks/engine.md (results/briefs); hidden checker check_engine.py"
+ ],
+ "cad_jansen": [
+  "Theo Jansen walking leg (CAD)",
+  23.4,
+  "Owner's CAD mechanism task: one Strandbeest leg (crank, six links, frame) from Jansen's lengths, with holes at every joint and links stacked in layers, plus an animation and a 3D viewer. The hidden checker solves the linkage through a full crank revolution and measures every pair of parts: 11/11 in 939 s (Radiance 2.6.0).",
+  "showcase-cad/tasks/jansen.md (results/briefs); hidden checker check_jansen.py"
+ ],
+ "cad_geneva": [
+  "Geneva drive (CAD), first try",
+  23.5,
+  "Owner's CAD mechanism task: a six-slot Geneva drive with a locking disc. The run ended after 133 s: its first reply was 32,768 tokens of thinking with no tool call, and the agent harness stops on a truncated reply. Nothing delivered (0/13).",
+  "showcase-cad/tasks/geneva.md (results/briefs); hidden checker check_geneva.py"
+ ],
+ "cad_geneva-r2": [
+  "Geneva drive (CAD), second try",
+  23.55,
+  "The same brief, retried. It got further (a design and a 3D viewer) but its drive and wheel still collided (223 mm³) and, after 35 replies, another reply hit the 32,768-token limit in thinking and the harness stopped it before the README, render and animation: 11/13.",
+  "showcase-cad/tasks/geneva.md (results/briefs); hidden checker check_geneva.py"
+ ],
+ "showcase_maps-dm": [
+  "Atlas of the Inner Isles, for dungeon masters",
+  22.76,
+  "Owner's follow-up: the visual-pass atlas handed back to become a dungeon master's tool. Added seeded world options (land, island or archipelago, climate, towns, rivers, 0-5 kingdoms with borders), 0-40 adventure sites (some secret), rename and notes, markers to drop and drag, a hex or square grid with a travel-time measure, town details with rumours, a player-map switch that hides secrets, PNG export and JSON save and load. With default options the maps are byte-identical to before: 14/14 on the same hidden grader in 2,682 s (Radiance 2.6.0).",
+  "showcase-polish/tasks/maps_dm.md (results/briefs); hidden grader check_procgen.py, unchanged"
+ ],
+ "showcase_orrery-polish": [
+  "Orrery, visual pass (skipped)",
+  22.05,
+  "A visual pass on the orrery. Its final page does not load in headless CPU Chrome, so the hidden grader timed out: 1/21. It also hung its own headless checks twice. Skipped at the owner's request; the original orrery (21/21) remains the featured one.",
+  "showcase-polish/tasks/orrery_polish.md (results/briefs); hidden grader check_orrery.py"
  ]
 }

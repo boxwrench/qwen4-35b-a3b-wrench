@@ -1,0 +1,17 @@
+{
+ "arm": "orrery",
+ "passed": 1,
+ "total": 21,
+ "checks": [
+  {
+   "check": "orrery.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "orrery.html loads and defines window.__orrery",
+   "pass": false,
+   "detail": "Connection timed out"
+  }
+ ]
+}

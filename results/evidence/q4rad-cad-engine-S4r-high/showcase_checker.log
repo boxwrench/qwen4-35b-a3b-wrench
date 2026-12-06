@@ -1,0 +1,15 @@
+/home/boxwrench/.venvs/bench/lib/python3.12/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+PASS assembly.json parses 
+PASS one crank, rods and pistons for cylinders 1-4, at least one fixed part   ['crank', 'rod', 'rod', 'rod', 'rod', 'piston', 'piston', 'piston', 'piston', 'fixed']
+PASS every part is watertight   []
+PASS crankpins at radius 20, cylinders 1 and 4 up, 2 and 3 down 
+PASS main journals on the axis at x = 0, ±46, ±92 
+PASS each rod has a big-end hole on its crankpin and a small-end hole on its piston pin 
+PASS each rod is solid between its ends (72 mm centres) 
+PASS each piston carries its pin at the right height 
+PASS piston diameter at most 35.6 
+PASS the block keeps a cylinder wall behind each piston 
+PASS nothing collides through a full revolution (15° steps, ≤ 0.5 mm³)   worst 0.00 mm³ 
+PASS README.md, render.png and a turning animation delivered 
+passed 12/12

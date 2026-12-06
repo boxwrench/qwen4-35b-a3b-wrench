@@ -1,0 +1,16 @@
+/home/boxwrench/.venvs/bench/lib/python3.12/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+PASS assembly.json parses 
+PASS one drive, one geneva, at least one fixed part   ['drive', 'geneva', 'fixed']
+PASS every part is watertight   []
+PASS assembly fits 160 x 110 x 40   [150.  103.2  30. ]
+PASS geneva wheel has six slots (counted at radius 29.5)   6 gaps
+PASS at the reference pose a slot points at the drive axis 
+PASS drive pin present at (30, 0) 
+PASS drive has a 5.2 mm bore on its axis 
+PASS geneva has a 5.2 mm bore on its axis 
+PASS a fixed part has material around both shaft axes (it holds the shafts) 
+FAIL nothing collides through a full drive turn (3° steps, ≤ 0.5 mm³)   worst 223.06 mm³ drive.stl+geneva.stl
+PASS locked while dwelling: turning the geneva ±3° at θ = 180° hits the locking disc 
+FAIL README.md, render.png and a turning animation delivered 
+passed 11/13

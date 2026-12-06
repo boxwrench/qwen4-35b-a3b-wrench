@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Inline-four engine</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #12161c; }
+  #ui {
+    position: fixed; left: 12px; bottom: 12px; z-index: 10;
+    font: 13px/1.4 system-ui, sans-serif; color: #cfd8e3;
+    background: rgba(16, 20, 26, 0.75); border: 1px solid #2c3644;
+    border-radius: 8px; padding: 10px 14px; user-select: none;
+  }
+  #ui button {
+    font: inherit; color: #e8eef5; background: #2c3644; border: 1px solid #46536a;
+    border-radius: 5px; padding: 4px 14px; cursor: pointer; margin-right: 10px;
+  }
+  #ui button:hover { background: #3a4759; }
+  #ui input[type=range] { vertical-align: middle; width: 140px; }
+  #title {
+    position: fixed; left: 14px; top: 10px; z-index: 10;
+    font: 600 15px system-ui, sans-serif; color: #9fb0c4;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="title">Inline-four engine &mdash; drag to orbit, scroll to zoom</div>
+<div id="ui">
+  <button id="playBtn">Pause</button>
+  speed <input id="speed" type="range" min="0" max="240" step="1" value="60">
+  <span id="speedVal">60</span>&deg;/s
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------------- mechanism parameters (same as engine.scad) ----------------
+const THROW = 20, ROD = 72;
+const CYL_X = [-69, -23, 23, 69];
+const PHASE = [0, 180, 180, 0];           // deg, cylinders 1..4
+const DEG = Math.PI / 180;
+
+function pinYZ(i, thDeg) {                // crankpin centre (y, z)
+  const ph = (thDeg + PHASE[i]) * DEG;
+  return [-THROW * Math.sin(ph), THROW * Math.cos(ph)];
+}
+function pinZ(i, thDeg) {                 // piston pin height
+  const [yp, zp] = pinYZ(i, thDeg);
+  return zp + Math.sqrt(ROD * ROD - yp * yp);
+}
+function rodBeta(i, thDeg) {              // rod tilt about X
+  const [yp] = pinYZ(i, thDeg);
+  return Math.asin(yp / ROD);
+}
+
+// ---------------- minimal binary/ASCII STL loader ----------------
+async function loadSTL(url) {
+  const buf = new Uint8Array(await (await fetch(url)).arrayBuffer());
+  const dec = new TextDecoder();
+  // detect ASCII
+  const head = dec.decode(buf.subarray(0, 5));
+  let geom;
+  if (head === 'solid' && dec.decode(buf.subarray(0, 2)) === 'so' &&
+      !((buf[80] | buf[81] | buf[82] | buf[83]) === 0 && buf.length >= 84)) {
+    // parse ASCII
+    const text = dec.decode(buf);
+    const verts = [];
+    const re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g;
+    let m;
+    while ((m = re.exec(text)) !== null)
+      verts.push(+m[1], +m[2], +m[3]);
+    geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geom.computeVertexNormals();
+  } else {
+    const n = new DataView(buf.buffer).getUint32(80, true);
+    const pos = new Float32Array(n * 9);
+    const nor = new Float32Array(n * 9);
+    const dv = new DataView(buf.buffer);
+    for (let t = 0; t < n; t++) {
+      const o = 84 + t * 50;
+      // normal (3 floats at o+0), then 3 vertices (9 floats at o+12)
+      nor[t * 9 + 0] = dv.getFloat32(o, true);
+      nor[t * 9 + 1] = dv.getFloat32(o + 4, true);
+      nor[t * 9 + 2] = dv.getFloat32(o + 8, true);
+      nor[t * 9 + 3] = nor[t * 9 + 0];
+      nor[t * 9 + 4] = nor[t * 9 + 1];
+      nor[t * 9 + 5] = nor[t * 9 + 2];
+      nor[t * 9 + 6] = nor[t * 9 + 0];
+      nor[t * 9 + 7] = nor[t * 9 + 1];
+      nor[t * 9 + 8] = nor[t * 9 + 2];
+      for (let v = 0; v < 3; v++)
+        for (let c = 0; c < 3; c++)
+          pos[t * 9 + v * 3 + c] = dv.getFloat32(o + 12 + v * 12 + c * 4, true);
+    }
+    geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geom.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  }
+  return geom;
+}
+
+// ---------------- scene ----------------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x12161c);
+
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 3000);
+camera.up.set(0, 0, 1);   // scene is Z-up; keeps OrbitControls' pole on +Z
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 40);
+controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x30281e, 0.9));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(-180, -260, 320);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x8fb0ff, 0.5);
+fill.position.set(220, 180, -120);
+scene.add(fill);
+
+const MAT = {
+  crank:  new THREE.MeshStandardMaterial({ color: 0x5b83b0, metalness: 0.55, roughness: 0.35 }),
+  rod:    new THREE.MeshStandardMaterial({ color: 0xe0702a, metalness: 0.45, roughness: 0.4  }),
+  piston: new THREE.MeshStandardMaterial({ color: 0xd8b23c, metalness: 0.5,  roughness: 0.35 }),
+  block:  new THREE.MeshStandardMaterial({ color: 0x8b949e, metalness: 0.2,  roughness: 0.7  }),
+};
+
+const meshes = {};   // name -> mesh
+const parts = [
+  ['crank',   'crank.stl',   'crank'],
+  ['rod1',    'rod1.stl',    'rod'],
+  ['rod2',    'rod2.stl',    'rod'],
+  ['rod3',    'rod3.stl',    'rod'],
+  ['rod4',    'rod4.stl',    'rod'],
+  ['piston1', 'piston1.stl', 'piston'],
+  ['piston2', 'piston2.stl', 'piston'],
+  ['piston3', 'piston3.stl', 'piston'],
+  ['piston4', 'piston4.stl', 'piston'],
+  ['block',   'block.stl',   'block'],
+];
+
+let theta = 0;
+
+function pinZ0(i) {                       // reference-pose piston pin height
+  return pinZ(i, 0);
+}
+
+const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4();
+function pose(thDeg) {
+  meshes.crank.rotation.x = thDeg * DEG;
+  for (let i = 0; i < 4; i++) {
+    const [yp, zp] = pinYZ(i, thDeg);
+    const s = (i === 0 || i === 3) ? 1 : -1;   // reference pin z sign
+    // Rod: STL is in assembled position (big end at (CYL_X[i], 0, s*THROW)).
+    // Final = T(cx,yp,zp) * RotX(beta) * T(-cx,0,-s*THROW).
+    const rod = meshes['rod' + (i + 1)];
+    rod.matrixAutoUpdate = false;
+    rod.matrix.makeTranslation(CYL_X[i], yp, zp)
+      .multiply(_m1.makeRotationX(rodBeta(i, thDeg)))
+      .multiply(_m2.makeTranslation(-CYL_X[i], 0, -s * THROW));
+    // Piston: pure Z slide from its reference position.
+    const pis = meshes['piston' + (i + 1)];
+    pis.position.set(0, 0, pinZ(i, thDeg) - pinZ0(i));
+  }
+}
+
+async function main() {
+  for (const [name, file, mat] of parts) {
+    const mesh = new THREE.Mesh(await loadSTL(file), MAT[mat]);
+    meshes[name] = mesh;
+    scene.add(mesh);
+  }
+
+  // ---- capture mode: ?theta=<deg>&shot=1  (used for turning.mp4 frames) ----
+  const q = new URLSearchParams(location.search);
+  if (q.has('theta')) {
+    theta = parseFloat(q.get('theta'));
+    document.getElementById('ui').style.display = 'none';
+    document.getElementById('title').style.display = 'none';
+    // gentle orbit sway for the animation capture
+    const sway = 10 * Math.sin(2 * Math.PI * theta / 360);
+    const az = (-90 + sway) * DEG, el = 11 * DEG, r = 300;
+    camera.position.set(
+      r * Math.cos(el) * Math.cos(az),
+      r * Math.cos(el) * Math.sin(az),
+      r * Math.sin(el) + 45);
+    controls.target.set(0, 0, 38);
+    controls.update();
+    // force exact capture size (headless viewport may differ from window size)
+    const CW = +(q.get('w') || 1280), CH = +(q.get('h') || 720);
+    renderer.setSize(CW, CH);
+    camera.aspect = CW / CH;
+    camera.updateProjectionMatrix();
+    renderer.domElement.style.position = 'fixed';
+    renderer.domElement.style.left = '0';
+    renderer.domElement.style.top = '0';
+    pose(theta);
+    renderer.render(scene, camera);
+    window.__ready = true;
+    return;
+  }
+
+  // ---- interactive mode ----
+  let playing = true, speed = 60;   // deg/s
+  camera.position.set(-150, -260, 170);
+  controls.update();
+
+  const playBtn = document.getElementById('playBtn');
+  const speedEl = document.getElementById('speed');
+  const speedVal = document.getElementById('speedVal');
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.textContent = playing ? 'Pause' : 'Play';
+  });
+  speedEl.addEventListener('input', () => {
+    speed = +speedEl.value;
+    speedVal.textContent = speed;
+  });
+
+  // ---- headless self-test (?test=1): exercise controls, report via title ----
+  if (q.has('test')) {
+    controls.enableDamping = false;
+    const cv = renderer.domElement;
+    const cam0 = camera.position.clone();
+    cv.dispatchEvent(new WheelEvent('wheel', { deltaY: -240, bubbles: true, cancelable: true }));
+    controls.update();
+    const zoomMoved = camera.position.distanceTo(cam0);
+    // orbit drag: synthetic pointers are not "active", so neutralise capture
+    cv.setPointerCapture = () => {};
+    cv.releasePointerCapture = () => {};
+    const camZ = camera.position.clone();
+    const pe = (type, x, y) => new PointerEvent(type, { clientX: x, clientY: y, bubbles: true,
+      cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, buttons: type === 'pointerup' ? 0 : 1 });
+    cv.dispatchEvent(pe('pointerdown', 400, 300));
+    cv.dispatchEvent(pe('pointermove', 540, 330));
+    cv.dispatchEvent(pe('pointerup', 540, 330));
+    controls.update();
+    const orbitMoved = camera.position.distanceTo(camZ);
+    const play0 = playBtn.textContent;
+    playBtn.click();
+    const play1 = playBtn.textContent;
+    playBtn.click();
+    const play2 = playBtn.textContent;
+    speedEl.value = 137;
+    speedEl.dispatchEvent(new Event('input'));
+    document.title = 'TEST zoom_moved=' + zoomMoved.toFixed(1) +
+      ' orbit_moved=' + orbitMoved.toFixed(1) +
+      ' play=' + play0 + '->' + play1 + '->' + play2 +
+      ' speed=' + speed + ' val=' + speedVal.textContent;
+    return;
+  }
+
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (playing) theta = (theta + speed * dt) % 360;
+    pose(theta);
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+main().catch(e => { document.title = 'ERROR ' + e; console.error(e); });
+</script>
+</body>
+</html>

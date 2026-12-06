@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Six-slot Geneva drive</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #14181d; overflow: hidden;
+               font-family: system-ui, sans-serif; color: #dfe6ee; }
+  #ui { position: fixed; top: 10px; left: 10px; z-index: 10;
+        background: rgba(20,24,29,.82); padding: 10px 14px; border-radius: 8px;
+        font-size: 13px; line-height: 1.9; user-select: none; }
+  #ui button { font-size: 13px; padding: 3px 14px; margin-right: 8px; }
+  #ui input[type=range] { vertical-align: middle; }
+  #err { position: fixed; bottom: 8px; left: 10px; color: #ff8080;
+         font-size: 12px; white-space: pre-wrap; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="ui">
+  <button id="play">Pause</button>
+  <label>speed <input id="speed" type="range" min="5" max="180" value="60">
+    <span id="spv">60</span> deg/s</label><br>
+  <span id="readout">theta = 0.0&deg;, psi = 0.0&deg;</span><br>
+  drag to orbit &middot; scroll to zoom
+</div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---- minimal binary STL loader ----
+function parseSTL(buf) {
+  const dv = new DataView(buf);
+  const count = dv.getUint32(80, true);
+  const pos = new Float32Array(count * 9);
+  const nor = new Float32Array(count * 9);
+  let o = 84;
+  for (let i = 0; i < count; i++) {
+    for (let k = 0; k < 3; k++) {           // normal
+      nor[i*9+k*3+0] = dv.getFloat32(o, true);
+      nor[i*9+k*3+1] = dv.getFloat32(o+4, true);
+      nor[i*9+k*3+2] = dv.getFloat32(o+8, true);
+    }
+    o += 12;
+    for (let v = 0; v < 3; v++) {           // vertices
+      for (let k = 0; k < 3; k++)
+        pos[i*9+v*3+k] = dv.getFloat32(o + 12*k, true);
+    }
+    o += 36 + 2;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  return g;
+}
+
+const C = 60, a = 30;
+function psi(thDeg) {                       // same kinematics as geneva.scad
+  let w = ((thDeg + 180) % 360) - 180;
+  if (Math.abs(w) <= 60) {
+    const t = w * Math.PI / 180;
+    return -Math.atan2(a * Math.sin(t), C - a * Math.cos(t)) * 180 / Math.PI;
+  }
+  return w > 0 ? -30 : 30;
+}
+
+async function loadMesh(file, color, pivotX) {
+  const res = await fetch(file);
+  if (!res.ok) throw new Error(file + ': HTTP ' + res.status);
+  const geo = parseSTL(await res.arrayBuffer());
+  if (pivotX !== 0) geo.translate(-pivotX, 0, 0);   // rotate about (pivotX,0)
+  const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.25,
+                                               roughness: 0.55 });
+  const mesh = new THREE.Mesh(geo, mat);
+  const grp = new THREE.Group();
+  grp.position.x = pivotX;
+  grp.add(mesh);
+  scene.add(grp);
+  return grp;
+}
+
+// ---- scene ----
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x14181d);
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 1, 2000);
+camera.position.set(-40, -150, 120);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(1);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+const d1 = new THREE.DirectionalLight(0xffffff, 1.6); d1.position.set(80, -60, 120);
+scene.add(d1);
+const d2 = new THREE.DirectionalLight(0x88aaff, 0.5); d2.position.set(-80, 80, 60);
+scene.add(d2);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(30, 0, 12);
+controls.enableDamping = true;
+
+let driveG, genevaG;
+let theta = 0, playing = true, speed = 60, last = performance.now();
+
+const ui = document.getElementById('ui');
+document.getElementById('play').onclick = e => {
+  playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play';
+};
+const sp = document.getElementById('speed');
+sp.oninput = () => { speed = +sp.value;
+  document.getElementById('spv').textContent = sp.value; };
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  if (playing) theta = (theta + speed * dt) % 360;
+  if (driveG) {
+    driveG.rotation.z = theta * Math.PI / 180;
+    genevaG.rotation.z = psi(theta) * Math.PI / 180;
+    document.getElementById('readout').innerHTML =
+      `theta = ${theta.toFixed(1)}&deg;, psi = ${psi(theta).toFixed(1)}&deg;`;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(tick);
+
+try {
+  await loadMesh('fixed.stl',  0x9a9a9a, 0);
+  driveG  = await loadMesh('drive.stl',  0xc42a2a, 0);
+  genevaG = await loadMesh('geneva.stl', 0x3a6ea5, C);
+} catch (e) {
+  document.getElementById('err').textContent =
+    'Load failed: ' + e.message + '\nServe this folder with a local web server.';
+}
+</script>
+</body>
+</html>

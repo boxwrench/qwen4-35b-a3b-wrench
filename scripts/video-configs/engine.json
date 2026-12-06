@@ -1,0 +1,14 @@
+{
+ "video": "results/evidence/q4rad-cad-engine-S4r-high/turning.mp4",
+ "hero": {
+  "video": "results/evidence/q4rad-cad-engine-S4r-high/turning.mp4",
+  "t": 5,
+  "crop": "1100:619:0:40"
+ },
+ "kicker": "CAD by Qwen4-35B-A3B, one unattended run",
+ "title": "An inline-four, built and turned",
+ "sub": "Crankshaft, rods, pistons and a cut-away block in OpenSCAD. A hidden checker turned it through a full revolution: nothing collides.",
+ "end_title": "Spin it yourself",
+ "end_url": "boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub": "12/12 on a hidden checker: crank phasing, rods, pistons, cylinder walls, and a collision-free revolution."
+}

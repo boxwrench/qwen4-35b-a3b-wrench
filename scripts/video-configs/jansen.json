@@ -1,0 +1,14 @@
+{
+ "video": "results/evidence/q4rad-cad-jansen-S4r-high/turning.mp4",
+ "hero": {
+  "video": "results/evidence/q4rad-cad-jansen-S4r-high/turning.mp4",
+  "t": 5,
+  "crop": "1100:619:0:40"
+ },
+ "kicker": "CAD by Qwen4-35B-A3B, one unattended run",
+ "title": "Seven links, one crank, and it walks",
+ "sub": "Theo Jansen's Strandbeest leg in OpenSCAD, built from his linkage lengths. A hidden checker turned the crank a full revolution: no link collides.",
+ "end_title": "Spin it yourself",
+ "end_url": "boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub": "11/11 on a hidden checker: every joint, the foot, the frame, and a collision-free walking cycle."
+}

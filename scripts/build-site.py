@@ -293,6 +293,8 @@ def fix_runs_html_links():
         dst = DOCS / "assets" / "live-evidence" / lab
         dst.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst / "index.html")
+        for stl in (EV / lab).glob("*.stl"):   # CAD viewers fetch their parts beside the page
+            shutil.copyfile(stl, dst / stl.name)
         if vendor_src:
             vdst = dst / "vendor"
             vdst.mkdir(exist_ok=True)
@@ -758,6 +760,7 @@ def load_runs(label_to_machine):
                     if run.get("arm") == "voxel8" and "voxel8-" in label
                     else "fishtank_iso" if "fishtank-iso" in label
                     else ("aquarium_" + label.split("q4rad-aquarium-")[1].split("-S4r")[0]) if "q4rad-aquarium-" in label
+                    else ("cad_" + label.split("q4rad-cad-")[1].split("-S4r")[0]) if "q4rad-cad-" in label and run.get("arm") == "showcase"
                     else ("showcase_" + label.split("q4rad-sc-")[1].split("-S4r")[0]) if "q4rad-sc-" in label
                     else ("desert_" + label.split("-F3D-")[1][:2]) if "iter5-desert-F3D-" in label
                     else run.get("arm", label)),

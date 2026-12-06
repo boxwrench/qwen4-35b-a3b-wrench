@@ -1,0 +1,2 @@
+FAIL assembly.json parses   [Errno 2] No such file or directory: '/home/boxwrench/models/qwen4-35b-a3b/results/runs/q4rad-cad-geneva-S4r-high/showcase/assembly.json'
+passed 0/13

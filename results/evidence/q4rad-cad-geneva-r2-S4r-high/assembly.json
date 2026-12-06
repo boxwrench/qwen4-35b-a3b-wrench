@@ -1,0 +1,42 @@
+{
+  "parts": [
+    {
+      "file": "drive.stl",
+      "role": "drive",
+      "name": "Drive wheel with pin and locking disc",
+      "axis": [0.0, 0.0],
+      "bore_mm": 5.2,
+      "pin_diameter_mm": 6.0,
+      "pin_center_radius_mm": 30.0,
+      "locking_disc_radius_mm": 17.0,
+      "note": "One part: locking disc (z 18.5..30), top disc (z 22..30), pin (z 6..30) at (30,0) in the reference pose. Rotates CCW about (0,0)."
+    },
+    {
+      "file": "geneva.stl",
+      "role": "geneva",
+      "name": "Six-slot Geneva wheel",
+      "axis": [60.0, 0.0],
+      "bore_mm": 5.2,
+      "slots": 6,
+      "slot_width_mm": 6.4,
+      "outer_radius_mm": 54.0,
+      "note": "Six radial slots (width 6.4 for the 6.0 pin), mouth reliefs, and six concave locking scallops at the mid-slot directions. Rotates about (60,0); psi = -30 deg in the reference pose... reference pose is psi = 0 (slot points along -X at the drive axis)."
+    },
+    {
+      "file": "fixed.stl",
+      "role": "fixed",
+      "name": "Base plate with shaft posts",
+      "bore_mm": 5.2,
+      "note": "Base plate 150 x 84 x 5 with two 5.0 mm shaft posts (at (0,0) and (60,0)) and thrust bosses. Wheel bores are 5.2 mm and ride on the posts."
+    }
+  ],
+  "mechanism": {
+    "type": "external Geneva drive (Maltese cross)",
+    "slots": 6,
+    "center_distance_mm": 60.0,
+    "pin_radius_mm": 30.0,
+    "index_angle_per_turn_deg": -60.0,
+    "engagement": "|theta_wrapped| <= 60 deg, psi = -atan2(30 sin theta, 60 - 30 cos theta)",
+    "dwell": "psi held at -30 deg (60 < theta <= 180) / +30 deg (-180 <= theta < -60), locked by the locking disc engaging the Geneva wheel scallops"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "parts": [
+    { "file": "frame.stl",  "role": "fixed",   "joints": ["Z", "Y"], "note": "frame plate; holds fixed pivots Z and Y via fused 4.8 mm pins" },
+    { "file": "crank.stl",  "role": "crank",   "joints": ["Z", "X"], "pins": ["X"] },
+    { "file": "bar_j.stl",  "role": "bar_j",   "joints": ["X", "W"], "pins": ["W"] },
+    { "file": "bar_k.stl",  "role": "bar_k",   "joints": ["X", "U"], "pins": ["U"] },
+    { "file": "tri_bde.stl","role": "tri_bde", "joints": ["Y", "W", "V"], "pins": ["V"] },
+    { "file": "bar_c.stl",  "role": "bar_c",   "joints": ["Y", "U"] },
+    { "file": "bar_f.stl",  "role": "bar_f",   "joints": ["V", "T"], "pins": ["T"] },
+    { "file": "foot.stl",   "role": "foot",    "joints": ["T", "U", "S"], "note": "S is the solid foot tip" }
+  ],
+  "units": "mm",
+  "pose": "reference pose, crank angle 0, crank along +X",
+  "motion": "crank rotates counter-clockwise seen from +Z; one revolution per 11 s in turning.mp4",
+  "joints_at_reference_pose": {
+    "Z": [0.0, 0.0], "Y": [-76.0, -15.6], "X": [30.0, 0.0], "W": [-48.03, 62.54],
+    "V": [-149.59, 16.29], "U": [-53.9, -91.03], "T": [-118.46, -56.11], "S": [-86.32, -183.51]
+  }
+}
