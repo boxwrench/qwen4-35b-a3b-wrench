@@ -1,0 +1,72 @@
+{
+ "arm": "galaxy",
+ "passed": 13,
+ "total": 13,
+ "checks": [
+  {
+   "check": "galaxy.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "galaxy.html loads and defines window.__galaxy",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the view animates on load",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "init(7, 1000): 1000 particles, two galaxies, total mass 1",
+   "pass": true,
+   "detail": "n=1000, M=1.000000"
+  },
+  {
+   "check": "bound encounter (total energy < 0)",
+   "pass": true,
+   "detail": "E0=-0.54982"
+  },
+  {
+   "check": "reaches t = 10 within 4 minutes of stepping",
+   "pass": true,
+   "detail": "t=10.00 after 18s"
+  },
+  {
+   "check": "energy drift < 1% over the run",
+   "pass": true,
+   "detail": "max |dE/E0| = 1.12e-04"
+  },
+  {
+   "check": "linear momentum conserved (|dP| < 1e-4 of sum m|v|)",
+   "pass": true,
+   "detail": "|dP|=5.45e-08"
+  },
+  {
+   "check": "angular momentum conserved within 1%",
+   "pass": true,
+   "detail": "4.74e-07"
+  },
+  {
+   "check": "the galaxies close to under half their starting separation",
+   "pass": true,
+   "detail": "start 6.30, closest 1.12"
+  },
+  {
+   "check": "deterministic for a seed (init + 50 steps twice)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "README.md and screenshot.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

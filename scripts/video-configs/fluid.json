@@ -1,0 +1,8 @@
+{"video":"results/evidence/q4rad-sc-fluid-r2-S4r-high/playthrough.mp4",
+ "hero":{"video":"results/evidence/q4rad-sc-fluid-r2-S4r-high/playthrough.mp4","t":16,"crop":"1100:619:20:150"},
+ "kicker":"A Navier-Stokes fluid lab by Qwen4-35B-A3B",
+ "title":"Vortices, checked against the textbooks",
+ "sub":"A lid-driven cavity and the flow past a cylinder, both measured against published benchmark results.",
+ "end_title":"Stir the flow",
+ "end_url":"boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub":"Cavity within 0.005 of Ghia et al. (1982); the cylinder sheds at Strouhal 0.306. 9/9 on a hidden checker."}

@@ -1,0 +1,35 @@
+Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Showcase: a fluid lab that's actually right
+
+Make an interactive 2D incompressible fluid lab in the browser, opened as `fluid.html` (local files only, no network;
+three.js r160 is in `./vendor` if you want it, or draw it yourself in canvas or WebGL). It should be beautiful and true:
+the flows must match the published benchmarks.
+
+## What to make
+
+1. **Lid-driven cavity.** The unit square, the top lid sliding right at speed 1, no-slip walls, Reynolds number
+   Re = 1/ν (lid speed 1, side 1). Show the flow: streamlines or vorticity, with velocity arrows or tracer particles.
+2. **Flow past a cylinder: the vortex street.** The standard channel benchmark (Schäfer and Turek, "DFG 2D-2"): a
+   channel 2.2 long and 0.41 high, a cylinder of diameter D = 0.1 centred at (0.2, 0.2) measured from the bottom-left
+   corner, no-slip walls and cylinder, a parabolic inflow profile on the left with mean speed 1 (peak 1.5), and an outflow
+   on the right. Re = (mean speed × D)/ν. At Re = 100 the wake should shed a vortex street; show it with vorticity colours
+   or dye.
+3. A control to switch scenes, play/pause, change Re, and drag in the flow to inject dye or stir.
+4. A short on-page note on your numerical method and how you checked it against the benchmarks.
+
+## Test hook (required)
+
+Expose `window.__fluid` with:
+
+| Call | Returns |
+|---|---|
+| `cavity(Re, n)` | solves the cavity to steady state at Reynolds number `Re` on an `n`×`n` grid and returns `{u: [[y, u], ...], v: [[x, v], ...]}`: the horizontal velocity along the vertical centreline x = 0.5 (y from 0 to 1, at least 17 points including both ends) and the vertical velocity along the horizontal centreline y = 0.5 (x from 0 to 1, likewise). May take up to a minute. |
+| `strouhal(Re)` | runs the cylinder benchmark at `Re` long enough for the wake to settle and returns the Strouhal number f·D/U (f the shedding frequency, U = 1 the mean inflow speed), or `null` if the wake does not shed. May take up to three minutes. |
+
+Both may be `async`. They must not depend on the on-screen animation.
+
+## Deliver
+
+`fluid.html` (+ local files), `README.md` (your method, how you checked it against the benchmarks, known limits), and
+`screenshot.png`.

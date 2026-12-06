@@ -1,0 +1,82 @@
+{
+ "arm": "droppie",
+ "passed": 14,
+ "total": 15,
+ "checks": [
+  {
+   "check": "droppie.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "droppie.html loads and defines window.__droppie",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the view animates on load",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "surface() is a closed triangle mesh with positive (outward) volume",
+   "pass": true,
+   "detail": "V=6.172e-05 m3, 320 tris"
+  },
+  {
+   "check": "at rest on the table (lowest point within 2 mm of y=0), 2-10 cm across",
+   "pass": true,
+   "detail": "ymin=0.0 mm, width=5.0 cm"
+  },
+  {
+   "check": "settled: centroid moves < 0.5 mm over 0.5 s",
+   "pass": true,
+   "detail": "0.14 mm"
+  },
+  {
+   "check": "hop: the centroid rises at least half a body height",
+   "pass": true,
+   "detail": "rise 53.4 mm vs height 48.1 mm"
+  },
+  {
+   "check": "squashes on landing (height < 90% of rest)",
+   "pass": false,
+   "detail": "min 0.92 of rest"
+  },
+  {
+   "check": "settles back after the hop (height and centroid within 5% of rest)",
+   "pass": true,
+   "detail": "h 1.000, cy 0.999"
+  },
+  {
+   "check": "stretches when dragged (height > 1.3x rest)",
+   "pass": true,
+   "detail": "1.40x"
+  },
+  {
+   "check": "springs back after release (height within 5% of rest)",
+   "pass": true,
+   "detail": "1.000"
+  },
+  {
+   "check": "keeps its volume within 5% through hop, landing and stretch",
+   "pass": true,
+   "detail": "worst 0.7%"
+  },
+  {
+   "check": "deterministic (reset, hop, 200 steps twice)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "README.md and screenshot.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

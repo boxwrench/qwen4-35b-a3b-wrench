@@ -1,0 +1,16 @@
+PASS droppie.html exists 
+PASS droppie.html loads and defines window.__droppie 
+PASS the view animates on load 
+PASS surface() is a closed triangle mesh with positive (outward) volume   V=6.172e-05 m3, 320 tris
+PASS at rest on the table (lowest point within 2 mm of y=0), 2-10 cm across   ymin=0.0 mm, width=5.0 cm
+PASS settled: centroid moves < 0.5 mm over 0.5 s   0.14 mm
+PASS hop: the centroid rises at least half a body height   rise 53.4 mm vs height 48.1 mm
+FAIL squashes on landing (height < 90% of rest)   min 0.94 of rest
+PASS settles back after the hop (height and centroid within 5% of rest)   h 1.000, cy 0.999
+PASS stretches when dragged (height > 1.3x rest)   1.40x
+PASS springs back after release (height within 5% of rest)   1.000
+PASS keeps its volume within 5% through hop, landing and stretch   worst 0.8%
+PASS deterministic (reset, hop, 200 steps twice) 
+PASS no uncaught page errors   []
+PASS README.md and screenshot.png delivered 
+passed 14/15

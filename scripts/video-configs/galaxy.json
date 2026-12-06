@@ -1,0 +1,8 @@
+{"video":"results/evidence/q4rad-sc-galaxy-S4r-high/playthrough.mp4",
+ "hero":{"video":"results/evidence/q4rad-sc-galaxy-S4r-high/playthrough.mp4","t":12},
+ "kicker":"An N-body simulation by Qwen4-35B-A3B",
+ "title":"Two galaxies collide",
+ "sub":"Two spinning disks of stars fall together, swing past each other and throw out tidal tails, every star pulling on every other.",
+ "end_title":"Run the collision",
+ "end_url":"boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub":"A hidden checker recomputes energy, momentum and angular momentum itself: under 1% drift. 13/13, first try."}

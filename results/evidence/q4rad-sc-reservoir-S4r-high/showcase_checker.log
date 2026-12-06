@@ -1,0 +1,12 @@
+PASS reservoir.html exists 
+PASS reservoir.html loads and defines window.__reservoir 
+PASS spill level within 0.05 m of 226.95 m   got 226.95
+PASS storage within 1% at 6 levels up to the spill   worst 0.00%
+PASS area within 1% at 6 levels up to the spill   worst 0.00%
+PASS setLevel/getLevel round-trip (224.0)   224
+PASS setLevel/getLevel round-trip (226.5)   226.5
+PASS the view changes with the level 
+PASS no uncaught page errors   []
+FAIL storage_curve.csv: >= 12 rows every 0.25 m to the spill, all within 1%   ["223.7: {'level_m': '223.7000', 'area_m2': '4680225.21', 'storage_m3': '14.28', 'storage_acre_ft': '0.012'}", '226.95 above spill']
+PASS README.md and screenshot.png delivered 
+passed 10/11

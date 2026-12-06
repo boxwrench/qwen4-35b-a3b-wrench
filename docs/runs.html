@@ -33,7 +33,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <p><a href="index.html">&larr; back to main page</a> &middot; <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></p>
 <h1>Runs log</h1>
 <p>Every run we do &mdash; successes and failures &mdash; is public here with its prompt, settings and numbers. No hand-made cards: this page is generated from the evidence folders with <code>scripts/build-runs-log.py</code>. Runs are sorted newest first by finish time (<code>run.json</code> <code>end</code>), <strong>one run per row</strong>, and <strong>n=1 unless marked</strong> (one run per task and wording unless a label says otherwise). Missing values are shown as <code>n/a</code>; nothing is invented. The checker counts and the by-eye notes are kept separate and never merged.</p>
-<p class="count" id="count">68 runs shown</p>
+<p class="count" id="count">76 runs shown</p>
 <form class="filters" onsubmit="return false">
 <label>Task<select id="f-task"><option value="">All</option><option value="3D film (Blender/Cycles)">3D film (Blender/Cycles)</option>
 <option value="Blender tour">Blender tour</option>
@@ -49,7 +49,6 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <option value="cad_t2">cad_t2</option>
 <option value="film_env">film_env</option>
 <option value="gd_t2">gd_t2</option>
-<option value="n/a">n/a</option>
 <option value="showcase">showcase</option>
 <option value="voxel8">voxel8</option>
 <option value="wtf">wtf</option></select></label>
@@ -58,12 +57,672 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <option value="llama.cpp Vulkan, Q4_K_M">llama.cpp Vulkan, Q4_K_M</option>
 <option value="n/a">n/a</option></select></label>
 <label>Reasoning effort<select id="f-effort"><option value="">All</option><option value="high">high</option>
-<option value="low">low</option>
-<option value="n/a">n/a</option></select></label>
+<option value="low">low</option></select></label>
 <label>Outcome<select id="f-outcome"><option value="">All</option><option value="finished">Finished by itself</option><option value="cap">Hit the cap</option><option value="failed">Failed</option></select></label>
 </form>
 </header>
 <main id="runs">
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-reservoir-fix-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 14:46 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-reservoir-fix-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 14:46 UTC</td></tr>
+<tr><th>Wall time</th><td>400 s (6.7 min)</td></tr>
+<tr><th>Model time</th><td>186.1 s</td></tr>
+<tr><th>Tool time</th><td>212.1 s</td></tr>
+<tr><th>Tokens</th><td>32,143</td></tr>
+<tr><th>Turns</th><td>46</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>11%</td></tr></table>
+
+<div class="links"><a href="assets/runs/q4rad-sc-reservoir-fix-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-reservoir-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Second pass on the reservoir explorer
+
+This folder holds the reservoir explorer you made earlier (reservoir.html, storage_curve.csv, README.md, screenshot.png; the DEM is again in ./data). The hook is right: the spill level, the storage and the area all match.
+
+The one problem is storage_curve.csv:
+- The last row, at 226.95 m, shows an area of 10.2 km² and a storage of 277 million m³, about double and eighteen times the row before it. At the spill level the water reaches the grid edge and your fill spreads beyond the basin, so that row is not the lake any more. The table should only hold levels where the lake is still contained: every 0.25 m from 223.70 m up to the last step below the spill level (226.70 m).
+- The first row, at 223.70 m (the survey level), shows 14.28 m³ of storage. Storage is measured above the survey level, so at that level it should be 0.
+
+Fix the CSV so it is consistent with what the hook returns at the same levels, and fix the code that writes it if the same issue is there. Keep everything else unchanged. Re-check the CSV against `window.__reservoir` at every row, add a short section to README.md on what you changed, and update screenshot.png if the view changed.
+
+The original brief, for reference:
+
+# Showcase: a reservoir water-level explorer that&#x27;s actually right
+
+Make an interactive 3D explorer of a real reservoir, opened as `reservoir.html` (local files only, no network; three.js
+r160 is in `./vendor`). The user drags a water level up and down and watches the lake grow over the real terrain, with
+the area and stored volume read out live. It should be beautiful and true: the numbers must match the terrain.
+
+## Data (in `./data`, see `data/dem.json`)
+
+Calaveras Reservoir, California, from USGS 3DEP lidar: a 900 × 1050 grid of 10.46 m cells.
+
+- `calaveras_dem.f32`: ground elevation in metres (NAVD88), float32 little-endian, row-major, row 0 at the north edge
+  and column 0 at the west edge.
+- `lake_mask.u8`: 1 where the lake surface was when the lidar was flown, else 0. Lidar does not see under water, so on
+  those cells the elevation is the water surface at that time: 223.7 m (`survey_water_level_m`).
+
+## Definitions (use exactly these)
+
+- **The lake at level L** (L ≥ 223.7 m): the surveyed lake cells, plus every cell whose ground elevation is below L and
+  that connects to the surveyed lake through a chain of such cells, stepping north, south, east or west (4-neighbour).
+- **Area** at L: the number of lake cells × the cell area, in m².
+- **Storage above the survey level** at L: the sum over lake cells of (L − ground elevation), × the cell area, in m³
+  (on surveyed lake cells the ground elevation is 223.7). Also report it in acre-feet (1 acre-foot = 1233.48 m³).
+- **Spill level**: the lowest L at which the lake reaches the edge of the grid, i.e. where the water would overflow out
+  of the basin. The explorer&#x27;s level control runs from 223.7 m up to the spill level.
+
+## What to make
+
+1. The terrain in 3D (downsample it for display if you need to, but compute the numbers on the full grid), with the
+   water drawn at the chosen level over exactly the cells of the lake at that level.
+2. A level control (slider) from 223.7 m to the spill level, with live readouts of level, area and storage (m³ and
+   acre-feet), and a fill/drain animation.
+3. A small chart of the storage curve (storage against level) with the current level marked.
+4. A short on-page note on the method and the data source.
+
+## Test hook (required)
+
+Expose `window.__reservoir` with:
+
+| Call | Returns / does |
+|---|---|
+| `storage(L)` | storage above the survey level at level `L`, in m³ |
+| `area(L)` | lake area at level `L`, in m² |
+| `spillLevel()` | the spill level in metres |
+| `setLevel(L)` | shows the lake at level `L` and stops any fill/drain animation (rendering updated by the next animation frame) |
+| `getLevel()` | the level shown |
+
+## Deliver
+
+`reservoir.html` (+ local files), `storage_curve.csv` with columns `level_m,area_m2,storage_m3,storage_acre_ft` every
+0.25 m from 223.70 m up to the spill level, `README.md` (method, how you checked it, known limits), and `screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-fluid-r2-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 14:46 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-fluid-r2-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 14:46 UTC</td></tr>
+<tr><th>Wall time</th><td>3609 s (60.1 min)</td></tr>
+<tr><th>Model time</th><td>1762.4 s</td></tr>
+<tr><th>Tool time</th><td>1818.4 s</td></tr>
+<tr><th>Tokens</th><td>311,142</td></tr>
+<tr><th>Turns</th><td>111</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>50.06%</td></tr></table>
+
+<div class="links"><a href="assets/runs/q4rad-sc-fluid-r2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-fluid-r2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Showcase: a fluid lab that&#x27;s actually right
+
+Make an interactive 2D incompressible fluid lab in the browser, opened as `fluid.html` (local files only, no network;
+three.js r160 is in `./vendor` if you want it, or draw it yourself in canvas or WebGL). It should be beautiful and true:
+the flows must match the published benchmarks.
+
+## What to make
+
+1. **Lid-driven cavity.** The unit square, the top lid sliding right at speed 1, no-slip walls, Reynolds number
+   Re = 1/ν (lid speed 1, side 1). Show the flow: streamlines or vorticity, with velocity arrows or tracer particles.
+2. **Flow past a cylinder: the vortex street.** The standard channel benchmark (Schäfer and Turek, &quot;DFG 2D-2&quot;): a
+   channel 2.2 long and 0.41 high, a cylinder of diameter D = 0.1 centred at (0.2, 0.2) measured from the bottom-left
+   corner, no-slip walls and cylinder, a parabolic inflow profile on the left with mean speed 1 (peak 1.5), and an outflow
+   on the right. Re = (mean speed × D)/ν. At Re = 100 the wake should shed a vortex street; show it with vorticity colours
+   or dye.
+3. A control to switch scenes, play/pause, change Re, and drag in the flow to inject dye or stir.
+4. A short on-page note on your numerical method and how you checked it against the benchmarks.
+
+## Test hook (required)
+
+Expose `window.__fluid` with:
+
+| Call | Returns |
+|---|---|
+| `cavity(Re, n)` | solves the cavity to steady state at Reynolds number `Re` on an `n`×`n` grid and returns `{u: [[y, u], ...], v: [[x, v], ...]}`: the horizontal velocity along the vertical centreline x = 0.5 (y from 0 to 1, at least 17 points including both ends) and the vertical velocity along the horizontal centreline y = 0.5 (x from 0 to 1, likewise). May take up to a minute. |
+| `strouhal(Re)` | runs the cylinder benchmark at `Re` long enough for the wake to settle and returns the Strouhal number f·D/U (f the shedding frequency, U = 1 the mean inflow speed), or `null` if the wake does not shed. May take up to three minutes. |
+
+Both may be `async`. They must not depend on the on-screen animation.
+
+## Deliver
+
+`fluid.html` (+ local files), `README.md` (your method, how you checked it against the benchmarks, known limits), and
+`screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-droppie-fix-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 14:23 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-droppie-fix-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 14:23 UTC</td></tr>
+<tr><th>Wall time</th><td>408 s (6.8 min)</td></tr>
+<tr><th>Model time</th><td>208.3 s</td></tr>
+<tr><th>Tool time</th><td>197.0 s</td></tr>
+<tr><th>Tokens</th><td>30,522</td></tr>
+<tr><th>Turns</th><td>49</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>11.06%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-sc-droppie-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Second pass on Droppie
+
+This folder holds the Droppie soft body you made earlier (droppie.html, droppie-sim.js, build.py, src/, README.md, screenshot.png). Most of it works: it rests, settles, keeps its volume, hops, stretches when dragged, springs back and is deterministic.
+
+The one problem: the landing squash barely shows. After a hop, Droppie&#x27;s height only drops to about 94% of its resting height when it lands, so the squash the brief asks for is hard to see. Make landings squash clearly (the height at the moment of landing should drop well below 90% of the resting height), then spring back to the resting shape, while the volume stays preserved and everything else keeps working.
+
+Keep everything else unchanged. Measure it through `window.__droppie` (reset, settle, hop, step and track the height of the surface), then re-check the other behaviours. Update screenshot.png and add a short section to README.md on what you changed.
+
+The original brief, for reference:
+
+# Showcase: Droppie, a soft-body water droplet toy
+
+Build &quot;Droppie&quot; in the browser, opened as `droppie.html` (local files only, no network; three.js r160 is in `./vendor`;
+use WebGL, not WebGPU). Droppie is a small, cute water droplet that sits on a wooden table: a soft body that wobbles,
+hops, squashes when it lands, stretches when you drag it and springs back into a drop. It should be delightful and
+physically convincing: it keeps its volume, it settles, and it behaves the same way every time.
+
+## The toy
+
+- **The body**: a translucent water drop, about 5 cm across, resting on a table under gravity. Simulate it as a real soft
+  body (for example a tetrahedral cage or a particle shell solved with position-based dynamics) at a fixed step of
+  1/240 s. It should feel like water held together, not jelly: it keeps its volume, spreads a little sideways when it lands,
+  and its shape recovers.
+- **Hop**: tap Droppie (or press Space) to make it hop; it lands with a squash and a small splash of droplets.
+- **Grab and throw**: drag the body or its tip to stretch it; let go to throw it.
+- **The scene**: a wooden table, a shallow pool Droppie can hop into (splashes, ripples), and a little stool with a bucket
+  that tips when bumped or tapped, pours into the pool, then rights itself and refills.
+- **Look**: water that reads as water (refraction or a convincing fake, bright edges, a contact shadow), soft lighting,
+  an orbitable camera, and a reset button.
+
+## Test hook (required)
+
+Units are metres, y is up, and the table top is y = 0. Expose `window.__droppie` with:
+
+| Call | Returns / does |
+|---|---|
+| `reset()` | puts Droppie at rest on the table at the start position (deterministic), away from the pool and the stool |
+| `step(n)` | advances the simulation `n` fixed steps of 1/240 s |
+| `hop()` | starts a hop, as a tap would |
+| `grab(x, y, z)` | grabs the body at the surface point nearest to (x, y, z) |
+| `drag(x, y, z)` | moves the grab target to (x, y, z) |
+| `release()` | lets go |
+| `surface()` | `{positions: [x, y, z, ...], indices: [i, j, k, ...]}`: Droppie&#x27;s current closed, outward-facing triangle surface |
+
+Once any hook call has been made, the page must stop advancing the simulation by itself (the test drives it with
+`step`); the on-screen animation may resume when the user interacts.
+
+## Deliver
+
+`droppie.html` (+ local files), `README.md` (how the soft body works, how you checked it, known limits), and
+`screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-towers-fix-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 14:02 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-towers-fix-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 14:02 UTC</td></tr>
+<tr><th>Wall time</th><td>911 s (15.2 min)</td></tr>
+<tr><th>Model time</th><td>471.4 s</td></tr>
+<tr><th>Tool time</th><td>428.3 s</td></tr>
+<tr><th>Tokens</th><td>71,556</td></tr>
+<tr><th>Turns</th><td>87</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>25.09%</td></tr></table>
+
+<div class="links"><a href="assets/runs/q4rad-sc-towers-fix-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-towers-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Second pass on your tower-defense game
+
+This folder holds the tower-defense game you made earlier (towers.html, game-logic.js, README.md, screenshot.png). It plays right: the paths, re-routing, blocking, gold, lives and determinism all hold.
+
+The one problem: when the page opens, nothing moves. The board sits still until the player presses start-wave, so a first-time visitor sees a frozen picture. Make the view come alive from the moment it loads, for example an attract mode where the first wave walks the path and the towers fire, or at least clearly visible idle motion of the scene. Keep the existing rule: once any `window.__td` call has been made, the page stops advancing the game by itself, and the hook must behave exactly as before.
+
+Keep everything else unchanged. Check it by loading the page in headless Chrome and comparing two screenshots taken a second or two apart, then re-check that the rules still hold. Update screenshot.png and add a short section to README.md on what you changed.
+
+The original brief, for reference:
+
+# Showcase: a 3D tower-defense game that plays right
+
+Make a tower-defense game in the browser, opened as `towers.html` (local files only, no network; three.js r160 is in
+`./vendor`). It should be fun and look good, and its rules must hold exactly.
+
+## Rules (the test checks these)
+
+- The battlefield is a grid of square cells. Enemies enter at a spawn cell and walk to a goal cell. Some cells are
+  blocked by scenery; towers also block the cell they stand on.
+- Enemies always follow a **shortest path** from where they are to the goal, stepping north, south, east or west between
+  free cells; when a tower is placed, enemies re-route along the new shortest path.
+- Placing a tower that would leave **no path** from the spawn to the goal is refused.
+- Towers cost gold; killing an enemy earns gold; an enemy that reaches the goal costs a life; at 0 lives the game is over.
+- Waves get harder; at least three tower types with different behaviour (for example fast single-target, slow splash,
+  and slowing); upgrades.
+- Everything is deterministic for a given seed: the same actions give the same game.
+
+## What to make
+
+A good-looking 3D board with an orbitable or tilted camera, readable enemies with health bars, projectiles and hit
+effects, tower placement with a preview of the new path, the wave/lives/gold readout, start-wave and speed buttons, and
+a game-over and win screen.
+
+## Test hook (required)
+
+Grid coordinates are integer cell indices `[x, y]`, with x from 0 to width−1 and y from 0 to height−1. Expose
+`window.__td` with:
+
+| Call | Returns / does |
+|---|---|
+| `newGame(seed)` | starts a fresh game, deterministic from `seed` |
+| `grid()` | `{width, height, spawn: [x, y], goal: [x, y], blocked: [[x, y], ...]}`: every blocked cell, scenery and towers |
+| `path()` | the current shortest path from the spawn to the goal as a list of cells `[[x, y], ...]`, both ends included |
+| `place(type, x, y)` | places a tower of `type` (one of `towerTypes()`) at cell `(x, y)`; returns `true` if placed, `false` if refused |
+| `towerTypes()` | the list of tower type names |
+| `startWave()` | sends the next wave |
+| `tick(n)` | advances the game `n` fixed steps of 1/60 s |
+| `setGold(g)` | sets the gold (used by the test) |
+| `state()` | `{wave, lives, gold, over, enemies: [{x, y, hp}, ...]}` with enemy positions in cell units (cell (2, 3) spans x 2-3, y 3-4) |
+
+Once any hook call has been made, the page must stop advancing the game by itself (the test drives it with `tick`).
+
+## Deliver
+
+`towers.html` (+ local files), `README.md` (rules, how you tested them, known limits), and `screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-galaxy-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 08:27 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-galaxy-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 08:27 UTC</td></tr>
+<tr><th>Wall time</th><td>2841 s (47.4 min)</td></tr>
+<tr><th>Model time</th><td>668.2 s</td></tr>
+<tr><th>Tool time</th><td>2155.8 s</td></tr>
+<tr><th>Tokens</th><td>96,867</td></tr>
+<tr><th>Turns</th><td>93</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>39.38%</td></tr></table>
+
+<div class="links"><a href="assets/runs/q4rad-sc-galaxy-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-galaxy-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Showcase: a galaxy collision that&#x27;s actually right
+
+Make an interactive simulation of two disk galaxies colliding, opened as `galaxy.html` (local files only, no network;
+three.js r160 is in `./vendor`). Two spinning disks of stars fall together, pass through each other and throw out tidal
+tails and bridges. It should be beautiful and true: the dynamics must conserve what physics says they conserve.
+
+## Physics (use exactly these)
+
+- Every particle has mass and attracts every other: units with G = 1, and Plummer softening ε = 0.05, i.e. the pair
+  potential energy is −G·mᵢ·mⱼ / √(r² + ε²) and the force follows from it.
+- Total mass 1 (both galaxies together), each disk about 1 length unit in radius, the galaxies starting a few radii
+  apart on a bound, roughly parabolic encounter that brings them close within 10 time units.
+- The integrator, time step and force method are yours (direct summation is fine at a few thousand particles; a tree
+  code is fine if it stays accurate).
+
+## What to make
+
+1. The collision in 3D: stars coloured by galaxy (or by speed), a glow, the camera orbitable, play/pause, speed, reset
+   with a new random seed, and a choice of encounter (prograde, retrograde, polar).
+2. A small live readout of total energy and its drift since the start.
+3. A short on-page note on the method and how you checked conservation.
+
+## Test hook (required)
+
+Expose `window.__galaxy` with:
+
+| Call | Returns / does |
+|---|---|
+| `init(seed, n)` | sets up the default (prograde) encounter with `n` particles in total, deterministically from `seed` |
+| `step(k)` | advances `k` integration steps |
+| `state()` | `{t, mass: [...], pos: [[x, y, z], ...], vel: [[vx, vy, vz], ...], galaxy: [0 or 1, ...]}` for every particle |
+
+The test calls `init` with n = 1000 and steps to t = 10. Once `init` has been called through the hook, the page must
+stop advancing the simulation by itself (the test drives it with `step`); the on-screen animation may resume when the user
+presses play or reset.
+
+## Deliver
+
+`galaxy.html` (+ local files), `README.md` (method, how you checked conservation, known limits), and `screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-towers-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 08:11 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-towers-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 08:11 UTC</td></tr>
+<tr><th>Wall time</th><td>343 s (5.7 min)</td></tr>
+<tr><th>Model time</th><td>295.5 s</td></tr>
+<tr><th>Tool time</th><td>45.9 s</td></tr>
+<tr><th>Tokens</th><td>62,087</td></tr>
+<tr><th>Turns</th><td>40</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>4.7%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-sc-towers-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Showcase: a 3D tower-defense game that plays right
+
+Make a tower-defense game in the browser, opened as `towers.html` (local files only, no network; three.js r160 is in
+`./vendor`). It should be fun and look good, and its rules must hold exactly.
+
+## Rules (the test checks these)
+
+- The battlefield is a grid of square cells. Enemies enter at a spawn cell and walk to a goal cell. Some cells are
+  blocked by scenery; towers also block the cell they stand on.
+- Enemies always follow a **shortest path** from where they are to the goal, stepping north, south, east or west between
+  free cells; when a tower is placed, enemies re-route along the new shortest path.
+- Placing a tower that would leave **no path** from the spawn to the goal is refused.
+- Towers cost gold; killing an enemy earns gold; an enemy that reaches the goal costs a life; at 0 lives the game is over.
+- Waves get harder; at least three tower types with different behaviour (for example fast single-target, slow splash,
+  and slowing); upgrades.
+- Everything is deterministic for a given seed: the same actions give the same game.
+
+## What to make
+
+A good-looking 3D board with an orbitable or tilted camera, readable enemies with health bars, projectiles and hit
+effects, tower placement with a preview of the new path, the wave/lives/gold readout, start-wave and speed buttons, and
+a game-over and win screen.
+
+## Test hook (required)
+
+Grid coordinates are integer cell indices `[x, y]`, with x from 0 to width−1 and y from 0 to height−1. Expose
+`window.__td` with:
+
+| Call | Returns / does |
+|---|---|
+| `newGame(seed)` | starts a fresh game, deterministic from `seed` |
+| `grid()` | `{width, height, spawn: [x, y], goal: [x, y], blocked: [[x, y], ...]}`: every blocked cell, scenery and towers |
+| `path()` | the current shortest path from the spawn to the goal as a list of cells `[[x, y], ...]`, both ends included |
+| `place(type, x, y)` | places a tower of `type` (one of `towerTypes()`) at cell `(x, y)`; returns `true` if placed, `false` if refused |
+| `towerTypes()` | the list of tower type names |
+| `startWave()` | sends the next wave |
+| `tick(n)` | advances the game `n` fixed steps of 1/60 s |
+| `setGold(g)` | sets the gold (used by the test) |
+| `state()` | `{wave, lives, gold, over, enemies: [{x, y, hp}, ...]}` with enemy positions in cell units (cell (2, 3) spans x 2-3, y 3-4) |
+
+Once any hook call has been made, the page must stop advancing the game by itself (the test drives it with `tick`).
+
+## Deliver
+
+`towers.html` (+ local files), `README.md` (rules, how you tested them, known limits), and `screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-reservoir-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 08:07 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-reservoir-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 08:07 UTC</td></tr>
+<tr><th>Wall time</th><td>1867 s (31.1 min)</td></tr>
+<tr><th>Model time</th><td>1574.9 s</td></tr>
+<tr><th>Tool time</th><td>189.4 s</td></tr>
+<tr><th>Tokens</th><td>270,761</td></tr>
+<tr><th>Turns</th><td>149</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>24.42%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-sc-reservoir-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Showcase: a reservoir water-level explorer that&#x27;s actually right
+
+Make an interactive 3D explorer of a real reservoir, opened as `reservoir.html` (local files only, no network; three.js
+r160 is in `./vendor`). The user drags a water level up and down and watches the lake grow over the real terrain, with
+the area and stored volume read out live. It should be beautiful and true: the numbers must match the terrain.
+
+## Data (in `./data`, see `data/dem.json`)
+
+Calaveras Reservoir, California, from USGS 3DEP lidar: a 900 × 1050 grid of 10.46 m cells.
+
+- `calaveras_dem.f32`: ground elevation in metres (NAVD88), float32 little-endian, row-major, row 0 at the north edge
+  and column 0 at the west edge.
+- `lake_mask.u8`: 1 where the lake surface was when the lidar was flown, else 0. Lidar does not see under water, so on
+  those cells the elevation is the water surface at that time: 223.7 m (`survey_water_level_m`).
+
+## Definitions (use exactly these)
+
+- **The lake at level L** (L ≥ 223.7 m): the surveyed lake cells, plus every cell whose ground elevation is below L and
+  that connects to the surveyed lake through a chain of such cells, stepping north, south, east or west (4-neighbour).
+- **Area** at L: the number of lake cells × the cell area, in m².
+- **Storage above the survey level** at L: the sum over lake cells of (L − ground elevation), × the cell area, in m³
+  (on surveyed lake cells the ground elevation is 223.7). Also report it in acre-feet (1 acre-foot = 1233.48 m³).
+- **Spill level**: the lowest L at which the lake reaches the edge of the grid, i.e. where the water would overflow out
+  of the basin. The explorer&#x27;s level control runs from 223.7 m up to the spill level.
+
+## What to make
+
+1. The terrain in 3D (downsample it for display if you need to, but compute the numbers on the full grid), with the
+   water drawn at the chosen level over exactly the cells of the lake at that level.
+2. A level control (slider) from 223.7 m to the spill level, with live readouts of level, area and storage (m³ and
+   acre-feet), and a fill/drain animation.
+3. A small chart of the storage curve (storage against level) with the current level marked.
+4. A short on-page note on the method and the data source.
+
+## Test hook (required)
+
+Expose `window.__reservoir` with:
+
+| Call | Returns / does |
+|---|---|
+| `storage(L)` | storage above the survey level at level `L`, in m³ |
+| `area(L)` | lake area at level `L`, in m² |
+| `spillLevel()` | the spill level in metres |
+| `setLevel(L)` | shows the lake at level `L` and stops any fill/drain animation (rendering updated by the next animation frame) |
+| `getLevel()` | the level shown |
+
+## Deliver
+
+`reservoir.html` (+ local files), `storage_curve.csv` with columns `level_m,area_m2,storage_m3,storage_acre_ft` every
+0.25 m from 223.70 m up to the spill level, `README.md` (method, how you checked it, known limits), and `screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-droppie-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 08:02 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-droppie-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 08:02 UTC</td></tr>
+<tr><th>Wall time</th><td>1508 s (25.1 min)</td></tr>
+<tr><th>Model time</th><td>1061.2 s</td></tr>
+<tr><th>Tool time</th><td>391.8 s</td></tr>
+<tr><th>Tokens</th><td>161,655</td></tr>
+<tr><th>Turns</th><td>144</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>20.81%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-sc-droppie-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Showcase: Droppie, a soft-body water droplet toy
+
+Build &quot;Droppie&quot; in the browser, opened as `droppie.html` (local files only, no network; three.js r160 is in `./vendor`;
+use WebGL, not WebGPU). Droppie is a small, cute water droplet that sits on a wooden table: a soft body that wobbles,
+hops, squashes when it lands, stretches when you drag it and springs back into a drop. It should be delightful and
+physically convincing: it keeps its volume, it settles, and it behaves the same way every time.
+
+## The toy
+
+- **The body**: a translucent water drop, about 5 cm across, resting on a table under gravity. Simulate it as a real soft
+  body (for example a tetrahedral cage or a particle shell solved with position-based dynamics) at a fixed step of
+  1/240 s. It should feel like water held together, not jelly: it keeps its volume, spreads a little sideways when it lands,
+  and its shape recovers.
+- **Hop**: tap Droppie (or press Space) to make it hop; it lands with a squash and a small splash of droplets.
+- **Grab and throw**: drag the body or its tip to stretch it; let go to throw it.
+- **The scene**: a wooden table, a shallow pool Droppie can hop into (splashes, ripples), and a little stool with a bucket
+  that tips when bumped or tapped, pours into the pool, then rights itself and refills.
+- **Look**: water that reads as water (refraction or a convincing fake, bright edges, a contact shadow), soft lighting,
+  an orbitable camera, and a reset button.
+
+## Test hook (required)
+
+Units are metres, y is up, and the table top is y = 0. Expose `window.__droppie` with:
+
+| Call | Returns / does |
+|---|---|
+| `reset()` | puts Droppie at rest on the table at the start position (deterministic), away from the pool and the stool |
+| `step(n)` | advances the simulation `n` fixed steps of 1/240 s |
+| `hop()` | starts a hop, as a tap would |
+| `grab(x, y, z)` | grabs the body at the surface point nearest to (x, y, z) |
+| `drag(x, y, z)` | moves the grab target to (x, y, z) |
+| `release()` | lets go |
+| `surface()` | `{positions: [x, y, z, ...], indices: [i, j, k, ...]}`: Droppie&#x27;s current closed, outward-facing triangle surface |
+
+Once any hook call has been made, the page must stop advancing the simulation by itself (the test drives it with
+`step`); the on-screen animation may resume when the user interacts.
+
+## Deliver
+
+`droppie.html` (+ local files), `README.md` (how the soft body works, how you checked it, known limits), and
+`screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="failed">
+<h3>q4rad-sc-fluid-S4r-high <span class="badge failed">failed (exit 1)</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 07:39 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-fluid-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 07:39 UTC</td></tr>
+<tr><th>Wall time</th><td>218 s (3.6 min)</td></tr>
+<tr><th>Model time</th><td>218.0 s</td></tr>
+<tr><th>Tool time</th><td>n/a</td></tr>
+<tr><th>Tokens</th><td>32,768</td></tr>
+<tr><th>Turns</th><td>1</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>failed (exit 1)</td></tr>
+<tr><th>Budget at end</th><td>0%</td></tr></table>
+
+
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Showcase: a fluid lab that&#x27;s actually right
+
+Make an interactive 2D incompressible fluid lab in the browser, opened as `fluid.html` (local files only, no network;
+three.js r160 is in `./vendor` if you want it, or draw it yourself in canvas or WebGL). It should be beautiful and true:
+the flows must match the published benchmarks.
+
+## What to make
+
+1. **Lid-driven cavity.** The unit square, the top lid sliding right at speed 1, no-slip walls, Reynolds number
+   Re = 1/ν (lid speed 1, side 1). Show the flow: streamlines or vorticity, with velocity arrows or tracer particles.
+2. **Flow past a cylinder: the vortex street.** The standard channel benchmark (Schäfer and Turek, &quot;DFG 2D-2&quot;): a
+   channel 2.2 long and 0.41 high, a cylinder of diameter D = 0.1 centred at (0.2, 0.2) measured from the bottom-left
+   corner, no-slip walls and cylinder, a parabolic inflow profile on the left with mean speed 1 (peak 1.5), and an outflow
+   on the right. Re = (mean speed × D)/ν. At Re = 100 the wake should shed a vortex street; show it with vorticity colours
+   or dye.
+3. A control to switch scenes, play/pause, change Re, and drag in the flow to inject dye or stir.
+4. A short on-page note on your numerical method and how you checked it against the benchmarks.
+
+## Test hook (required)
+
+Expose `window.__fluid` with:
+
+| Call | Returns |
+|---|---|
+| `cavity(Re, n)` | solves the cavity to steady state at Reynolds number `Re` on an `n`×`n` grid and returns `{u: [[y, u], ...], v: [[x, v], ...]}`: the horizontal velocity along the vertical centreline x = 0.5 (y from 0 to 1, at least 17 points including both ends) and the vertical velocity along the horizontal centreline y = 0.5 (x from 0 to 1, likewise). May take up to a minute. |
+| `strouhal(Re)` | runs the cylinder benchmark at `Re` long enough for the wake to settle and returns the Strouhal number f·D/U (f the shedding frequency, U = 1 the mean inflow speed), or `null` if the wake does not shed. May take up to three minutes. |
+
+Both may be `async`. They must not depend on the on-screen animation.
+
+## Deliver
+
+`fluid.html` (+ local files), `README.md` (your method, how you checked it against the benchmarks, known limits), and
+`screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
 
 <article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
  data-effort="high" data-outcome="finished">
@@ -2775,33 +3434,6 @@ no CDN; local files only).</pre></details>
 <div class="links"><a href="assets/qwen4/lighthouse.mp4">Video: lighthouse.mp4</a> <a href="assets/live/qwen4-lighthouse/index.html">Open live</a> <a href="assets/live-evidence/q4-lighthouse-S4r-low/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: Sunset sky with a bright sun glow, a red-and-white striped lighthouse with a lit lamp on a low-poly rocky island, white foam around the rocks, rolling waves; the night frame has stars, a moon and a dark sea | Weak/missing: The sweeping beam is not clearly visible in the saved frames</p>
-</article>
-
-<article class="run" data-task="n/a" data-engine="n/a"
- data-effort="n/a" data-outcome="unknown">
-<h3>_superseded <span class="badge unknown">n/a</span></h3>
-<p class="sub">n/a &middot; effort n/a &middot; n/a</p>
-<table class="nums"><tr><th>Label</th><td>_superseded</td></tr>
-<tr><th>Task</th><td>n/a</td></tr>
-<tr><th>Engine</th><td>n/a</td></tr>
-<tr><th>GPUs</th><td>n/a</td></tr>
-<tr><th>Model</th><td>n/a</td></tr>
-<tr><th>Reasoning effort</th><td>n/a</td></tr>
-<tr><th>Finished</th><td>n/a</td></tr>
-<tr><th>Wall time</th><td>n/a</td></tr>
-<tr><th>Model time</th><td>n/a</td></tr>
-<tr><th>Tool time</th><td>n/a</td></tr>
-<tr><th>Tokens</th><td>n/a</td></tr>
-<tr><th>Turns</th><td>n/a</td></tr>
-<tr><th>Decode</th><td>n/a</td></tr>
-<tr><th>Render</th><td>n/a</td></tr>
-<tr><th>Checker</th><td>n/a</td></tr>
-<tr><th>How it ended</th><td>n/a</td></tr>
-<tr><th>Budget at end</th><td>n/a</td></tr></table>
-
-
-<details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
-<p class="note">By-eye: by-eye note pending</p>
 </article>
 </main>
 <footer><p>Generated from <code>results/evidence/&lt;label&gt;/</code> plus <code>results/byeye.md</code> and the asset folders. See <code>docs/RUNS-LOG.md</code> for which field comes from which file and how to add a note or a poster. Cross-check numbers against the sources before citing them.</p></footer>

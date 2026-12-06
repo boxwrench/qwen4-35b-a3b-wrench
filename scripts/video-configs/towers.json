@@ -1,0 +1,8 @@
+{"video":"results/evidence/q4rad-sc-towers-fix-S4r-high/playthrough.mp4",
+ "hero":{"video":"results/evidence/q4rad-sc-towers-fix-S4r-high/playthrough.mp4","t":10,"crop":"1500:844:300:180"},
+ "kicker":"A 3D tower-defense game by Qwen4-35B-A3B",
+ "title":"Crystal Pass",
+ "sub":"Enemies always take a shortest path and re-route around every tower you build. Wall them in completely and the game refuses.",
+ "end_title":"Play Crystal Pass",
+ "end_url":"boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub":"A hidden checker plays the rules through the game's own hook: 16/16 on the second go."}

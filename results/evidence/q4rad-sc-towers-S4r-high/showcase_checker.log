@@ -1,0 +1,17 @@
+PASS towers.html exists 
+PASS towers.html loads and defines window.__td 
+FAIL the view animates on load 
+PASS at least three tower types   ['gun', 'cannon', 'frost']
+PASS path() is a valid 4-neighbour path from spawn to goal through free cells   21 cells
+PASS path() is a shortest path (BFS)   20 vs 20
+PASS placing a tower on the path re-routes along a new shortest path   placed=True, 20 vs 20
+PASS a placement that would block every path is refused (and a path remains)   tried=1, refused=True
+PASS with no towers, wave 1 leaks (lives drop)   lost 7
+PASS enemies walk along the path (every sample within a cell of it)   0/15 off-path
+PASS towers kill enemies and kills earn gold   gold 4440 -> 4507 (8 towers)
+PASS towers reduce leaks versus no towers   lost 0 vs 7
+PASS with no defence the game ends (over, 0 lives)   after 3 waves: lives 0
+PASS deterministic for a seed (same actions twice) 
+PASS no uncaught page errors   []
+PASS README.md and screenshot.png delivered 
+passed 15/16

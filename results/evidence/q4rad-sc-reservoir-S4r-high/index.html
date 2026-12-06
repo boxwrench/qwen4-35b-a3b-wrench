@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calaveras Reservoir — water-level explorer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --panel: rgba(12,18,26,.82); --line: rgba(255,255,255,.14); --accent:#54c8f0; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#0b141d;
+              font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#e8eef4; }
+  #scene { position:fixed; inset:0; }
+  #panel { position:fixed; top:14px; left:14px; width:352px; max-height:calc(100vh - 28px);
+           overflow-y:auto; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+           padding:14px 16px; backdrop-filter: blur(6px); }
+  h1 { font-size:17px; margin:0 0 2px; }
+  .sub { font-size:11.5px; color:#9db2c4; margin-bottom:10px; }
+  .lvlrow { display:flex; align-items:baseline; gap:10px; margin:6px 0 2px; }
+  #lvlBig { font-size:30px; font-weight:650; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .lvlrow small { color:#9db2c4; }
+  input[type=range] { width:100%; accent-color:var(--accent); margin:6px 0 2px; }
+  .scale { display:flex; justify-content:space-between; font-size:10.5px; color:#8fa4b6; margin-bottom:8px; }
+  .btns { display:flex; gap:8px; margin:4px 0 10px; }
+  button { flex:1; padding:7px 0; border-radius:8px; border:1px solid var(--line); cursor:pointer;
+           background:#16222e; color:#e8eef4; font-size:13px; }
+  button:hover { background:#1d2e3d; }
+  button.active { background:#0e4a63; border-color:var(--accent); }
+  table.read { width:100%; border-collapse:collapse; margin:2px 0 10px; font-variant-numeric:tabular-nums; }
+  table.read td { padding:3px 0; border-bottom:1px dashed rgba(255,255,255,.08); }
+  table.read td:last-child { text-align:right; font-weight:550; }
+  .unit { color:#8fa4b6; font-weight:400; font-size:11.5px; }
+  #chart { width:100%; height:172px; background:rgba(255,255,255,.04); border:1px solid var(--line);
+           border-radius:8px; }
+  .chartcap { font-size:11px; color:#9db2c4; margin:4px 0 10px; }
+  details { font-size:12px; color:#b9c9d7; }
+  summary { cursor:pointer; color:#dce8f2; font-size:12.5px; }
+  details p { margin:6px 0; }
+  #selftest { display:none; white-space:pre-wrap; font-family:monospace; font-size:11px; }
+  #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+             background:#0b141d; color:#9db2c4; font-size:15px; z-index:10; }
+</style>
+</head>
+<body>
+<div id="loading">Loading DEM&hellip;</div>
+<div id="scene"></div>
+
+<div id="panel">
+  <h1>Calaveras Reservoir</h1>
+  <div class="sub">Water-level explorer &middot; USGS 3DEP lidar terrain &middot; drag to orbit, scroll to zoom</div>
+
+  <div class="lvlrow"><span id="lvlBig">223.70</span><small>m NAVD88 &nbsp;(&minus;0.00 m above survey)</small></div>
+  <input type="range" id="lvl" min="223.7" max="226.95" step="0.01" value="223.7">
+  <div class="scale"><span>223.70 survey</span><span>226.95 spill</span></div>
+
+  <div class="btns">
+    <button id="btnFill">&#9650;&nbsp;Fill</button>
+    <button id="btnDrain">&#9660;&nbsp;Drain</button>
+    <button id="btnSurvey">Survey</button>
+    <button id="btnSpill">Spill</button>
+  </div>
+
+  <table class="read">
+    <tr><td>Lake area</td><td><span id="rArea">–</span> <span class="unit">m&sup2;</span> &nbsp;(<span id="rAreaKm">–</span> <span class="unit">km&sup2;</span>)</td></tr>
+    <tr><td>Storage above survey</td><td><span id="rStor">–</span> <span class="unit">m&sup3;</span></td></tr>
+    <tr><td></td><td><span id="rAf">–</span> <span class="unit">acre-feet</span></td></tr>
+    <tr><td>Max depth</td><td><span id="rDepth">–</span> <span class="unit">m</span></td></tr>
+  </table>
+
+  <canvas id="chart" width="640" height="344"></canvas>
+  <div class="chartcap">Storage above survey level vs. water level &mdash; marker shows the current level.
+    Note the step at 226.95&nbsp;m: the lake spills through a saddle into the lower northern basin.</div>
+
+  <details>
+    <summary>Method &amp; data</summary>
+    <p><b>Data.</b> Calaveras Reservoir, California &mdash; USGS 3&nbsp;D&nbsp;E&nbsp;P lidar (public domain),
+    900&times;1050 grid of 10.46&nbsp;m cells, elevations in m NAVD88, UTM 10N.
+    The lidar cannot penetrate water, so cells under the lake at survey time carry the water-surface
+    elevation 223.7&nbsp;m (lake mask = 1 there).</p>
+    <p><b>Method.</b> The lake at level L&nbsp;&ge;&nbsp;223.7&nbsp;m is the surveyed lake cells plus every cell
+    whose ground elevation is below L and that connects to the surveyed lake through a chain of such cells
+    (4-neighbour flood fill). Area = lake cells &times; cell area. Storage = &Sigma;(L&nbsp;&minus;&nbsp;ground)
+    &times; cell area over lake cells. Spill level 226.95&nbsp;m is the lowest level at which the lake reaches
+    the edge of the grid (via the saddle at float32 226.95&nbsp;m).</p>
+    <p>All numbers are computed live in your browser from the full-resolution DEM &mdash; the readouts,
+    the water surface and the chart marker all come from the same flood fill, so they always agree with
+    the terrain shown.</p>
+  </details>
+  <div id="selftest"></div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------------- constants & embedded ground truth ---------------- */
+const SURVEY = 223.7;          // survey water level, m NAVD88
+const SPILL  = 226.95;         // spill level (precomputed from the DEM, see README)
+const AF_M3  = 1233.48;        // 1 acre-foot in m^3
+// Storage curve precomputed on the full grid (union-find sweep, verified against
+// an independent flood fill): [level_m, area_m2, storage_m3]
+const CURVE = [
+  [223.70, 4680225.213871537, 14.282913819920257],
+  [223.95, 4736151.951572081, 1174158.5201229767],
+  [224.20, 4834871.946495546, 2368889.3052820107],
+  [224.45, 4898459.881141369, 3584529.7258984097],
+  [224.70, 4954277.173171267, 4814945.320068052],
+  [224.95, 5007358.323434983, 6058795.370309597],
+  [225.20, 5054638.853154434, 7315636.615310726],
+  [225.45, 5100934.371838055, 8584144.768135136],
+  [225.70, 5154453.304784368, 9864484.015658274],
+  [225.95, 5197793.790360523,11158071.632555313],
+  [226.20, 5237303.677464038,12461460.126292659],
+  [226.45, 5275390.770849144,13774633.046285791],
+  [226.70, 5311726.733503901,15097185.467935478],
+  [226.95,10212703.865070147,277203999.96272755],
+];
+const SELFTEST_LEVELS = [224.0, 225.5, 226.9];   // independent BFS values (rounded to 0.1 m^2 / m^3)
+const SELFTEST_EXPECT = { 224.0:[4736152.0,1410966.1], 225.5:[5100934.4,8839191.5], 226.9:[5342918.7,16161785.4] };
+
+/* ---------------- state ---------------- */
+let W = 900, H = 1050, CELL = 10.461628489238986, CELLAREA = CELL*CELL;
+let dem = null;        // Float32Array ground elevation
+let mask = null;       // Uint8Array survey lake mask
+let lakeData = null;   // Float32Array, lake flag (0/1) at current level; doubles as BFS visited
+let currentLevel = SURVEY;
+let animDir = 0;       // 0 none, +1 filling, -1 draining
+let lastStats = { area:0, storage:0, depth:0, cells:0 };
+
+/* ---------------- flood fill (4-neighbour, from surveyed lake cells) ---------------- */
+function computeLake(L) {
+  lakeData.fill(0);
+  const queue = computeLake._q || (computeLake._q = new Int32Array(W*H));
+  let qh = 0, qt = 0;
+  for (let i = 0; i < W*H; i++) if (mask[i]) { lakeData[i] = 1; queue[qt++] = i; }
+  let count = 0, sumDepth = 0, minE = Infinity;
+  while (qh < qt) {
+    const c = queue[qh++];
+    count++;
+    const e = dem[c];
+    sumDepth += L - e;
+    if (e < minE) minE = e;
+    const col = c % W;
+    // west / east / north (row-1) / south (row+1); row 0 = north edge
+    if (col > 0)        { const n = c-1; if (!lakeData[n] && (mask[n] || dem[n] < L)) { lakeData[n]=1; queue[qt++]=n; } }
+    if (col < W-1)      { const n = c+1; if (!lakeData[n] && (mask[n] || dem[n] < L)) { lakeData[n]=1; queue[qt++]=n; } }
+    if (c >= W)         { const n = c-W; if (!lakeData[n] && (mask[n] || dem[n] < L)) { lakeData[n]=1; queue[qt++]=n; } }
+    if (c < W*(H-1))    { const n = c+W; if (!lakeData[n] && (mask[n] || dem[n] < L)) { lakeData[n]=1; queue[qt++]=n; } }
+  }
+  lastStats = { cells: count, area: count*CELLAREA, storage: sumDepth*CELLAREA,
+                depth: isFinite(minE) ? L - minE : 0 };
+  return lastStats;
+}
+function storageAt(L) { computeLake(L); return lastStats.storage; }
+function areaAt(L)    { computeLake(L); return lastStats.area; }
+
+/* ---------------- three.js scene ---------------- */
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.getElementById('scene').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fc3de);
+const FOG = new THREE.Color(0xc6d8e6);
+scene.fog = new THREE.Fog(FOG, 9000, 30000);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 5, 60000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 300;
+controls.maxDistance = 25000;
+
+// sky dome: simple vertical gradient
+{
+  const skyGeo = new THREE.SphereGeometry(40000, 24, 12);
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite:false, fog:false,
+    uniforms: { top:{value:new THREE.Color(0x6fa8d8)}, mid:{value:new THREE.Color(0xbdd4e6)}, bot:{value:FOG} },
+    vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `varying vec3 vP; uniform vec3 top, mid, bot;
+      void main(){ float h = normalize(vP).y;
+        vec3 c = h > 0.0 ? mix(mid, top, pow(h, 0.6)) : mix(mid, bot, pow(-h, 0.4));
+        gl_FragColor = vec4(c, 1.0); }`
+  });
+  scene.add(new THREE.Mesh(skyGeo, skyMat));
+}
+
+const SUN = new THREE.Vector3(-0.55, 0.75, 0.45).normalize();
+
+/* ---------------- data loading ---------------- */
+async function loadData() {
+  const meta = await (await fetch('data/dem.json')).json();
+  W = meta.width; H = meta.height; CELL = meta.cell_m; CELLAREA = CELL*CELL;
+  const buf = await (await fetch('data/calaveras_dem.f32')).arrayBuffer();
+  dem = new Float32Array(buf);
+  mask = new Uint8Array(await (await fetch('data/lake_mask.u8')).arrayBuffer());
+  lakeData = new Float32Array(W*H);
+  if (dem.length !== W*H || mask.length !== W*H) throw new Error('data size mismatch');
+}
+
+let demTex, lakeTex, terrainMesh, waterMesh;
+
+function buildTextures() {
+  demTex = new THREE.DataTexture(dem, W, H, THREE.RedFormat, THREE.FloatType);
+  demTex.magFilter = demTex.minFilter = THREE.NearestFilter;
+  demTex.needsUpdate = true;
+  lakeTex = new THREE.DataTexture(lakeData, W, H, THREE.RedFormat, THREE.FloatType);
+  lakeTex.magFilter = lakeTex.minFilter = THREE.NearestFilter;
+  lakeTex.needsUpdate = true;
+}
+
+const TERRAIN_FRAG = `
+  precision highp float;
+  varying vec2 vUv;
+  varying vec3 vWorld;
+  uniform sampler2D demTex;
+  uniform vec2 texel;      // 1/W, 1/H
+  uniform float cell;
+  uniform vec3 sunDir, fogColor;
+  uniform float fogNear, fogFar;
+  float elev(vec2 uv){ return texture2D(demTex, uv).r; }
+  void main(){
+    float e = elev(vUv);
+    float ex = elev(vUv + vec2(texel.x, 0.0)) - elev(vUv - vec2(texel.x, 0.0));
+    float ez = elev(vUv + vec2(0.0, texel.y)) - elev(vUv - vec2(0.0, texel.y));
+    vec3 n = normalize(vec3(-ex, 2.0*cell, -ez));
+    float lam = max(dot(n, sunDir), 0.0);
+    // elevation colour ramp (m NAVD88)
+    vec3 c = vec3(0.0);
+    vec3 c0 = vec3(0.36, 0.42, 0.30);   // valley sage
+    vec3 c1 = vec3(0.45, 0.50, 0.33);   // green
+    vec3 c2 = vec3(0.55, 0.47, 0.36);   // tan
+    vec3 c3 = vec3(0.52, 0.50, 0.50);   // rock grey
+    vec3 c4 = vec3(0.82, 0.83, 0.85);   // pale peaks
+    c = mix(c0, c1, smoothstep(240.0, 320.0, e));
+    c = mix(c,  c2, smoothstep(330.0, 430.0, e));
+    c = mix(c,  c3, smoothstep(450.0, 580.0, e));
+    c = mix(c,  c4, smoothstep(620.0, 760.0, e));
+    // slope darkening + slight AO in valleys
+    float slope = 1.0 - n.y;
+    c *= (0.55 + 0.6*lam) * (1.0 - 0.35*slope);
+    // subtle contour lines every 20 m
+    float cc = abs(fract(e/20.0 + 0.5) - 0.5) * 20.0;
+    c *= 1.0 - 0.06*smoothstep(1.2, 0.0, cc);
+    // fog
+    float d = length(cameraPosition - vWorld);
+    c = mix(c, fogColor, smoothstep(fogNear, fogFar, d));
+    gl_FragColor = vec4(c, 1.0);
+  }`;
+
+const WATER_FRAG = `
+  precision highp float;
+  varying vec2 vUv;
+  varying vec3 vWorld;
+  uniform sampler2D demTex, lakeTex;
+  uniform float level, cell;
+  uniform vec3 sunDir, fogColor;
+  uniform float fogNear, fogFar;
+  void main(){
+    if (texture2D(lakeTex, vUv).r < 0.5) discard;   // only the lake cells at this level
+    float e = texture2D(demTex, vUv).r;
+    float depth = max(level - e, 0.0);
+    vec3 shallow = vec3(0.42, 0.72, 0.74);
+    vec3 mid     = vec3(0.13, 0.42, 0.55);
+    vec3 deep    = vec3(0.04, 0.20, 0.34);
+    vec3 c = mix(shallow, mid, smoothstep(0.0, 4.0, depth));
+    c = mix(c, deep, smoothstep(4.0, 14.0, depth));
+    // sun glint on the flat surface
+    vec3 n = vec3(0.0, 1.0, 0.0);
+    float spec = pow(max(dot(reflect(-sunDir, n), normalize(cameraPosition - vWorld)), 0.0), 48.0);
+    c += spec * 0.35;
+    // shoreline foam
+    float foam = smoothstep(0.45, 0.0, depth);
+    c = mix(c, vec3(0.88, 0.94, 0.96), foam*0.55);
+    float d = length(cameraPosition - vWorld);
+    c = mix(c, fogColor, smoothstep(fogNear, fogFar, d));
+    gl_FragColor = vec4(c, 1.0);
+  }`;
+
+const VERT = `
+  varying vec2 vUv;
+  varying vec3 vWorld;
+  void main(){
+    vUv = uv;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorld = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }`;
+
+function buildTerrain() {
+  const STEP = 3;
+  const nx = Math.ceil(W/STEP), ny = Math.ceil(H/STEP);
+  const pos = new Float32Array(nx*ny*3), uv = new Float32Array(nx*ny*2);
+  const x0 = -W*CELL/2, z0 = -H*CELL/2;
+  let p = 0, t = 0;
+  for (let r = 0; r < ny; r++) {
+    const row = Math.min(r*STEP, H-1);
+    for (let cI = 0; cI < nx; cI++) {
+      const col = Math.min(cI*STEP, W-1);
+      pos[p++] = (col+0.5)*CELL + x0;
+      pos[p++] = dem[row*W + col];
+      pos[p++] = (row+0.5)*CELL + z0;
+      uv[t++] = (col+0.5)/W;
+      uv[t++] = (row+0.5)/H;
+    }
+  }
+  const idx = [];
+  for (let r = 0; r < ny-1; r++) for (let cI = 0; cI < nx-1; cI++) {
+    const a = r*nx + cI, b = a+1, cc = a+nx, dd = cc+1;
+    idx.push(a, cc, b,  b, cc, dd);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  const m = new THREE.ShaderMaterial({
+    vertexShader: VERT, fragmentShader: TERRAIN_FRAG, side: THREE.DoubleSide,
+    uniforms: {
+      demTex:{value:demTex}, texel:{value:new THREE.Vector2(1/W, 1/H)}, cell:{value:CELL},
+      sunDir:{value:SUN}, fogColor:{value:FOG}, fogNear:{value:9000}, fogFar:{value:30000},
+    }
+  });
+  terrainMesh = new THREE.Mesh(g, m);
+  scene.add(terrainMesh);
+}
+
+function buildWater() {
+  const hx = W*CELL/2, hz = H*CELL/2;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(
+    [-hx,0,-hz,  hx,0,hz,  hx,0,-hz,  -hx,0,-hz,  -hx,0,hz,  hx,0,hz], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0,0, 1,1, 1,0,  0,0, 0,1, 1,1], 2));
+  const m = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    vertexShader: VERT, fragmentShader: WATER_FRAG,
+    uniforms: {
+      demTex:{value:demTex}, lakeTex:{value:lakeTex}, level:{value:SURVEY}, cell:{value:CELL},
+      sunDir:{value:SUN}, fogColor:{value:FOG}, fogNear:{value:9000}, fogFar:{value:30000},
+    }
+  });
+  waterMesh = new THREE.Mesh(g, m);
+  scene.add(waterMesh);
+}
+
+/* ---------------- UI ---------------- */
+const $ = id => document.getElementById(id);
+const slider = $('lvl');
+
+function fmt(n, d=0) { return n.toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+
+function updateReadouts() {
+  $('lvlBig').textContent = currentLevel.toFixed(2);
+  slider.value = currentLevel;
+  const above = currentLevel - SURVEY;
+  document.querySelector('.lvlrow small').textContent =
+    `m NAVD88  (${above >= 0 ? '+' : ''}${above.toFixed(2)} m above survey)`;
+  $('rArea').textContent = fmt(lastStats.area);
+  $('rAreaKm').textContent = fmt(lastStats.area/1e6, 3);
+  $('rStor').textContent = fmt(lastStats.storage);
+  $('rAf').textContent = fmt(lastStats.storage/AF_M3);
+  $('rDepth').textContent = lastStats.depth.toFixed(2);
+  drawChart();
+}
+
+function setLevel(L, {fromSlider=false} = {}) {
+  stopAnim();
+  L = Math.min(Math.max(L, SURVEY), SPILL);
+  currentLevel = L;
+  computeLake(L);
+  lakeTex.needsUpdate = true;
+  waterMesh.position.y = L;
+  waterMesh.material.uniforms.level.value = L;
+  updateReadouts();
+}
+
+function stopAnim() {
+  animDir = 0;
+  $('btnFill').classList.remove('active');
+  $('btnDrain').classList.remove('active');
+}
+
+slider.addEventListener('input', () => setLevel(parseFloat(slider.value), {fromSlider:true}));
+$('btnFill').addEventListener('click', () => { stopAnim(); animDir = 1; $('btnFill').classList.add('active'); });
+$('btnDrain').addEventListener('click', () => { stopAnim(); animDir = -1; $('btnDrain').classList.add('active'); });
+$('btnSurvey').addEventListener('click', () => setLevel(SURVEY));
+$('btnSpill').addEventListener('click', () => setLevel(SPILL));
+
+/* ---------------- chart ---------------- */
+const chartC = $('chart'), ctx = chartC.getContext('2d');
+function drawChart() {
+  const w = chartC.width, h = chartC.height;
+  const padL = 8, padR = 8, padT = 14, padB = 26;
+  ctx.clearRect(0, 0, w, h);
+  const xOf = L => padL + (L - SURVEY) / (SPILL - SURVEY) * (w - padL - padR);
+  const maxS = CURVE[CURVE.length-1][2] * 1.06;
+  const yOf = s => h - padB - (s / maxS) * (h - padT - padB);
+  // grid + axes labels
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.fillStyle = '#8fa4b6';
+  ctx.font = '17px system-ui'; ctx.lineWidth = 1;
+  for (const s of [0, 1e8, 2e8]) {
+    const y = yOf(s);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w-padR, y); ctx.stroke();
+    ctx.fillText(s === 0 ? '0' : (s/1e8).toFixed(0) + '×10⁸ m³', padL + 4, y - 4);
+  }
+  for (const L of [223.7, 224.7, 225.7, 226.7]) {
+    const x = xOf(L);
+    ctx.beginPath(); ctx.moveTo(x, h-padB); ctx.lineTo(x, h-padB+4); ctx.stroke();
+    ctx.fillText(L.toFixed(1), x - 14, h - 6);
+  }
+  // curve
+  ctx.strokeStyle = '#54c8f0'; ctx.lineWidth = 2.5; ctx.beginPath();
+  CURVE.forEach(([L, a, s], i) => { const x = xOf(L), y = yOf(s); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.stroke();
+  // fill under curve
+  ctx.lineTo(xOf(SPILL), yOf(0)); ctx.lineTo(xOf(SURVEY), yOf(0)); ctx.closePath();
+  ctx.fillStyle = 'rgba(84,200,240,.12)'; ctx.fill();
+  // current level marker
+  const x = xOf(currentLevel);
+  ctx.strokeStyle = '#ffb74d'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h-padB); ctx.stroke();
+  ctx.setLineDash([]);
+  // marker dot: interpolate curve at current level
+  let sNow = 0;
+  for (let i = 1; i < CURVE.length; i++) {
+    if (currentLevel <= CURVE[i][0]) {
+      const [L0,,s0] = CURVE[i-1], [L1,,s1] = CURVE[i];
+      const f = (currentLevel - L0) / (L1 - L0);
+      sNow = s0 + f * (s1 - s0); break;
+    }
+    sNow = CURVE[i][2];
+  }
+  ctx.fillStyle = '#ffb74d';
+  ctx.beginPath(); ctx.arc(x, yOf(sNow), 5, 0, Math.PI*2); ctx.fill();
+}
+
+/* ---------------- animation ---------------- */
+const clock = new THREE.Clock();
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (animDir !== 0) {
+    const speed = (SPILL - SURVEY) / 7;          // full range in ~7 s
+    let L = currentLevel + animDir * speed * dt;
+    if (L >= SPILL) { L = SPILL; stopAnim(); }
+    if (L <= SURVEY) { L = SURVEY; stopAnim(); }
+    currentLevel = L;
+    computeLake(L);
+    lakeTex.needsUpdate = true;
+    waterMesh.position.y = L;
+    waterMesh.material.uniforms.level.value = L;
+    updateReadouts();
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ---------------- test hook ---------------- */
+window.__reservoir = {
+  storage: L => storageAt(L),
+  area:    L => areaAt(L),
+  spillLevel: () => SPILL,
+  setLevel: L => setLevel(L),
+  getLevel: () => currentLevel,
+};
+
+/* ---------------- boot ---------------- */
+async function main() {
+  await loadData();
+  buildTextures();
+  buildTerrain();
+  buildWater();
+
+  // camera: frame the lake from the south-east, above the canyon rim
+  let sx = 0, sz = 0, n = 0;
+  for (let r = 0; r < H; r += 4) for (let c = 0; c < W; c += 4)
+    if (mask[r*W+c]) { sx += c; sz += r; n++; }
+  const cx = (sx/n + 0.5)*CELL - W*CELL/2, cz = (sz/n + 0.5)*CELL - H*CELL/2;
+  controls.target.set(cx, SURVEY, cz);
+  camera.position.set(cx - 3200, SURVEY + 2600, cz + 4200);
+  controls.update();
+
+  setLevel(SURVEY);
+  $('loading').style.display = 'none';
+  const params = new URLSearchParams(location.search);
+  if (params.has('shot')) {
+    // deterministic headless capture: set level, render a bounded number of
+    // frames (so the compositor presents the WebGL canvas), then stop.
+    const lv = parseFloat(params.get('shot'));
+    if (isFinite(lv)) setLevel(lv);
+    let frames = 0;
+    const shotLoop = () => {
+      renderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      controls.update();
+      renderer.render(scene, camera);
+      if (++frames < 40) { requestAnimationFrame(shotLoop); return; }
+      drawChart();
+      if (params.has('selftest')) runSelfTest();
+    };
+    requestAnimationFrame(shotLoop);
+    return;
+  }
+  tick();
+
+  if (params.has('selftest')) runSelfTest();
+}
+
+function runSelfTest() {
+  const out = [];
+  let pass = true;
+  const chk = (name, ok, info='') => { out.push(`${ok ? 'PASS' : 'FAIL'} ${name} ${info}`); if (!ok) pass = false; };
+  for (const [L, a, s] of CURVE) {
+    const ga = areaAt(L), gs = storageAt(L);
+    chk(`curve ${L}`, Math.abs(ga-a) < Math.max(1, a*1e-9) && Math.abs(gs-s) < Math.max(1, s*1e-9),
+        `area ${ga.toFixed(1)}/${a.toFixed(1)} stor ${gs.toFixed(1)}/${s.toFixed(1)}`);
+  }
+  for (const L of SELFTEST_LEVELS) {
+    const [ea, es] = SELFTEST_EXPECT[L];
+    const ga = areaAt(L), gs = storageAt(L);
+    chk(`bfs ${L}`, Math.abs(ga-ea) < 0.6 && Math.abs(gs-es) < 0.6, `area ${ga.toFixed(1)}/${ea} stor ${gs.toFixed(1)}/${es}`);
+  }
+  chk('spill', window.__reservoir.spillLevel() === SPILL, String(window.__reservoir.spillLevel()));
+  // setLevel stops animation and updates level
+  document.getElementById('btnFill').click();
+  window.__reservoir.setLevel(225.0);
+  const afterSet = window.__reservoir.getLevel();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const stable = window.__reservoir.getLevel() === 225.0;
+    chk('setLevel/getLevel', afterSet === 225.0 && stable, `get=${window.__reservoir.getLevel()}`);
+    chk('anim stopped', stable);
+    const el = document.getElementById('selftest');
+    el.style.display = 'block';
+    el.textContent = out.join('\n') + `\n${pass ? 'ALL PASS' : 'FAILURES PRESENT'}`;
+    document.title = pass ? 'SELFTEST PASS' : 'SELFTEST FAIL';
+    console.log(out.join('\n'));
+  }));
+}
+
+main().catch(e => { $('loading').textContent = 'Error: ' + e.message; console.error(e); });
+</script>
+</body>
+</html>

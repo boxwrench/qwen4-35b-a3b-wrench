@@ -1,0 +1,52 @@
+{
+ "arm": "fluid",
+ "passed": 9,
+ "total": 9,
+ "checks": [
+  {
+   "check": "fluid.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "fluid.html loads and defines window.__fluid",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "cavity Re=100: u on the vertical centreline within 0.03 of Ghia et al.",
+   "pass": true,
+   "detail": "max err 0.004597314877200942, 57s"
+  },
+  {
+   "check": "cavity Re=100: v on the horizontal centreline within 0.03 of Ghia et al.",
+   "pass": true,
+   "detail": "max err 0.0011436499400109545"
+  },
+  {
+   "check": "cylinder Re=100 sheds with Strouhal 0.25-0.34 (DFG 2D-2: 0.295-0.305)",
+   "pass": true,
+   "detail": "St 0.30643464584479896, 136s"
+  },
+  {
+   "check": "cylinder Re=20 stays steady (no shedding reported)",
+   "pass": true,
+   "detail": "St None"
+  },
+  {
+   "check": "the view animates",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "README.md and screenshot.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

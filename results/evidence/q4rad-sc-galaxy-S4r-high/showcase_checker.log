@@ -1,0 +1,14 @@
+PASS galaxy.html exists 
+PASS galaxy.html loads and defines window.__galaxy 
+PASS the view animates on load 
+PASS init(7, 1000): 1000 particles, two galaxies, total mass 1   n=1000, M=1.000000
+PASS bound encounter (total energy < 0)   E0=-0.54982
+PASS reaches t = 10 within 4 minutes of stepping   t=10.00 after 18s
+PASS energy drift < 1% over the run   max |dE/E0| = 1.12e-04
+PASS linear momentum conserved (|dP| < 1e-4 of sum m|v|)   |dP|=5.45e-08
+PASS angular momentum conserved within 1%   4.74e-07
+PASS the galaxies close to under half their starting separation   start 6.30, closest 1.12
+PASS deterministic for a seed (init + 50 steps twice) 
+PASS no uncaught page errors   []
+PASS README.md and screenshot.png delivered 
+passed 13/13

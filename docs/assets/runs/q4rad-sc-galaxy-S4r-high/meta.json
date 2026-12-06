@@ -1,0 +1,17 @@
+{
+  "label": "q4rad-sc-galaxy-S4r-high",
+  "prompt": "Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.\n\n# Showcase: a galaxy collision that's actually right\n\nMake an interactive simulation of two disk galaxies colliding, opened as `galaxy.html` (local files only, no network;\nthree.js r160 is in `./vendor`). Two spinning disks of stars fall together, pass through each other and throw out tidal\ntails and bridges. It should be beautiful and true: the dynamics must conserve what physics says they conserve.\n\n## Physics (use exactly these)\n\n- Every particle has mass and attracts every other: units with G = 1, and Plummer softening ε = 0.05, i.e. the pair\n  potential energy is −G·mᵢ·mⱼ / √(r² + ε²) and the force follows from it.\n- Total mass 1 (both galaxies together), each disk about 1 length unit in radius, the galaxies starting a few radii\n  apart on a bound, roughly parabolic encounter that brings them close within 10 time units.\n- The integrator, time step and force method are yours (direct summation is fine at a few thousand particles; a tree\n  code is fine if it stays accurate).\n\n## What to make\n\n1. The collision in 3D: stars coloured by galaxy (or by speed), a glow, the camera orbitable, play/pause, speed, reset\n   with a new random seed, and a choice of encounter (prograde, retrograde, polar).\n2. A small live readout of total energy and its drift since the start.\n3. A short on-page note on the method and how you checked conservation.\n\n## Test hook (required)\n\nExpose `window.__galaxy` with:\n\n| Call | Returns / does |\n|---|---|\n| `init(seed, n)` | sets up the default (prograde) encounter with `n` particles in total, deterministically from `seed` |\n| `step(k)` | advances `k` integration steps |\n| `state()` | `{t, mass: [...], pos: [[x, y, z], ...], vel: [[vx, vy, vz], ...], galaxy: [0 or 1, ...]}` for every particle |\n\nThe test calls `init` with n = 1000 and steps to t = 10. Once `init` has been called through the hook, the page must\nstop advancing the simulation by itself (the test drives it with `step`); the on-screen animation may resume when the user\npresses play or reset.\n\n## Deliver\n\n`galaxy.html` (+ local files), `README.md` (method, how you checked conservation, known limits), and `screenshot.png`.",
+  "model": "Qwen4-35B-A3B",
+  "engine": "Radiance 2.6.0, iq8r int8 + DFlash2",
+  "gpus": "2x R9700 (tp 2)",
+  "effort": "high",
+  "decode_tok_s": "n/a",
+  "wall_s": 2841,
+  "model_s": "668.2",
+  "tool_s": "2155.8",
+  "tokens": 96867,
+  "turns": 93,
+  "render": "n/a",
+  "wording": "S4r",
+  "notes": "decode_tok_s in the run's meta.json was a llama.cpp depth-curve fallback, not a Radiance measurement; real decode at high reasoning on generated code is about 200-245 tok/s (NOTES.md)."
+}

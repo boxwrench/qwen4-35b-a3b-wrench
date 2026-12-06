@@ -1,0 +1,8 @@
+{"video":"results/evidence/q4rad-sc-reservoir-fix-S4r-high/playthrough.mp4",
+ "hero":{"video":"results/evidence/q4rad-sc-reservoir-fix-S4r-high/playthrough.mp4","t":11,"crop":"1500:844:420:120"},
+ "kicker":"A water-level explorer by Qwen4-35B-A3B, on USGS lidar",
+ "title":"Fill Calaveras Reservoir",
+ "sub":"Raise the water and watch the lake spread to its spill point, with area and storage in cubic metres and acre-feet.",
+ "end_title":"Fill it yourself",
+ "end_url":"boxwrench.github.io/qwen4-35b-a3b-wrench",
+ "end_sub":"A hidden checker recomputes the spill level and the storage curve from the elevation data: 11/11."}

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Galaxy Collision</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: "Segoe UI", system-ui, sans-serif; }
+  #scene { position: fixed; inset: 0; }
+  .panel {
+    position: fixed; top: 12px; left: 12px; z-index: 10;
+    background: rgba(10, 14, 24, 0.82); color: #cdd6e4;
+    border: 1px solid rgba(120, 150, 200, 0.25); border-radius: 10px;
+    padding: 12px 14px; width: 265px; font-size: 12.5px; line-height: 1.45;
+    backdrop-filter: blur(4px);
+  }
+  .panel h1 { font-size: 14px; margin: 0 0 8px; color: #e8eefc; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .row label { flex: 0 0 74px; color: #93a3bc; }
+  button, select {
+    background: #1c2740; color: #dce6f7; border: 1px solid #35507e;
+    border-radius: 6px; padding: 4px 10px; font-size: 12.5px; cursor: pointer;
+  }
+  button:hover, select:hover { background: #26355a; }
+  button.primary { background: #2c4a86; border-color: #4a6fb5; }
+  input[type=range] { flex: 1; accent-color: #5b8bd8; }
+  input[type=number] { width: 84px; background: #1c2740; color: #dce6f7; border: 1px solid #35507e; border-radius: 6px; padding: 3px 6px; }
+  #readout {
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(120,150,200,0.2);
+    font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #9fd8a8;
+  }
+  #readout .dim { color: #7d8aa0; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: #9db4d8; }
+  details p { color: #8b99b0; font-size: 11.5px; margin: 6px 0 2px; }
+  #hint { position: fixed; right: 12px; bottom: 10px; color: #55637a; font-size: 11px; z-index: 10; }
+  #testout { position: fixed; left: -9999px; top: 0; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+
+<div class="panel" id="panel">
+  <h1>Two disk galaxies colliding</h1>
+  <div class="row">
+    <button id="playBtn" class="primary">Pause</button>
+    <button id="resetBtn">Reset</button>
+    <span class="dim" style="color:#7d8aa0">seed <span id="seedLbl"></span></span>
+  </div>
+  <div class="row"><label>speed</label><input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"><span id="speedLbl" style="width:52px">1.0&times;</span></div>
+  <div class="row"><label>encounter</label>
+    <select id="mode">
+      <option value="prograde" selected>prograde</option>
+      <option value="retrograde">retrograde</option>
+      <option value="polar">polar</option>
+    </select>
+  </div>
+  <div class="row"><label>stars</label>
+    <select id="count">
+      <option>1000</option><option selected>2000</option><option>4000</option><option>8000</option>
+    </select>
+  </div>
+  <div class="row"><label>colour by</label>
+    <select id="colormode">
+      <option value="galaxy" selected>galaxy</option>
+      <option value="speed">speed</option>
+    </select>
+  </div>
+  <div class="row"><label>seed</label><input type="number" id="seedInput" value="12345"><button id="applySeed">apply</button></div>
+  <div id="readout">
+    <div>t = <span id="tLbl">0.00</span> <span class="dim">(time units)</span></div>
+    <div>E = <span id="eLbl">–</span></div>
+    <div>&Delta;E/E&#8320; = <span id="deLbl">–</span></div>
+  </div>
+  <details>
+    <summary>Method &amp; conservation check</summary>
+    <p>Two exponential disks (scale length 0.5, truncated at 2, each mass &frac12;, total mass 1,
+    radius &asymp;1) of stars on circular orbits at the rotation curve of the disks&rsquo; own
+    enclosed mass, falling together from &asymp;6.3 units with 92% of escape speed &mdash; a bound,
+    near-parabolic encounter that reaches pericenter (&asymp;1.4, i.e. about one disk radius) at
+    t &asymp; 9.6. All pairs attract with the Plummer-softened
+    potential &minus;m&#7522;m&#752;/&radic;(r&sup2;+&epsilon;&sup2;), &epsilon;=0.05, G=1, summed directly
+    (Newton&rsquo;s third law halves the work). Integration is kick-drift-kick leapfrog at &delta;t=0.005,
+    a symplectic scheme: energy does not drift secularly, it oscillates within a fixed band.</p>
+    <p>Check: with n=1000 stepped to t=10, total energy (KE + softened PE, both recomputed from the live
+    state) changes by &lt;2&times;10&#8315;&#8308; relative &mdash; pure bounded oscillation, no trend;
+    even stepped to t=300, |&Delta;E/E&#8320;| stays below 3&times;10&#8315;&#8308;. Live
+    &Delta;E/E&#8320; above is measured against E&#8320; at t=0. The same computation runs headless via
+    <code>window.__galaxy.init(1000)</code> + <code>step()</code>; see README.md.</p>
+  </details>
+</div>
+<div id="hint">drag: orbit &nbsp;&middot;&nbsp; wheel: zoom &nbsp;&middot;&nbsp; space: play/pause</div>
+<pre id="testout"></pre>
+
+<script src="vendor/three.global.js"></script>
+<script src="physics.js"></script>
+<script>
+window.addEventListener('error', function (e) { document.title = 'JSERROR ' + e.message; });
+(function () {
+  'use strict';
+  var GP = window.GalaxyPhysics;
+  var params = new URLSearchParams(location.search);
+
+  // ---------- simulation state ----------
+  var sim = null;
+  var playing = true;
+  var seed = parseInt(params.get('seed') || '12345', 10);
+  var count = parseInt(params.get('n') || '2000', 10);
+  var mode = params.get('mode') || 'prograde';
+  var speed = 1.0;                 // multiplies base rate (time units per second)
+  var BASE_RATE = 0.55;            // time units per second at 1x
+  var colorMode = 'galaxy';
+  if (params.get('color') === 'speed') colorMode = 'speed';
+  var hookDriven = false;          // true once window.__galaxy.init() was called
+
+  // ---------- three.js scene ----------
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.getElementById('scene').appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x02030a);
+  var camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 300);
+
+  // minimal orbit controls (spherical around target)
+  var cam = { theta: parseFloat(params.get('theta') || '0.9'), phi: parseFloat(params.get('phi') || '1.15'),
+              dist: parseFloat(params.get('dist') || '9'), target: new THREE.Vector3(0, 0, 0) };
+  function updateCamera() {
+    cam.phi = Math.max(0.05, Math.min(Math.PI - 0.05, cam.phi));
+    cam.dist = Math.max(2.5, Math.min(60, cam.dist));
+    camera.position.set(
+      cam.target.x + cam.dist * Math.sin(cam.phi) * Math.cos(cam.theta),
+      cam.target.y + cam.dist * Math.cos(cam.phi),
+      cam.target.z + cam.dist * Math.sin(cam.phi) * Math.sin(cam.theta));
+    camera.lookAt(cam.target);
+  }
+  var dragging = false, px = 0, py = 0;
+  renderer.domElement.addEventListener('pointerdown', function (e) { dragging = true; px = e.clientX; py = e.clientY; });
+  window.addEventListener('pointerup', function () { dragging = false; });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    cam.theta -= (e.clientX - px) * 0.006;
+    cam.phi -= (e.clientY - py) * 0.006;
+    px = e.clientX; py = e.clientY;
+    updateCamera();
+  });
+  renderer.domElement.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    cam.dist *= (e.deltaY > 0 ? 1.1 : 0.9);
+    updateCamera();
+  }, { passive: false });
+  updateCamera();
+
+  // glow sprite texture
+  function makeGlowTexture() {
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var ctx = c.getContext('2d');
+    var g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0.0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+    g.addColorStop(0.6, 'rgba(255,255,255,0.12)');
+    g.addColorStop(1.0, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+    var tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+
+  var COL_A = new THREE.Color(1.00, 0.72, 0.38);  // warm gold  (galaxy 0)
+  var COL_B = new THREE.Color(0.42, 0.66, 1.00);  // cool blue  (galaxy 1)
+
+  var points = null, posAttr = null, colAttr = null;
+  var starJitter = null; // per-star brightness variation, regenerated with seed
+
+  // faint background starfield (not part of the dynamics)
+  (function () {
+    var g = new THREE.BufferGeometry();
+    var n = 700, arr = new Float32Array(3 * n);
+    var rs = (function (s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })(987654321);
+    for (var i = 0; i < n; i++) {
+      var u = rs() * 2 - 1, ph = rs() * 2 * Math.PI, s = Math.sqrt(1 - u * u), R = 90 + rs() * 60;
+      arr[3 * i] = R * s * Math.cos(ph); arr[3 * i + 1] = R * u; arr[3 * i + 2] = R * s * Math.sin(ph);
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({
+      size: 0.55, map: makeGlowTexture(), transparent: true, opacity: 0.35,
+      blending: THREE.AdditiveBlending, depthWrite: false, color: 0x8899bb })));
+  })();
+
+  function speedColor(v, out) {
+    // 0 -> deep blue, mid -> white-ish, high -> orange/red
+    var x = Math.min(1, v / 1.6);
+    if (x < 0.5) { var k = x / 0.5; out.setRGB(0.25 + 0.75 * k, 0.45 + 0.5 * k, 1.0); }
+    else { var k2 = (x - 0.5) / 0.5; out.setRGB(1.0, 0.95 - 0.55 * k2, 0.5 - 0.35 * k2); }
+  }
+
+  function rebuildPoints() {
+    if (points) { scene.remove(points); points.geometry.dispose(); points.material.dispose(); }
+    var N = sim.N;
+    var geo = new THREE.BufferGeometry();
+    posAttr = new THREE.BufferAttribute(new Float32Array(3 * N), 3);
+    colAttr = new THREE.BufferAttribute(new Float32Array(3 * N), 3);
+    geo.setAttribute('position', posAttr);
+    geo.setAttribute('color', colAttr);
+    starJitter = new Float32Array(N);
+    var rng = (function (s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })(sim.seed + 7);
+    for (var i = 0; i < N; i++) starJitter[i] = 0.65 + 0.35 * rng();
+    var mat = new THREE.PointsMaterial({
+      size: 0.12, map: makeGlowTexture(), transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false, vertexColors: true, sizeAttenuation: true
+    });
+    points = new THREE.Points(geo, mat);
+    points.frustumCulled = false;
+    scene.add(points);
+  }
+
+  function syncRenderBuffers() {
+    var N = sim.N, P = posAttr.array, C = colAttr.array;
+    var v = new THREE.Vector3(), col = new THREE.Color();
+    for (var i = 0; i < N; i++) {
+      P[3 * i] = sim.pos[3 * i]; P[3 * i + 1] = sim.pos[3 * i + 1]; P[3 * i + 2] = sim.pos[3 * i + 2];
+      var j = starJitter[i];
+      if (colorMode === 'speed') {
+        var vx = sim.vel[3 * i], vy = sim.vel[3 * i + 1], vz = sim.vel[3 * i + 2];
+        speedColor(Math.sqrt(vx * vx + vy * vy + vz * vz), col);
+        C[3 * i] = col.r * j; C[3 * i + 1] = col.g * j; C[3 * i + 2] = col.b * j;
+      } else {
+        var base = sim.galaxy[i] ? COL_B : COL_A;
+        C[3 * i] = base.r * j; C[3 * i + 1] = base.g * j; C[3 * i + 2] = base.b * j;
+      }
+    }
+    posAttr.needsUpdate = true; colAttr.needsUpdate = true;
+  }
+
+  // ---------- simulation control ----------
+  function newSim(newSeed, n, m) {
+    seed = newSeed; count = n; mode = m;
+    sim = GP.create(seed, count, mode);
+    rebuildPoints();
+    syncRenderBuffers();
+    document.getElementById('seedLbl').textContent = seed;
+    document.getElementById('seedInput').value = seed;
+    updateReadout(true);
+  }
+
+  function updateReadout(force) {
+    var E = GP.energy(sim);
+    document.getElementById('tLbl').textContent = sim.t.toFixed(2);
+    document.getElementById('eLbl').textContent = E.toFixed(5);
+    var rel = (E - sim.E0) / Math.abs(sim.E0);
+    document.getElementById('deLbl').textContent = (rel >= 0 ? '+' : '') + rel.toExponential(2);
+  }
+
+  // ---------- UI wiring ----------
+  var playBtn = document.getElementById('playBtn');
+  function setPlaying(p) { playing = p; playBtn.textContent = p ? 'Pause' : 'Play'; }
+  playBtn.addEventListener('click', function () { hookDriven = false; setPlaying(!playing); });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    hookDriven = false;
+    var s = (Math.random() * 1e9) | 0;
+    newSim(s, parseInt(document.getElementById('count').value, 10), document.getElementById('mode').value);
+    setPlaying(true);
+  });
+  document.getElementById('speed').addEventListener('input', function (e) {
+    speed = parseFloat(e.target.value);
+    document.getElementById('speedLbl').innerHTML = speed.toFixed(1) + '&times;';
+  });
+  document.getElementById('mode').addEventListener('change', function (e) {
+    newSim(seed, parseInt(document.getElementById('count').value, 10), e.target.value);
+  });
+  document.getElementById('count').addEventListener('change', function (e) {
+    newSim(seed, parseInt(e.target.value, 10), document.getElementById('mode').value);
+  });
+  document.getElementById('colormode').value = colorMode;
+  document.getElementById('colormode').addEventListener('change', function (e) {
+    colorMode = e.target.value; syncRenderBuffers();
+  });
+  document.getElementById('applySeed').addEventListener('click', function () {
+    hookDriven = false;
+    var s = parseInt(document.getElementById('seedInput').value, 10) || 1;
+    newSim(s, parseInt(document.getElementById('count').value, 10), document.getElementById('mode').value);
+    setPlaying(true);
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); setPlaying(!playing); }
+  });
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ---------- animation loop ----------
+  var lastT = performance.now(), readoutClock = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dtReal = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+    if (playing && !hookDriven) {
+      var want = BASE_RATE * speed * dtReal / sim.dt;
+      var k = Math.max(1, Math.min(40, Math.round(want)));
+      GP.step(sim, k);
+    }
+    syncRenderBuffers();
+    readoutClock += dtReal;
+    if (readoutClock > 0.25) { readoutClock = 0; updateReadout(); }
+    renderer.render(scene, camera);
+  }
+
+  // ---------- test hook ----------
+  window.__galaxy = {
+    init: function (s, n, m) {
+      hookDriven = true;          // page stops self-advancing; test drives with step()
+      setPlaying(false);
+      newSim(s === undefined ? 12345 : s, n === undefined ? 1000 : n, m || 'prograde');
+      return { t: sim.t, N: sim.N, E0: sim.E0 };
+    },
+    step: function (k) {
+      GP.step(sim, k === undefined ? 1 : k);
+      return sim.t;
+    },
+    state: function () { return GP.state(sim); },
+    energy: function () { return GP.energy(sim); }
+  };
+
+  // ---------- boot ----------
+  var testMode = params.has('test');
+  if (params.has('boost')) GP.setParams({ boost: parseFloat(params.get('boost')) });
+  if (params.has('rd')) GP.setParams({ rd: parseFloat(params.get('rd')) });
+  (function () { var s = document.getElementById('count'); if ([].some.call(s.options, function (o) { return o.value === String(count); })) s.value = String(count); })();
+  document.getElementById('mode').value = mode;
+  newSim(seed, count, mode);
+  if (params.has('t')) {
+    // fast-forward to a chosen time (used for the screenshot)
+    var target = parseFloat(params.get('t'));
+    var steps = Math.round(target / sim.dt);
+    GP.step(sim, steps);
+    syncRenderBuffers(); updateReadout(true);
+  }
+  if (testMode) setPlaying(false);
+  requestAnimationFrame(frame);
+
+  if (testMode) runTest();
+
+  function runTest() {
+    // drive exactly like an external test: init(1000) then step to t = 10
+    var out = [];
+    var info = window.__galaxy.init(12345, 1000, 'prograde');
+    out.push('init t=' + info.t + ' N=' + info.N + ' E0=' + info.E0.toFixed(6) + ' autoplay=' + playing);
+    var E = window.__galaxy.energy();
+    out.push('E_after_init=' + E.toFixed(6));
+    var stepsNeeded = Math.ceil(10 / GP.DT);
+    window.__galaxy.step(stepsNeeded);
+    var st = window.__galaxy.state();
+    var Eend = window.__galaxy.energy();
+    out.push('t=' + st.t.toFixed(3) + ' nparticles=' + st.pos.length);
+    out.push('E_end=' + Eend.toFixed(6) + ' dE_rel=' + ((Eend - info.E0) / Math.abs(info.E0)).toExponential(3));
+    // sanity: mass, momentum, shape of state()
+    var msum = 0, px = 0, py = 0, pz = 0, g0 = 0, g1 = 0;
+    for (var i = 0; i < st.pos.length; i++) {
+      msum += st.mass[i];
+      px += st.mass[i] * st.vel[i][0]; py += st.mass[i] * st.vel[i][1]; pz += st.mass[i] * st.vel[i][2];
+      if (st.galaxy[i] === 0) g0++; else g1++;
+    }
+    out.push('total_mass=' + msum.toFixed(6) + ' momentum=(' + px.toExponential(2) + ',' + py.toExponential(2) + ',' + pz.toExponential(2) + ')');
+    out.push('galaxy_counts=' + g0 + '/' + g1);
+    // pericenter time: re-run tracking min center separation around the flyby
+    window.__galaxy.init(12345, 1000, 'prograde');
+    var rmin = 1e9, tmin = 0;
+    while (window.__galaxy.state().t < 10) {
+      window.__galaxy.step(10);
+      var s2 = window.__galaxy.state();
+      var sx = [0, 0, 0], sy = [0, 0, 0], c0 = 0, c1 = 0;
+      for (var q = 0; q < s2.pos.length; q++) {
+        var a = s2.galaxy[q] ? sy : sx, c = s2.galaxy[q] ? ++c1 : ++c0;
+        a[0] += s2.pos[q][0]; a[1] += s2.pos[q][1]; a[2] += s2.pos[q][2];
+      }
+      var d = Math.hypot(sx[0] / c0 - sy[0] / c1, sx[1] / c0 - sy[1] / c1, sx[2] / c0 - sy[2] / c1);
+      if (d < rmin) { rmin = d; tmin = s2.t; }
+    }
+    out.push('pericenter=' + rmin.toFixed(3) + ' at t=' + tmin.toFixed(2));
+    var text = out.join(' | ');
+    document.getElementById('testout').textContent = text;
+    document.title = 'TEST ' + text;
+  }
+})();
+</script>
+</body>
+</html>

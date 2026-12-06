@@ -328,5 +328,59 @@
     "order": 24.4,
     "summary": "Qwen studied a famous reaction GIF frame by frame (kept private, never published) and rebuilt its timing and staging in three.js with its own characters. The prompt: A smiling man in a tuxedo raises a champagne glass toward the viewer in a toast while fireworks burst in the night behind him. Checker 7/7: loads in headless CPU Chrome, loop length within 5%, deterministic seek, it moves, no errors.",
     "source": "reference frames private; scene text in results/evidence/<label>/prompt.txt; checker check_meme.py"
+  },
+  "showcase_galaxy": {
+    "name": "Galaxy collision",
+    "order": 25.1,
+    "summary": "Two spinning disk galaxies fall together, swing past each other and throw out bridges and tidal tails: direct-sum N-body with Plummer softening and a kick-drift-kick leapfrog, three.js view with orbit, speed and colour modes. The hidden grader recomputes energy, momentum and angular momentum from the particle state itself (drift under 1% to t = 10), checks the galaxies close and that the run is exactly repeatable: 13/13 in 2,841 s, first try (Radiance 2.6.0).",
+    "source": "showcase-next/tasks/galaxy.md (results/briefs); hidden grader check_galaxy.py"
+  },
+  "showcase_towers": {
+    "name": "Tower defense (first try)",
+    "order": 25.2,
+    "summary": "A 3D tower-defense game whose rules a hidden checker plays through the test hook: enemies take a BFS shortest path and re-route when towers go down, a placement that would block every path is refused, leaks cost lives, kills earn gold, waves end the game. 15/16 in 343 s: the one miss was that the board sat still on load until a wave was started.",
+    "source": "showcase-next/tasks/towers.md (results/briefs); hidden grader check_towers.py"
+  },
+  "showcase_towers-fix": {
+    "name": "Tower defense: Crystal Pass",
+    "order": 25.21,
+    "summary": "Second go from Qwen's own files, the brief naming the one miss (a frozen board on load): it added an attract mode where the first wave walks the path and the towers fire, stopping the moment the test hook is used. Same hidden grader: 16/16 in 911 s.",
+    "source": "showcase-next/tasks/towers_fix.md (results/briefs); hidden grader check_towers.py, unchanged"
+  },
+  "showcase_reservoir": {
+    "name": "Calaveras Reservoir explorer (first try)",
+    "order": 25.3,
+    "summary": "A 3D water-level explorer on USGS 3DEP lidar of Calaveras Reservoir: level slider to the spill point, area and storage readouts in m3 and acre-feet, storage curve, fill and drain animation. The hidden grader recomputes the spill level (226.95 m) and storage and area at six levels from the elevation data: all exact; 10/11 in 1,867 s, the miss being the storage_curve.csv (a row at the spill level where the fill escapes the basin, and 14 m3 at the survey level instead of 0).",
+    "source": "showcase-next/tasks/reservoir.md (results/briefs); hidden grader check_reservoir.py"
+  },
+  "showcase_reservoir-fix": {
+    "name": "Calaveras Reservoir water-level explorer",
+    "order": 25.31,
+    "summary": "Second go from Qwen's own files, the brief naming the two CSV problems: the table now stops at the last step below the spill and starts at zero storage. Same hidden grader: 11/11 in 400 s.",
+    "source": "showcase-next/tasks/reservoir_fix.md (results/briefs); hidden grader check_reservoir.py, unchanged"
+  },
+  "showcase_fluid": {
+    "name": "Fluid Lab (first try, no output)",
+    "order": 25.4,
+    "summary": "The Navier-Stokes brief's first try ended after 218 s with nothing written: Qwen's first reply spent the whole 32,768-token output limit thinking, and the harness's automatic \"Continue.\" never fired because pi 1.3+ exits 1 on a cut-off reply (fixed in run_pi.sh on 2026-12-06). 0/9.",
+    "source": "showcase-next/tasks/fluid.md (results/briefs); hidden grader check_fluid.py"
+  },
+  "showcase_fluid-r2": {
+    "name": "Fluid Lab (Navier-Stokes)",
+    "order": 25.41,
+    "summary": "Rerun of the same brief: a vorticity-streamfunction lid-driven cavity (Re 100 centrelines within 0.005 of Ghia et al. 1982) and a D2Q9 lattice-Boltzmann flow past a cylinder (DFG 2D-2) that sheds vortices at Strouhal 0.306 at Re 100 and stays steady at Re 20, with dye and stirring. Hidden grader 9/9 in 3,609 s.",
+    "source": "showcase-next/tasks/fluid.md (results/briefs); hidden grader check_fluid.py, unchanged"
+  },
+  "showcase_droppie": {
+    "name": "Droppie soft body (first try)",
+    "order": 25.5,
+    "summary": "A soft-body water droplet toy: a PBD particle shell with volume, shape and edge constraints at 1/240 s, hop, grab and stretch, a pool, a stool and a tipping bucket. The hidden grader measures the surface mesh through the hook (volume by the divergence theorem, rest, settle, hop, squash, stretch, spring-back, determinism): 14/15 in 1,508 s; the landing squash only reached 94% of rest height.",
+    "source": "showcase-next/tasks/droppie.md (results/briefs); hidden grader check_droppie.py"
+  },
+  "showcase_droppie-fix": {
+    "name": "Droppie soft body (squash pass)",
+    "order": 25.51,
+    "summary": "Second go naming the weak squash: Qwen softened the constraints for a moment after impact and measured a 76% squash, but it lasts about 7 simulation steps (under 30 ms), so the grader, sampling every 0.05 s like an eye, still saw 92%. 14/15 in 408 s.",
+    "source": "showcase-next/tasks/droppie_fix.md (results/briefs); hidden grader check_droppie.py, unchanged"
   }
 }

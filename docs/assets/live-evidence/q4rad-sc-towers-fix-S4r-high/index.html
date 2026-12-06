@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tower Defense — Crystal Pass</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #0b1220;
+    font-family: 'Segoe UI', system-ui, sans-serif; color: #e8eef7; }
+  #c { display: block; }
+  .panel { position: absolute; background: rgba(10, 18, 34, 0.82); border: 1px solid rgba(120, 170, 255, 0.25);
+    border-radius: 10px; padding: 8px 12px; backdrop-filter: blur(3px); user-select: none; }
+  #hud { top: 10px; left: 10px; display: flex; gap: 18px; font-size: 15px; align-items: center; }
+  #hud b { color: #ffd54f; font-size: 17px; }
+  #hud .lives b { color: #ff6e6e; } #hud .wave b { color: #7fd4ff; }
+  #controls { bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; }
+  button { background: #16233f; color: #e8eef7; border: 1px solid #3a5a8f; border-radius: 8px;
+    padding: 7px 13px; font-size: 14px; cursor: pointer; font-family: inherit; }
+  button:hover { background: #21365e; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button.sel { background: #2c5f9e; border-color: #7fd4ff; box-shadow: 0 0 8px rgba(127, 212, 255, 0.5); }
+  button.good { border-color: #6fcf6f; }
+  .twr { display: flex; flex-direction: column; align-items: center; min-width: 86px; }
+  .twr .nm { font-weight: 600; } .twr .cost { color: #ffd54f; font-size: 12px; }
+  .twr .ds { color: #9fb3d1; font-size: 11px; }
+  #speedbox { display: flex; gap: 4px; margin-left: 6px; }
+  #selpanel { top: 10px; right: 10px; display: none; min-width: 170px; font-size: 13px; }
+  #selpanel .row { margin: 4px 0; }
+  #overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(5, 9, 18, 0.72); z-index: 10; }
+  #overlay .card { text-align: center; padding: 34px 60px; }
+  #overlay h1 { margin: 0 0 10px; font-size: 42px; }
+  #overlay.lose h1 { color: #ff6e6e; } #overlay.win h1 { color: #7dffa4; }
+  #toast { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); font-size: 15px;
+    padding: 6px 16px; display: none; }
+  #hint { bottom: 10px; right: 10px; font-size: 12px; color: #9fb3d1; max-width: 240px; }
+  #attractHint { top: 10px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #ffd54f; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="panel">
+  <span class="wave">Wave <b id="hWave">0</b>/<span id="hMax"></span></span>
+  <span class="lives">Lives <b id="hLives"></b></span>
+  <span class="gold">Gold <b id="hGold"></b></span>
+</div>
+
+<div id="controls" class="panel">
+  <button class="twr" id="bGun"><span class="nm">1 · Blaster</span><span class="cost">50g</span><span class="ds">fast, single</span></button>
+  <button class="twr" id="bCannon"><span class="nm">2 · Mortar</span><span class="cost">90g</span><span class="ds">slow, splash</span></button>
+  <button class="twr" id="bFrost"><span class="nm">3 · Frost</span><span class="cost">70g</span><span class="ds">slows foes</span></button>
+  <button id="bWave" style="margin-left:10px">Start wave</button>
+  <div id="speedbox">
+    <button id="s1" class="sel">×1</button><button id="s2">×2</button><button id="s4">×4</button>
+  </div>
+</div>
+
+<div id="selpanel" class="panel">
+  <div class="row" id="selName" style="font-weight:600"></div>
+  <div class="row" id="selStats"></div>
+  <div class="row"><button id="bUp">Upgrade</button> <button id="bSell">Sell</button></div>
+</div>
+
+<div id="toast" class="panel"></div>
+<div id="hint" class="panel">Drag to orbit · wheel to zoom · click a cell to build · 1/2/3 pick tower · Esc cancel</div>
+<div id="attractHint" class="panel">Attract mode — the demo plays itself · press Start wave to take over</div>
+
+<div id="overlay"><div class="card panel">
+  <h1 id="ovTitle"></h1><div id="ovText" style="margin-bottom:18px"></div>
+  <button id="bRestart" style="font-size:17px;padding:10px 26px">Play again</button>
+</div></div>
+
+<script src="vendor/three.global.js"></script>
+<script src="game-logic.js"></script>
+<script>
+'use strict';
+(function () {
+// ---------------------------------------------------------------- setup
+var L = window.TDLogic;
+var params = new URLSearchParams(location.search);
+var seed0 = parseInt(params.get('seed') || '1337', 10);
+var AUTOTEST = params.get('test') === '1';
+
+var G = L.createGame(seed0);
+
+var canvas = document.getElementById('c');
+var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1220);
+scene.fog = new THREE.Fog(0x0b1220, 30, 60);
+
+var camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+var orbit = { theta: -1.25, phi: 0.66, r: 18.5, target: new THREE.Vector3(0, 0, 0) };
+
+function resize() {
+  var w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+function updateCamera() {
+  var sp = Math.sin(orbit.phi), cp = Math.cos(orbit.phi);
+  camera.position.set(
+    orbit.target.x + orbit.r * sp * Math.cos(orbit.theta),
+    orbit.target.y + orbit.r * cp,
+    orbit.target.z + orbit.r * sp * Math.sin(orbit.theta));
+  camera.lookAt(orbit.target);
+}
+
+// lights
+scene.add(new THREE.HemisphereLight(0x9db8ff, 0x1c2a1a, 0.85));
+var sun = new THREE.DirectionalLight(0xfff2d8, 1.6);
+sun.position.set(8, 14, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+var sc = 14;
+sun.shadow.camera.left = -sc; sun.shadow.camera.right = sc;
+sun.shadow.camera.top = sc; sun.shadow.camera.bottom = -sc;
+sun.shadow.camera.far = 50;
+scene.add(sun);
+
+// ---------------------------------------------------------------- board
+var W = G.width, H = G.height;
+function wx(gx) { return gx + 0.5 - W / 2; }
+function wz(gy) { return gy + 0.5 - H / 2; }
+
+var boardGroup = new THREE.Group();
+scene.add(boardGroup);
+
+var tileGeo = new THREE.BoxGeometry(0.96, 0.24, 0.96);
+var tileMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+var tiles = new THREE.InstancedMesh(tileGeo, tileMat, W * H);
+tiles.receiveShadow = true;
+boardGroup.add(tiles);
+
+var baseMat = new THREE.MeshLambertMaterial({ color: 0x16281a });
+var base = new THREE.Mesh(new THREE.BoxGeometry(W + 2, 1.2, H + 2), baseMat);
+base.position.y = -0.62;
+base.receiveShadow = true;
+boardGroup.add(base);
+
+var sceneryGroup = new THREE.Group();
+boardGroup.add(sceneryGroup);
+
+var rockGeo = new THREE.DodecahedronGeometry(0.34, 0);
+var rockMat = new THREE.MeshLambertMaterial({ color: 0x8a8f98 });
+var treeTrunkGeo = new THREE.CylinderGeometry(0.07, 0.1, 0.4, 6);
+var treeTrunkMat = new THREE.MeshLambertMaterial({ color: 0x6d4c33 });
+var treeTopGeo = new THREE.ConeGeometry(0.32, 0.75, 7);
+var treeTopMat = new THREE.MeshLambertMaterial({ color: 0x2e7d4f });
+var treeTop2Geo = new THREE.ConeGeometry(0.24, 0.55, 7);
+
+function cellRand(x, y, s) { // stable pseudo-random per cell for scenery variety
+  var v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+function buildBoardMeshes() {
+  sceneryGroup.clear();
+  var m = new THREE.Matrix4();
+  var c1 = new THREE.Color(0x3e7d4c), c2 = new THREE.Color(0x356b42);
+  var col = new THREE.Color();
+  for (var y = 0; y < H; y++) {
+    for (var x = 0; x < W; x++) {
+      var i = y * W + x;
+      m.makeTranslation(wx(x), -0.12, wz(y));
+      tiles.setMatrixAt(i, m);
+      col.copy((x + y) % 2 ? c1 : c2);
+      var k = x + ',' + y;
+      if (G.spawn[0] === x && G.spawn[1] === y) col.set(0xd84343);
+      else if (G.goal[0] === x && G.goal[1] === y) col.set(0xd9a53f);
+      else if (G.scenery[k]) col.set(0x2a4a30);
+      tiles.setColorAt(i, col);
+      if (G.scenery[k]) {
+        var r = cellRand(x, y, G.seed);
+        if (r < 0.5) {
+          var rock = new THREE.Mesh(rockGeo, rockMat);
+          rock.position.set(wx(x) + (r - 0.25) * 0.3, 0.2, wz(y) + (cellRand(x, y, 9) - 0.5) * 0.3);
+          rock.rotation.set(r * 3, r * 5, 0);
+          rock.scale.setScalar(0.8 + r * 0.7);
+          rock.castShadow = true;
+          sceneryGroup.add(rock);
+        } else {
+          var tree = new THREE.Group();
+          var tr = new THREE.Mesh(treeTrunkGeo, treeTrunkMat); tr.position.y = 0.2; tr.castShadow = true;
+          var t1 = new THREE.Mesh(treeTopGeo, treeTopMat); t1.position.y = 0.7; t1.castShadow = true;
+          var t2 = new THREE.Mesh(treeTop2Geo, treeTopMat); t2.position.y = 1.1; t2.castShadow = true;
+          tree.add(tr, t1, t2);
+          tree.position.set(wx(x), 0, wz(y));
+          tree.scale.setScalar(0.85 + r * 0.4);
+          sceneryGroup.add(tree);
+        }
+      }
+    }
+  }
+  tiles.instanceMatrix.needsUpdate = true;
+  if (tiles.instanceColor) tiles.instanceColor.needsUpdate = true;
+
+  // glowing pads on spawn / goal
+  addPad(G.spawn[0], G.spawn[1], 0xff5252);
+  addPad(G.goal[0], G.goal[1], 0xffd740);
+}
+
+function addPad(gx, gy, color) {
+  var pad = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.42, 0.06, 24),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.85 }));
+  pad.position.set(wx(gx), 0.035, wz(gy));
+  boardGroup.add(pad);
+  var glow = new THREE.Mesh(
+    new THREE.RingGeometry(0.44, 0.6, 24),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.set(wx(gx), 0.02, wz(gy));
+  boardGroup.add(glow);
+}
+
+buildBoardMeshes();
+
+// ---------------------------------------------------------------- towers
+var towerGroup = new THREE.Group();
+scene.add(towerGroup);
+var towerMeshes = {}; // tower.id -> {group, head}
+
+var baseGeo = new THREE.CylinderGeometry(0.34, 0.42, 0.3, 8);
+var baseTM = new THREE.MeshLambertMaterial({ color: 0x546274 });
+
+function buildTowerMesh(t) {
+  var grp = new THREE.Group();
+  var b = new THREE.Mesh(baseGeo, baseTM);
+  b.position.y = 0.15; b.castShadow = true;
+  grp.add(b);
+  var head = new THREE.Group();
+  head.position.y = 0.3;
+  var spec = L.TOWER_TYPES[t.type];
+  if (t.type === 'gun') {
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.34),
+      new THREE.MeshLambertMaterial({ color: 0x2f6f9e }));
+    body.castShadow = true;
+    var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 8),
+      new THREE.MeshLambertMaterial({ color: 0x9fd8ff }));
+    barrel.rotation.z = Math.PI / 2;
+    barrel.position.set(0.25, 0.05, 0);
+    barrel.name = 'barrel';
+    head.add(body, barrel);
+  } else if (t.type === 'cannon') {
+    var dome = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10),
+      new THREE.MeshLambertMaterial({ color: 0xb4552d }));
+    dome.castShadow = true;
+    var tube = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.42, 10),
+      new THREE.MeshLambertMaterial({ color: 0x5a3a2a }));
+    tube.rotation.z = Math.PI / 3;
+    tube.position.set(0.14, 0.14, 0);
+    tube.name = 'barrel';
+    head.add(dome, tube);
+  } else {
+    var cry = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0),
+      new THREE.MeshLambertMaterial({ color: 0x9be8ff, emissive: 0x2a7f9e, emissiveIntensity: 0.9 }));
+    cry.position.y = 0.16; cry.castShadow = true;
+    cry.name = 'crystal';
+    head.add(cry);
+  }
+  grp.add(head);
+  // level pips
+  for (var i = 0; i < t.level - 1; i++) {
+    var pip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0xffd740 }));
+    pip.position.set(-0.15 + i * 0.15, 0.62, 0.3);
+    grp.add(pip);
+  }
+  grp.position.set(wx(t.x), 0, wz(t.y));
+  towerGroup.add(grp);
+  towerMeshes[t.id] = { group: grp, head: head };
+}
+
+function rebuildTowerMeshes() {
+  towerGroup.clear();
+  towerMeshes = {};
+  for (var i = 0; i < G.towers.length; i++) buildTowerMesh(G.towers[i]);
+}
+
+// ---------------------------------------------------------------- enemies
+var enemyGroup = new THREE.Group();
+scene.add(enemyGroup);
+var enemyMeshes = {}; // enemy.id -> {grp, fg}
+
+var enemyGeo = {
+  normal: new THREE.IcosahedronGeometry(0.3, 0),
+  fast: new THREE.TetrahedronGeometry(0.28, 0),
+  tank: new THREE.BoxGeometry(0.5, 0.5, 0.5)
+};
+var enemyCol = { normal: 0xff5252, fast: 0xffd740, tank: 0x9575cd };
+var barBgGeo = new THREE.PlaneGeometry(0.72, 0.09);
+var barBgMat = new THREE.MeshBasicMaterial({ color: 0x11161f, depthTest: false });
+var barFgGeo = new THREE.PlaneGeometry(0.68, 0.06);
+
+function buildEnemyMesh(e) {
+  var grp = new THREE.Group();
+  var mat = new THREE.MeshLambertMaterial({ color: enemyCol[e.kind], emissive: 0x000000 });
+  var body = new THREE.Mesh(enemyGeo[e.kind], mat);
+  body.castShadow = true;
+  body.position.y = 0.32;
+  grp.add(body);
+  var bar = new THREE.Group();
+  var bg = new THREE.Mesh(barBgGeo, barBgMat);
+  var fg = new THREE.Mesh(barFgGeo, new THREE.MeshBasicMaterial({ color: 0x53d65a, depthTest: false }));
+  fg.position.z = 0.001;
+  bar.add(bg, fg);
+  bar.position.y = e.kind === 'tank' ? 0.85 : 0.78;
+  bar.renderOrder = 5;
+  grp.add(bar);
+  grp.position.set(wx2cell(e.x), 0, wz2cell(e.y));
+  enemyGroup.add(grp);
+  enemyMeshes[e.id] = { grp: grp, body: body, mat: mat, bar: bar, fg: fg };
+}
+function wx2cell(x) { return x - W / 2; }
+function wz2cell(y) { return y - H / 2; }
+
+function destroyEnemyMesh(id) {
+  var m = enemyMeshes[id];
+  if (!m) return;
+  enemyGroup.remove(m.grp);
+  m.mat.dispose();
+  delete enemyMeshes[id];
+}
+
+// ---------------------------------------------------------------- projectiles & effects
+var projGroup = new THREE.Group();
+scene.add(projGroup);
+var projMeshes = new Map(); // projectile obj -> mesh
+var projGeo = {
+  gun: new THREE.SphereGeometry(0.07, 8, 6),
+  cannon: new THREE.SphereGeometry(0.12, 8, 6),
+  frost: new THREE.OctahedronGeometry(0.09, 0)
+};
+var projMat = {
+  gun: new THREE.MeshBasicMaterial({ color: 0xaef9ff }),
+  cannon: new THREE.MeshBasicMaterial({ color: 0xffb74d }),
+  frost: new THREE.MeshBasicMaterial({ color: 0x9be8ff })
+};
+
+var effects = []; // {mesh, t, dur, kind}
+var fxFrozen = false;
+var fxGroup = new THREE.Group();
+scene.add(fxGroup);
+
+function ringFx(x, y, color, maxR, dur) {
+  var mesh = new THREE.Mesh(
+    new THREE.RingGeometry(0.85, 1, 24),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(wx2cell(x), 0.06, wz2cell(y));
+  fxGroup.add(mesh);
+  effects.push({ mesh: mesh, t: 0, dur: dur || 0.35, kind: 'ring', maxR: maxR || 0.8 });
+}
+function flashFx(x, y, color) {
+  var mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 10, 8),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.95 }));
+  mesh.position.set(wx2cell(x), 0.35, wz2cell(y));
+  fxGroup.add(mesh);
+  effects.push({ mesh: mesh, t: 0, dur: 0.25, kind: 'flash' });
+}
+function updateEffects(dt) {
+  for (var i = effects.length - 1; i >= 0; i--) {
+    var f = effects[i];
+    f.t += dt;
+    var k = f.t / f.dur;
+    if (k >= 1) {
+      fxGroup.remove(f.mesh);
+      f.mesh.geometry.dispose(); f.mesh.material.dispose();
+      effects.splice(i, 1);
+      continue;
+    }
+    if (f.kind === 'ring') {
+      var s = 0.15 + k * f.maxR;
+      f.mesh.scale.set(s, s, 1);
+      f.mesh.material.opacity = 0.9 * (1 - k);
+    } else {
+      f.mesh.scale.setScalar(1 + k * 2.2);
+      f.mesh.material.opacity = 0.95 * (1 - k);
+    }
+  }
+}
+
+function drainEvents() {
+  var evs = G.events;
+  G.events = [];
+  for (var i = 0; i < evs.length; i++) {
+    var e = evs[i];
+    if (e.type === 'hit') {
+      ringFx(e.x, e.y, e.towerType === 'frost' ? 0x9be8ff : e.towerType === 'cannon' ? 0xffb74d : 0xaef9ff,
+        e.splash > 0 ? e.splash * 1.6 : 0.55, e.splash > 0 ? 0.4 : 0.28);
+      flashFx(e.x, e.y, 0xffffff);
+    } else if (e.type === 'kill') {
+      ringFx(e.x, e.y, 0xff8a65, 0.7, 0.3);
+    } else if (e.type === 'leak') {
+      ringFx(e.x, e.y, 0xff1744, 1.1, 0.5);
+      toast('An enemy reached the goal! −1 life');
+    } else if (e.type === 'place') {
+      ringFx(e.x + 0.5, e.y + 0.5, 0x7fd4ff, 0.9, 0.4);
+    } else if (e.type === 'wavestart') {
+      toast('Wave ' + e.wave + ' incoming!');
+    } else if (e.type === 'wavclear') {
+      toast('Wave ' + e.wave + ' cleared! +' + (20 + e.wave * 5) + ' gold');
+    } else if (e.type === 'gameover') {
+      if (hooked) showOverlay(false); // in attract mode the game just restarts
+    } else if (e.type === 'win') {
+      if (hooked) showOverlay(true);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- hover / build preview
+var buildType = null;      // selected tower type for placement
+var selected = null;       // {x,y} selected existing tower
+var hoverCell = null;      // {x,y} under mouse
+var ghost = null;          // ghost tower mesh
+var rangeRing = null;
+var pathPreview = null;    // group of quads
+
+var groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+var raycaster = new THREE.Raycaster();
+var mouseNDC = new THREE.Vector2();
+
+function makeGhost(type) {
+  clearGhost();
+  ghost = new THREE.Group();
+  var mat = new THREE.MeshBasicMaterial({ color: 0x7fd4ff, transparent: true, opacity: 0.5 });
+  var b = new THREE.Mesh(baseGeo, mat);
+  b.position.y = 0.15;
+  var top = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mat);
+  top.position.y = 0.45;
+  ghost.add(b, top);
+  rangeRing = new THREE.Mesh(
+    new THREE.RingGeometry(L.TOWER_TYPES[type].range - 0.04, L.TOWER_TYPES[type].range, 40),
+    new THREE.MeshBasicMaterial({ color: 0x7fd4ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+  rangeRing.rotation.x = -Math.PI / 2;
+  rangeRing.position.y = 0.05;
+  ghost.add(rangeRing);
+  scene.add(ghost);
+}
+function clearGhost() {
+  if (ghost) { scene.remove(ghost); ghost = null; rangeRing = null; }
+  if (pathPreview) { scene.remove(pathPreview); pathPreview = null; }
+}
+
+var previewKey = '';
+function updatePreview() {
+  if (!ghost || !hoverCell) return;
+  var x = hoverCell.x, y = hoverCell.y;
+  ghost.position.set(wx(x), 0, wz(y));
+  var pk = buildType + x + ',' + y;
+  if (pk === previewKey) return;
+  previewKey = pk;
+  if (pathPreview) { scene.remove(pathPreview); pathPreview = null; }
+  var ok = L.canPlace(G, buildType, x, y);
+  ghost.traverse(function (o) {
+    if (o.isMesh && o.material.color) o.material.color.set(ok ? 0x7fd4ff : 0xff5252);
+  });
+  if (ok) {
+    var p = L.pathIfTower(G, x, y);
+    pathPreview = new THREE.Group();
+    var qGeo = new THREE.PlaneGeometry(0.8, 0.8);
+    for (var i = 1; i < p.length - 1; i++) {
+      var q = new THREE.Mesh(qGeo, new THREE.MeshBasicMaterial({
+        color: 0x7fd4ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+      q.rotation.x = -Math.PI / 2;
+      q.position.set(wx(p[i][0]), 0.045, wz(p[i][1]));
+      pathPreview.add(q);
+    }
+    scene.add(pathPreview);
+  }
+}
+
+function pickCell(ev) {
+  var rect = canvas.getBoundingClientRect();
+  mouseNDC.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+  mouseNDC.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  var pt = new THREE.Vector3();
+  if (!raycaster.ray.intersectPlane(groundPlane, pt)) return null;
+  var gx = Math.floor(pt.x + W / 2), gy = Math.floor(pt.z + H / 2);
+  if (gx < 0 || gy < 0 || gx >= W || gy >= H) return null;
+  return { x: gx, y: gy };
+}
+
+// ---------------------------------------------------------------- input
+var dragging = false, dragMoved = false, lastMX = 0, lastMY = 0;
+canvas.addEventListener('pointerdown', function (ev) {
+  dragging = true; dragMoved = false; lastMX = ev.clientX; lastMY = ev.clientY;
+  canvas.setPointerCapture(ev.pointerId);
+});
+canvas.addEventListener('pointermove', function (ev) {
+  if (dragging) {
+    var dx = ev.clientX - lastMX, dy = ev.clientY - lastMY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+    if (dragMoved) {
+      orbit.theta -= dx * 0.008;
+      orbit.phi = Math.min(1.35, Math.max(0.25, orbit.phi - dy * 0.008));
+    }
+    lastMX = ev.clientX; lastMY = ev.clientY;
+  }
+  hoverCell = pickCell(ev);
+  updatePreview();
+});
+canvas.addEventListener('pointerup', function (ev) {
+  dragging = false;
+  if (dragMoved) return;
+  var cell = pickCell(ev);
+  if (!cell) return;
+  if (buildType) {
+    var ok = api.place(buildType, cell.x, cell.y);
+    if (!ok) toast('Cannot build there' + (G.gold < L.TOWER_TYPES[buildType].cost ? ' (need ' + L.TOWER_TYPES[buildType].cost + ' gold)' : ''));
+    return;
+  }
+  var t = G.towerAt[L.key(cell.x, cell.y)];
+  selected = t ? { x: cell.x, y: cell.y } : null;
+  refreshSelPanel();
+});
+canvas.addEventListener('wheel', function (ev) {
+  ev.preventDefault();
+  orbit.r = Math.min(34, Math.max(8, orbit.r + ev.deltaY * 0.02));
+}, { passive: false });
+canvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); cancelBuild(); });
+
+window.addEventListener('keydown', function (ev) {
+  if (ev.key === '1') selectBuild('gun');
+  else if (ev.key === '2') selectBuild('cannon');
+  else if (ev.key === '3') selectBuild('frost');
+  else if (ev.key === 'Escape') { cancelBuild(); selected = null; refreshSelPanel(); }
+  else if (ev.key === ' ') { ev.preventDefault(); api.startWave(); }
+});
+
+function selectBuild(type) {
+  buildType = type;
+  selected = null;
+  refreshSelPanel();
+  document.getElementById('bGun').classList.toggle('sel', type === 'gun');
+  document.getElementById('bCannon').classList.toggle('sel', type === 'cannon');
+  document.getElementById('bFrost').classList.toggle('sel', type === 'frost');
+  makeGhost(type);
+  previewKey = '';
+  updatePreview();
+}
+function cancelBuild() {
+  buildType = null;
+  clearGhost();
+  document.getElementById('bGun').classList.remove('sel');
+  document.getElementById('bCannon').classList.remove('sel');
+  document.getElementById('bFrost').classList.remove('sel');
+}
+
+// ---------------------------------------------------------------- UI
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.style.display = 'none'; }, 2200);
+}
+
+function refreshSelPanel() {
+  var p = document.getElementById('selpanel');
+  if (!selected) { p.style.display = 'none'; return; }
+  var t = G.towerAt[L.key(selected.x, selected.y)];
+  if (!t) { p.style.display = 'none'; selected = null; return; }
+  p.style.display = 'block';
+  var st = L.statsFor(t.type, t.level);
+  var names = { gun: 'Blaster', cannon: 'Mortar', frost: 'Frost' };
+  document.getElementById('selName').textContent =
+    names[t.type] + ' · level ' + t.level + (t.level >= L.MAX_LEVEL ? ' (max)' : '');
+  document.getElementById('selStats').textContent =
+    'dmg ' + st.dmg.toFixed(1) + ' · range ' + st.range.toFixed(1) + ' · ' + st.rate.toFixed(1) + '/s';
+  var up = document.getElementById('bUp');
+  if (t.level >= L.MAX_LEVEL) { up.disabled = true; up.textContent = 'Max level'; }
+  else { up.disabled = false; up.textContent = 'Upgrade (' + L.upgradeCost(t) + 'g)'; }
+  document.getElementById('bSell').textContent = 'Sell (+' + Math.floor(t.invested * 0.6) + 'g)';
+}
+
+document.getElementById('bGun').onclick = function () { selectBuild('gun'); };
+document.getElementById('bCannon').onclick = function () { selectBuild('cannon'); };
+document.getElementById('bFrost').onclick = function () { selectBuild('frost'); };
+document.getElementById('bWave').onclick = function () { api.startWave(); };
+document.getElementById('bUp').onclick = function () {
+  if (selected) { api.upgrade(selected.x, selected.y); refreshSelPanel(); }
+};
+document.getElementById('bSell').onclick = function () {
+  if (selected) { api.sell(selected.x, selected.y); selected = null; refreshSelPanel(); }
+};
+var speedMul = 1;
+['s1', 's2', 's4'].forEach(function (id, i) {
+  document.getElementById(id).onclick = function () {
+    speedMul = [1, 2, 4][i];
+    ['s1', 's2', 's4'].forEach(function (j) {
+      document.getElementById(j).classList.toggle('sel', j === id);
+    });
+  };
+});
+
+function showOverlay(won) {
+  var ov = document.getElementById('overlay');
+  ov.style.display = 'flex';
+  ov.className = won ? 'win' : 'lose';
+  document.getElementById('ovTitle').textContent = won ? 'Victory!' : 'Game Over';
+  document.getElementById('ovText').textContent = won
+    ? 'You survived all ' + G.winWaves + ' waves. The Crystal Pass is safe.'
+    : 'The enemies broke through on wave ' + G.wave + '.';
+}
+document.getElementById('bRestart').onclick = function () {
+  api.newGame((Math.random() * 1e9) | 0);
+};
+
+function updateHUD() {
+  document.getElementById('hWave').textContent = G.wave;
+  document.getElementById('hMax').textContent = G.winWaves;
+  document.getElementById('hLives').textContent = G.lives;
+  document.getElementById('hGold').textContent = G.gold;
+  var bw = document.getElementById('bWave');
+  bw.textContent = G.wave === 0 ? 'Start wave' : (G.waveActive ? 'Send next wave' : 'Start wave ' + (G.wave + 1));
+  bw.disabled = G.over || G.won;
+  document.getElementById('attractHint').style.display = hooked ? 'none' : 'block';
+}
+
+// ---------------------------------------------------------------- test hook API
+var hooked = false;
+function resetToFresh() {
+  G = L.createGame(seed0);
+  buildBoardMeshes();
+  rebuildTowerMeshes();
+  for (var id in enemyMeshes) destroyEnemyMesh(id);
+  projMeshes.forEach(function (m) { projGroup.remove(m); });
+  projMeshes.clear();
+  for (var i = effects.length - 1; i >= 0; i--) fxGroup.remove(effects[i].mesh);
+  effects.length = 0;
+  selected = null; cancelBuild(); refreshSelPanel();
+  document.getElementById('overlay').style.display = 'none';
+  var toastEl = document.getElementById('toast');
+  toastEl.style.display = 'none'; clearTimeout(toastTimer);
+  updateHUD();
+}
+function hook(fn) {
+  return function () {
+    if (!hooked) {
+      hooked = true;
+      // first hook call rewinds any attract-mode progress, so the hook sees
+      // exactly the fresh page-load state — identical to the old behaviour
+      resetToFresh();
+    }
+    return fn.apply(null, arguments);
+  };
+}
+
+// ---------------------------------------------------------------- attract mode
+// Until the player (or the test hook) takes over, the board stays alive:
+// a scripted game runs by itself, towers firing at incoming waves.
+var attractWait = 0;
+function setupAttract() {
+  resetToFresh();
+  scriptedScene(); // same rich mid-battle scene the ?demo= script builds
+  attractWait = 0;
+  updateHUD();
+}
+// Scripted mid-battle scene: towers along the path, wave 3 running, enemies
+// and projectiles already on the board. Used by attract mode and ?demo=<seed>.
+function scriptedScene() {
+  G.gold = 2000;
+  var dp = L.path(G);
+  var kinds = ['gun', 'cannon', 'frost', 'gun', 'cannon', 'frost', 'gun'];
+  var spots = [];
+  var startDi = Math.max(2, Math.floor(dp.length * 0.55)); // leave first half undefended
+  for (var di = startDi; di < dp.length - 1; di++) {
+    var cands = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+    for (var dc = 0; dc < cands.length; dc++) {
+      var nx2 = dp[di][0] + cands[dc][0], ny2 = dp[di][1] + cands[dc][1];
+      if (nx2 < 0 || ny2 < 0 || nx2 >= W || ny2 >= H) continue;
+      var kk4 = nx2 + ',' + ny2;
+      if (G.scenery[kk4] || G.towerAt[kk4]) continue;
+      if (nx2 === G.spawn[0] && ny2 === G.spawn[1]) continue;
+      if (nx2 === G.goal[0] && ny2 === G.goal[1]) continue;
+      spots.push([di, nx2, ny2]);
+      break;
+    }
+  }
+  for (var dk2 = 0; dk2 < spots.length && dk2 < kinds.length; dk2++) {
+    L.place(G, kinds[dk2], spots[dk2][1], spots[dk2][2]);
+  }
+  rebuildTowerMeshes();
+  // upgrade a couple for level pips
+  for (var dt2 = 0; dt2 < G.towers.length && dt2 < 2; dt2++) L.upgrade(G, G.towers[dt2].x, G.towers[dt2].y);
+  rebuildTowerMeshes();
+  G.gold = 137;
+  L.startWave(G); L.startWave(G); L.startWave(G); // jump to a busier wave 3
+  // step until a few enemies are on the board and something is in flight
+  for (var dst = 0; dst < 60 * 600; dst++) {
+    L.step(G);
+    if (dst > 90 && G.enemies.length >= 4 && G.projectiles.length >= 1) break;
+  }
+  G.events.length = 0;
+  drainEvents();
+  updateHUD();
+}
+var api = {
+  newGame: function (s) {
+    G = L.createGame(s === undefined ? seed0 : s >>> 0);
+    buildBoardMeshes();
+    rebuildTowerMeshes();
+    // wipe per-game visual state
+    for (var id in enemyMeshes) destroyEnemyMesh(id);
+    projMeshes.forEach(function (m) { projGroup.remove(m); });
+    projMeshes.clear();
+    for (var i = effects.length - 1; i >= 0; i--) {
+      fxGroup.remove(effects[i].mesh);
+    }
+    effects.length = 0;
+    selected = null; cancelBuild(); refreshSelPanel();
+    document.getElementById('overlay').style.display = 'none';
+    updateHUD();
+  },
+  grid: function () { return L.gridInfo(G); },
+  path: function () { return L.path(G); },
+  place: function (type, x, y) {
+    var ok = L.place(G, type, x, y);
+    if (ok) {
+      rebuildTowerMeshes();
+      refreshSelPanel();
+      previewKey = '';
+    }
+    return ok;
+  },
+  towerTypes: function () { return L.TYPE_NAMES.slice(); },
+  startWave: function () { return L.startWave(G); },
+  tick: function (n) { L.tick(G, n | 0); },
+  setGold: function (g) { G.gold = g | 0; },
+  state: function () { return L.state(G); },
+  upgrade: function (x, y) { return L.upgrade(G, x, y); },
+  sell: function (x, y) { return L.sell(G, x, y); }
+};
+['newGame', 'grid', 'path', 'place', 'towerTypes', 'startWave', 'tick', 'setGold', 'state', 'upgrade', 'sell']
+  .forEach(function (k) { api[k] = hook(api[k]); });
+window.__td = api;
+
+// ---------------------------------------------------------------- main loop
+var last = performance.now();
+var acc = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  var dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+
+  if (!hooked && !G.over && !G.won) {
+    if (G.waveActive) {
+      attractWait = 3; // intermission before the next attract wave
+    } else {
+      attractWait -= dt;
+      if (attractWait <= 0) L.startWave(G);
+    }
+    acc += dt * speedMul;
+    var n = 0;
+    while (acc >= L.STEP && n < 30) { L.step(G); acc -= L.STEP; n++; }
+  } else {
+    if (!hooked && (G.over || G.won)) setupAttract(); // attract loops forever
+    G.events.length = 0;
+  }
+
+  drainEvents();
+
+  // sync enemy meshes
+  var seen = {};
+  for (var i = 0; i < G.enemies.length; i++) {
+    var e = G.enemies[i];
+    seen[e.id] = true;
+    var m = enemyMeshes[e.id];
+    if (!m) { buildEnemyMesh(e); m = enemyMeshes[e.id]; }
+    m.grp.position.set(wx2cell(e.x), 0, wz2cell(e.y));
+    m.body.rotation.y += dt * 2;
+    if (e.kind === 'fast') m.body.rotation.x += dt * 4;
+    var frozen = e.slowT > 0;
+    m.mat.emissive.setHex(frozen ? 0x1a6f8f : 0x000000);
+    var frac = Math.max(0, e.hp / e.maxHp);
+    m.fg.scale.x = frac;
+    m.fg.position.x = -0.34 * (1 - frac);
+    m.fg.material.color.setHSL(frac * 0.33, 0.85, 0.5);
+    m.bar.quaternion.copy(camera.quaternion);
+  }
+  for (var id in enemyMeshes) if (!seen[id]) destroyEnemyMesh(+id);
+
+  // sync projectiles
+  var pseen = new Set();
+  for (var pi = 0; pi < G.projectiles.length; pi++) {
+    var p = G.projectiles[pi];
+    pseen.add(p);
+    var mesh = projMeshes.get(p);
+    if (!mesh) {
+      mesh = new THREE.Mesh(projGeo[p.towerType], projMat[p.towerType]);
+      projGroup.add(mesh);
+      projMeshes.set(p, mesh);
+    }
+    mesh.position.set(wx2cell(p.x), 0.35, wz2cell(p.y));
+  }
+  projMeshes.forEach(function (mesh, p) {
+    if (!pseen.has(p)) { projGroup.remove(mesh); projMeshes.delete(p); }
+  });
+
+  // tower heads aim at nearest enemy in range; frost crystals spin
+  for (var ti = 0; ti < G.towers.length; ti++) {
+    var t = G.towers[ti];
+    var tm = towerMeshes[t.id];
+    if (!tm) continue;
+    var barrel = tm.head.getObjectByName('barrel');
+    var crystal = tm.head.getObjectByName('crystal');
+    if (crystal) crystal.rotation.y += dt * 2.5;
+    if (barrel) {
+      var st = L.statsFor(t.type, t.level);
+      var best = null, bestS = Infinity;
+      for (var ei = 0; ei < G.enemies.length; ei++) {
+        var en = G.enemies[ei];
+        var dx = en.x - (t.x + 0.5), dy = en.y - (t.y + 0.5);
+        if (dx * dx + dy * dy > st.range * st.range) continue;
+        var s = G.flow[Math.floor(en.y) * W + Math.floor(en.x)] * 1000 + en.id;
+        if (s < bestS) { bestS = s; best = en; }
+      }
+      if (best) {
+        var ang = Math.atan2(best.y - (t.y + 0.5), best.x - (t.x + 0.5));
+        barrel.parent.rotation.y = -ang;
+      }
+    }
+  }
+
+  if (!fxFrozen) updateEffects(dt);
+  updateHUD();
+  updateCamera();
+  renderer.render(scene, camera);
+}
+
+resize();
+updateHUD();
+requestAnimationFrame(frame);
+
+
+// demo mode: script a mid-wave scene for screenshots (?demo=seed)
+var demoMode = params.get('demo') || '';
+if (demoMode === 'preview' || demoMode === 'over' || demoMode === 'win' || demoMode === 'upgrade' || demoMode === 'fx' || /^\d+$/.test(demoMode)) {
+  hooked = true; // stop auto-advance, we drive it manually
+  var dseed = /^\d+$/.test(demoMode) ? parseInt(demoMode, 10) : 1337;
+  api.newGame(dseed);
+  if (demoMode === 'over') {
+    G.lives = 1;
+    L.startWave(G);
+    for (var ovs = 0; ovs < 60 * 400 && !G.over; ovs++) L.step(G);
+    drainEvents();
+    updateHUD();
+  } else if (demoMode === 'fx') {
+    G.gold = 2000;
+    var dp2 = L.path(G);
+    var sp2 = [];
+    var st2 = Math.max(2, Math.floor(dp2.length * 0.45));
+    for (var di2 = st2; di2 < dp2.length - 1; di2++) {
+      var cd2 = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+      for (var cd3 = 0; cd3 < 8; cd3++) {
+        var fx2 = dp2[di2][0] + cd2[cd3][0], fy2 = dp2[di2][1] + cd2[cd3][1];
+        if (fx2 < 0 || fy2 < 0 || fx2 >= W || fy2 >= H) continue;
+        var fk2 = fx2 + ',' + fy2;
+        if (G.scenery[fk2] || G.towerAt[fk2]) continue;
+        sp2.push([fx2, fy2]); break;
+      }
+    }
+    var fk = ['frost', 'gun', 'cannon', 'frost', 'gun', 'cannon', 'frost', 'gun'];
+    for (var fj = 0; fj < sp2.length && fj < fk.length; fj++) L.place(G, fk[fj], sp2[fj][0], sp2[fj][1]);
+    rebuildTowerMeshes();
+    L.startWave(G); L.startWave(G); L.startWave(G);
+    for (var fst = 0; fst < 60 * 600; fst++) {
+      L.step(G);
+      var slowed = G.enemies.some(function (e) { return e.slowT > 0; });
+      if (fst > 90 && G.enemies.length >= 3 && G.projectiles.length >= 1 && slowed) break;
+    }
+    // move the impact flash/rings into view: create one ring at a live enemy
+    if (G.enemies.length) {
+      var fe = G.enemies[G.enemies.length - 1];
+      ringFx(fe.x, fe.y, 0xaef9ff, 0.6, 0.28);
+    }
+    fxFrozen = true;
+    G.events.length = 0;
+    updateHUD();
+  } else if (demoMode === 'upgrade') {
+    G.gold = 800;
+    var up = L.path(G);
+    var upCell = null;
+    for (var ui = 1; ui < up.length - 1 && !upCell; ui++) {
+      var uc = [[1,0],[-1,0],[0,1],[0,-1]];
+      for (var uc2 = 0; uc2 < 4; uc2++) {
+        var ux = up[ui][0] + uc[uc2][0], uy = up[ui][1] + uc[uc2][1];
+        if (ux < 0 || uy < 0 || ux >= W || uy >= H) continue;
+        if (L.canPlace(G, 'cannon', ux, uy)) { upCell = [ux, uy]; break; }
+      }
+    }
+    if (upCell) {
+      L.place(G, 'cannon', upCell[0], upCell[1]);
+      L.upgrade(G, upCell[0], upCell[1]);
+      rebuildTowerMeshes();
+      selected = { x: upCell[0], y: upCell[1] };
+      refreshSelPanel();
+    }
+    updateHUD();
+  } else if (demoMode === 'win') {
+    G.gold = 1e9;
+    var wp = L.path(G);
+    var wpN = 0;
+    var wd = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+    for (var wi = 2; wi < wp.length - 1 && wpN < 14; wi++) {
+      for (var wc = 0; wc < 8; wc++) {
+        var cx2 = wp[wi][0] + wd[wc][0], cy2 = wp[wi][1] + wd[wc][1];
+        if (cx2 < 0 || cy2 < 0 || cx2 >= W || cy2 >= H) continue;
+        if (L.place(G, ['gun', 'cannon', 'frost'][wpN % 3], cx2, cy2)) { wpN++; break; }
+      }
+    }
+    rebuildTowerMeshes();
+    for (var ww = 0; ww < 12 && !G.won && !G.over; ww++) {
+      L.startWave(G);
+      var wguard = 60 * 400;
+      while (G.waveActive && wguard-- > 0 && !G.over) L.step(G);
+      for (var wt = 0; wt < G.towers.length; wt++) {
+        L.upgrade(G, G.towers[wt].x, G.towers[wt].y);
+        L.upgrade(G, G.towers[wt].x, G.towers[wt].y);
+      }
+    }
+    rebuildTowerMeshes();
+    drainEvents();
+    updateHUD();
+  } else if (demoMode === 'preview') {
+    G.gold = 500;
+    var pp = L.path(G);
+    var pv2 = null;
+    for (var ppi = 2; ppi < pp.length - 1 && !pv2; ppi++) {
+      var ppc = [[1,0],[-1,0],[0,1],[0,-1]];
+      for (var ppc2 = 0; ppc2 < 4; ppc2++) {
+        var pvx2 = pp[ppi][0] + ppc[ppc2][0], pvy2 = pp[ppi][1] + ppc[ppc2][1];
+        if (pvx2 < 0 || pvy2 < 0 || pvx2 >= W || pvy2 >= H) continue;
+        if (L.canPlace(G, 'cannon', pvx2, pvy2)) { pv2 = { x: pvx2, y: pvy2 }; break; }
+      }
+    }
+    selectBuild('cannon');
+    hoverCell = pv2;
+    updatePreview();
+    updateHUD();
+  } else {
+    scriptedScene();
+  }
+}
+
+// attract mode runs on a plain load (no ?demo= script, not the autotest)
+if (!demoMode && !AUTOTEST) setupAttract();
+
+// ---------------------------------------------------------------- autotest
+if (AUTOTEST) {
+  var fails = 0;
+  function chk(name, cond) {
+    console.log((cond ? 'AUTOTEST PASS ' : 'AUTOTEST FAIL ') + name);
+    if (!cond) fails++;
+  }
+  var td = window.__td;
+
+  // --- board & path ---
+  td.newGame(42);
+  var gi = td.grid();
+  chk('grid dims', gi.width === 16 && gi.height === 11);
+  var p = td.path();
+  chk('path nonempty', p.length > 0);
+  chk('path endpoints', p[0][0] === gi.spawn[0] && p[0][1] === gi.spawn[1] &&
+    p[p.length - 1][0] === gi.goal[0] && p[p.length - 1][1] === gi.goal[1]);
+  var contiguous = true;
+  for (var i = 1; i < p.length; i++) {
+    if (Math.abs(p[i][0] - p[i - 1][0]) + Math.abs(p[i][1] - p[i - 1][1]) !== 1) contiguous = false;
+  }
+  chk('path contiguous', contiguous);
+  (function () {
+    var blocked = {};
+    gi.blocked.forEach(function (b) { blocked[b[0] + ',' + b[1]] = 1; });
+    var dk = {}; dk[gi.goal[0] + ',' + gi.goal[1]] = 0;
+    var q = [gi.goal];
+    while (q.length) {
+      var c = q.shift(), d = dk[c[0] + ',' + c[1]];
+      [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (n) {
+        var nx = c[0] + n[0], ny = c[1] + n[1], kk = nx + ',' + ny;
+        if (nx < 0 || ny < 0 || nx >= gi.width || ny >= gi.height) return;
+        if (blocked[kk] || kk in dk) return;
+        dk[kk] = d + 1; q.push([nx, ny]);
+      });
+    }
+    var sk = gi.spawn[0] + ',' + gi.spawn[1];
+    chk('path is shortest (' + (p.length - 1) + ' vs ' + dk[sk] + ')', p.length - 1 === dk[sk]);
+  })();
+
+  // --- determinism ---
+  td.newGame(7);
+  var s1 = JSON.stringify(td.state()) + JSON.stringify(td.grid());
+  td.newGame(7);
+  chk('deterministic newGame',
+    JSON.stringify(td.state()) + JSON.stringify(td.grid()) === s1);
+
+  // --- placement rules ---
+  td.newGame(42);
+  var gi2 = td.grid();
+  td.setGold(1000);
+  chk('towerTypes', JSON.stringify(td.towerTypes()) === '["gun","cannon","frost"]');
+  chk('refuse spawn', td.place('gun', gi2.spawn[0], gi2.spawn[1]) === false);
+  chk('refuse goal', td.place('gun', gi2.goal[0], gi2.goal[1]) === false);
+  chk('refuse blocked', (function () {
+    var b = gi2.blocked[0];
+    return td.place('gun', b[0], b[1]) === false;
+  })());
+  chk('refuse out of bounds', td.place('gun', -1, 0) === false && td.place('gun', 99, 99) === false);
+  chk('refuse bad type', td.place('laser', 3, 3) === false);
+  td.setGold(0);
+  chk('refuse poor', td.place('gun', 2, 2) === false);
+  td.setGold(1000);
+  var placedOk = false, px = -1, py = -1;
+  for (var yy = 0; yy < gi2.height && !placedOk; yy++)
+    for (var xx = 0; xx < gi2.width && !placedOk; xx++) {
+      if (td.place('gun', xx, yy)) { placedOk = true; px = xx; py = yy; }
+    }
+  chk('place works', placedOk);
+  var g2 = td.grid();
+  chk('tower appears in blocked', g2.blocked.some(function (b) { return b[0] === px && b[1] === py; }));
+  chk('refuse occupied', td.place('gun', px, py) === false);
+  var p2 = td.path();
+  var towerFree = p2.every(function (c) { return !(c[0] === px && c[1] === py); });
+  chk('path valid & avoids tower', p2.length > 0 && towerFree);
+
+  // --- UI: placement path preview ---
+  selectBuild('gun');
+  var pvCell = null;
+  for (var pvi = 1; pvi < p2.length - 1 && !pvCell; pvi++) {
+    var pvC = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (var pvc = 0; pvc < 4; pvc++) {
+      var pvx = p2[pvi][0] + pvC[pvc][0], pvy = p2[pvi][1] + pvC[pvc][1];
+      if (pvx < 0 || pvy < 0 || pvx >= gi2.width || pvy >= gi2.height) continue;
+      if (L.canPlace(G, 'gun', pvx, pvy)) { pvCell = { x: pvx, y: pvy }; break; }
+    }
+  }
+  hoverCell = pvCell;
+  updatePreview();
+  chk('ghost + path preview appear', ghost !== null && pathPreview !== null && pathPreview.children.length > 0);
+  cancelBuild();
+  hoverCell = null;
+
+  // --- UI: win overlay ---
+  showOverlay(true);
+  chk('win overlay shows', document.getElementById('overlay').style.display === 'flex' &&
+    document.getElementById('ovTitle').textContent === 'Victory!');
+  document.getElementById('overlay').style.display = 'none';
+
+  // --- economy & waves ---
+  td.setGold(500);
+  td.startWave();
+  td.tick(60 * 10);
+  var st = td.state();
+  chk('wave started', st.wave === 1);
+  chk('enemies spawned', st.enemies.length > 0);
+  var hp0 = st.enemies[0].hp;
+  chk('hp positive', hp0 > 0);
+
+  // --- game over with no defence ---
+  td.newGame(99);
+  for (var wl = 0; wl < 30 && !td.state().over; wl++) {
+    td.startWave();
+    td.tick(60 * 200);
+  }
+  chk('game over eventually', td.state().over === true);
+  chk('lives 0 at gameover', td.state().lives === 0);
+
+  // --- hook stops auto-advance (checked after a delay) ---
+  td.newGame(5);
+  td.startWave();
+  td.tick(120);
+  var frozen = JSON.stringify(td.state());
+  setTimeout(function () {
+    chk('no auto-advance after hook', JSON.stringify(td.state()) === frozen);
+    console.log('AUTOTEST ' + (fails === 0 ? 'ALL PASS' : fails + ' FAILURES'));
+  }, 800);
+}
+})();
+</script>
+</body>
+</html>

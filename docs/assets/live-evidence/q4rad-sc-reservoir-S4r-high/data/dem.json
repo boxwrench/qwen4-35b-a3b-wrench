@@ -1,0 +1,16 @@
+{
+  "name": "Calaveras Reservoir, California",
+  "source": "USGS 3D Elevation Program (3DEP) lidar, public domain",
+  "width": 900,
+  "height": 1050,
+  "cell_m": 10.461628489238986,
+  "layout": "row-major, row 0 = north edge, column 0 = west edge",
+  "dem": "calaveras_dem.f32: ground elevation in metres (NAVD88), float32 little-endian, width*height values",
+  "lake_mask": "lake_mask.u8: 1 where the lake surface was at the survey, else 0, width*height bytes",
+  "survey_water_level_m": 223.7,
+  "crs": "UTM zone 10N (EPSG:32610)",
+  "grid_north_west_utm": [
+    599405.9307785577,
+    4154539.3288049474
+  ]
+}

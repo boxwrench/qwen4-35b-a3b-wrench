@@ -1,0 +1,87 @@
+{
+ "arm": "towers",
+ "passed": 16,
+ "total": 16,
+ "checks": [
+  {
+   "check": "towers.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "towers.html loads and defines window.__td",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the view animates on load",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "at least three tower types",
+   "pass": true,
+   "detail": "['gun', 'cannon', 'frost']"
+  },
+  {
+   "check": "path() is a valid 4-neighbour path from spawn to goal through free cells",
+   "pass": true,
+   "detail": "21 cells"
+  },
+  {
+   "check": "path() is a shortest path (BFS)",
+   "pass": true,
+   "detail": "20 vs 20"
+  },
+  {
+   "check": "placing a tower on the path re-routes along a new shortest path",
+   "pass": true,
+   "detail": "placed=True, 20 vs 20"
+  },
+  {
+   "check": "a placement that would block every path is refused (and a path remains)",
+   "pass": true,
+   "detail": "tried=1, refused=True"
+  },
+  {
+   "check": "with no towers, wave 1 leaks (lives drop)",
+   "pass": true,
+   "detail": "lost 7"
+  },
+  {
+   "check": "enemies walk along the path (every sample within a cell of it)",
+   "pass": true,
+   "detail": "0/15 off-path"
+  },
+  {
+   "check": "towers kill enemies and kills earn gold",
+   "pass": true,
+   "detail": "gold 4440 -> 4507 (8 towers)"
+  },
+  {
+   "check": "towers reduce leaks versus no towers",
+   "pass": true,
+   "detail": "lost 0 vs 7"
+  },
+  {
+   "check": "with no defence the game ends (over, 0 lives)",
+   "pass": true,
+   "detail": "after 3 waves: lives 0"
+  },
+  {
+   "check": "deterministic for a seed (same actions twice)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "README.md and screenshot.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

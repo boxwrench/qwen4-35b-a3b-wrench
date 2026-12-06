@@ -1,0 +1,62 @@
+{
+ "arm": "reservoir",
+ "passed": 10,
+ "total": 11,
+ "checks": [
+  {
+   "check": "reservoir.html exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "reservoir.html loads and defines window.__reservoir",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "spill level within 0.05 m of 226.95 m",
+   "pass": true,
+   "detail": "got 226.95"
+  },
+  {
+   "check": "storage within 1% at 6 levels up to the spill",
+   "pass": true,
+   "detail": "worst 0.00%"
+  },
+  {
+   "check": "area within 1% at 6 levels up to the spill",
+   "pass": true,
+   "detail": "worst 0.00%"
+  },
+  {
+   "check": "setLevel/getLevel round-trip (224.0)",
+   "pass": true,
+   "detail": "224"
+  },
+  {
+   "check": "setLevel/getLevel round-trip (226.5)",
+   "pass": true,
+   "detail": "226.5"
+  },
+  {
+   "check": "the view changes with the level",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "storage_curve.csv: >= 12 rows every 0.25 m to the spill, all within 1%",
+   "pass": false,
+   "detail": "[\"223.7: {'level_m': '223.7000', 'area_m2': '4680225.21', 'storage_m3': '14.28', 'storage_acre_ft': '0.012'}\", '226.95 above spill']"
+  },
+  {
+   "check": "README.md and screenshot.png delivered",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

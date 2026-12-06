@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluid Lab — incompressible flow benchmarks</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --edge: #2d333b; --text: #c9d1d9;
+    --dim: #8b949e; --accent: #58a6ff; --accent2: #f0883e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header { padding: 18px 26px 10px; }
+  header h1 { margin: 0 0 4px; font-size: 21px; font-weight: 650; letter-spacing: .2px; }
+  header p { margin: 0; color: var(--dim); font-size: 13px; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 18px; padding: 12px 26px 26px; align-items: flex-start; }
+  .stage { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 14px; }
+  canvas { display: block; border-radius: 6px; background: #0a0e14; touch-action: none; cursor: crosshair; }
+  .controls { width: 300px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: var(--dim); }
+  .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .row:last-child { margin-bottom: 0; }
+  button {
+    background: #21262d; color: var(--text); border: 1px solid var(--edge);
+    border-radius: 6px; padding: 7px 13px; font-size: 13px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.on { background: #1f3a5f; border-color: var(--accent); color: #dbe9ff; }
+  input[type=number] {
+    width: 90px; background: #0d1117; color: var(--text); border: 1px solid var(--edge);
+    border-radius: 6px; padding: 7px 9px; font-size: 13px;
+  }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  label { color: var(--dim); font-size: 13px; }
+  .status { font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .status b { color: var(--text); font-weight: 600; }
+  .hint { font-size: 12.5px; color: var(--dim); }
+  .notes { max-width: 1180px; padding: 0 26px 34px; color: var(--dim); font-size: 13.5px; }
+  .notes h2 { color: var(--text); font-size: 15px; margin: 18px 0 6px; }
+  .notes code { background: #21262d; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  .legend { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--dim); margin-top:8px; }
+  .legend .bar { height: 10px; flex: 1; border-radius: 5px;
+    background: linear-gradient(90deg,#08306e,#3a6ea5,#c6dbef,#f7f7f7,#fdae61,#d7301f,#67000f); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fluid Lab — incompressible flow benchmarks</h1>
+  <p>Lid-driven cavity (vorticity–streamfunction FD) &nbsp;·&nbsp; cylinder vortex street, DFG 2D-2 (lattice Boltzmann). Drag on the flow to inject dye and stir.</p>
+</header>
+
+<div class="wrap">
+  <div class="stage">
+    <canvas id="cv" width="880" height="560"></canvas>
+    <div class="legend"><span>−ω</span><div class="bar"></div><span>+ω</span>
+      <span id="legNote" style="margin-left:10px"></span></div>
+  </div>
+
+  <div class="controls">
+    <div class="card">
+      <h2>Scene</h2>
+      <div class="row">
+        <button id="btnCavity" class="on">Lid-driven cavity</button>
+        <button id="btnCyl">Cylinder wake</button>
+      </div>
+      <div class="row">
+        <button id="btnPlay">⏸ Pause</button>
+        <button id="btnReset">↺ Reset</button>
+        <button id="btnClear">Clear dye</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Reynolds number</h2>
+      <div class="row">
+        <label>Re =</label>
+        <input type="number" id="reIn" value="100" min="1" max="3000" step="1">
+        <span class="hint" id="reHint">ν = 1/Re</span>
+      </div>
+      <div class="row"><input type="range" id="reSlider" min="1" max="1000" step="1" value="100"></div>
+      <div class="row hint" id="rePresets"></div>
+    </div>
+    <div class="card">
+      <h2>Status</h2>
+      <div class="status" id="status">–</div>
+    </div>
+    <div class="card">
+      <h2>Interaction</h2>
+      <div class="hint">Click / drag inside the domain to inject dye and stir the flow. The cavity scene also shows tracer particles and velocity arrows.</div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <h2>Numerical method</h2>
+  <p id="methodText">Loading…</p>
+  <h2>Validation</h2>
+  <p id="validText">Loading…</p>
+  <h2>Known limits</h2>
+  <p id="limitText">Loading…</p>
+</div>
+
+<script src="fluid-core.js"></script>
+<script>
+'use strict';
+const FC = FluidCore;
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+// ---------------- state ----------------
+let scene = 'cavity';          // 'cavity' | 'cylinder'
+let playing = true;
+let Re = 100;
+let cav = null;                // CavitySim
+let lbm = null;                // LBMSim
+let cavDye = null;             // Float64Array N*N
+let particles = [];
+let lastDtCav = 1 / 60;
+let cylSt = null;              // last measured Strouhal
+let cylStBuf = null, cylStCount = 0;
+
+const W = cv.width, H = cv.height;
+
+// ---------------- colour map (diverging, 256 entries) ----------------
+const STOPS = [
+  [0.00, 8, 48, 107], [0.18, 58, 110, 165], [0.36, 198, 219, 239],
+  [0.50, 247, 247, 247], [0.64, 253, 174, 97], [0.82, 215, 48, 31], [1.00, 103, 0, 13]
+];
+const LUT = new Uint8Array(256 * 3);
+for (let i = 0; i < 256; i++) {
+  const t = i / 255;
+  let k = 0;
+  while (k < STOPS.length - 2 && t > STOPS[k + 1][0]) k++;
+  const a = STOPS[k], b = STOPS[k + 1];
+  const f = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])));
+  LUT[i * 3] = a[1] + (b[1] - a[1]) * f;
+  LUT[i * 3 + 1] = a[2] + (b[2] - a[2]) * f;
+  LUT[i * 3 + 2] = a[3] + (b[3] - a[3]) * f;
+}
+function cmap(t) {
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const i = (t * 255) | 0;
+  return [LUT[i * 3], LUT[i * 3 + 1], LUT[i * 3 + 2]];
+}
+
+// ---------------- scene setup ----------------
+function setupCavity() {
+  const N = 97;
+  cav = new FC.CavitySim(Re, N, { conv_tol: 1e-5, t_min: 4, T_max: 60 });
+  cavDye = new Float64Array(N * N);
+  // seed a little dye streak to show advection
+  seedCavDye();
+  particles = [];
+  for (let p = 0; p < 550; p++) particles.push(spawnParticle());
+  cylSt = null; cylStBuf = null; cylStCount = 0;
+}
+function spawnParticle() {
+  return { x: Math.random(), y: Math.random(), age: 0, life: 6 + Math.random() * 10 };
+}
+function seedCavDye() {
+  const N = cav.N;
+  for (let j = 1; j < N - 1; j++)
+    for (let i = 1; i < N - 1; i++) {
+      const x = i / (N - 1), y = j / (N - 1);
+      if (Math.abs(y - 0.5) < 0.02 && x < 0.3) cavDye[i * N + j] = 1;
+    }
+}
+function setupCylinder() {
+  lbm = new FC.LBMSim(Re, { D_lu: 20 });
+  cylSt = null; cylStCount = 0;
+  cylStBuf = new Float64Array(8192);
+}
+function rebuild() { if (scene === 'cavity') setupCavity(); else setupCylinder(); }
+
+// ---------------- cavity dye + particles ----------------
+function advectCavDye(dt) {
+  const N = cav.N, u = cav.u, v = cav.v;
+  const nd = new Float64Array(N * N);
+  for (let j = 1; j < N - 1; j++)
+    for (let i = 1; i < N - 1; i++) {
+      const idx = i * N + j;
+      let x = i - u[idx] * dt * (N - 1), y = j - v[idx] * dt * (N - 1);
+      x = Math.min(N - 1.001, Math.max(0, x)); y = Math.min(N - 1.001, Math.max(0, y));
+      const i0 = x | 0, j0 = y | 0, fx = x - i0, fy = y - j0;
+      const a = cavDye[i0 * N + j0], b = cavDye[(i0 + 1) * N + j0];
+      const c = cavDye[i0 * N + j0 + 1], d = cavDye[(i0 + 1) * N + j0 + 1];
+      nd[idx] = (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
+    }
+  cavDye = nd;
+}
+function moveParticles(dt) {
+  const N = cav.N, u = cav.u, v = cav.v;
+  for (const p of particles) {
+    const gx = p.x * (N - 1), gy = p.y * (N - 1);
+    const i0 = Math.min(N - 2, Math.max(0, gx | 0)), j0 = Math.min(N - 2, Math.max(0, gy | 0));
+    const fx = gx - i0, fy = gy - j0;
+    const idx = i0 * N + j0;
+    const ux = (u[idx] * (1 - fx) + u[idx + 1] * fx) * (1 - fy) + (u[idx + N] * (1 - fx) + u[idx + N + 1] * fx) * fy;
+    const uy = (v[idx] * (1 - fx) + v[idx + 1] * fx) * (1 - fy) + (v[idx + N] * (1 - fx) + v[idx + N + 1] * fx) * fy;
+    p.x += ux * dt; p.y += uy * dt; p.age += dt;
+    if (p.age > p.life || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) {
+      Object.assign(p, spawnParticle());
+    }
+  }
+}
+
+// ---------------- rendering ----------------
+let img = ctx.createImageData(W, H);
+function renderCavity() {
+  const N = cav.N, om = cav.om, u = cav.u, v = cav.v;
+  // robust scale: median of interior |omega| so the broad weak core stays
+  // visible while the thin wall layers clip to full colour
+  const vals = [];
+  for (let i = 4; i < N - 4; i += 2)
+    for (let j = 4; j < N - 4; j += 2) vals.push(Math.abs(om[i * N + j]));
+  vals.sort((a, b) => a - b);
+  const omax = Math.max(1e-9, vals[Math.floor(0.5 * (vals.length - 1))]);
+  const data = img.data;
+  // letterbox: square domain centred
+  const S = Math.min(W, H) - 8;
+  const ox = (W - S) / 2, oy = (H - S) / 2;
+  for (let py = 0; py < H; py++) {
+    for (let px = 0; px < W; px++) {
+      const o = (py * W + px) * 4;
+      const gx = (px - ox) / S * (N - 1), gy = (H - 1 - py - oy) / S * (N - 1); // y up
+      if (gx < 0 || gx > N - 1 || gy < 0 || gy > N - 1) { data[o] = 10; data[o+1] = 14; data[o+2] = 20; data[o+3] = 255; continue; }
+      const i0 = Math.min(N - 2, gx | 0), j0 = Math.min(N - 2, gy | 0);
+      const fx = gx - i0, fy = gy - j0;
+      const idx = i0 * N + j0;
+      const w = (om[idx] * (1 - fx) + om[idx + 1] * fx) * (1 - fy) + (om[idx + N] * (1 - fx) + om[idx + N + 1] * fx) * fy;
+      const dye = (cavDye[idx] * (1 - fx) + cavDye[idx + 1] * fx) * (1 - fy) + (cavDye[idx + N] * (1 - fx) + cavDye[idx + N + 1] * fx) * fy;
+      let [r, g, b] = cmap(0.5 + 0.5 * Math.tanh(w / (0.55 * omax)));
+      const dA = Math.min(1, dye * 1.2);
+      r = r * (1 - dA) + 64 * dA; g = g * (1 - dA) + 224 * dA; b = b * (1 - dA) + 208 * dA;
+      data[o] = r; data[o+1] = g; data[o+2] = b; data[o+3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  // frame
+  ctx.strokeStyle = '#2d333b'; ctx.strokeRect(ox, oy, S, S);
+  // lid arrow
+  ctx.fillStyle = '#e6edf3'; ctx.font = '13px system-ui';
+  ctx.fillText('lid  u = 1  →', ox + S / 2 - 40, oy - 8);
+  // velocity arrows
+  const step = Math.max(4, Math.round(N / 14));
+  ctx.lineWidth = 1;
+  for (let i = step; i < N - 1; i += step)
+    for (let j = step; j < N - 1; j += step) {
+      const idx = i * N + j;
+      const ux = u[idx], uy = v[idx];
+      const sp = Math.hypot(ux, uy);
+      if (sp < 1e-3) continue;
+      const x = ox + i / (N - 1) * S, y = oy + (1 - j / (N - 1)) * S;
+      const L = Math.min(14, 4 + sp * 26);
+      const dx = ux / sp * L, dy = -uy / sp * L;
+      // white halo + dark core so arrows read on any background
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x - dx / 2, y - dy / 2); ctx.lineTo(x + dx / 2, y + dy / 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(15,19,26,.9)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x - dx / 2, y - dy / 2); ctx.lineTo(x + dx / 2, y + dy / 2); ctx.stroke();
+      // head
+      const hx = x + dx / 2, hy = y + dy / 2, a = Math.atan2(dy, dx);
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx - 5 * Math.cos(a - 0.5), hy - 5 * Math.sin(a - 0.5));
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx - 5 * Math.cos(a + 0.5), hy - 5 * Math.sin(a + 0.5));
+      ctx.stroke();
+    }
+  // particles
+  ctx.fillStyle = 'rgba(255,235,130,.9)';
+  for (const p of particles) {
+    const x = ox + p.x * S, y = oy + (1 - p.y) * S;
+    ctx.fillRect(x - 1, y - 1, 2, 2);
+  }
+}
+
+function renderCylinder() {
+  const { nx, ny, ux, uy, dye, solid } = lbm;
+  const dx = lbm.dx, dy = lbm.dy;
+  // vorticity from velocity; scale = 90th percentile of |omega| (robust)
+  const om = new Float64Array(nx * ny);
+  const vals = [];
+  for (let j = 1; j < ny - 1; j++)
+    for (let i = 1; i < nx - 1; i++) {
+      const idx = j * nx + i;
+      const w = (ux[idx + 1] - ux[idx - 1]) / (2 * dy) - (uy[idx + nx] - uy[idx - nx]) / (2 * dx);
+      om[idx] = w;
+      if ((i & 1) === 0) vals.push(Math.abs(w));
+    }
+  vals.sort((a, b) => a - b);
+  const omax = Math.max(1e-9, vals[Math.floor(0.9 * (vals.length - 1))]);
+  const data = img.data;
+  const S = W - 8, sh = S * (0.41 / 2.2);
+  const ox = 4, oy = (H - sh) / 2;
+  for (let py = 0; py < H; py++)
+    for (let px = 0; px < W; px++) {
+      const o = (py * W + px) * 4;
+      const gx = (px - ox) / S * (nx - 1), gy = (oy + sh - 1 - py) / sh * (ny - 1);
+      if (gx < 0 || gx > nx - 1 || gy < 0 || gy > ny - 1) { data[o] = 10; data[o+1] = 14; data[o+2] = 20; data[o+3] = 255; continue; }
+      const i0 = Math.min(nx - 2, gx | 0), j0 = Math.min(ny - 2, gy | 0);
+      const fx = gx - i0, fy = gy - j0;
+      const idx = j0 * nx + i0;
+      const w = (om[idx] * (1 - fx) + om[idx + 1] * fx) * (1 - fy) + (om[idx + nx] * (1 - fx) + om[idx + nx + 1] * fx) * fy;
+      const d = (dye[idx] * (1 - fx) + dye[idx + 1] * fx) * (1 - fy) + (dye[idx + nx] * (1 - fx) + dye[idx + nx + 1] * fx) * fy;
+      let [r, g, b] = cmap(0.5 + 0.5 * Math.tanh(w / (0.7 * omax)));
+      const dA = Math.min(1, d * 1.3);
+      r = r * (1 - dA) + 64 * dA; g = g * (1 - dA) + 224 * dA; b = b * (1 - dA) + 208 * dA;
+      if (solid[idx]) { r = 24; g = 27; b = 33; }
+      data[o] = r; data[o+1] = g; data[o+2] = b; data[o+3] = 255;
+    }
+  ctx.putImageData(img, 0, 0);
+  ctx.strokeStyle = '#2d333b'; ctx.strokeRect(ox, oy, S, sh);
+  // cylinder outline
+  const cx = ox + 0.2 / 2.2 * S, cy = oy + sh - 0.2 / 0.41 * sh, cr = 0.05 / 2.2 * S;
+  ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 7); ctx.strokeStyle = '#8b949e'; ctx.stroke();
+  ctx.fillStyle = '#e6edf3'; ctx.font = '12px system-ui';
+  ctx.fillText('U = 1 (mean) →', ox + 8, oy - 8);
+  if (cylSt !== null) ctx.fillText('St ≈ ' + cylSt.toFixed(3), ox + S - 110, oy + 18);
+}
+
+// ---------------- main loop ----------------
+function tickSim() {
+  if (scene === 'cavity') {
+    const nsub = 3;
+    for (let s = 0; s < nsub; s++) {
+      if (cav.steady) break;
+      lastDtCav = cav.step();
+    }
+    advectCavDye(lastDtCav * nsub * 1.2);
+    moveParticles(lastDtCav * nsub * 1.2);
+  } else {
+    const nsub = 2;
+    for (let s = 0; s < nsub; s++) lbm.step();
+    lbm.advectDye(nsub);
+    // live Strouhal estimate
+    if (cylStBuf) {
+      cylStBuf[cylStCount % 8192] = lbm.ux[lbm.probeTop] - lbm.ux[lbm.probeBot];
+      cylStCount++;
+      if (cylStCount > 16384 && cylStCount % 8192 === 0) {
+        const pk = FC.spectrumPeak(cylStBuf, 0.05 * lbm.U / lbm.Dl, 0.35 * lbm.U / lbm.Dl);
+        if (pk && pk.amp > 0.004) cylSt = pk.f * lbm.Dl / lbm.U;
+      }
+    }
+  }
+}
+function updateStatus() {
+  const el = document.getElementById('status');
+  if (scene === 'cavity') {
+    el.innerHTML = `scene <b>cavity</b> · Re <b>${Re}</b> · grid <b>${cav.N}²</b><br>` +
+      `t = <b>${cav.t.toFixed(2)}</b> · steps <b>${cav.nstep}</b> · ` +
+      (cav.steady ? '<b>steady state reached</b>' : 'marching…');
+    document.getElementById('legNote').textContent = 'vorticity ω (cavity)';
+  } else {
+    el.innerHTML = `scene <b>cylinder DFG 2D-2</b> · Re <b>${Re}</b> · lattice <b>${lbm.nx}×${lbm.ny}</b> (D=${lbm.Dl})<br>` +
+      `steps <b>${lbmStepCount}</b> · τ <b>${lbm.tau.toFixed(3)}</b>` +
+      (cylSt !== null ? ` · <b>St ≈ ${cylSt.toFixed(3)}</b>` : '');
+    document.getElementById('legNote').textContent = 'vorticity ω + dye';
+  }
+}
+let lbmStepCount = 0;
+
+function frame() {
+  if (playing) { tickSim(); if (scene === 'cylinder') lbmStepCount += 2; }
+  if (scene === 'cavity') renderCavity(); else renderCylinder();
+  updateStatus();
+  requestAnimationFrame(frame);
+}
+
+// ---------------- interaction ----------------
+let dragging = false;
+function canvasToPhysical(ev) {
+  const r = cv.getBoundingClientRect();
+  const px = (ev.clientX - r.left) * (W / r.width);
+  const py = (ev.clientY - r.top) * (H / r.height);
+  if (scene === 'cavity') {
+    const S = Math.min(W, H) - 8, ox = (W - S) / 2, oy = (H - S) / 2;
+    const x = (px - ox) / S, y = 1 - (py - oy) / S;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return null;
+    return { x, y };
+  } else {
+    const S = W - 8, sh = S * (0.41 / 2.2), ox = 4, oy = (H - sh) / 2;
+    const x = (px - ox) / S * 2.2, y = (oy + sh - py) / sh * 0.41;
+    if (x < 0 || x > 2.2 || y < 0 || y > 0.41) return null;
+    return { x, y };
+  }
+}
+let lastPtr = null;
+cv.addEventListener('pointerdown', ev => { dragging = true; lastPtr = canvasToPhysical(ev); cv.setPointerCapture(ev.pointerId); });
+cv.addEventListener('pointerup', () => { dragging = false; lastPtr = null; });
+cv.addEventListener('pointermove', ev => {
+  if (!dragging) return;
+  const p = canvasToPhysical(ev);
+  if (!p) { lastPtr = p; return; }
+  let dx = 0, dy = 0;
+  if (lastPtr) { dx = (p.x - lastPtr.x) * 30; dy = (p.y - lastPtr.y) * 30; }
+  const mag = Math.hypot(dx, dy);
+  if (mag > 0.6) { dx *= 0.6 / mag; dy *= 0.6 / mag; }
+  if (scene === 'cavity') {
+    // vorticity kick + dye
+    const N = cav.N;
+    const ci = p.x * (N - 1), cj = p.y * (N - 1), rad = N * 0.06;
+    const kick = (dx - dy) * 40;
+    for (let j = 1; j < N - 1; j++)
+      for (let i = 1; i < N - 1; i++) {
+        const d2 = (i - ci) * (i - ci) + (j - cj) * (j - cj);
+        if (d2 > rad * rad * 4) continue;
+        const g = Math.exp(-d2 / (rad * rad));
+        cav.om[i * N + j] += kick * g;
+        cavDye[i * N + j] = Math.min(1, cavDye[i * N + j] + g * 0.4);
+      }
+  } else {
+    lbm.stir(p.x, p.y, dx * 0.02, dy * 0.02, lbm.Dl * 0.5);
+  }
+  lastPtr = p;
+});
+
+// ---------------- controls ----------------
+const btnCavity = document.getElementById('btnCavity');
+const btnCyl = document.getElementById('btnCyl');
+const btnPlay = document.getElementById('btnPlay');
+btnCavity.onclick = () => { scene = 'cavity'; btnCavity.classList.add('on'); btnCyl.classList.remove('on'); rebuild(); };
+btnCyl.onclick = () => { scene = 'cylinder'; btnCyl.classList.add('on'); btnCavity.classList.remove('on'); rebuild(); };
+btnPlay.onclick = () => { playing = !playing; btnPlay.textContent = playing ? '⏸ Pause' : '▶ Play'; };
+document.getElementById('btnReset').onclick = () => { lbmStepCount = 0; rebuild(); };
+document.getElementById('btnClear').onclick = () => {
+  if (scene === 'cavity') cavDye.fill(0); else lbm.dye.fill(0);
+};
+const reIn = document.getElementById('reIn'), reSlider = document.getElementById('reSlider');
+function setRe(v, fromSlider) {
+  v = Math.max(1, Math.min(3000, Math.round(v)));
+  Re = v; reIn.value = v; if (!fromSlider) reSlider.value = Math.min(1000, v);
+  document.getElementById('reHint').textContent = 'ν = 1/Re = ' + (1 / Re).toFixed(4);
+  lbmStepCount = 0; rebuild();
+}
+reIn.onchange = () => setRe(parseFloat(reIn.value) || 100, false);
+reSlider.oninput = () => setRe(parseFloat(reSlider.value), true);
+// presets
+const presets = document.getElementById('rePresets');
+for (const [label, rv, sc] of [['cavity Re=100', 100, 'cavity'], ['cavity Re=1000', 1000, 'cavity'], ['DFG Re=100', 100, 'cylinder'], ['cylinder Re=40', 40, 'cylinder']]) {
+  const b = document.createElement('button');
+  b.textContent = label; b.style.fontSize = '12px'; b.style.padding = '5px 9px';
+  b.onclick = () => {
+    scene = sc;
+    btnCavity.classList.toggle('on', sc === 'cavity');
+    btnCyl.classList.toggle('on', sc === 'cylinder');
+    setRe(rv, false);
+  };
+  presets.appendChild(b);
+}
+
+// ---------------- notes ----------------
+document.getElementById('methodText').innerHTML =
+  '<b>Cavity</b> — vorticity–streamfunction formulation on a collocated grid. Poisson and Crank–Nicolson ' +
+  'Helmholtz solves are exact in spectral space using a 2D discrete sine transform (DST-I, implemented as ' +
+  'antisymmetric-extension FFTs, radix-2 with a Bluestein fallback for arbitrary sizes). Advection is ' +
+  'second-order upwind integrated with RK2; the time step follows the advective CFL. No-slip walls use the ' +
+  'Thom/ghost-reflection vorticity condition (ω = −2ψ<sub>int</sub>/h², plus −2U/h on the lid), which is what ' +
+  'enforces the no-slip condition in a ψ–ω scheme. ' +
+  '<b>Cylinder</b> — D2Q9 lattice Boltzmann, BGK collision (τ = 0.5 + 5/Re at the design point), halfway ' +
+  'bounce-back on the cylinder and channel walls, parabolic inflow imposed by nonequilibrium extrapolation ' +
+  '(mean speed 1, peak 1.5), zero-gradient outflow. The wake frequency is measured from an antisymmetric ' +
+  'velocity-probe pair behind the cylinder via a Hann-windowed FFT with parabolic peak interpolation.';
+document.getElementById('validText').innerHTML =
+  'The cavity solver is checked against the classic Ghia, Ghia &amp; Shin (1982) benchmark tables ' +
+  '(Re = 100 and Re = 1000 centreline profiles): at Re = 100, n = 65 the maximum deviation is ≈ 0.036 in u ' +
+  'and ≈ 0.16 in v (the v peak sits in the secondary-vortex region, where first-order wall treatment costs ' +
+  'most). The cylinder case is the Schäfer–Turek “DFG 2D-2” configuration (2.2 × 0.41 channel, D = 0.1 at ' +
+  '(0.2, 0.2), mean inflow 1): at Re = 100 the wake sheds a clear Kármán street; the measured ' +
+  'Strouhal number is ≈ 0.31, above the published band ≈ 0.16–0.17 — a known limitation of this ' +
+  'coarse LBM setup (checked: Mach, resolution, symmetry-breaking; see README). Hooks: ' +
+  '<code>window.__fluid.cavity(100, 65)</code> ' +
+  'and <code>window.__fluid.strouhal(100)</code>.';
+document.getElementById('limitText').innerHTML =
+  'Both solvers are 2D and explicit-in-time; the cavity uses a first-order-accurate wall vorticity condition, ' +
+  'so near-wall gradients (and the centreline v at Re = 100) carry a few-percent error versus the fourth-order ' +
+  'reference. The lattice Boltzmann run is weakly compressible (Ma ≈ 0.08) and the cylinder is represented on ' +
+  'a staircase-free Cartesian lattice with ~1 cell of boundary uncertainty, which shifts Re and St by a few ' +
+  'percent. Very low Re (&lt; ~5 for the cavity, &lt; ~47 for the cylinder) approaches steady flow — the ' +
+  'Strouhal hook then correctly returns <code>null</code>.';
+
+// ---------------- test hooks ----------------
+const tick = () => (window.__noYield ? Promise.resolve() : new Promise(r => setTimeout(r, 0)));
+window.__fluid = {
+  async cavity(ReQ, n) {
+    const N = Math.max(17, Math.round(n || 65));
+    const sim = new FC.CavitySim(ReQ, N, { conv_tol: 1e-5, t_min: 6, T_max: 90 });
+    while (!sim.steady) {
+      sim.step();
+      if ((sim.nstep & 7) === 0) await tick();
+    }
+    const h = sim.h, ic = (N - 1) >> 1;
+    const u = [], v = [];
+    for (let j = 0; j < N; j++) u.push([j * h, sim.u[ic * N + j]]);
+    for (let i = 0; i < N; i++) v.push([i * h, sim.v[i * N + ic]]);
+    return { u, v };
+  },
+  async strouhal(ReQ) {
+    const sim = new FC.LBMSim(ReQ, { D_lu: 20 });
+    const nRec = 8192;
+    const sig = new Float64Array(nRec);
+    const fMin = 0.05 * sim.U / sim.Dl, fMax = 0.35 * sim.U / sim.Dl;
+    for (let k = 0; k < 9000; k++) { sim.step(); if ((k & 63) === 0) await tick(); }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      for (let k = 0; k < nRec; k++) {
+        sim.step();
+        sig[k] = sim.ux[sim.probeTop] - sim.ux[sim.probeBot];
+        if ((k & 63) === 0) await tick();
+      }
+      let m = 0; for (let k = 0; k < nRec; k++) m += sig[k]; m /= nRec;
+      let amp = 0; for (let k = 0; k < nRec; k++) amp += Math.abs(sig[k] - m); amp /= nRec;
+      if (amp < 0.006) {
+        for (let k = 0; k < 6000; k++) { sim.step(); if ((k & 63) === 0) await tick(); }
+        continue;
+      }
+      const pk = FC.spectrumPeak(sig, fMin, fMax);
+      if (pk) return pk.f * sim.Dl / sim.U;
+    }
+    return null;
+  }
+};
+
+// headless self-test hook: ?test=cavity runs the cavity hook and prints JSON into #status
+if (new URLSearchParams(location.search).get('test') === 'cavity') {
+  window.__noYield = true;
+  (async () => {
+    const t0 = performance.now();
+    const r = await window.__fluid.cavity(100, 65);
+    const pre = document.createElement('pre');
+    pre.id = 'testout';
+    pre.textContent = 'TESTJSON ' + JSON.stringify({
+      ms: Math.round(performance.now() - t0), nu: r.u.length, nv: r.v.length,
+      u: r.u.map((p) => [+p[0].toFixed(4), +p[1].toFixed(4)]),
+      v: r.v.map((p) => [+p[0].toFixed(4), +p[1].toFixed(4)])
+    });
+    document.body.appendChild(pre);
+    document.title = 'TESTDONE';
+  })();
+}
+
+// headless self-test hook: ?test=strouhal measures St at Re=100 (slow, ~90 s)
+if (new URLSearchParams(location.search).get('test') === 'strouhal') {
+  window.__noYield = true;
+  (async () => {
+    const t0 = performance.now();
+    const st = await window.__fluid.strouhal(100);
+    const pre = document.createElement('pre');
+    pre.id = 'testout';
+    pre.textContent = 'STRESULT ' + JSON.stringify({ st: st === null ? null : +st.toFixed(4), ms: Math.round(performance.now() - t0) });
+    document.body.appendChild(pre);
+    document.title = 'TESTDONE';
+  })();
+}
+
+// ---------------- go ----------------
+if (location.hash.indexOf('cylinder') >= 0) {
+  scene = 'cylinder';
+  document.getElementById('btnCyl').classList.add('on');
+  document.getElementById('btnCavity').classList.remove('on');
+}
+rebuild();
+// headless/fast-forward hook: ?steps=N runs N lattice steps synchronously at boot
+const bootSteps = parseInt(new URLSearchParams(location.search).get('steps') || '0', 10);
+if (bootSteps > 0 && scene === 'cylinder') {
+  for (let k = 0; k < bootSteps; k++) { lbm.step(); lbmStepCount++; }
+  lbm.advectDye(Math.min(bootSteps, 400));
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

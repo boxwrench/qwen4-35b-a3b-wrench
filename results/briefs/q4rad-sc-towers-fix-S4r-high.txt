@@ -1,0 +1,57 @@
+Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Second pass on your tower-defense game
+
+This folder holds the tower-defense game you made earlier (towers.html, game-logic.js, README.md, screenshot.png). It plays right: the paths, re-routing, blocking, gold, lives and determinism all hold.
+
+The one problem: when the page opens, nothing moves. The board sits still until the player presses start-wave, so a first-time visitor sees a frozen picture. Make the view come alive from the moment it loads, for example an attract mode where the first wave walks the path and the towers fire, or at least clearly visible idle motion of the scene. Keep the existing rule: once any `window.__td` call has been made, the page stops advancing the game by itself, and the hook must behave exactly as before.
+
+Keep everything else unchanged. Check it by loading the page in headless Chrome and comparing two screenshots taken a second or two apart, then re-check that the rules still hold. Update screenshot.png and add a short section to README.md on what you changed.
+
+The original brief, for reference:
+
+# Showcase: a 3D tower-defense game that plays right
+
+Make a tower-defense game in the browser, opened as `towers.html` (local files only, no network; three.js r160 is in
+`./vendor`). It should be fun and look good, and its rules must hold exactly.
+
+## Rules (the test checks these)
+
+- The battlefield is a grid of square cells. Enemies enter at a spawn cell and walk to a goal cell. Some cells are
+  blocked by scenery; towers also block the cell they stand on.
+- Enemies always follow a **shortest path** from where they are to the goal, stepping north, south, east or west between
+  free cells; when a tower is placed, enemies re-route along the new shortest path.
+- Placing a tower that would leave **no path** from the spawn to the goal is refused.
+- Towers cost gold; killing an enemy earns gold; an enemy that reaches the goal costs a life; at 0 lives the game is over.
+- Waves get harder; at least three tower types with different behaviour (for example fast single-target, slow splash,
+  and slowing); upgrades.
+- Everything is deterministic for a given seed: the same actions give the same game.
+
+## What to make
+
+A good-looking 3D board with an orbitable or tilted camera, readable enemies with health bars, projectiles and hit
+effects, tower placement with a preview of the new path, the wave/lives/gold readout, start-wave and speed buttons, and
+a game-over and win screen.
+
+## Test hook (required)
+
+Grid coordinates are integer cell indices `[x, y]`, with x from 0 to width−1 and y from 0 to height−1. Expose
+`window.__td` with:
+
+| Call | Returns / does |
+|---|---|
+| `newGame(seed)` | starts a fresh game, deterministic from `seed` |
+| `grid()` | `{width, height, spawn: [x, y], goal: [x, y], blocked: [[x, y], ...]}`: every blocked cell, scenery and towers |
+| `path()` | the current shortest path from the spawn to the goal as a list of cells `[[x, y], ...]`, both ends included |
+| `place(type, x, y)` | places a tower of `type` (one of `towerTypes()`) at cell `(x, y)`; returns `true` if placed, `false` if refused |
+| `towerTypes()` | the list of tower type names |
+| `startWave()` | sends the next wave |
+| `tick(n)` | advances the game `n` fixed steps of 1/60 s |
+| `setGold(g)` | sets the gold (used by the test) |
+| `state()` | `{wave, lives, gold, over, enemies: [{x, y, hp}, ...]}` with enemy positions in cell units (cell (2, 3) spans x 2-3, y 3-4) |
+
+Once any hook call has been made, the page must stop advancing the game by itself (the test drives it with `tick`).
+
+## Deliver
+
+`towers.html` (+ local files), `README.md` (rules, how you tested them, known limits), and `screenshot.png`.

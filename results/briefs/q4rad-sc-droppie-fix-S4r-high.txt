@@ -1,0 +1,53 @@
+Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Second pass on Droppie
+
+This folder holds the Droppie soft body you made earlier (droppie.html, droppie-sim.js, build.py, src/, README.md, screenshot.png). Most of it works: it rests, settles, keeps its volume, hops, stretches when dragged, springs back and is deterministic.
+
+The one problem: the landing squash barely shows. After a hop, Droppie's height only drops to about 94% of its resting height when it lands, so the squash the brief asks for is hard to see. Make landings squash clearly (the height at the moment of landing should drop well below 90% of the resting height), then spring back to the resting shape, while the volume stays preserved and everything else keeps working.
+
+Keep everything else unchanged. Measure it through `window.__droppie` (reset, settle, hop, step and track the height of the surface), then re-check the other behaviours. Update screenshot.png and add a short section to README.md on what you changed.
+
+The original brief, for reference:
+
+# Showcase: Droppie, a soft-body water droplet toy
+
+Build "Droppie" in the browser, opened as `droppie.html` (local files only, no network; three.js r160 is in `./vendor`;
+use WebGL, not WebGPU). Droppie is a small, cute water droplet that sits on a wooden table: a soft body that wobbles,
+hops, squashes when it lands, stretches when you drag it and springs back into a drop. It should be delightful and
+physically convincing: it keeps its volume, it settles, and it behaves the same way every time.
+
+## The toy
+
+- **The body**: a translucent water drop, about 5 cm across, resting on a table under gravity. Simulate it as a real soft
+  body (for example a tetrahedral cage or a particle shell solved with position-based dynamics) at a fixed step of
+  1/240 s. It should feel like water held together, not jelly: it keeps its volume, spreads a little sideways when it lands,
+  and its shape recovers.
+- **Hop**: tap Droppie (or press Space) to make it hop; it lands with a squash and a small splash of droplets.
+- **Grab and throw**: drag the body or its tip to stretch it; let go to throw it.
+- **The scene**: a wooden table, a shallow pool Droppie can hop into (splashes, ripples), and a little stool with a bucket
+  that tips when bumped or tapped, pours into the pool, then rights itself and refills.
+- **Look**: water that reads as water (refraction or a convincing fake, bright edges, a contact shadow), soft lighting,
+  an orbitable camera, and a reset button.
+
+## Test hook (required)
+
+Units are metres, y is up, and the table top is y = 0. Expose `window.__droppie` with:
+
+| Call | Returns / does |
+|---|---|
+| `reset()` | puts Droppie at rest on the table at the start position (deterministic), away from the pool and the stool |
+| `step(n)` | advances the simulation `n` fixed steps of 1/240 s |
+| `hop()` | starts a hop, as a tap would |
+| `grab(x, y, z)` | grabs the body at the surface point nearest to (x, y, z) |
+| `drag(x, y, z)` | moves the grab target to (x, y, z) |
+| `release()` | lets go |
+| `surface()` | `{positions: [x, y, z, ...], indices: [i, j, k, ...]}`: Droppie's current closed, outward-facing triangle surface |
+
+Once any hook call has been made, the page must stop advancing the simulation by itself (the test drives it with
+`step`); the on-screen animation may resume when the user interacts.
+
+## Deliver
+
+`droppie.html` (+ local files), `README.md` (how the soft body works, how you checked it, known limits), and
+`screenshot.png`.

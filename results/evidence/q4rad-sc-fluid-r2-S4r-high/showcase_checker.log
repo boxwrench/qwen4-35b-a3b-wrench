@@ -1,0 +1,10 @@
+PASS fluid.html exists 
+PASS fluid.html loads and defines window.__fluid 
+PASS cavity Re=100: u on the vertical centreline within 0.03 of Ghia et al.   max err 0.004597314877200942, 57s
+PASS cavity Re=100: v on the horizontal centreline within 0.03 of Ghia et al.   max err 0.0011436499400109545
+PASS cylinder Re=100 sheds with Strouhal 0.25-0.34 (DFG 2D-2: 0.295-0.305)   St 0.30643464584479896, 136s
+PASS cylinder Re=20 stays steady (no shedding reported)   St None
+PASS the view animates 
+PASS no uncaught page errors   []
+PASS README.md and screenshot.png delivered 
+passed 9/9

@@ -1,0 +1,12 @@
+{
+ "arm": "fluid",
+ "passed": 0,
+ "total": 9,
+ "checks": [
+  {
+   "check": "fluid.html exists",
+   "pass": false,
+   "detail": ""
+  }
+ ]
+}

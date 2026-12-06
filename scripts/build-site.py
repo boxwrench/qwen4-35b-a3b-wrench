@@ -295,6 +295,11 @@ def fix_runs_html_links():
         shutil.copyfile(src, dst / "index.html")
         for stl in (EV / lab).glob("*.stl"):   # CAD viewers fetch their parts beside the page
             shutil.copyfile(stl, dst / stl.name)
+        for js in (EV / lab).glob("*.js"):     # pages that load their own modules beside them (physics.js, game-logic.js)
+            shutil.copyfile(js, dst / js.name)
+        for sub in ("src", "data", "vendor"):  # module folders, data files and a run's own vendor builds (three.global.js)
+            if (EV / lab / sub).is_dir():
+                shutil.copytree(EV / lab / sub, dst / sub, dirs_exist_ok=True)
         if vendor_src:
             vdst = dst / "vendor"
             vdst.mkdir(exist_ok=True)
