@@ -5,7 +5,8 @@
 The page must define window.__loop = {duration, seek(t)} (seek pauses and renders that moment at once). Captions are
 passed to the page as ?top=&bottom= (caption.js draws them), so the MP4, the GIF and the live page all match; ?clean=1
 hides the caption editor while recording. If the page draws a fixed-size canvas smaller than 1280x720, the recording
-window takes that size so the scene fills the frame. Every frame is seeked exactly (30 fps), so motion is smooth however
+window takes that size so the scene fills the frame. With source/info.json present the window takes the clip's aspect ratio
+(long side 1280), the same shape compare.py uses, so the export matches what you checked. Every frame is seeked exactly (30 fps), so motion is smooth however
 slowly the CPU renders. Headless Chrome only, no GPU."""
 import argparse, os, shutil, subprocess, sys, tempfile, time, urllib.parse
 from pathlib import Path
@@ -40,9 +41,16 @@ try:
                 if ev("!!(window.__loop && window.__loop.seek)"): return
             except Exception: pass
         sys.exit("window.__loop = {duration, seek(t)} never appeared on " + a.page)
-    load(1280, 720)
+    W0, H0 = 1280, 720
+    info = root / "source" / "info.json"   # record at the clip's own shape so the export matches what compare.py showed
+    if info.is_file():
+        import json as _j; _i = _j.loads(info.read_text()); sw_, sh_ = _i.get("width"), _i.get("height")
+        if sw_ and sh_:
+            W0, H0 = (1280, round(1280 * sh_ / sw_)) if sw_ >= sh_ else (round(1280 * sw_ / sh_), 1280)
+            W0, H0 = W0 - W0 % 2, H0 - H0 % 2
+    load(W0, H0)
     cw, ch = ev("(()=>{let b=null,a=0;for(const c of document.querySelectorAll('canvas')){const r=c.getBoundingClientRect();if(r.width*r.height>a){a=r.width*r.height;b=r;}}return b?[Math.round(b.width),Math.round(b.height)]:[1280,720];})()")
-    if cw < 1200 or ch < 650:
+    if cw < 0.9 * W0 or ch < 0.9 * H0:
         cw, ch = cw - cw % 2, ch - ch % 2; print(f"fixed {cw}x{ch} canvas: recording at that size"); load(cw, ch)
     time.sleep(0.5)   # let caption fonts settle
     D = float(ev("Number(window.__loop.duration)")); n = max(1, int(round(D * FPS)))
