@@ -1,0 +1,22 @@
+PASS orrery.html exists 
+PASS orrery.html loads and defines window.__orrery 
+PASS mercury positions within 3.9e-05 AU on 20 dates (1800-2050)   worst 3.06e-16 AU
+PASS venus positions within 7.2e-05 AU on 20 dates (1800-2050)   worst 4.72e-16 AU
+PASS earth positions within 1.0e-04 AU on 20 dates (1800-2050)   worst 3.20e-14 AU
+PASS mars positions within 1.5e-04 AU on 20 dates (1800-2050)   worst 1.42e-15 AU
+PASS jupiter positions within 5.2e-04 AU on 20 dates (1800-2050)   worst 4.16e-15 AU
+PASS saturn positions within 9.5e-04 AU on 20 dates (1800-2050)   worst 1.07e-14 AU
+PASS uranus positions within 1.9e-03 AU on 20 dates (1800-2050)   worst 2.23e-14 AU
+PASS neptune positions within 3.0e-03 AU on 20 dates (1800-2050)   worst 2.07e-14 AU
+PASS orbits are inclined correctly (Mars z) 
+PASS next mars opposition after JD 2461378.5 within 1 day   got 2461456.1557013504, want 2461456.16
+PASS next mars opposition after JD 2447892.5 within 1 day   got 2448223.3497689636, want 2448223.35
+PASS next jupiter opposition after JD 2461378.5 within 1 day   got 2461447.545630401, want 2461447.55
+PASS next saturn opposition after JD 2461378.5 within 1 day   got 2461696.591281659, want 2461696.59
+PASS next jupiter opposition after JD 2396909.5 within 1 day   got 2397221.0701828515, want 2397221.07
+PASS setDate/getDate round-trip (2461378.5)   2461378.5
+PASS setDate/getDate round-trip (2461468.5)   2461468.5
+PASS the view changes with the date 
+PASS no uncaught page errors   []
+PASS README.md and screenshot.png delivered 
+passed 21/21

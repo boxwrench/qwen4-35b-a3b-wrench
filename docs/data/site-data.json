@@ -1,5 +1,26 @@
 [
   {
+    "label": "q4rad-sc-orrery-fix-S4r-high",
+    "arm": "showcase_orrery-fix",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 133,
+    "finished_utc": "2026-12-06",
+    "stopped_at": "2%",
+    "checker": "checker 21/21",
+    "tokens": 27079,
+    "turns": 27,
+    "arm_name": "Orrery, viewer-feedback fixes",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": null,
+    "posters": [],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "showcase_checks.json"
+  },
+  {
     "label": "q4rad-sc-maps-dm-S4r-high",
     "arm": "showcase_maps-dm",
     "effort": "high",

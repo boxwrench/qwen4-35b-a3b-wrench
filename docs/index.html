@@ -19,7 +19,7 @@
   <div class="wrap masthead-row">
     <div class="masthead-title">
       <h1>Qwen4-35B-A3B <span class="middot">·</span> on R9700s <span class="middot">·</span> a results site</h1>
-      <p class="masthead-sub">One model, 60 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
+      <p class="masthead-sub">One model, 61 unattended runs, 2 machines measured, 1 planned, 1 reference machine with assisted runs. One run per cell — a signal, not a ranking.</p>
     </div>
     <nav class="masthead-links" aria-label="Related pages">
       <a href="runs.html">Runs log</a>
@@ -386,7 +386,7 @@
 </article><article class="machine panel" id="machine-radiance">
   <header class="machine-head">
     <h3>2× AMD Radeon AI PRO R9700 (tp 2)</h3>
-    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 45 runs</p>
+    <p class="machine-sub">Radiance 2.5.0 · iq8r int8 + DFlash2 · 46 runs</p>
   </header>
   <p class="machine-desc">Both RDNA 4 cards under Radiance 2.5.0 with tensor parallel 2, serving the iq8r int8 container with the DFlash2 drafter. The six q4rad-* runs were measured here.</p>
   <p class="machine-facts">About 29.15 GiB per card, cold start 17.8 s; prefill ≈13,500 tok/s (NOTES.md). Decode ≈200–245 tok/s on real generated code at high reasoning (NOTES.md); a cold 120K prompt is a 9 s wait against 69 s on the llama.cpp side (NOTES.md).</p>
@@ -398,7 +398,12 @@
   <figcaption>Cold first token: Radiance (accent) vs llama.cpp (grey) at the same prompt depths — 9 s against 69 s at 120K (NOTES.md).</figcaption>
 </figure></div>
   <ul class="runchips" aria-label="Runs on this machine">
-    <li><a class="chip" href="#run-q4rad-sc-maps-dm-S4r-high">
+    <li><a class="chip" href="#run-q4rad-sc-orrery-fix-S4r-high">
+  <span class="chip-app">Orrery, viewer-feedback fixes</span>
+  <span class="tag">high</span>
+  <span class="chip-num">133 s</span>
+  <span class="chip-num">checker 21/21</span>
+</a></li><li><a class="chip" href="#run-q4rad-sc-maps-dm-S4r-high">
   <span class="chip-app">Atlas of the Inner Isles, for dungeon masters</span>
   <span class="tag">high</span>
   <span class="chip-num">2,682 s</span>
@@ -1524,6 +1529,22 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
     
   </div>
 </article>
+  </section><section class="strip" id="app-showcase_orrery-fix" aria-label="Orrery, viewer-feedback fixes runs">
+  <header class="strip-head">
+    <h3>Orrery, viewer-feedback fixes <span class="count">1 run</span></h3>
+    <p class="strip-summary">A viewer wrote that the compress-distances switch felt inverted and that an actual-size switch would be cool. Qwen relabelled the switch for what it does (spreading the inner planets with r^0.55; off is true linear AU), added an Actual sizes switch (Sun and planets at true relative radii) with a Focus menu that zooms the camera onto any body, and a scale note that always says what is to scale. The same hidden grader: 21/21 in 133 s (Radiance 2.6.0). <span class="src">(showcase-polish/tasks/orrery_fix.md (results/briefs); hidden grader check_orrery.py, unchanged)</span></p>
+  </header>
+  <article class="card run-card" id="run-q4rad-sc-orrery-fix-S4r-high">
+  <div class="card-media"><div class="media-empty">No video or still recorded for this run — numbers only.</div></div>
+  <div class="card-body">
+    <h4 class="card-title"><a class="run-title" href="#run-q4rad-sc-orrery-fix-S4r-high">Orrery, viewer-feedback fixes</a> <span class="effort-tag">high</span></h4>
+    <div class="badges"><span class="tag good">checker 21/21</span><span class="tag">high</span><span class="tag">Radiance 2.5.0 · iq8r int8 + DFlash2</span><span class="tag">wall 133 s</span><span class="tag">stopped at 2% of budget</span></div>
+    <p class="eyeball pending">By-eye note pending — the checker verdict stands on its own.</p>
+    
+    <p class="facts">finished 2026-12-06 (UTC) · 27 turns · 27,079 tokens · verdict source: showcase_checks.json</p>
+    
+  </div>
+</article>
   </section><section class="strip" id="app-showcase_orrery" aria-label="Orrery (graded showcase) runs">
   <header class="strip-head">
     <h3>Orrery (graded showcase) <span class="count">1 run</span></h3>
@@ -1817,7 +1838,7 @@ Save the result as index.html in the current folder. <span class="src">(prompts/
 
 <section class="archive panel" aria-label="Archive">
   <p class="kicker">Archive</p>
-  <p class="archive-counts">60 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 76 videos · 106 stills — every number, every prompt, newest first.</p>
+  <p class="archive-counts">61 runs · 2 machines measured, 1 planned, 1 reference · 10 live pages · 76 videos · 106 stills — every number, every prompt, newest first.</p>
   <p><a class="btn" href="runs.html">Runs log →</a>
   <a class="btn" href="classic.html">Classic page →</a></p>
   <p class="archive-note">The runs log is generated from the same evidence folders; the classic page is the first version of this site, kept verbatim with the Inkling comparison.</p>

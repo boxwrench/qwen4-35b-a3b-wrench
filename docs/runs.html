@@ -33,7 +33,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <p><a href="index.html">&larr; back to main page</a> &middot; <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></p>
 <h1>Runs log</h1>
 <p>Every run we do &mdash; successes and failures &mdash; is public here with its prompt, settings and numbers. No hand-made cards: this page is generated from the evidence folders with <code>scripts/build-runs-log.py</code>. Runs are sorted newest first by finish time (<code>run.json</code> <code>end</code>), <strong>one run per row</strong>, and <strong>n=1 unless marked</strong> (one run per task and wording unless a label says otherwise). Missing values are shown as <code>n/a</code>; nothing is invented. The checker counts and the by-eye notes are kept separate and never merged.</p>
-<p class="count" id="count">60 runs shown</p>
+<p class="count" id="count">61 runs shown</p>
 <form class="filters" onsubmit="return false">
 <label>Task<select id="f-task"><option value="">All</option><option value="3D film (Blender/Cycles)">3D film (Blender/Cycles)</option>
 <option value="Blender tour">Blender tour</option>
@@ -65,6 +65,112 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 
 <article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
  data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-orrery-fix-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-06 00:25 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-orrery-fix-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-06 00:25 UTC</td></tr>
+<tr><th>Wall time</th><td>133 s (2.2 min)</td></tr>
+<tr><th>Model time</th><td>125.8 s</td></tr>
+<tr><th>Tool time</th><td>7.1 s</td></tr>
+<tr><th>Tokens</th><td>27,079</td></tr>
+<tr><th>Turns</th><td>27</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>1.77%</td></tr></table>
+
+<div class="links"><a href="assets/live-evidence/q4rad-sc-orrery-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre># Two fixes for your orrery, from a viewer
+
+This folder holds the orrery you made earlier from the brief below (`orrery.html`, `README.md`, `screenshot.png`, your
+tools in `tmp/`). It is right: an automated checker passed every check. A viewer wrote: &quot;This is fabulous. I think the
+compress distance switch is inverted, and an &#x27;actual size&#x27; switch would be cool.&quot;
+
+1. **The distance switch reads as inverted.** With &quot;Compress distances&quot; on you use r^0.55 x 11, and off you use r x 2.1,
+   which put Neptune at almost the same radius. So turning compression *on* spreads the inner planets out, and turning
+   it *off* crams Mercury to Mars against the Sun. To a viewer, &quot;compress&quot; does the opposite of what it says. Make the
+   control mean what it looks like it means (rename it, change what it does, or both) and keep every angle true.
+2. **Add an &quot;actual size&quot; switch.** When it is on, draw the planets (and the Sun) at their true relative sizes, and say
+   on screen what is to scale and what isn&#x27;t. True sizes make the planets tiny against the orbits, so make it still
+   useful to look at (for example a way to zoom in on a planet, or a clear note), your call.
+
+Keep everything else exactly as it is: the position maths, the dates, the play controls, the oppositions panel and the
+`window.__orrery` test hook, because the same checker runs again afterwards. Keep it a light 2D canvas page that loads
+in a second or two in headless CPU Chrome (wrap any headless Chrome call you make in `timeout 60`). Deliver the updated
+`orrery.html`, a fresh `screenshot.png`, and a short section at the end of `README.md` on what you changed.
+
+## The original brief
+
+# Showcase: a solar-system orrery that&#x27;s actually right
+
+Make an interactive orrery of the eight planets in the browser, opened as `orrery.html` (local files only, no network;
+three.js is fine if you vendor it locally, or draw it yourself in canvas or WebGL). It should be beautiful and true: the
+planets must be where they really were on the chosen date.
+
+## Data (use exactly these)
+
+Keplerian elements at J2000 (Julian date 2451545.0) and their rates per Julian century (JPL&#x27;s approximate elements, valid
+1800-2050). For &quot;earth&quot; these are the Earth-Moon barycentre; use them as Earth.
+Columns: `a` (AU), `e`, `I` (deg), `L` mean longitude (deg), `ϖ` longitude of perihelion (deg), `Ω` longitude of the
+ascending node (deg).
+
+| planet | a | e | I | L | ϖ | Ω |
+|---|---|---|---|---|---|---|
+| mercury | 0.38709927 | 0.20563593 | 7.00497902 | 252.25032350 | 77.45779628 | 48.33076593 |
+| (per century) | +0.00000037 | +0.00001906 | -0.00594749 | +149472.67411175 | +0.16047689 | -0.12534081 |
+| venus | 0.72333566 | 0.00677672 | 3.39467605 | 181.97909950 | 131.60246718 | 76.67984255 |
+| (per century) | +0.00000390 | -0.00004107 | -0.00078890 | +58517.81538729 | +0.00268329 | -0.27769418 |
+| earth | 1.00000261 | 0.01671123 | -0.00001531 | 100.46457166 | 102.93768193 | 0.00000000 |
+| (per century) | +0.00000562 | -0.00004392 | -0.01294668 | +35999.37244981 | +0.32327364 | +0.00000000 |
+| mars | 1.52371034 | 0.09339410 | 1.84969142 | -4.55343205 | -23.94362959 | 49.55953891 |
+| (per century) | +0.00001847 | +0.00007882 | -0.00813131 | +19140.30268499 | +0.44441088 | -0.29257343 |
+| jupiter | 5.20288700 | 0.04838624 | 1.30439695 | 34.39644051 | 14.72847983 | 100.47390909 |
+| (per century) | -0.00011607 | -0.00013253 | -0.00183714 | +3034.74612775 | +0.21252668 | +0.20469106 |
+| saturn | 9.53667594 | 0.05386179 | 2.48599187 | 49.95424423 | 92.59887831 | 113.66242448 |
+| (per century) | -0.00125060 | -0.00050991 | +0.00193609 | +1222.49362201 | -0.41897216 | -0.28867794 |
+| uranus | 19.18916464 | 0.04725744 | 0.77263783 | 313.23810451 | 170.95427630 | 74.01692503 |
+| (per century) | -0.00196176 | -0.00004397 | -0.00242939 | +428.48202785 | +0.40805281 | +0.04240589 |
+| neptune | 30.06992276 | 0.00859048 | 1.77004347 | -55.12002969 | 44.96476227 | 131.78422574 |
+| (per century) | +0.00026291 | +0.00005105 | +0.00035372 | +218.45945325 | -0.32241464 | -0.01262724 |
+
+Element at time T (Julian centuries since J2000) = value + rate × T. Positions are heliocentric, in the J2000 ecliptic
+frame (x toward the vernal equinox, z toward the north ecliptic pole), in AU. The method is yours to get right.
+
+## What to make
+
+1. The planets on their orbits, with a date control (pick a date, play forwards and backwards at adjustable speed, jump
+   to today), labels, and orbit paths. Distances can be scaled for display (say so on screen), but the angles must be
+   true.
+2. An **&quot;Oppositions&quot; panel**: for Mars, Jupiter and Saturn, the date of the next opposition after the shown date
+   (opposition here means the planet&#x27;s heliocentric ecliptic longitude equals Earth&#x27;s), with a button that jumps there.
+3. A short on-page note on how the positions are computed and how accurate they are.
+
+## Test hook (required)
+
+Expose `window.__orrery` with:
+
+| Call | Returns / does |
+|---|---|
+| `position(name, jd)` | `[x, y, z]` in AU for `name` in `mercury venus earth mars jupiter saturn uranus neptune`, at Julian date `jd` |
+| `nextOpposition(name, jd)` | the Julian date of the first opposition of `mars`, `jupiter` or `saturn` after `jd` |
+| `setDate(jd)` | shows the system at that date (rendering updated by the next animation frame) |
+| `getDate()` | the Julian date shown |
+
+## Deliver
+
+`orrery.html` (+ local files), `README.md` (how you computed positions, how you checked them, known limits), and
+`screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
 <h3>q4rad-sc-maps-dm-S4r-high <span class="badge finished">finished by itself</span></h3>
 <p class="sub">showcase &middot; effort high &middot; 2026-12-06 00:08 UTC</p>
 <table class="nums"><tr><th>Label</th><td>q4rad-sc-maps-dm-S4r-high</td></tr>
@@ -85,7 +191,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>18.59%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-maps-dm-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-maps-dm-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-maps-dm-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Make your atlas a dungeon master&#x27;s tool
 
 This folder holds &quot;Atlas of the Inner Isles&quot;, the map generator you built and then gave a cartographer&#x27;s look
@@ -252,7 +358,7 @@ We want to watch it run, so make the motion the showpiece:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>33.87%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-cad-engine-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-cad-engine-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-cad-engine-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: an inline-four engine you can watch run
 
 Design the moving heart of a four-cylinder inline engine that would work if printed, in OpenSCAD (`openscad` is on
@@ -327,7 +433,7 @@ We want to watch it run, so make the motion the showpiece:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>6.46%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-cad-jansen-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-cad-jansen-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-cad-jansen-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: a Theo Jansen walking leg
 
 Design one leg of Theo Jansen&#x27;s Strandbeest (the wind-walking linkage) that would work if printed, in OpenSCAD

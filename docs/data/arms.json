@@ -286,5 +286,11 @@
   22.05,
   "A visual pass on the orrery. Its final page does not load in headless CPU Chrome, so the hidden grader timed out: 1/21. It also hung its own headless checks twice. Skipped at the owner's request; the original orrery (21/21) remains the featured one.",
   "showcase-polish/tasks/orrery_polish.md (results/briefs); hidden grader check_orrery.py"
+ ],
+ "showcase_orrery-fix": [
+  "Orrery, viewer-feedback fixes",
+  22.1,
+  "A viewer wrote that the compress-distances switch felt inverted and that an actual-size switch would be cool. Qwen relabelled the switch for what it does (spreading the inner planets with r^0.55; off is true linear AU), added an Actual sizes switch (Sun and planets at true relative radii) with a Focus menu that zooms the camera onto any body, and a scale note that always says what is to scale. The same hidden grader: 21/21 in 133 s (Radiance 2.6.0).",
+  "showcase-polish/tasks/orrery_fix.md (results/briefs); hidden grader check_orrery.py, unchanged"
  ]
 }
