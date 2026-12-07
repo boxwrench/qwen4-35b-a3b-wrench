@@ -189,5 +189,25 @@
   "live": "assets/live-evidence/more-peek-7c/index.html",
   "gif": "results/meme-pack-src/peek-7c.gif",
   "machine": "rad"
+ },
+ "shaq": {
+  "scene": "A big bald man in a salmon T-shirt looks at the camera with a sly face and does a quick shoulder shimmy.",
+  "how": "skill",
+  "video": "assets/memes/more/shaq/video.mp4",
+  "poster": "assets/memes/more/shaq/poster.jpg",
+  "live": "assets/live-evidence/more-shaq/index.html",
+  "gif": "results/meme-pack-src/shaq.gif",
+  "note": "one follow-up: make the shimmy bigger",
+  "machine": "halo"
+ },
+ "pizzafire": {
+  "scene": "A man walks in through a door carrying pizza boxes, smiling; the shot cuts to the room behind him on fire, then back to him screaming with his hands up.",
+  "how": "skill",
+  "video": "assets/memes/more/pizzafire/video.mp4",
+  "poster": "assets/memes/more/pizzafire/poster.jpg",
+  "live": "assets/live-evidence/more-pizzafire/index.html",
+  "gif": "results/meme-pack-src/pizzafire.gif",
+  "note": "two follow-ups: add the room-on-fire shot, give him a face",
+  "machine": "halo"
  }
 }

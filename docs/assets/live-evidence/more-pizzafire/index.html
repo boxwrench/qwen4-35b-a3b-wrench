@@ -1,0 +1,325 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pizza fire — 3D meme</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+
+// ---------- rooms ----------
+const HZ = 40;                       // hallway room lives at z = HZ; pizzeria at origin
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 16/9, .05, 200);
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+document.body.prepend(renderer.domElement);
+K.look(renderer, scene, {bg:0x171310, exposure:.92, key:0xffe2bc, keyI:1.9, fill:0xbfd0ff, fillI:.45, rim:0xffd9a8, rimI:.9, keyDir:[2.5,3,4]});
+
+const hall = new THREE.Group(); hall.position.z = HZ; scene.add(hall);
+const pizz = new THREE.Group(); scene.add(pizz);
+
+// ---------- materials ----------
+const sk    = K.skin(0x5a3822, {rough:.62});
+const suitM = K.cloth(0x101218, {rough:.9});
+const shirtM= K.cloth(0xb9c7d6, {rough:.8});
+const hairM = K.cloth(0x0b0a0a, {rough:.65});
+const boxM  = K.cloth(0xf2e7d5, {rough:.85});
+const redM  = new THREE.MeshStandardMaterial({color:0xa83226, roughness:.8});
+const creamM= K.cloth(0xe8ddc8);
+const yellowM=K.cloth(0xd9a94f);
+const maroonM=K.cloth(0x5a2320);
+
+// ---------- delivery man rig ----------
+function buildMan() {
+  const root = new THREE.Group();
+  // legs + shoes
+  for (const s of [-1,1]) {
+    root.add(K.capsule([s*.10,.95,0],[s*.11,.50,-.01], .075,.06, suitM));
+    root.add(K.capsule([s*.11,.50,-.01],[s*.12,.07,0], .06,.05, suitM));
+    const shoe = K.roundBox(.10,.08,.26,.03, K.cloth(0x0d0d10,{rough:.4}));
+    shoe.position.set(s*.125,.05,.06); root.add(shoe);
+  }
+  // torso: jacket, lapels, shirt, collar
+  const torso = K.roundBox(.42,.62,.26,.10, suitM); torso.position.y = 1.27; root.add(torso);
+  for (const s of [-1,1]) {
+    const lap = K.roundBox(.07,.36,.035,.015, suitM);
+    lap.position.set(s*.105,1.36,.115); lap.rotation.z = -s*.28; lap.rotation.x = -.06; root.add(lap);
+    const col = K.roundBox(.038,.042,.02,.008, shirtM);
+    col.position.set(s*.04,1.525,.116); col.rotation.z = s*.45; root.add(col);
+  }
+  const shirt = K.roundBox(.115,.46,.05,.02, shirtM); shirt.position.set(0,1.30,.10); root.add(shirt);
+  for (let i=0;i<3;i++){ const b = new THREE.Mesh(new THREE.SphereGeometry(.008,8,8), K.cloth(0x8a95a5)); b.position.set(0,1.40-i*.11,.132); root.add(b); }
+  // neck
+  root.add(K.capsule([0,1.52,0],[0,1.68,.01], .058,.052, sk));
+  // head
+  const head = new THREE.Group(); head.position.set(0,1.80,0); root.add(head);
+  const skull = K.blob(.125,.15,.132, sk, {bulges:[
+    {dir:[0,.35,1], amount:.028, width:.32},         // brow ridge (kept shallow so it does not bury the eyes)
+    {dir:[.55,-.15,.8], amount:.045, width:.35}, {dir:[-.55,-.15,.8], amount:.045, width:.35}, // cheekbones
+    {dir:[0,-.7,.65], amount:.05, width:.4},          // chin/jaw
+    {dir:[0,.15,-1], amount:.05, width:.5},           // back of skull
+    {dir:[0,-1,.2], amount:.03, width:.5}]});         // jaw width
+  head.add(skull);
+  // hair cap (tilted back so forehead shows)
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(1,48,24), hairM);
+  hair.scale.set(.137,.125,.155); hair.position.set(0,.06,-.05);
+  hair.castShadow = true; head.add(hair);
+  // ears
+  for (const s of [-1,1]) { const ear = K.blob(.02,.038,.022, sk); ear.position.set(s*.124,-.01,.005); head.add(ear); }
+  // face rig
+  const face = K.face({eyeGap:.48, eyeR:.10, skinMat:sk, irisColor:0x1c1008, browColor:0x14100c, browR:.34,
+                       lipColor:0x8a4536, lipR:.22, mouthW:.46, mouthY:-.34, browY:.17});
+  face.scale.setScalar(.24); face.position.set(0,.02,.02); head.add(face);
+  face.fit(skull, {eyeDepth:.5});
+  // big open-scream mouth overlay (the kit's mouth opening is too shallow for this clip's joke)
+  const mouthX = new THREE.Group(); mouthX.position.set(0,-.066,.126); head.add(mouthX);
+  const lips = K.blob(.066,.074,.032, K.skin(0x6a3226,{rough:.5})); lips.position.set(0,0,-.006); mouthX.add(lips);
+  const mInner = new THREE.Mesh(new THREE.SphereGeometry(1,24,16), new THREE.MeshBasicMaterial({color:0x1c0504}));
+  mInner.scale.set(.052,.058,.03); mInner.position.z = .004; mouthX.add(mInner);
+  const teethU = K.roundBox(.062,.013,.012,.005, K.cloth(0xf5f0e6,{rough:.35})); teethU.position.set(0,.04,.022); mouthX.add(teethU);
+  const tongue = K.blob(.036,.018,.016, K.skin(0xb05a50,{rough:.6})); tongue.position.set(0,-.036,.02); mouthX.add(tongue);
+  // wide toothy grin overlay (shot A opening): dark wide opening + upper teeth row + lifted corners
+  const grinX = new THREE.Group(); grinX.position.set(0,-.064,.124); head.add(grinX);
+  const gInner = new THREE.Mesh(new THREE.SphereGeometry(1,24,16), new THREE.MeshBasicMaterial({color:0x220906}));
+  gInner.scale.set(.074,.030,.028); grinX.add(gInner);
+  const gTeeth = K.roundBox(.105,.016,.012,.005, K.cloth(0xf5f0e6,{rough:.35})); gTeeth.position.set(0,.016,.020); grinX.add(gTeeth);
+  const gLip = K.blob(.080,.010,.012, K.skin(0x6a3226,{rough:.5})); gLip.position.set(0,-.030,.016); grinX.add(gLip);
+  // bigger irises/pupils (kit defaults are tiny at this face scale)
+  // iris/pupil a touch bigger than kit default, but still well inside the white so the eye reads white-with-dark-iris
+  face.children.slice(0,2).forEach(eg => { const lk = eg.children[1]; if (lk) { lk.children[0].scale.setScalar(1.5); lk.children[1].scale.setScalar(1.7); } });
+  // arms: shoulder -> elbow -> hand chains
+  function arm(s) {
+    const sh = new THREE.Group(); sh.position.set(s*.235,1.47,.02); root.add(sh);
+    sh.add(K.capsule([0,0,0],[0,-.27,.005], .055,.046, suitM));
+    const el = new THREE.Group(); el.position.set(0,-.27,.005); sh.add(el);
+    el.add(K.capsule([0,0,0],[0,-.25,.01], .046,.036, suitM));
+    const hand = new THREE.Group(); hand.position.set(0,-.27,.01); el.add(hand);
+    const palm = K.blob(.042,.05,.03, sk); hand.add(palm);
+    const thumb = K.capsule([-s*.03,-.01,.02],[-s*.055,-.045,.04], .012,.01, sk); hand.add(thumb);
+    for (let i=0;i<3;i++){ const f = K.capsule([s*(i-1)*.022,-.04,.005],[s*(i-1)*.024,-.085,.012], .011,.009, sk); hand.add(f); }
+    return {sh, el, hand};
+  }
+  const armL = arm(-1), armR = arm(1);
+  // pizza box stack (held in front, hands at its sides)
+  const carry = new THREE.Group(); carry.position.set(0,.09,.30); root.add(carry);
+  for (let i=0;i<3;i++){
+    const y = .99 + i*.052;
+    const b = K.roundBox(.46,.05,.36,.016, boxM); b.position.y = y; carry.add(b);
+    const stripe = K.roundBox(.465,.017,.365,.008, redM); stripe.position.y = y; carry.add(stripe);
+  }
+  const logo = new THREE.Mesh(new THREE.CircleGeometry(.05,24), redM);
+  logo.rotation.x = -Math.PI/2; logo.position.set(0,1.118,0); carry.add(logo);
+  return {root, head, skull, face, mouthX, grinX, armL, armR, carry};
+}
+const man = buildMan(); scene.add(man.root); window.__man = man; window.__scene = scene;
+man.face.fit(man.skull, {eyeDepth:.5});   // re-seat the face rig once the whole scene exists
+
+// ---------- hallway set (around z = HZ, man stands at z = HZ) ----------
+{
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(6,3.4), yellowM); wall.position.set(0,1.7,-.55); hall.add(wall);
+  const wallR = new THREE.Mesh(new THREE.PlaneGeometry(3,3.4), yellowM);
+  wallR.rotation.y = -Math.PI/2; wallR.position.set(1.1,1.7,1); hall.add(wallR);
+  const wallL = new THREE.Mesh(new THREE.PlaneGeometry(3,3.4), maroonM);
+  wallL.rotation.y = Math.PI/2; wallL.position.set(-.95,1.7,1); hall.add(wallL);
+  // door 308 behind him
+  const door = K.roundBox(.95,2.05,.06,.01, creamM); door.position.set(.12,1.03,-.5); hall.add(door);
+  const frame = K.roundBox(1.13,2.2,.05,.01, K.cloth(0xcfc2a8)); frame.position.set(.12,1.1,-.53); hall.add(frame);
+  for (const [py,ph] of [[1.55,.75],[.6,.8]]) {
+    const panel = K.roundBox(.6,ph,.02,.008, K.cloth(0xdcd0ba)); panel.position.set(.12,py,-.46); hall.add(panel);
+  }
+  for (const [ky] of [[1.02],[.92]]) { const knob = new THREE.Mesh(new THREE.SphereGeometry(.03,16,12), K.shiny(0xc9a24a,{rough:.3})); knob.position.set(-.24,ky,-.44); hall.add(knob); }
+  // deadbolt + chain
+  const bolt = K.roundBox(.05,.03,.03,.008, K.shiny(0xc9a24a,{rough:.3})); bolt.position.set(-.24,1.12,-.45); hall.add(bolt);
+  // gold number plate (abstract 308-ish blobs)
+  const plate = K.roundBox(.30,.11,.012,.005, K.shiny(0xd8b055,{rough:.35})); plate.position.set(-.30,1.80,-.46); hall.add(plate);
+  for (let i=0;i<3;i++){ const d = new THREE.Mesh(new THREE.TorusGeometry(.026,.007,10,24), K.cloth(0x6a4a15)); d.position.set(-.40+i*.10,1.80,-.45); hall.add(d); }
+  // hat rack on the maroon wall
+  const rack = K.roundBox(.04,.06,1.0,.01, K.cloth(0x888a8e,{rough:.5})); rack.position.set(-.92,1.62,.6); hall.add(rack);
+  for (const [hz, r, c] of [[.35,.16,0x6a4a2a],[.75,.14,0x7a3a2a]]) {
+    const brim = K.lathe([[0,.0],[r,.02],[r*.95,.04],[r*.4,.05],[r*.38,.14],[0,.15]], K.cloth(c));
+    brim.position.set(-.88,1.55,hz); brim.rotation.z = Math.PI/2*0 + 0; brim.rotation.x = Math.PI/2; brim.rotation.z = .25; hall.add(brim);
+  }
+  // warm practical light in the hall
+  const warm = new THREE.PointLight(0xffd9a0, 14, 8, 2); warm.position.set(.8,2.3,1.6); hall.add(warm);
+  const warm2 = new THREE.PointLight(0xffc890, 6, 6, 2); warm2.position.set(-.6,1.9,.8); hall.add(warm2);
+}
+
+// ---------- pizzeria set (origin) ----------
+const flames = [];
+let dusterArm;
+{
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9,9), K.cloth(0x39423e,{rough:.5}));
+  floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; pizz.add(floor);
+  for (let i=-4;i<=4;i++){ // tile seams
+    const s1 = new THREE.Mesh(new THREE.BoxGeometry(.02,.002,9), K.cloth(0x2b332f)); s1.position.set(i*.9,.002,0); pizz.add(s1);
+    const s2 = new THREE.Mesh(new THREE.BoxGeometry(9,.002,.02), K.cloth(0x2b332f)); s2.position.set(0,.002,i*.9); pizz.add(s2);
+  }
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(9,3.4), yellowM); back.position.set(0,1.7,-4); pizz.add(back);
+  const left = new THREE.Mesh(new THREE.PlaneGeometry(9,3.4), K.cloth(0xcf9c45)); left.rotation.y = Math.PI/2; left.position.set(-4.2,1.7,0); pizz.add(left);
+  const right= new THREE.Mesh(new THREE.PlaneGeometry(9,3.4), K.cloth(0xcf9c45)); right.rotation.y = -Math.PI/2; right.position.set(4.2,1.7,0); pizz.add(right);
+  // back door (delivery man stands here in shot B)
+  const door = K.roundBox(.9,2.0,.05,.01, creamM); door.position.set(0,1.0,-3.95); pizz.add(door);
+  const dframe = K.roundBox(1.05,2.12,.04,.01, K.cloth(0x9a7a3a)); dframe.position.set(0,1.06,-3.98); pizz.add(dframe);
+  // pop-art portraits, left wall
+  const art = [[0xd85a7a,-2.6,2.0],[0x5a7ad8,-1.6,2.15],[0xe8c84a,-2.6,1.1],[0x7ad8a0,-1.6,1.2]];
+  for (const [c,z,y] of art){ const p = K.roundBox(.06,.7,.55,.02, K.cloth(c)); p.position.set(-4.15,y,z); pizz.add(p);
+    const f = K.roundBox(.05,.8,.65,.02, K.cloth(0x2a2018)); f.position.set(-4.18,y,z); pizz.add(f); }
+  // bar + stools + woman (right)
+  const bar = K.roundBox(.8,1.05,3.6,.05, K.cloth(0x8a5a2a)); bar.position.set(2.6,.53,-.8); pizz.add(bar);
+  for (const z of [-2.2,-1.2,-.2]) {
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.06,20), K.cloth(0x9a6a8a)); seat.position.set(1.95,.72,z); pizz.add(seat);
+    const leg = K.capsule([1.95,0,z],[1.95,.7,z], .04,.04, K.cloth(0x555a60,{rough:.4})); pizz.add(leg);
+  }
+  const womanB = K.roundBox(.3,.5,.2,.1, K.cloth(0x20242c)); womanB.position.set(3.1,1.35,-1.4); pizz.add(womanB);
+  const womanH = K.blob(.09,.11,.095, K.skin(0xc89a78)); womanH.position.set(3.1,1.75,-1.4); pizz.add(womanH);
+  const womanHair = new THREE.Mesh(new THREE.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI*.6), K.cloth(0x1a1410));
+  womanHair.scale.set(.098,.115,.105); womanHair.position.set(3.1,1.77,-1.42); womanHair.rotation.x = -.35; pizz.add(womanHair);
+  // pendant lamps
+  for (const z of [-2.4,-1.4,-.4]) {
+    const shade = K.lathe([[0,.18],[.14,.16],[.17,0],[.16,-.02],[0,.02]], K.shiny(0xf5e0b8,{rough:.5}));
+    shade.position.set(2.3,2.1,z); pizz.add(shade);
+    const cord = K.capsule([2.3,2.3,z],[2.3,3.2,z], .008,.008, K.cloth(0x222)); pizz.add(cord);
+    const pl = new THREE.PointLight(0xffd9a0, 5, 5, 2); pl.position.set(2.3,1.95,z); pizz.add(pl);
+  }
+  // panicking man with feather duster (left)
+  const pm = new THREE.Group(); pm.position.set(-2.1,0,-.9); pm.rotation.y = .9; pizz.add(pm);
+  pm.add(K.capsule([-.08,.9,0],[-.1,.05,0], .06,.05, K.cloth(0x22262c)));
+  pm.add(K.capsule([.08,.9,0],[.12,.05,.05], .06,.05, K.cloth(0x22262c)));
+  const ptorso = K.roundBox(.34,.55,.22,.1, K.cloth(0x2a2e36)); ptorso.position.y = 1.2; pm.add(ptorso);
+  const phead = K.blob(.095,.115,.1, K.skin(0xb08a68)); phead.position.set(0,1.62,0); pm.add(phead);
+  const phair = new THREE.Mesh(new THREE.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI*.6), K.cloth(0x241a12));
+  phair.scale.set(.102,.12,.107); phair.position.set(0,1.64,-.01); phair.rotation.x = -.4; pm.add(phair);
+  dusterArm = new THREE.Group(); dusterArm.position.set(-.15,1.42,.05); pm.add(dusterArm);
+  dusterArm.add(K.capsule([0,0,0],[0,-.3,.1], .045,.04, K.cloth(0x2a2e36)));
+  const plume = K.blob(.09,.3,.09, K.cloth(0x7a86c8,{rough:1})); plume.position.set(0,-.5,.22); plume.rotation.x = 1.1; dusterArm.add(plume);
+  // child in pink + older man on the floor (right)
+  const kid = new THREE.Group(); kid.position.set(2.0,0,-1.8); kid.rotation.y = -.7; pizz.add(kid);
+  const kidBody = K.blob(.16,.14,.13, K.cloth(0xe0509a)); kidBody.position.y = .18; kid.add(kidBody);
+  const kidHead = K.blob(.08,.09,.085, K.skin(0xc89a78)); kidHead.position.y = .38; kid.add(kidHead);
+  const kidHair = new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI*.55), K.cloth(0x3a2415));
+  kidHair.scale.set(.086,.095,.092); kidHair.position.y = .40; kid.add(kidHair);
+  const old = new THREE.Group(); old.position.set(2.55,0,-2.3); old.rotation.y = -1.2; pizz.add(old);
+  const oldBody = K.blob(.17,.15,.14, K.cloth(0xb8bcc2)); oldBody.position.y = .18; old.add(oldBody);
+  const oldHead = K.blob(.085,.1,.09, K.skin(0xd8b090)); oldHead.position.y = .4; old.add(oldHead);
+  const spill = K.blob(.5,.02,.4, K.cloth(0xd8c8a0)); spill.position.set(1.7,.015,-1.2); pizz.add(spill);
+  // round table, left foreground
+  const table = new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.05,28), K.cloth(0xa8763a,{rough:.5})); table.position.set(-1.5,.72,1.7); table.castShadow = true; pizz.add(table);
+  pizz.add(K.capsule([-1.5,0,1.7],[-1.5,.7,1.7], .05,.04, K.cloth(0x555a60,{rough:.4})));
+  // fire!
+  const flameM = new THREE.MeshBasicMaterial({color:0xd93a08, transparent:true, opacity:.8});
+  const flameM2= new THREE.MeshBasicMaterial({color:0xff8c1a, transparent:true, opacity:.9});
+  const flameM3= new THREE.MeshBasicMaterial({color:0xffd23e, transparent:true, opacity:.95});
+  const flameM4= new THREE.MeshBasicMaterial({color:0xffee9e, transparent:true, opacity:.95});
+  const FL = [[.1,-2.9,.6],[-.15,-2.3,.75],[.2,-1.7,.9],[-.25,-1.2,.8],[.3,-.6,.95],[-.1,-.1,.85],[.15,.4,.8],[-.3,.8,.7],[.35,1.3,.65],[-.05,1.8,.55],[.3,2.2,.5],[-.5,-.4,.6],[.55,.7,.55]];
+  for (const [fx,fz,fs] of FL) {
+    const g = new THREE.Group(); g.position.set(fx,0,fz); pizz.add(g);
+    const f1 = new THREE.Mesh(new THREE.ConeGeometry(.24*fs,1.25*fs,10), flameM); f1.position.y = .6*fs; g.add(f1);
+    const f2 = new THREE.Mesh(new THREE.ConeGeometry(.17*fs,.9*fs,8), flameM2); f2.position.set(.07,.43*fs,-.05); g.add(f2);
+    const f3 = new THREE.Mesh(new THREE.ConeGeometry(.11*fs,.6*fs,8), flameM3); f3.position.set(-.07,.28*fs,.06); g.add(f3);
+    const f4 = new THREE.Mesh(new THREE.ConeGeometry(.06*fs,.34*fs,8), flameM4); f4.position.set(.02,.16*fs,.02); g.add(f4);
+    flames.push({g, fs, ph: Math.random()*7});
+  }
+  const fireLight = new THREE.PointLight(0xff6622, 45, 12, 1.8); fireLight.position.set(0,.6,-.4); pizz.add(fireLight);
+  pizz.userData.fireLight = fireLight;
+  const fireLight2 = new THREE.PointLight(0xffa040, 20, 7, 2); fireLight2.position.set(.2,.4,1.2); pizz.add(fireLight2);
+  // ambient for the room
+  const amb = new THREE.PointLight(0xffcf90, 10, 12, 2); amb.position.set(-1,2.6,1.5); pizz.add(amb);
+}
+
+// ---------- face pose curves ----------
+const smileT   = K.track([[0,.85],[.42,.85],[.62,.1],[.8,0],[5.87,0]]);
+const shockOpen= K.track([[.45,0],[.65,.32],[1.0,.32],[5.87,.32]]);
+const browUp   = K.track([[0,.25],[.4,.35],[.6,.7],[1.0,.7]]);
+const gaze     = K.track([[0,[0,0]],[.45,[0,0]],[.65,[-.45,-.05]],[1.0,[-.45,-.05]]]);
+// shot C: wince -> scream
+const shutL    = K.track([[1.93,1],[1.98,.05],[2.55,.05],[2.68,1],[5.87,1]]);
+const squint   = K.track([[1.93,0],[2.03,.95],[2.55,.95],[2.68,.1],[5.87,.1]]);
+const wince    = K.track([[1.93,0],[2.08,1],[2.48,1],[2.63,0],[5.87,0]]);
+const screamO  = K.track([[2.48,.12],[2.68,.45],[2.93,.9],[5.87,.92]]);
+const headTilt = K.track([[1.93,0],[2.53,.06],[2.93,-.28],[4.35,-.22],[5.87,-.3]]);
+// arms: carry -> flung wide -> fists up
+const shX      = K.track([[0,-.45],[3.08,-.45],[3.63,-.55],[4.45,-.2],[5.87,-.1]]);
+const shZ      = K.track([[0,.15],[3.08,.15],[3.73,.95],[4.55,1.0],[5.87,1.0]]);   // per-side magnitude
+const elX      = K.track([[0,-.75],[3.08,-.75],[3.73,-1.35],[4.55,-2.2],[5.87,-2.7]]);
+const headY    = K.track([[0,0],[.45,0],[.65,-.12],[1.0,-.12],[1.93,0],[5.87,0]]); // glance in shot A
+const camZ     = K.track([[0,2.25],[1.0,2.1]]);
+const camZC    = K.track([[1.93,1.35],[5.87,1.25]]);
+
+function poseFace(t) {
+  let p;
+  if (t < CUT_B) {           // shot A: smile -> shock
+    const sm = smileT(t);
+    p = {smile: sm, asym:.3*(t<.5?1:0), lidL:.85, lidR:.85, lowL:.15+.30*sm, lowR:.15+.30*sm,
+         browL: browUp(t), browR: browUp(t), browTilt:-.25*(t>.5?1:0),
+         open: shockOpen(t), mouthW: t<.5? 1 : .85, look: gaze(t)};
+  } else if (t < CUT_C) {   // shot B: frozen shock
+    p = {smile:0, lidL:1, lidR:1, lowL:.2, lowR:.2, browL:.7, browR:.7, browTilt:-.3,
+         open:.32, mouthW:.85, look:[-.45,-.05]};
+  } else {                  // shot C: wince -> scream
+    const w = wince(t);
+    const osc = 1 + .07*Math.sin(2*Math.PI*5.2*t) + .04*Math.sin(2*Math.PI*9*t);
+    p = {lidL: shutL(t), lidR: shutL(t), lowL: squint(t), lowR: squint(t),
+         browL: .55*w - .15, browR: .55*w - .15, browTilt: .85*w,
+         open: Math.min(1, screamO(t)*osc), mouthW: 1.12 - .2*w, smile: -.25*w,
+         look:[0,-.15*w]};
+  }
+  man.face.set(p);
+  const op = p.open ?? 0;
+  const sm = p.smile ?? 0;
+  const grin = t < CUT_B && sm > .45;             // shot A opening: wide toothy grin
+  man.grinX.visible = grin;
+  man.mouthX.visible = op > .3 && t >= CUT_C;
+  if (!man.mouthX.visible) return;
+  const ms = .45 + op*.85; man.mouthX.scale.set(.8+op*.4, ms, 1); man.mouthX.position.y = -.066;
+}
+
+function poseArms(t) {
+  const released = t > 3.08;
+  const x = shX(t), z = released ? shZ(t) : .18, e = elX(t);
+  man.armL.sh.rotation.set(x, 0, -z); man.armR.sh.rotation.set(x, 0, z);
+  man.armL.el.rotation.x = e; man.armR.el.rotation.x = e;
+  man.armL.hand.rotation.x = released ? -.5 : -.3; man.armR.hand.rotation.x = released ? -.5 : -.3;
+  if (t > 4.6) { man.armL.hand.rotation.x = -1.5; man.armR.hand.rotation.x = -1.5; }
+  man.carry.visible = t < 3.38;   // hands leave the boxes ~3.38 s (camera has cropped them out by then)
+}
+
+// ---------- shots ----------
+const CUT_B = 1.00, CUT_C = 1.93;   // source: shot B (room on fire) = frames 16-29, 1.00-1.93 s
+function draw(t) {
+  t = ((t % duration) + duration) % duration;
+  const shotA = t < CUT_B, shotB = t >= CUT_B && t < CUT_C;
+  hall.visible = !shotB; pizz.visible = shotB;
+
+  if (shotB) {
+    man.root.position.set(0, 0, -3.55); man.root.rotation.y = 0;
+    man.head.rotation.set(0, 0, 0);
+    camera.fov = 40; camera.position.set(0, 1.5, 4.6); camera.lookAt(0, 1.0, -1.6);
+    // fire flicker
+    for (const f of flames) {
+      const s = 1 + .3*Math.sin(t*17 + f.ph) + .18*Math.sin(t*29 + f.ph*2);
+      f.g.scale.set(1 + .12*Math.sin(t*23+f.ph), s, 1 + .12*Math.cos(t*19+f.ph));
+    }
+    pizz.userData.fireLight.intensity = 38 + 14*Math.sin(t*21) + 7*Math.sin(t*37);
+    dusterArm.rotation.x = -1.1 + .9*Math.sin(t*9); dusterArm.rotation.z = .3*Math.sin(t*9+1);
+  } else {
+    camera.fov = 30;
+    man.root.position.set(0, 0, HZ); man.root.rotation.y = 0;
+    const glance = shotA ? headY(t) : 0;
+    const tilt = t >= CUT_C ? headTilt(t) : 0;
+    const shake = t >= 2.93 ? .02*Math.sin(t*13) : 0;
+    man.head.rotation.set(-tilt + shake*.5, glance + (t>=CUT_C ? .06*Math.sin(t*4.2)+shake : 0), t>=CUT_C ? .05*Math.sin(t*5.5) : .02*Math.sin(t*2));
+    if (t >= CUT_C) { const z = camZC(t); camera.position.set(0, 1.63, HZ + z); camera.lookAt(0, 1.63, HZ); }
+    else { const z = camZ(t); camera.position.set(.02, 1.47, HZ + z); camera.lookAt(0, 1.47, HZ); }
+  }
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  poseFace(t); poseArms(t);
+  renderer.render(scene, camera);
+}
+
+const duration = 5.87;
+let playing = true, start = performance.now();
+window.__loop = {duration, seek(t){ playing = false; draw(t); }};
+function resize(){ renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); draw(playing ? (performance.now()-start)/1000 : 0); }
+addEventListener('resize', resize);
+resize();
+(function a(n){ if (playing) draw((n-start)/1000); requestAnimationFrame(a); })(0);
+</script></body></html>

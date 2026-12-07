@@ -48,6 +48,14 @@ PEEK = "A big round-headed figure with little ear stalks slowly leans in from be
 PICKS += [("peek-kit", H / "m8-peek-rad", G / "meme-gifs/peek-kit.gif", "skill", PEEK),
           ("peek-7c", H / "human-meme7c", G / "meme-gifs/peek-7c.gif", "skill", PEEK)]
 RADIANCE_SKILL = {"peek-kit", "peek-7c"}
+
+# owner 2026-12-06 night: "shaq and pizza are great" (both needed follow-up messages)
+G3 = G / "meme-gifs-nimo-3"
+PICKS += [("shaq", H / "m10-shaq-nimo", G3 / "shaq.gif", "skill",
+           "A big bald man in a salmon T-shirt looks at the camera with a sly face and does a quick shoulder shimmy."),
+          ("pizzafire", H / "m10-pizzafire-nimo", G3 / "pizzafire.gif", "skill",
+           "A man walks in through a door carrying pizza boxes, smiling; the shot cuts to the room behind him on fire, then back to him screaming with his hands up.")]
+NOTES = {"shaq": "one follow-up: make the shimmy bigger", "pizzafire": "two follow-ups: add the room-on-fire shot, give him a face"}
 only = set(sys.argv[1:])
 out = D / "assets/memes/more"; out.mkdir(parents=True, exist_ok=True)
 man = json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").is_file() else {}
@@ -69,6 +77,7 @@ for slug, src, gif, how, scene in PICKS:
     PS = R / "results/meme-pack-src"; PS.mkdir(exist_ok=True); shutil.copy2(gif, PS / f"{slug}.gif")   # pack source, kept out of docs/
     man[slug] = {"scene": scene, "how": how, "video": f"assets/memes/more/{slug}/video.mp4", "poster": f"assets/memes/more/{slug}/poster.jpg",
                  "live": f"assets/live-evidence/more-{slug}/index.html", "gif": f"results/meme-pack-src/{slug}.gif"}
+    if slug in NOTES: man[slug]["note"] = NOTES[slug]
     man[slug]["machine"] = "rad" if (how == "rad" or slug in RADIANCE_SKILL) else "halo"
     if how == "rad": man[slug]["wall_s"] = json.loads((src / "run.json").read_text()).get("wall_s")
     print("staged", slug)

@@ -21,7 +21,7 @@ head = f"""Qwen meme pack: {total} reaction-GIF homages made by Qwen4-35B-A3B
 Each one is a real-time three.js loop that Qwen4-35B-A3B (3B active parameters) built after studying a famous reaction
 GIF frame by frame. 01-{len(rad):02d}: unattended on two AMD Radeon R9700s from the frames plus one neutral sentence.
 {len(rad) + 1:02d}-{len(rad) + nb:02d}: the same brief on an AMD Strix Halo mini PC. {len(rad) + nb + 1:02d}-{total:02d}: made with the meme-gif-maker skill from a
-single chat message (on either machine). The originals are not included. Below is the scene for each.
+chat message, two with a follow-up fix (on either machine). The originals are not included. Below is the scene for each.
 Loops are about 600 px on the longer side, labelled in the corner. Use them freely in chat.
 
 More, and how to use the skill: https://boxwrench.github.io/qwen4-35b-a3b-wrench/memes.html

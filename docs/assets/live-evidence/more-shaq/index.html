@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meme loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+// shaq.gif homage: bald, goateed man in an orange tee, sly smirk -> toothy grin -> smirk, warm tan hallway.
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,355/325,.1,100); camera.position.set(0,0,6.6); camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0xa9876b, exposure:1.05, key:0xffe2c2, keyI:2.8, keyDir:[4,2.5,3], fill:0xffd8b8, fillI:.5, rim:0xffe8d0, rimI:.9, hemi:.45, sky:0xffe8cf, ground:0x40301f});
+
+// ---- background: tan wall, lighter arch, dark strip at left ----
+const wall=K.roundBox(14,8,.3,.2,K.cloth(0xb59073),4); wall.position.set(0,0,-5.2); scene.add(wall);
+const arch=K.roundBox(1.8,8,.3,.8,K.cloth(0xc09a7d),6); arch.position.set(-1.35,.4,-4.9); scene.add(arch);
+const strip=K.roundBox(1.1,8,.3,.15,K.cloth(0x9a7a5e),4); strip.position.set(-3.55,0,-4.8); scene.add(strip);
+
+// ---- character ----
+const skin=K.skin(0x5f3d28,{rough:.55,sheen:0xffc8a0,coat:.08});
+const beardM=K.skin(0x1a100c,{rough:.85,sheen:0x8a6a50,coat:.03});
+const shirtM=K.cloth(0xc2593f);
+
+const root=new THREE.Group(); root.position.set(.55,0,0); scene.add(root);
+
+// torso + neck ride on bodyG so the shoulder shimmy moves them together; the head follows with lag
+const bodyG=new THREE.Group(); root.add(bodyG);
+const torso=K.roundBox(3.2,2.2,1.5,.6,shirtM); torso.position.set(0,-1.8,0); bodyG.add(torso);
+const neck=K.capsule([0,-1.6,-.05],[0,-.6,-.05],.5,.46,skin); bodyG.add(neck);
+
+// head
+const headG=new THREE.Group(); headG.position.set(0,.55,0); headG.scale.setScalar(1.08); root.add(headG);
+const HB={rx:.85,ry:1.0,rz:.95,bulges:[
+  {dir:[0,.3,1],amount:.10,width:.4},        // brow/forehead
+  {dir:[0,-.5,.85],amount:.13,width:.45},    // heavy jaw/chin
+  {dir:[.55,-.15,.8],amount:.07,width:.4},   // cheeks
+  {dir:[-.55,-.15,.8],amount:.07,width:.4},
+  {dir:[0,.15,-1],amount:.07,width:.5},      // back of skull
+  {dir:[0,.9,.2],amount:.05,width:.4}        // domed crown
+]};
+const headR=(n)=>{let r=1; for(const b of HB.bulges){const d=new THREE.Vector3(...b.dir).normalize();
+  const ang=Math.acos(Math.min(1,Math.max(-1,n.dot(d)))); r+=b.amount*Math.exp(-(ang*ang)/(2*b.width*b.width));} return r;};
+const head=K.blob(HB.rx,HB.ry,HB.rz,skin,{bulges:HB.bulges});
+headG.add(head);
+// goatee shell: head shape with a smooth beard field grown over jaw/chin/ear-straps, mouth window sunk inside
+const sstep=(x)=>{x=Math.min(1,Math.max(0,x)); return x*x*(3-2*x);};
+const beard=(()=>{ const g=new THREE.SphereGeometry(1,96,72), p=g.attributes.position, v=new THREE.Vector3(), n=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i); n.copy(v).normalize();
+    const px=n.x*HB.rx, py=n.y*HB.ry, pz=n.z*HB.rz;
+    const front=sstep((n.z+.35)/.5);
+    const jaw=sstep((-py-.32)/.3);
+    const w=jaw*front;
+    const win=Math.exp(-(((py+.55)/.16)**2)-((px/.3)**2)) * (n.z>0?1:0);
+    const r=headR(n)-.06+.16*w-.16*win;
+    p.setXYZ(i,n.x*r*HB.rx,n.y*r*HB.ry,n.z*r*HB.rz); }
+  g.computeVertexNormals(); const m=new THREE.Mesh(g,beardM); m.castShadow=m.receiveShadow=true; return m; })();
+headG.add(beard);
+// mustache + chin tuft around the mouth window
+headG.add(K.tube([[-.34,-.42,.92],[0,-.48,1.0],[.34,-.42,.92]],.08,beardM,24));
+
+// ears + earring
+for(const s of[-1,1]){ const ear=K.blob(.07,.16,.11,skin); ear.position.set(s*.82,-.08,.05); headG.add(ear); }
+const stud=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),K.shiny(0xd8b04a,{rough:.2}));
+stud.position.set(.9,-.2,.14); headG.add(stud);
+
+// face rig
+const f=K.face({eyeGap:.5,eyeR:.11,skinMat:skin,irisColor:0x241610,lipColor:0x4a2c22,lipR:.22,mouthW:.62,mouthY:-.62,browY:.1,browColor:0x1c120c});
+f.position.set(0,.1,0); head.add(f); f.fit(head,{eyeDepth:.8});
+
+// teeth (visible when the grin opens)
+const zm=(()=>{ const rc=new THREE.Raycaster(); head.updateMatrixWorld(true); f.updateMatrixWorld(true);
+  const dir=new THREE.Vector3(0,0,-1).transformDirection(f.matrixWorld);
+  rc.set(f.localToWorld(new THREE.Vector3(0,-.6,5)),dir); const h=rc.intersectObject(head,true)[0];
+  return h? f.worldToLocal(h.point.clone()).z : .9; })();
+const teeth=new THREE.Mesh(new THREE.BoxGeometry(.22,.04,.03),K.shiny(0xd8d0c4,{rough:.4}));
+teeth.position.set(0,-.66,zm+.005); teeth.visible=false; f.add(teeth);
+
+
+
+// ---- motion tracks (0.8 s loop) ----
+const D=0.8;
+const smile=K.track([[0,.45],[.15,.6],[.3,.9],[.5,.95],[.62,.6],[.78,.45]]);
+const open =K.track([[0,0],[.2,.12],[.35,.55],[.5,.6],[.62,.18],[.78,0]]);
+const squint=K.track([[0,.5],[.3,.7],[.55,.7],[.8,.5]]);
+const asym =K.track([[0,.6],[.3,.15],[.6,.5],[.8,.6]]);
+const yaw  =K.track([[0,-.55],[.4,-.62],[.8,-.55]]);
+const roll =K.track([[0,0],[.35,-.07],[.6,-.05],[.8,0]]);
+const pitch=K.track([[0,0],[.4,-.06],[.8,0]]);
+const look =K.track([[0,[-.55,.15]],[.4,[-.5,.2]],[.8,[-.55,.15]]]);
+const lid  =K.track([[0,.45],[.4,.4],[.8,.45]]);
+
+// ---- the shoulder shimmy: the whole meme ----
+// Measured from shaq.gif: the shoulder line sweeps ~±19 px (±5% of frame width) side to side,
+// bobs vertically as it goes, and works slightly forward and back, fast (~2 cycles per 0.8 s loop),
+// while the head stays nearly put (source head centroid moves ~±3 px) and just follows with a lag.
+const TAU=Math.PI*2, CYC=2;                 // integer cycles per loop -> seamless seam
+function shimmy(t){
+  const ph=TAU*CYC*t/D;
+  const flick=Math.sin(ph)+.35*Math.sin(2*ph+.9);   // sharp side-to-side flick
+  const fx   =Math.sin(ph-1.2)+.3*Math.sin(2*ph-.6);// forward/back, ~90° out of phase
+  return {flick,fx,ph};
+}
+const SH_X=.30, SH_Y=.07, SH_Z=.14;         // world-unit amplitudes; SH_X matches the source's ±19 px shoulder sweep
+
+function draw(t){
+  t=((t%D)+D)%D;
+  const op=open(t);
+  // body: fast shoulder shake, lateral + slight figure-eight depth + shoulders dip on the pushes
+  const s=shimmy(t);
+  bodyG.position.x = SH_X*s.flick;
+  bodyG.position.y = -SH_Y*Math.abs(s.flick)*.6 - .03*(1-Math.cos(s.ph))*.5;
+  bodyG.position.z = SH_Z*s.fx*.6;
+  bodyG.rotation.y =  .07*s.flick;
+  bodyG.rotation.z = -.035*s.flick;
+  bodyG.rotation.x = -.05*s.fx;              // lean toward camera on the "forward" half
+  // head stays put and follows the shake late and small, eyes still locked sly at the camera
+  const lag=shimmy(t-.06);
+  headG.position.set(.28*SH_X*lag.flick, .55-.02*Math.abs(lag.flick), .04*SH_Z*lag.fx);
+  headG.rotation.set(pitch(t)+.03*lag.fx, yaw(t)+.05*lag.flick, roll(t)-.03*lag.flick);
+  f.set({lidL:lid(t),lidR:lid(t)*.95,lowL:squint(t),lowR:squint(t),look:look(t),
+         browL:.3+.4*op,browR:.3+.4*op,smile:smile(t),asym:asym(t),open:op,mouthW:1+.25*op});
+  teeth.visible=op>.25;
+  teeth.scale.set(1,.6+op*.8,1);
+  renderer.render(scene,camera);
+}
+const duration=D;
+let playing=true,start=performance.now();
+window.__loop={duration,seek(t){playing=false;draw(t)}};
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>
