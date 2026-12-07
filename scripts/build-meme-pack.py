@@ -9,6 +9,9 @@ old = zipfile.ZipFile(io.BytesIO(Z.read_bytes()))
 RAD_N = 16   # the Radiance GIFs; anything after them is rebuilt from the manifest
 rad = {n: old.read(n) for n in sorted(old.namelist()) if n.endswith(".gif")}
 rad = dict(list(rad.items())[:RAD_N])
+# owner 2026-12-06: no meme text on chat GIFs; 06 (fire puppet) had its caption drawn on the page, re-rendered with it hidden
+OVERRIDE = {"qwen-meme-06.gif": "results/meme-pack-src/fine-notext.gif"}
+rad.update({n: (D.parent / f).read_bytes() for n, f in OVERRIDE.items()})
 lines = [l for l in old.read("README.txt").decode().splitlines() if l.startswith("qwen-meme-")][:len(rad)]
 more = [(k, m) for k, m in json.loads((D / "assets/memes/more/manifest.json").read_text()).items() if m["how"] != "rad"]
 total = len(rad) + len(more)

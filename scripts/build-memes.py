@@ -43,19 +43,26 @@ for slug, m in more.items():   # Radiance runs that were only in the pack: same 
 <div class="mb"><div class="mh"><span class="no">No. {len(cards) + 1}</span><span class="sc">7/7</span></div>
 <p class="lbl">The prompt Qwen got</p><p class="pr">“{e(m["scene"])}”</p>
 <p class="ft">{m.get("wall_s", "n/a")} s of work · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>''')
-mcards = []
-for n, (slug, m) in enumerate([(k, v) for k, v in more.items() if v["how"] != "rad"], len(cards) + 1):
-    how, badge = HOW[m["how"]]
-    mcards.append(f'''<article class="m"><video autoplay muted loop playsinline preload="metadata" poster="{e(m["poster"])}"><source src="{e(m["video"])}" type="video/mp4"></video>
-<div class="mb"><div class="mh"><span class="no">No. {n}</span><span class="sc">{e(badge)}</span></div>
-<p class="lbl">The scene ({e(how)})</p><p class="pr">“{e(m["scene"])}”</p>
-<p class="ft">about {MINUTES.get(slug, "?")} min of work · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>''')
-more_html = (f'''<h2>Round two, on a second machine</h2>
-<p class="lede">Seven more, made later on an AMD Strix Halo mini PC running the same model. The first three got the same brief as above (frames plus one neutral sentence, scored 7/7 by a hidden checker). The other four came from the <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench/tree/main/skills/meme-gif-maker">meme-gif-maker skill</a>: Qwen got the clip and a single chat message, wrote its own description of the clip, then checked its render against the frames in about ten close-up rounds before exporting. The live pages take your own caption (Caption button).</p>
-<div class="grid">{"".join(mcards)}</div>''') if mcards else ""
+def mcard(n, slug, m, lbl):
+    badge = "7/7" if m["how"] == "bench" else "skill"
+    return f'''<article class="m"><video autoplay muted loop playsinline preload="metadata" poster="{e(m["poster"])}"><source src="{e(m["video"])}" type="video/mp4"></video>
+<div class="mb"><div class="mh"><span class="no">No. {n}</span><span class="sc">{badge}</span></div>
+<p class="lbl">{lbl}</p><p class="pr">“{e(m["scene"])}”</p>
+<p class="ft">about {MINUTES.get(slug, "?")} min of work · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>'''
+later = [(k, v) for k, v in more.items() if v["how"] != "rad"]   # pack numbers 17+ in manifest order
+num = {k: i for i, (k, _) in enumerate(later, len(cards) + 1)}
+bcards = [mcard(num[k], k, m, "The prompt Qwen got (on the Strix Halo mini PC)") for k, m in later if m["how"] == "bench"]
+scards = [mcard(num[k], k, m, "What the clip shows") for k, m in later if m["how"] == "skill"]
+mcards = bcards + scards
+SKILL = "https://github.com/boxwrench/qwen4-35b-a3b-wrench/tree/main/skills/meme-gif-maker"
+skill_html = f'''<h1>Qwen 4 makes memes</h1>
+<p class="lede"><a href="{SKILL}">meme-gif-maker</a> is an agent skill for Qwen4-35B-A3B. Hand it any GIF or short clip and it rebuilds the moment as a real-time 3D scene, then exports a GIF or MP4 with your own caption, plus a web page where anyone can change the text. Qwen describes the clip in words first, builds its own characters from a small kit of smooth parts, then checks its render against the clip in about ten close-up rounds before exporting. Each of these four came from one chat message on an AMD Strix Halo mini PC, with no corrections.</p>
+<pre class="how">cp -r skills/meme-gif-maker  your-project/.agents/skills/      # pi or dsh picks it up
+"make a meme gif from clip.gif, top text SHIPPED ON A FRIDAY, bottom text GOODNIGHT"</pre>
+<div class="grid">{"".join(scards)}</div>'''
 reels = "".join(f'<video class="reel" controls playsinline preload="none" poster="{e(p)}"><source src="{e(v)}" type="video/mp4"></video>' for v, p in REELS)
 (D / "memes.html").write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Qwen's meme homages</title><meta name="description" content="Famous reaction GIFs recreated in 3D by Qwen4-35B-A3B from the frames alone. Can you name them?">
+<title>Qwen 4 makes memes</title><meta name="description" content="A meme skill for Qwen4-35B-A3B: give it a GIF, get a 3D remake with your own caption. Plus famous reaction GIFs rebuilt from the frames alone. Can you name them?">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{{--bg:#0b0d11;--panel:#13171f;--ink:#eef0f3;--mut:#9aa3af;--line:#232a35;--acc:#ff9d3c}}
@@ -70,17 +77,19 @@ h1{{font:700 clamp(36px,5.5vw,64px)/1 "Space Grotesk",sans-serif;letter-spacing:
 .no{{font:700 22px "Space Grotesk",sans-serif}}.sc{{background:var(--acc);color:#14110d;font:700 13px "Space Grotesk",sans-serif;border-radius:999px;padding:4px 10px}}
 .lbl{{margin:10px 0 2px;color:var(--mut);font-size:12.5px;font-weight:600}}.pr{{margin:0;color:#dfe3e8;font-size:15px}}.ft{{margin:10px 0 0;color:var(--mut);font-size:13.5px}}
 .top a{{color:#dfe3e8}}
+.how{{background:#0f1218;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:#cfd5dd;font:13.5px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto;margin:14px 0 18px}}
 h2{{font:700 clamp(26px,3.6vw,40px)/1.1 "Space Grotesk",sans-serif;margin:1.6em 0 .2em}}
 .dl{{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:18px 0 6px}}
 .dl a.btn{{background:var(--acc);color:#14110d;font:700 16px "Space Grotesk",sans-serif;border-radius:999px;padding:10px 18px;text-decoration:none}}
 .dl span{{color:var(--mut);font-size:14.5px}}
 </style></head><body><main>
 <p class="top"><a href="index.html">← Results</a> · <a href="games.html">Games</a> · <a href="aquarium.html">Aquarium</a> · <a href="stories.html">Data stories</a></p>
-<h1>Can you name them?</h1>
+{skill_html}
+{pack}
+<h2>Can you name them?</h2>
 <p class="lede">Qwen4-35B-A3B was given a famous reaction GIF as a folder of frames, plus one neutral sentence describing the scene, and asked to rebuild the motion and comic timing in three.js with characters of its own. We never show or name the originals: below each homage is the exact prompt text it got. One unattended run each on two Radeon R9700s; every loop passed a 7-point check (loads, loop length, deterministic, moves, no errors).</p>
-{pack}<div class="reels">{reels}</div>
-<div class="grid">{"".join(cards)}</div>
-{more_html}
+<div class="reels">{reels}</div>
+<div class="grid">{"".join(cards + bcards)}</div>
 </main></body></html>
 ''', encoding="utf-8")
 print("wrote docs/memes.html:", len(cards), "homages +", len(mcards), "more,", len(REELS), "reels")
