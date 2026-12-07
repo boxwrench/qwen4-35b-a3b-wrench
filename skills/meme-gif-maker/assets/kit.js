@@ -82,8 +82,11 @@ export function face(o = {}) {
     const e = new THREE.Group(); e.position.set(s * gap / 2, 0, o.eyeOut ?? 0);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 24), white); e.add(ball);
     const look = new THREE.Group(); e.add(look);
-    const ir = new THREE.Mesh(new THREE.CircleGeometry(R * 0.55, 32), iris); ir.position.z = R * 0.995; look.add(ir);
-    const pu = new THREE.Mesh(new THREE.CircleGeometry(R * 0.27, 24), pupil); pu.position.z = R * 1.0; look.add(pu);
+    // iris and pupil are spherical caps hugging the eyeball, inside the lid domes (flat discs poked through closed lids;
+    // fix found by Qwen in a meme run)
+    const cap = (rad, th, mat) => { const m = new THREE.Mesh(new THREE.SphereGeometry(R * rad, 32, 12, 0, Math.PI * 2, 0, th), mat); m.rotation.x = Math.PI / 2; return m; };
+    const ir = cap(1.005, 0.58, iris); look.add(ir);
+    const pu = cap(1.012, 0.28, pupil); look.add(pu);
     // lids: the top and bottom half-domes of a slightly larger sphere; rotating about x slides them over the eye
     const up = new THREE.Mesh(new THREE.SphereGeometry(R * 1.07, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), skinM);
     const lo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.05, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), skinM);
