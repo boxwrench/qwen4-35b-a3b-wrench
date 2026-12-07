@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Side-by-side check of the page against the source clip at matched moments.
-  python3 compare.py [page_dir=.] [--source source] [--n 6 | --times 0,4] [--height 360] [--out compare.png] [--zoom x,y,w,h]
+  python3 compare.py [page_dir=.] [--source source] [--n 6 | --times 0,4] [--height 360] [--out compare.jpg] [--zoom x,y,w,h]
 Picks n evenly spaced source frames, renders the page (window.__loop.seek, captions off) at the same times, and writes
-compare.png: source on the top row, your render below, then the two blended 50/50 (a feature in the wrong place shows as a
+compare.jpg: source on the top row, your render below, then the two blended 50/50 (a feature in the wrong place shows as a
 double image), each labelled with frame number and time. --zoom adds a third
 and fourth row with the same crop of both (fractions of the frame, e.g. 0.25,0.2,0.5,0.35 for a face), for checking small
-facial movements. Read compare.png after every change: it is how you see what the viewer will see."""
+facial movements. Read compare.jpg after every change: it is how you see what the viewer will see."""
 import argparse, json, sys, time
 from pathlib import Path
 from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import _chrome as C
 
 ap = argparse.ArgumentParser(); ap.add_argument("dir", nargs="?", default="."); ap.add_argument("--source", default="source")
-ap.add_argument("--n", type=int, default=6); ap.add_argument("--out", default="compare.png"); ap.add_argument("--zoom", default=None)
+ap.add_argument("--n", type=int, default=6); ap.add_argument("--out", default="compare.jpg"); ap.add_argument("--zoom", default=None)
 ap.add_argument("--page", default="index.html")
 ap.add_argument("--times", default=None, help="comma-separated seconds to compare instead of --n evenly spaced frames, e.g. 0,4")
 ap.add_argument("--height", type=int, default=360, help="cell height in pixels; use 720 for a close look at faces")
@@ -73,4 +73,8 @@ for ri, r in enumerate(rows):
     for ci, im in enumerate(r):
         sheet.paste(im, (ci * cell_w, y + pad)); dr.text((ci * cell_w + 4, y + 4), f"{names[ri]}  f{idx[ci] + 1:03d}  {times[ci]:.2f}s", fill=(235, 235, 235))
     y += r[0].height + pad
-sheet.save(root / a.out); print("wrote", a.out, "times", [round(t, 2) for t in times])
+# keep it small: every image Qwen opens stays in the conversation, and some servers drop requests over ~8 MB
+if sheet.width > 1500: sheet = sheet.resize((1500, round(sheet.height * 1500 / sheet.width)), Image.LANCZOS)
+out = root / a.out
+if out.suffix.lower() == ".png": out = out.with_suffix(".jpg")
+sheet.save(out, quality=72); print("wrote", out.name, f"{out.stat().st_size // 1000} kB", "times", [round(t, 2) for t in times])
