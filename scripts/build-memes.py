@@ -34,7 +34,7 @@ pack = (f'<div class="dl"><a class="btn" href="assets/memes/qwen-meme-pack.zip" 
 # Later homages the owner picked (2026-12-06), made on a second machine; staged by stage-more-memes.py
 MAN = D / "assets" / "memes" / "more" / "manifest.json"
 more = json.loads(MAN.read_text()) if MAN.is_file() else {}
-MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 64, "micdrop": 100, "rollsafe": 89, "ohhh": 22, "peek-kit": 25, "peek-7c": 25, "shaq": 60, "pizzafire": 47, "pikachu": 58, "cinema": 35}
+MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 53, "micdrop": 100, "rollsafe": 100, "ohhh": 22, "peek-kit": 25, "peek-7c": 25, "shaq": 60, "pizzafire": 47, "pikachu": 58, "cinema": 35, "facepalm": 85, "squint": 17}
 HOW = {"bench": ("same brief as above", "7/7"), "skill": ("meme skill, one message", "skill")}
 RADMIN = {}
 for slug, m in more.items():   # Radiance runs that were only in the pack: same card as the first five
@@ -42,7 +42,11 @@ for slug, m in more.items():   # Radiance runs that were only in the pack: same 
     cards.append(f'''<article class="m"><video autoplay muted loop playsinline preload="metadata" poster="{e(m["poster"])}"><source src="{e(m["video"])}" type="video/mp4"></video>
 <div class="mb"><div class="mh"><span class="no">No. {len(cards) + 1}</span><span class="sc">7/7</span></div>
 <p class="lbl">The prompt Qwen got</p><p class="pr">“{e(m["scene"])}”</p>
-<p class="ft">{m.get("wall_s", "n/a")} s of work · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>''')
+<p class="ft">{m.get("wall_s", "n/a")} s of work · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>''' if "wall_s" in m else
+                 f'''<article class="m"><video autoplay muted loop playsinline preload="metadata" poster="{e(m["poster"])}"><source src="{e(m["video"])}" type="video/mp4"></video>
+<div class="mb"><div class="mh"><span class="no">No. {len(cards) + 1}</span><span class="sc">skill</span></div>
+<p class="lbl">The scene</p><p class="pr">“{e(m["scene"])}”</p>
+<p class="ft"><b>{e(m.get("note", ""))}</b><br>about {MINUTES.get(slug, "?")} min on two R9700s · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>''')
 def mcard(n, slug, m, lbl):
     badge = "7/7" if m["how"] == "bench" else "skill"
     return f'''<article class="m"><video autoplay muted loop playsinline preload="metadata" poster="{e(m["poster"])}"><source src="{e(m["video"])}" type="video/mp4"></video>

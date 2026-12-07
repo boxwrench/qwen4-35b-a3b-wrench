@@ -10,9 +10,10 @@ RAD_N = 16   # the Radiance GIFs; anything after them is rebuilt from the manife
 rad = {n: old.read(n) for n in sorted(old.namelist()) if n.endswith(".gif")}
 rad = dict(list(rad.items())[:RAD_N])
 # owner 2026-12-06: no meme text on chat GIFs; 06 (fire puppet) had its caption drawn on the page, re-rendered with it hidden
-OVERRIDE = {"qwen-meme-06.gif": "results/meme-pack-src/fine-notext.gif"}
+OVERRIDE = {"qwen-meme-06.gif": "results/meme-pack-src/fine-notext.gif", "qwen-meme-12.gif": "results/meme-pack-src/squint.gif"}   # 12: meme-skill redo (2026-12-07)
 rad.update({n: (D.parent / f).read_bytes() for n, f in OVERRIDE.items()})
 lines = [l for l in old.read("README.txt").decode().splitlines() if l.startswith("qwen-meme-")][:len(rad)]
+lines = [l if not l.startswith("qwen-meme-12.gif") or "redone" in l else l + " (redone with the meme skill)" for l in lines]
 more = [(k, m) for k, m in json.loads((D / "assets/memes/more/manifest.json").read_text()).items() if m["how"] != "rad"]
 total = len(rad) + len(more)
 nb = sum(1 for _, m in more if m["how"] == "bench")

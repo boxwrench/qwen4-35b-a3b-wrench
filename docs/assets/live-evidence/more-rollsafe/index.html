@@ -90,15 +90,22 @@ const chain = new THREE.Mesh(new THREE.TorusGeometry(.34,.022,10,48), GOLD);
 chain.position.set(0,-1.28,.32); chain.rotation.x = 1.25; man.add(chain);
 
 // ---- hand + forearm (child of head so the tap follows the head) ----
+// One index finger taps the temple; middle/ring curled, palm toward the camera (knuckles face +z).
+// Fingertip sits at local (.19,.55,0) — handG is placed so that point lands on the head at the temple.
 const handG = new THREE.Group(); headG.add(handG);
-handG.add(K.blob(.28,.31,.24, SK));                                   // fist
-handG.add(K.capsule([.06,.12,.07],[.13,.52,.16], .085,.072, SK));     // index finger
-handG.add(K.capsule([-.09,.1,.05],[-.06,.5,.14], .082,.07, SK));      // middle finger
-handG.add(K.capsule([.18,-.1,.1],[.32,.1,.18], .085,.07, SK));        // thumb
-handG.add(K.capsule([0,-.22,0],[0,-.58,0], .16,.17, SK));             // wrist
+handG.add(K.blob(.26,.30,.23, SK, {bulges:[{dir:[0,0,1], amount:.07, width:.5}]}));   // fist, palm to camera
+handG.add(K.blob(.18,.13,.14, SK));                                                    // curled-knuckle lump over the fist
+handG.add(K.capsule([.02,.14,.16],[.03,.23,.07], .072,.062, SK));                      // middle finger, curled
+handG.add(K.capsule([.03,.23,.07],[-.02,.17,-.02], .062,.056, SK));
+handG.add(K.capsule([-.09,.12,.15],[-.07,.21,.05], .068,.058, SK));                    // ring finger, curled
+handG.add(K.capsule([-.07,.21,.05],[-.11,.15,-.03], .058,.052, SK));
+handG.add(K.capsule([.10,.24,.05],[.15,.48,-.03], .082,.068, SK));                     // index, long, angled back toward the temple
+handG.add(K.capsule([.15,.48,-.03],[.19,.66,-.12], .068,.054, SK));                    // index tip at (.19,.70,-.12)
+handG.add(K.capsule([.16,-.08,.14],[.21,.09,.17], .080,.068, SK));                     // thumb folded across the front
+handG.add(K.capsule([0,-.24,0],[0,-.58,-.02], .16,.17, SK));                           // wrist
 const watch = new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.13,24), GOLD);
-watch.position.set(0,-.5,0); handG.add(watch);
-handG.add(K.capsule([0,-.62,0],[-.3,-2.7,-.05], .21,.25, JACKET));    // sleeve, out of frame below
+watch.position.set(0,-.5,-.02); handG.add(watch);
+handG.add(K.capsule([0,-.62,-.02],[-.3,-2.7,-.1], .21,.25, JACKET));                   // sleeve, out of frame below
 
 // ---- mauve cast over everything (the clip's purple tint) ----
 const cast = new THREE.Mesh(new THREE.PlaneGeometry(1,1),
@@ -108,15 +115,16 @@ function fitCast(){ const h = 2*.5*Math.tan(camera.fov*Math.PI/360); cast.scale.
 
 // ---- animation tracks (1.8 s loop) ----
 const D = 1.8;
-const yaw    = K.track([[0,-.46],[.45,-.5],[.62,-.12],[.78,.03],[1.5,.06],[1.62,-.3],[1.8,-.46]]);
+const yaw    = K.track([[0,-.46],[.45,-.5],[.62,-.12],[.78,.09],[1.5,.11],[1.62,-.3],[1.8,-.46]]);
 const pitch  = K.track([[0,.06],[.6,.02],[.9,-.02],[1.5,0],[1.8,.06]]);
 const roll   = K.track([[0,-.04],[.8,.03],[1.5,.05],[1.8,-.04]]);
 const gaze   = K.track([[0,[-.65,.08]],[.5,[-.55,.2]],[.68,[0,.02]],[1.5,[0,0]],[1.64,[-.6,.06]],[1.8,[-.65,.08]]]);
 const smile  = K.track([[0,.3],[.65,.35],[.85,.62],[1.5,.55],[1.7,.35],[1.8,.3]]);
 const mouthW = K.track([[0,.85],[.7,.9],[.9,1.02],[1.5,1.0],[1.8,.85]]);
 const brow   = K.track([[0,0],[.8,.25],[1.5,.3],[1.7,0],[1.8,0]]);
-const handP  = K.track([[0,[-1.25,-3.1,.7]],[.72,[-1.25,-3.1,.7]],[.88,[-.78,-.26,.66]],[1.0,[-.74,-.22,.62]],
-                        [1.45,[-.74,-.24,.64]],[1.6,[-1.0,-1.7,.6]],[1.74,[-1.25,-3.1,.7]]]);
+// rest position below frame → up to the temple by .9 s, fingertip stays on the head the whole hold, drop at 1.6 s
+const handP  = K.track([[0,[-1.15,-3.05,.55]],[.72,[-1.15,-3.05,.55]],[.9,[-.71,-.17,.64]],[1.0,[-.71,-.17,.64]],
+                        [1.5,[-.71,-.17,.64]],[1.60,[-1.0,-1.9,.45]],[1.72,[-1.15,-3.05,.55]]]);
 
 function pose(t){
   headG.rotation.set(pitch(t), yaw(t), roll(t));
@@ -132,9 +140,9 @@ function pose(t){
     browL:brow(t), browR:brow(t), browTilt:-.15});
 
   const hp = handP(t); handG.position.set(hp[0], hp[1], hp[2]);
-  handG.rotation.set(-.22, .18, -.08);                            // fist at the cheek, fingers up to the temple
-  if (t > .95 && t < 1.5){ const k = (t-.95)/.55*Math.PI*6;      // two-finger tap wobble
-    handG.position.y += .025*Math.sin(k); handG.rotation.z += .05*Math.sin(k); }
+  handG.rotation.set(-.05, -.1, .06);                             // palm toward camera, fingertip angled back to the temple
+  if (t > .95 && t < 1.5){ const k = (t-.95)/.55*Math.PI*4;      // gentle tap: fingertip slides a hair on the head, never leaves it
+    handG.position.y += .012*Math.sin(k); handG.rotation.x += .02*Math.sin(k); }
 }
 
 window.__refs = {scene, camera, head, headG, face};

@@ -27,7 +27,7 @@
   "machine": "halo"
  },
  "dealwithit": {
-  "scene": "A pixel-art dog rises into a green retro-screen frame while a pair of black pixel sunglasses slides down and lands on its face.",
+  "scene": "A chubby orange-and-cream puppy stares straight at the camera while a pair of black pixel sunglasses slides down onto its face.",
   "how": "skill",
   "video": "assets/memes/more/dealwithit/video.mp4",
   "poster": "assets/memes/more/dealwithit/poster.jpg",
@@ -51,6 +51,7 @@
   "poster": "assets/memes/more/rollsafe/poster.jpg",
   "live": "assets/live-evidence/more-rollsafe/index.html",
   "gif": "results/meme-pack-src/rollsafe.gif",
+  "note": "one follow-up, on two R9700s: tap the temple, don't wave",
   "machine": "halo"
  },
  "ohhh": {
@@ -129,8 +130,8 @@
   "poster": "assets/memes/more/squint/poster.jpg",
   "live": "assets/live-evidence/more-squint/index.html",
   "gif": "results/meme-pack-src/squint.gif",
-  "wall_s": 2167,
-  "machine": "rad"
+  "machine": "rad",
+  "note": "redone with the meme skill, one follow-up: side profile, slit eyes"
  },
  "harold": {
   "scene": "A fixed smile slowly gives way to an uneasy glance.",
@@ -226,6 +227,15 @@
   "poster": "assets/memes/more/cinema/poster.jpg",
   "live": "assets/live-evidence/more-cinema/index.html",
   "gif": "results/meme-pack-src/cinema.gif",
+  "machine": "halo"
+ },
+ "facepalm": {
+  "scene": "A tired bald man in a dark uniform, in front of a glowing panel wall, closes his eyes, bows his head and slowly presses his palm over his face.",
+  "how": "skill",
+  "video": "assets/memes/more/facepalm/video.mp4",
+  "poster": "assets/memes/more/facepalm/poster.jpg",
+  "live": "assets/live-evidence/more-facepalm/index.html",
+  "gif": "results/meme-pack-src/facepalm.gif",
   "machine": "halo"
  }
 }

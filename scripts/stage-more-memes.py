@@ -16,8 +16,8 @@ PICKS = [
   "Two identical costumed superheroes in red-and-blue suits stand facing each other on a street and point accusingly at one another."),
  ("mindblown", R / BENCH.format("mindblown"), G / "meme-gifs-nimo/mindblown.gif", "bench",
   "A man raises both hands beside his head and flings his fingers outward as a glowing ring bursts around his head: mind blown."),
- ("dealwithit", H / "m9-dealwithit-nimo", G / "meme-gifs-nimo/dealwithit.gif", "skill",
-  "A pixel-art dog rises into a green retro-screen frame while a pair of black pixel sunglasses slides down and lands on its face."),
+ ("dealwithit", H / "m11-dealwithit-nimo", G / "meme-gifs-nimo-4/dealwithit.gif", "skill",   # owner 2026-12-07: the puppy clip replaces the m9 pixel dog
+  "A chubby orange-and-cream puppy stares straight at the camera while a pair of black pixel sunglasses slides down onto its face."),
  ("micdrop", H / "m9-micdrop-nimo", G / "meme-gifs-nimo/micdrop.gif", "skill",
   "A man in a tuxedo at a podium before gold curtains finishes his speech, touches his lips, then swings the microphone out at arm's length to drop it."),
  ("rollsafe", H / "m9-rollsafe-nimo/meme", G / "meme-gifs-nimo/rollsafe.gif", "skill",
@@ -35,7 +35,7 @@ for slug, run, scene in [
  ("sideeye", "sideeye-fix", "A puppet glances awkwardly sideways and back with guilty comic timing."),
  ("flames", "flames-round3", "A furry red puppet stands with both arms raised high and a wide-open mouth while a wall of flames roars and flickers behind it."),
  ("vibe", "vibe-round3", "A white cat, seen side-on against a dark background, bobs its head up and down to a beat with half-closed eyes, completely in the groove."),
- ("squint", "squint", "A suspicious narrowing of the eyes and a slow lean toward the camera."),
+ ("squint", "squint", "A suspicious narrowing of the eyes and a slow lean toward the camera."),   # replaced below by the skill redo
  ("harold", "harold", "A fixed smile slowly gives way to an uneasy glance."),
  ("boyfriend", "boyfriend", "One character turns to look back while their companion reacts in disbelief."),
  ("nod", "nod-fix", "A quiet pause followed by an approving nod and smile."),
@@ -62,7 +62,15 @@ PICKS += [("pikachu", H / "m10-pikachu-nimo", G3 / "pikachu.gif", "skill",
            "A round yellow cartoon creature with pointed ears and red cheeks stares straight ahead, its mouth open in a small shocked O."),
           ("cinema", H / "m10-cinema-nimo", G3 / "cinema.gif", "skill",
            "A man in glasses and a black T-shirt, in black and white, slowly raises both hands beside his head in awe.")]
-CAPTIONS = {"cinema": ("", "ABSOLUTE CINEMA")}
+CAPTIONS = {"cinema": ("", "ABSOLUTE CINEMA"), "dealwithit": ("", "DEAL WITH IT")}
+
+# owner 2026-12-07: "deal with it, facepalm good"; squint v2 and the temple-tap Roll Safe swapped in
+PICKS.append(("facepalm", H / "m11-facepalm-nimo", G / "meme-gifs-nimo-4/facepalm.gif", "skill",
+              "A tired bald man in a dark uniform, in front of a glowing panel wall, closes his eyes, bows his head and slowly presses his palm over his face."))
+NOTES["rollsafe"] = "one follow-up, on two R9700s: tap the temple, don't wave"
+# squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
+REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
+PICKS = [(sl, *REDO[sl][:2], how, sc) if sl in REDO else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]
 only = set(sys.argv[1:])
 out = D / "assets/memes/more"; out.mkdir(parents=True, exist_ok=True)
 man = json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").is_file() else {}
@@ -87,7 +95,8 @@ for slug, src, gif, how, scene in PICKS:
                  "live": f"assets/live-evidence/more-{slug}/index.html", "gif": f"results/meme-pack-src/{slug}.gif"}
     if slug in NOTES: man[slug]["note"] = NOTES[slug]
     man[slug]["machine"] = "rad" if (how == "rad" or slug in RADIANCE_SKILL) else "halo"
-    if how == "rad": man[slug]["wall_s"] = json.loads((src / "run.json").read_text()).get("wall_s")
+    if slug in REDO: man[slug]["note"] = REDO[slug][2]
+    elif how == "rad": man[slug]["wall_s"] = json.loads((src / "run.json").read_text()).get("wall_s")
     print("staged", slug)
 order = [p[0] for p in PICKS]
 cur = json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").is_file() else {}

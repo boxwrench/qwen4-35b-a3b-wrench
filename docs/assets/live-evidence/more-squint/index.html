@@ -1,319 +1,105 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Suspicious Narrowing — 3D loop</title>
-<style>
-  html,body{margin:0;padding:0;background:#1c2836;overflow:hidden}
-  canvas{display:block}
-</style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three.module.min.js",
-    "three/addons/": "./vendor/addons/"
-  }
-}
-</script>
-</head>
-<body>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Squint loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,16/9,.1,100);
+camera.position.set(0,0,9.0); camera.lookAt(0,-0.1,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x4d5666, sky:0xdde6f5, ground:0x33302f, hemi:.55, keyI:2.4, fillI:.5, rimI:.8, keyDir:[2.5,3,5], exposure:1.25, shadows:false});
 
-// ---------------------------------------------------------------------------
-// Face curves measured from source/frames (see face_curves.json).
-// 21 keyframes, durations from source/info.json, total 1.400 s.
-// ---------------------------------------------------------------------------
-const FRAME_STARTS = [0.0,0.07,0.13,0.2,0.27,0.33,0.4,0.47,0.53,0.6,0.67,0.73,0.8,0.87,0.93,1.0,1.07,1.13,1.2,1.27,1.33];
-const HEAD_SCALE   = [1.0,1.007,1.021,1.035,1.046,1.06,1.071,1.084,1.099,1.117,1.13,1.143,1.157,1.171,1.192,1.209,1.225,1.238,1.258,1.27,1.278];
-const LID_OPEN_L   = [6,6,5,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5];   // sclera px
-const LID_OPEN_R   = [6,6,4,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4];
-const HEAD_CY      = [97.02,97.01,96.83,96.67,96.79,97.07,97.23,97.46,97.58,97.93,98.0,98.4,98.65,98.81,99.08,99.39,99.65,99.8,100.26,100.37,100.5];
-const HEAD_CX      = [107.5,107.7,107.7,107.7,107.8,107.8,107.9,107.9,108.0,108.0,108.0,108.0,108.0,108.0,108.2,108.1,108.1,108.1,108.2,108.3,108.3];
-const DURATION = 1.4;
-const N = FRAME_STARTS.length;
+// ---------- background: blue-grey wall + tilted dark-teal window band ----------
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(40,24), new THREE.MeshStandardMaterial({color:0x49536b, roughness:1}));
+wall.position.set(0,0,-6); wall.receiveShadow=true; scene.add(wall);
+const bandM=new THREE.MeshStandardMaterial({color:0x2b4a54, roughness:.9});
+const paneM=new THREE.MeshStandardMaterial({color:0x202d3a, roughness:.9});
+const band=new THREE.Group(); band.position.set(0,2.6,-5.4); band.rotation.z=0.055;
+const rail=new THREE.Mesh(new THREE.BoxGeometry(24,1.5,0.25), bandM); band.add(rail);
+[[-2.6,-.15,1.5,1.05],[0.6,-.1,1.9,1.1]].forEach(([x,y,w,h])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.3),paneM);p.position.set(x,y,0.02);band.add(p);});
+scene.add(band);
+// ---------- Fry rig ----------
+const rig=new THREE.Group(); rig.position.y=0.28; rig.scale.setScalar(1.16); scene.add(rig);
+const sk=K.skin(0xf09a62,{rough:.6}), hairM=K.cloth(0xe05f08,{rough:.85}), jacketM=K.cloth(0x8a2f22,{rough:.92}), shirtM=K.cloth(0xf2efe8,{rough:.95});
 
-function lerp(a,b,u){ return a+(b-a)*u; }
-function sample(arr, t){
-  t = ((t % DURATION) + DURATION) % DURATION;
-  let i = 0;
-  while (i < N-1 && t >= FRAME_STARTS[i+1]) i++;
-  const t0 = FRAME_STARTS[i];
-  const t1 = (i < N-1) ? FRAME_STARTS[i+1] : DURATION;
-  const u = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
-  const a = arr[i], b = arr[(i+1) % N];   // wraps: last keyframe eases into first (loop close)
-  return lerp(a, b, u);
+// torso: red jacket over white tee
+const torso=new THREE.Group(); torso.position.set(0,-2.3,0); rig.add(torso);
+const jacket=K.roundBox(2.35,1.7,1.25,.34,jacketM); torso.add(jacket);
+const shirt=K.roundBox(0.65,0.8,0.42,.18,shirtM); shirt.position.set(0.12,0.0,0.5); torso.add(shirt);
+// lapels
+[-1,1].forEach(s=>{const l=K.roundBox(0.5,1.5,0.18,.07,jacketM); l.position.set(0.06+s*0.62,-0.05,0.6); l.rotation.z=s*0.16; l.rotation.y=-s*0.25; torso.add(l);});
+// neck
+const neck=K.capsule([0,0.5,0.08],[0,1.35,0.12],.3,.26,sk); torso.add(neck);
+
+// head group (pivots at the neck)
+const head=new THREE.Group(); head.position.set(0,-0.3,0.05); rig.add(head);
+const skull=K.blob(0.88,1.06,0.9,sk,{bulges:[
+  {dir:[0,.32,1], amount:.06, width:.35},          // brow ridge
+  {dir:[0,-.68,.66], amount:.26, width:.3},        // pointed chin jutting down-forward
+  {dir:[0,-.15,1], amount:.24, width:.17},         // nose bump
+  {dir:[.55,-.25,.75], amount:.05, width:.3}       // near cheek
+]});
+head.add(skull);
+// ear (near side only; the far one is hidden by the head in this view)
+{const ear=K.lathe([[0,0],[.1,.02],[.12,.12],[.09,.26],[0,.3]],sk); ear.scale.set(.9,1.25,.9); ear.rotation.z=1.57; ear.position.set(-0.86,-0.22,-0.08); head.add(ear);}
+
+// face rig on the front of the head
+const f=K.face({eyeGap:.48, eyeR:.18, skinMat:sk, irisColor:0x241209, browColor:0xf09a62, lipColor:0x9c5450, lipR:.13, mouthW:.34, mouthY:-.66, browY:.23},{});
+f.position.set(0,0.08,0.42); skull.add(f); f.fit(skull,{eyeDepth:.15});
+// Fry's eyes are wide ovals, not balls: stretch them horizontally and squash vertically
+const eyeG=[f.children[0],f.children[1]];
+eyeG.forEach(e=>{e.scale.set(1.25,.85,.55); e.children[1].scale.setScalar(.75);});
+// flat cartoon eye decals (the kit's 3D eyeballs are hidden): white slit bands with a pupil,
+// narrowed by scaling the band vertically — heavy flat lids read as skin above/below the slit
+const whiteM=new THREE.MeshStandardMaterial({color:0xf7f3ea, roughness:.5});
+const pupilM=new THREE.MeshStandardMaterial({color:0x241209, roughness:.5});
+const bands=[];
+eyeG.forEach((e,i)=>{const s=i?1:-1, ez=e.position.z; e.visible=false;
+  const band=K.roundBox(0.46,0.3,0.03,0.08,whiteM); band.position.set(s*0.24,0,ez+0.04); f.add(band);
+  const pup=K.roundBox(0.09,0.3,0.02,0.04,pupilM); pup.position.set(0.03,0,0.03); band.add(pup);
+  bands.push({band,pup});});
+// thin flat suspicious brows above the lids (the kit's own brows are camouflaged as skin)
+const browM=K.skin(0xc05a10,{rough:.6});
+[-1,1].forEach(s=>{const b=K.roundBox(0.34,0.07,0.06,0.03,browM); b.position.set(s*0.24,0.26,eyeG[s>0?1:0].position.z+0.1); b.rotation.z=s*0.12; f.add(b);});
+// glasses: thin grey rings + bridge + temples, seated on the fitted eyes
+const glM=new THREE.MeshStandardMaterial({color:0x7d838c, roughness:.35, metalness:.55});
+const gl=new THREE.Group(); f.add(gl);
+const eyeZ0=f.children[0].position.z, eyeZ1=f.children[1].position.z;
+[-1,1].forEach((s,i)=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.016,12,40),glM);
+  ring.scale.set(1.25,.8,1); ring.position.set(s*0.24,0.02,(i?eyeZ1:eyeZ0)+0.1); gl.add(ring);});
+const bridge=new THREE.Mesh(new THREE.CylinderGeometry(0.013,0.013,0.12,10),glM); bridge.rotation.z=Math.PI/2; bridge.position.set(0,0.05,(eyeZ0+eyeZ1)/2+0.1); gl.add(bridge);
+[-1,1].forEach((s,i)=>{if(s>0){const arm=K.capsule([0.45,0.06,eyeZ1+0.08],[0.82,0.02,-0.15],0.013,0.011,glM); gl.add(arm);}});
+
+// hair: cap + spikes (swept up and back, i.e. toward -x since he faces +x/right)
+const hair=new THREE.Group(); head.add(hair);
+const cap=K.blob(0.97,0.8,0.9,hairM); cap.position.set(-0.15,0.52,-0.18); hair.add(cap);
+// front quiff: a broad mass swept up off the forehead towards the back
+const quiff=K.blob(0.6,0.38,0.52,hairM); quiff.position.set(0.05,0.88,0.02); quiff.rotation.z=-0.6; hair.add(quiff);
+const spike=(a,b,r0)=>hair.add(K.capsule(a,b,r0,0.02,hairM));
+spike([ 0.2, 0.9,-0.05 ],[-0.95,2.05,-0.5],.42);    // big top spike, swept back
+spike([-0.4, 0.85,-0.05 ],[-1.55,1.6,-0.3],.36);    // second spike
+spike([ 0.45, 0.85, 0.2 ],[-0.55,1.8,-0.25],.32);   // front spike leaning back
+spike([-0.05, 0.9, 0.3 ],[-0.85,1.6,0.15],.24);     // mid spike
+spike([-0.82, 0.35,-0.1 ],[-1.25,0.75,-0.15],.17);  // back point
+spike([ 0.3, 0.62, 0.45 ],[ 0.45, 0.9, 0.32],.12);  // hairline point on the forehead
+spike([-0.7,-0.1, 0.4 ],[-0.78,-0.5, 0.28],.1);     // sideburn point on the visible side
+
+// ---------- motion tracks (1.4 s loop, from the beat sheet) ----------
+const squintT=K.track([[0,.55],[1.4,.2]]);     // eye-slit height: narrows a bit more over the loop
+const pitchT=K.track([[0,0],[1.4,-.07]]);
+const yawT  =K.track([[0,0],[1.4,.04]]);
+const driftT=K.track([[0,0],[1.4,.11]]);
+
+function pose(t){
+  f.set({look:[.35,.04], browL:.15,browR:.15, browTilt:.3, smile:-.15, asym:.1});
+  bands.forEach(B=>{B.band.scale.y=squintT(t);});
+  head.rotation.set(pitchT(t), 0.82+yawT(t), 0);
+  torso.rotation.y=(0.82+yawT(t))*0.3;
+  rig.position.x=-0.3+driftT(t);
 }
-
-// ---------------------------------------------------------------------------
-// Renderer / scene / camera
-// ---------------------------------------------------------------------------
-const W = 640, H = 480;
-const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
-renderer.setPixelRatio(1);
-renderer.setSize(W, H);
-document.body.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x2c4257);
-
-const camera = new THREE.PerspectiveCamera(34, W/H, 0.1, 50);
-camera.position.set(0.1, 0.10, 5.35);
-camera.lookAt(0.0, -0.05, 0);
-
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0xc9a27e, 1.05));
-const key = new THREE.DirectionalLight(0xfff2dd, 1.25);
-key.position.set(-2.5, 2.2, 3.5);
-scene.add(key);
-const fill = new THREE.DirectionalLight(0x8fb4d8, 0.55);
-fill.position.set(3, -0.5, 2);
-scene.add(fill);
-scene.add(new THREE.AmbientLight(0xffffff, 0.5));
-
-// palette sampled from source frames
-const C_SKIN  = 0xf6b385;   // (246,179,133)
-const C_HAIR  = 0xd56c0f;   // (213,108,15)
-const C_HAIR2 = 0x8a4a12;
-const C_LINE  = 0x2a1a12;   // dark outline / mouth
-const C_WHITE = 0xfcfffa;
-const C_RED   = 0x971e1c;   // jacket
-const C_RED2  = 0x6e1513;   // lapel shading
-const C_PUPIL = 0x1d211d;
-
-const mat = (c, opts={}) => new THREE.MeshLambertMaterial(Object.assign({color:c}, opts));
-
-// background staging: teal cabinet band up top, dark ovals, diagonal wall line
-{
-  const band = new THREE.Mesh(new THREE.BoxGeometry(14, 4.5, 0.4), mat(0x3f6d75));
-  band.position.set(0, 2.0, -4.2); band.rotation.z = -0.10; scene.add(band);
-  const seam = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.4, 0.42), mat(0x27454c));
-  seam.position.set(-0.9, 2.2, -4.19); scene.add(seam);
-  for (const [x,y,r] of [[-3.2,0.55,0.14],[-2.95,0.7,0.11]]) {
-    const o = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(0x14141c));
-    o.scale.set(1, 1.6, 0.2); o.position.set(x,y,-4.0); o.rotation.z = -0.10; scene.add(o);
-  }
-  const diag = new THREE.Mesh(new THREE.BoxGeometry(8, 0.10, 0.3), mat(0x24384a));
-  diag.position.set(1.5, -1.1, -4.1); diag.rotation.z = 0.35; scene.add(diag);
-}
-
-// ---------------------------------------------------------------------------
-// Head rig
-// ---------------------------------------------------------------------------
-const headRoot = new THREE.Group();          // scale / lean-in / drift
-scene.add(headRoot);
-const headYaw = new THREE.Group();           // yaw + tilt
-headRoot.add(headYaw);
-
-function skinMesh(geo){ const m = new THREE.Mesh(geo, mat(C_SKIN)); return m; }
-
-// skull
-const skull = skinMesh(new THREE.SphereGeometry(1.0, 40, 32));
-skull.scale.set(0.53, 1.02, 0.80);
-headYaw.add(skull);
-// jaw / chin (Fry has a soft jaw, slightly forward)
-const jaw = skinMesh(new THREE.SphereGeometry(0.72, 32, 24));
-jaw.scale.set(0.56, 0.60, 0.75);
-jaw.position.set(0.26, -0.30, 0.22);
-headYaw.add(jaw);
-
-// nose — big, rounded, points down-forward
-const nose = skinMesh(new THREE.SphereGeometry(0.30, 28, 22));
-nose.scale.set(0.42, 0.55, 0.30);
-nose.position.set(0.42, -0.22, 0.72);
-nose.rotation.x = 0.0;
-headYaw.add(nose);
-
-// ears hidden under sideburns/hair in this pose — omitted
-
-// ---- eyes -----------------------------------------------------------------
-const EYE_R = 0.13;
-function makeEye(side){ // side: -1 left(image) , +1 right
-  const g = new THREE.Group();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(EYE_R, 24, 18), mat(C_WHITE));
-  ball.scale.set(1, 0.72, 1);
-  g.add(ball);
-  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 9), mat(C_PUPIL));
-  pupil.scale.set(1, 1, 0.6);
-  g.add(pupil);
-  // upper lid: spherical cap (skin) hinged at eye centre, rotates about X
-  const lidU = new THREE.Mesh(
-    new THREE.SphereGeometry(EYE_R*1.045, 24, 14, 0, Math.PI*2, 0, Math.PI*0.36),
-    mat(C_SKIN));
-  const pivotU = new THREE.Group(); pivotU.add(lidU); g.add(pivotU);
-  // lower lid
-  const lidL = new THREE.Mesh(
-    new THREE.SphereGeometry(EYE_R*1.045, 24, 14, 0, Math.PI*2, 0, Math.PI*0.42),
-    mat(C_SKIN));
-  const pivotL = new THREE.Group();
-  lidL.rotation.x = Math.PI;          // point cap downward
-  pivotL.add(lidL); g.add(pivotL);
-  // brow
-  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.022, 0.025), mat(C_HAIR2));
-  brow.position.set(0, 0.08, EYE_R*0.9);
-  brow.rotation.z = side * -0.12;
-  g.add(brow);
-  g.position.set(side*0.14 + 0.02, 0.06, 0.72);
-  g.rotation.y = side * 0.12;
-  headYaw.add(g);
-  return { g, ball, pupil, pivotU, pivotL, brow };
-}
-const eyeL = makeEye(-1);
-const eyeR = makeEye(+1);
-
-// lid angles as a function of measured sclera opening (px). open px 3..6.5
-function lidAngles(openPx){
-  const u = Math.min(1, Math.max(0, (openPx - 2.8) / (6.5 - 2.8))); // 0 squint .. 1 wide
-  return {
-    up: lerp(-0.78, -0.26, u),   // thin sclera sliver like the source
-    low: lerp(-0.24, 0.04, u),
-    browY: lerp(0.03, 0.05, u)
-  };
-}
-
-// ---- mouth ----------------------------------------------------------------
-// thin dark line, corners slightly down (suspicious flat frown)
-const mouthGroup = new THREE.Group();
-{
-  const pts = [];
-  for (let i = 0; i <= 8; i++) {
-    const u = i/8, x = lerp(-0.30, 0.30, u);
-    const y = -0.44 - 0.01*Math.cos(u*Math.PI);        // corners droop
-    const z = Math.sqrt(Math.max(0.05, 1 - x*x*1.1 - Math.pow((y+0.35)*0.8,2)))*0.72 + 0.14;
-    pts.push(new THREE.Vector3(x*0.42 + 0.10, y, z));
-  }
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.014, 8), mat(C_LINE));
-  mouthGroup.add(tube);
-  headYaw.add(mouthGroup);
-}
-
-// ---- hair (spiky, swept to his left / image right) -------------------------
-{
-  const cap = new THREE.Mesh(
-    new THREE.SphereGeometry(1.10, 32, 20, 0, Math.PI*2, 0, Math.PI*0.50),
-    mat(C_HAIR));
-  cap.scale.set(0.72, 1.25, 1.00);
-  cap.rotation.x = -0.30;         // hairline: forehead visible, mass on top/back
-  cap.rotation.z = 0.06;
-  cap.position.z = -0.30; cap.position.y = 0.10;
-  headYaw.add(cap);
-  const backMass = skinMesh(new THREE.SphereGeometry(0.90, 24, 18));
-  backMass.material = mat(C_HAIR);
-  backMass.scale.set(0.55, 0.90, 0.62);
-  backMass.position.set(-0.42, 0.0, -0.62);
-  headYaw.add(backMass);
-  const sideburn = skinMesh(new THREE.SphereGeometry(0.16, 12, 10));
-  sideburn.scale.set(0.6, 1.5, 0.8);
-  sideburn.position.set(-0.42, 0.08, 0.12);
-  const hairMat = mat(C_HAIR); sideburn.material = hairMat;
-  headYaw.add(sideburn);
-  const spikeGeo = new THREE.ConeGeometry(0.30, 1.30, 10);
-  const spikes = [
-    [-0.30, 0.95, 0.00,  0.10, -0.20],
-    [ 0.10, 1.05, 0.05, -0.05, -0.25],
-    [ 0.45, 0.90, 0.15, -0.30, -0.65],
-    [-0.55, 0.85, -0.05, 0.20, -0.30],
-  ];
-  for (const [x,y,z,rx,rz] of spikes) {
-    const s = new THREE.Mesh(spikeGeo, mat(C_HAIR));
-    s.position.set(x*0.99, y*1.10, z*0.99);
-    s.rotation.set(rx, 0, rz);
-    headYaw.add(s);
-  }
-  // collar lapels removed — plain red jacket reads cleaner at this scale
-}
-
-// ---- neck, jacket, shirt ---------------------------------------------------
-const body = new THREE.Group();
-body.position.y = 0.10;
-body.scale.setScalar(0.60);
-headRoot.add(body);
-{
-  const neck = skinMesh(new THREE.CylinderGeometry(0.42, 0.60, 2.6, 20));
-  neck.position.set(0, -1.50, 0.10);
-  body.add(neck);
-  const jacket = new THREE.Mesh(new THREE.SphereGeometry(1.25, 28, 20), mat(C_RED));
-  jacket.scale.set(2.0, 1.2, 0.7);
-  jacket.position.set(0, -2.95, 0);
-  jacket.scale.set(1.25, 1.0, 0.85);
-  body.add(jacket);
-  const shirt = new THREE.Mesh(new THREE.SphereGeometry(0.62, 20, 14), mat(C_WHITE));
-  shirt.rotation.x = -0.05;
-  shirt.position.set(0, -2.75, 0.90);
-  shirt.scale.set(1.15, 0.9, 0.5);
-  body.add(shirt);
-  // collar lapels omitted — plain red jacket reads cleaner at this scale
-}
-
-// ---------------------------------------------------------------------------
-// Drive the rig from the measured curves
-// ---------------------------------------------------------------------------
-function applyFrame(t){
-  const s      = sample(HEAD_SCALE, t);
-  const cy     = sample(HEAD_CY, t);
-  const cx     = sample(HEAD_CX, t);
-  const openL  = sample(LID_OPEN_L, t);
-  const openR  = sample(LID_OPEN_R, t);
-
-  // lean toward camera: scale + push in, head drifts down/right slightly
-  headRoot.scale.setScalar(0.89 * (1 + (s - 1)*0.32));
-  headRoot.position.set((cx - 108)*0.012 - 0.05, -(cy - 97)*0.014 - 0.08, (s - 1)*0.5);
-  // head turned toward image-right (strong 3/4-profile), turns a touch more while leaning in
-  headYaw.rotation.y = 0.55 + (s - 1)*0.06;
-  headYaw.rotation.z = -0.045 + (s - 1)*0.02;   // slight tilt
-  headYaw.rotation.x = 0.02 - (s - 1)*0.05;     // chin lifts very slightly
-
-  for (const [eye, open, side] of [[eyeL, openL, -1], [eyeR, openR, +1]]) {
-    const a = lidAngles(open);
-    const u = Math.min(1, Math.max(0, (open - 2.8) / 3.7));
-    eye.ball.scale.y = 0.42 + 0.55*u;   // squint progression lands on source frames
-    eye.pivotU.rotation.x = a.up;
-    eye.pivotL.rotation.x = a.low;
-    eye.brow.position.y = a.browY;
-    // gaze: mostly at camera, right pupil drifts a hair toward image-right
-    const gazeX = 0.10 + (s - 1)*0.22;
-    const dir = new THREE.Vector3(Math.sin(gazeX)*Math.cos(-0.05), Math.sin(-0.05), Math.cos(gazeX)).normalize();
-    eye.pupil.position.copy(dir.multiplyScalar(EYE_R*0.97));
-  }
-  // mouth: static frown with a faint tighten as he leans in
-  mouthGroup.scale.set(1 - (s-1)*0.06, 1, 1);
-}
-
-// ---------------------------------------------------------------------------
-// Playback + deterministic seek API
-// ---------------------------------------------------------------------------
-const params = new URLSearchParams(location.search);
-let playing = true;
-let startTs = null;
-
-function renderAt(t){ applyFrame(t); renderer.render(scene, camera); }
-
-function loop(now){
-  if (!playing) return;
-  if (startTs === null) startTs = now;
-  const t = ((now - startTs) / 1000) % DURATION;
-  renderAt(t);
-  requestAnimationFrame(loop);
-}
-
-window.__loop = {
-  duration: DURATION,
-  seek(t){                       // pause and render immediately, deterministically
-    playing = false;
-    renderAt(t);
-  },
-  play(){
-    playing = true; startTs = null;
-    requestAnimationFrame(loop);
-  }
-};
-
-if (params.has('t')) {
-  renderAt(parseFloat(params.get('t')) || 0);   // static single frame (headless capture)
-} else {
-  requestAnimationFrame(loop);
-}
-</script>
-</body>
-</html>
+const duration=1.4; let playing=true, start=performance.now();
+function draw(t){t=((t%duration)+duration)%duration; pose(t); renderer.render(scene,camera);}
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>
