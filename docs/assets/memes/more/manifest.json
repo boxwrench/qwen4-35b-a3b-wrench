@@ -267,5 +267,15 @@
   "gif": "results/meme-pack-src/whiplash.gif",
   "note": "one follow-up: make the drummer drum",
   "machine": "halo"
+ },
+ "giggle": {
+  "scene": "A man in a black turtleneck, head tilted and eyes squinting down, loses the fight not to laugh: the grin keeps breaking through and he clamps it shut again.",
+  "how": "skill",
+  "video": "assets/memes/more/giggle/video.mp4",
+  "poster": "assets/memes/more/giggle/poster.jpg",
+  "live": "assets/live-evidence/more-giggle/index.html",
+  "gif": "results/meme-pack-src/giggle.gif",
+  "note": "one follow-up: the held-in laugh",
+  "machine": "halo"
  }
 }

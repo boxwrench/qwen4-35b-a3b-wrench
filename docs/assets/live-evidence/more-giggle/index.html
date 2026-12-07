@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#050505}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,1,0.1,100);
+camera.position.set(0,0.02,4.3); camera.lookAt(0,0.02,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x060606, exposure:1.05, hemi:0.22, key:0xffe0bc, keyI:3.4, keyDir:[-2.2,1.0,3.6], fill:0x5a6478, fillI:0.14, rim:0xffd9b0, rimI:0.35});
+
+const sk=K.skin(0x7b5642,{rough:0.55,coat:0.08});
+const lip=K.skin(0x5c3527,{rough:0.45});
+const clothBlack=K.cloth(0x0c0d12);
+
+const head=K.blob(0.60,0.80,0.58, sk, {bulges:[
+  {dir:[0,0.34,1],amount:0.09,width:0.28},
+  {dir:[-0.60,-0.02,0.80],amount:0.11,width:0.24},
+  {dir:[0.60,-0.02,0.80],amount:0.10,width:0.24},
+  {dir:[-0.52,-0.38,0.72],amount:-0.045,width:0.30},
+  {dir:[0.52,-0.38,0.72],amount:-0.04,width:0.30},
+  {dir:[-0.52,-0.56,0.55],amount:0.085,width:0.24},
+  {dir:[0.52,-0.56,0.55],amount:0.075,width:0.24},
+  {dir:[0,-0.70,0.70],amount:0.10,width:0.26},
+  {dir:[0,-0.60,0.95],amount:0.05,width:0.34},
+  {dir:[0,0.05,1],amount:-0.05,width:0.22},
+]});
+head.castShadow=head.receiveShadow=true;
+
+const headPivot=new THREE.Group(); headPivot.position.set(-0.49,-0.42,0); scene.add(headPivot);
+const headG=new THREE.Group(); headG.position.set(0,0.73,0); headPivot.add(headG);
+headG.add(head);
+
+[-1,1].forEach(s=>{
+  const ear=K.lathe([[0,-0.11],[0.07,-0.08],[0.09,0],[0.07,0.08],[0.025,0.11],[0,0.11]], sk, 32);
+  ear.scale.set(0.35,1,1); ear.position.set(s*0.50,-0.08,-0.08); ear.rotation.z=s*-0.18; headG.add(ear);
+});
+
+const f=K.face({eyeGap:0.42, eyeR:0.13, eyeOut:0.30, skinMat:sk, irisColor:0x2e1c0e,
+  browColor:0x45301f, lipColor:0x3a2018, lipR:0.30, mouthW:0.50, mouthY:-0.32, browY:0.04});
+f.position.set(-0.04,0.02,0); headG.add(f); f.fit(head,{eyeDepth:0.7});
+
+const nose=K.blob(0.12,0.11,0.09, sk); nose.position.set(0.02,-0.17,0.53); nose.rotation.x=0.35; headG.add(nose);
+
+const neck=K.capsule([0,-0.05,-0.02],[0,-0.40,0.04],0.22,0.24, sk); headPivot.add(neck);
+const collar=K.blob(0.56,0.34,0.48, clothBlack); collar.position.set(0,-0.22,0.02); headPivot.add(collar);
+const shoulders=K.roundBox(2.6,1.2,1.3,0.42, clothBlack);
+shoulders.position.set(-0.15,-1.75,-0.10); scene.add(shoulders);
+
+const SM=[-0.05,0.30,0.60,0.65,0.80,0.50,0.05,0.70,0.85,0.40,0.10,0.75,0.80,0.80,0.90,0.80,0.60,0.20,0.00,0.05,0.30,0.35,0.60,0.60,0.10,0.00,-0.05,0.25,0.25,-0.05];
+const PR=[ 0.80,0.40,0.10,0.10,0.10,0.30,0.90,0.10,0.10,0.30,0.70,0.10,0.10,0.10,0.10,0.10,0.30,0.70,0.90,0.80,0.40,0.40,0.10,0.10,0.70,0.90,1.00,0.40,0.30,0.70];
+const LID=[0.63,0.56,0.50,0.50,0.44,0.44,0.38,0.38,0.31,0.31,0.25,0.25,0.19,0.15,0.13,0.13,0.10,0.10,0.10,0.10,0.13,0.19,0.25,0.25,0.31,0.38,0.38,0.44,0.50,0.56];
+const keys=a=>a.map((v,i)=>[(i*0.1).toFixed(2),v]).concat([['3.00',a[29]]]);
+const smileT=K.track(keys(SM)), pressT=K.track(keys(PR)), lidT=K.track(keys(LID));
+const rockT =K.track([[0,-0.49],[0.5,-0.36],[1.0,-0.21],[1.35,-0.15],[1.7,-0.17],[2.1,-0.33],[2.6,-0.53],[2.85,-0.47],[3.0,-0.49]]);
+const rollT =K.track([[0,0.14],[0.8,0.20],[1.4,0.30],[1.7,0.28],[2.2,0.16],[2.6,-0.02],[2.9,0.10],[3.0,0.14]]);
+const dipT  =K.track([[0,0.05],[0.8,0.12],[1.4,0.24],[1.7,0.22],[2.2,0.12],[2.6,0.02],[2.9,0.05],[3.0,0.05]]);
+const yawT  =K.track([[0,0.10],[1.4,0.16],[1.7,0.18],[2.6,0.26],[2.9,0.12],[3.0,0.10]]);
+const asymT =K.track([[0,0.20],[0.9,0.30],[1.5,0.35],[2.1,0.25],[2.6,0.15],[3.0,0.20]]);
+
+function draw(t){
+  t=((t%3)+3)%3;
+  const sm=smileT(t), pr=pressT(t), lid=0.25+0.75*lidT(t);
+  headPivot.position.x=rockT(t);
+  headPivot.rotation.set(dipT(t), yawT(t), rollT(t));
+  f.set({lidL:lid, lidR:lid, lowL:0.15+0.65*sm, lowR:(0.15+0.65*sm)*0.9,
+         look:[-0.30, -0.35-0.25*pr],
+         browL:-0.15-0.12*pr, browR:-0.12-0.12*pr,
+         smile:sm*1.5, press:pr, asym:asymT(t)*1.4*(0.3+0.7*sm), open:0.03*(1-pr)*(1-lid+0.2), mouthW:1+0.12*sm});
+  renderer.render(scene,camera);
+}
+const duration=3;
+let playing=true, start=performance.now();
+window.__loop={duration,seek(t){playing=false;draw(t)}};
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(playing?0:lastT)}
+let lastT=0;
+addEventListener('resize',resize); resize();
+f.fit(head,{eyeDepth:0.7}); draw(0);
+(function a(n){if(playing){lastT=(n-start)/1000;draw(lastT)}requestAnimationFrame(a)})(0);
+</script></body></html>

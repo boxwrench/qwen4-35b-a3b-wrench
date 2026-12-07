@@ -74,7 +74,8 @@ export function tube(points, radius, mat, seg = 48) {
 // line (negative = lower). Check the result in a close-up render.
 // pose (all optional, 0..1 unless noted): lidL, lidR (1 = open, 0 = shut), lowL, lowR (lower lid raise, squint),
 // look [x, y] (-1..1 pupil direction), browL, browR (-1 frown .. 1 raised), browTilt (-1..1 inner-up worry .. angry),
-// smile (-1 frown .. 1 grin), asym (-1..1 one corner higher), open (jaw/mouth opening), mouthW (width multiplier).
+// smile (-1 frown .. 1 grin), asym (-1..1 one corner higher), open (jaw/mouth opening), mouthW (width multiplier),
+// press (0..1 lips pressed tight: corners pulled in and down, thicker lip line, resists opening; from Qwen's giggle run).
 export function face(o = {}) {
   const G = new THREE.Group(); const R = o.eyeR ?? 0.13, gap = o.eyeGap ?? 0.42, skinM = o.skinMat ?? skin(0xd9a07a);
   const white = shiny(0xf4f1ea, { rough: 0.25 }), iris = shiny(o.irisColor ?? 0x4a3020), pupil = shiny(0x050505);
@@ -110,19 +111,21 @@ export function face(o = {}) {
       const b = tube([[x0, yIn, bz + R * 0.6], [(x0 + x1) / 2, (yIn + yOut) / 2 + 0.02, bz + R * 0.75], [x1, yOut, bz + R * 0.55]], R * 0.16, browM, 16); G.add(b); brows.push(b);
     });
     if (mouth) { G.remove(mouth); mouth.traverse(m => m.geometry && m.geometry.dispose()); }
-    const sm = p.smile ?? 0, as = p.asym ?? 0, op = p.open ?? 0, w = mw * (p.mouthW ?? 1);
+    const sm = p.smile ?? 0, as = p.asym ?? 0, pr = p.press ?? 0, op = (p.open ?? 0) * (1 - 0.8 * pr);
+    const w = mw * (p.mouthW ?? 1) * (1 - 0.10 * pr);   // pressed lips pull in
     const k = w / 0.4;   // smile and asymmetry scale with mouth width
-    const curve = (lift) => [[-w / 2, my + (sm * 0.07 - as * 0.05) * k + lift, mz - w * 0.12], [-w / 4, my - sm * 0.02 * k + lift * 0.6, mz - w * 0.03], [0, my - sm * 0.035 * k + lift * 0.5, mz],
-      [w / 4, my - sm * 0.02 * k + lift * 0.6, mz - w * 0.03], [w / 2, my + (sm * 0.07 + as * 0.05) * k + lift, mz - w * 0.12]];
-    mouth = new THREE.Group(); mouth.add(tube(curve(op * 0.05), R * (o.lipR ?? 0.2), lipM, 32));
+    const curve = (lift) => [[-w / 2, my + (sm * 0.07 - as * 0.05 - pr * 0.03) * k + lift, mz - w * 0.12], [-w / 4, my - sm * 0.02 * k + lift * 0.6, mz - w * 0.03], [0, my - sm * 0.035 * k + lift * 0.5, mz],
+      [w / 4, my - sm * 0.02 * k + lift * 0.6, mz - w * 0.03], [w / 2, my + (sm * 0.07 + as * 0.05 - pr * 0.03) * k + lift, mz - w * 0.12]];
+    mouth = new THREE.Group(); mouth.add(tube(curve(op * 0.05), R * (o.lipR ?? 0.2) * (1 + 0.3 * pr), lipM, 32));
     if (op > 0.02) { mouth.add(tube(curve(-op * 0.12), R * (o.lipR ?? 0.2), lipM, 32)); const hole = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: 0x1a0606 }));
       hole.scale.set(w * 0.42, op * 0.075 + 0.005, 1); hole.position.set(0, my - op * 0.035, mz - 0.02); mouth.add(hole); }
     G.add(mouth);
   };
   // fit(headMesh): seat the eyes, brows and mouth on the head's real surface by casting rays along the face's -z axis.
   // Call it once after positioning the face group on the head (and again if you move or reshape the head).
+  // updateWorldMatrix(true, true) refreshes the parents too, so fit() works before the first render (bug found by Qwen).
   G.fit = (target, o2 = {}) => {
-    target.updateMatrixWorld(true); G.updateMatrixWorld(true); const rc = new THREE.Raycaster();
+    target.updateWorldMatrix(true, true); G.updateWorldMatrix(true, true); const rc = new THREE.Raycaster();
     const dir = new THREE.Vector3(0, 0, -1).transformDirection(G.matrixWorld);
     const surf = (x, y) => { const org = G.localToWorld(new THREE.Vector3(x, y, 5)); rc.set(org, dir);
       const h = rc.intersectObject(target, true)[0]; return h ? G.worldToLocal(h.point.clone()).z : null; };

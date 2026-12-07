@@ -79,6 +79,10 @@ PICKS += [("cat", H / "m10-cat-nimo", G3 / "cat.gif", "skill",
            "In a dim rehearsal room a bald conductor in black leans in and cues the beat with a clenched fist; cut to a young drummer hunched over his kit, playing hard with a strained grin.")]
 NOTES["cat"] = "resumed once after a dropped connection"
 NOTES["whiplash"] = "one follow-up: make the drummer drum"
+# owner 2026-12-07: giggle follow-up approved for the site
+PICKS.append(("giggle", H / "m11-giggle-nimo", G / "meme-gifs-nimo-4/giggle-v2.gif", "skill",
+              "A man in a black turtleneck, head tilted and eyes squinting down, loses the fight not to laugh: the grin keeps breaking through and he clamps it shut again."))
+NOTES["giggle"] = "one follow-up: the held-in laugh"
 NOTES["rollsafe"] = "one follow-up, on two R9700s: tap the temple, don't wave"
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
