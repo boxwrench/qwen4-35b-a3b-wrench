@@ -7,7 +7,9 @@ description: Turn a GIF or video clip into a real-time three.js homage of it (sa
 
 The goal is a 3D remake that reads as the same clip at a glance: same framing and camera distance, same composition,
 same poses at the same moments, same palette and light, same comic timing. Built with your own geometry: the clip is
-reference only. Doing it well takes 20 to 45 minutes, most of it in the close-up loop (step 6); do not hand back after a first draft.
+reference only. Doing it well takes about ten close-up rounds (step 6) and up to three framing passes (step 7), however long that takes
+on your hardware; most of the quality comes from those rounds. Count rounds, not minutes, and do not hand back after a
+first draft or stop early because time feels short.
 
 `SKILL` is the absolute path of the folder holding this file (set it first: `SKILL=/path/to/meme-gif-maker`). Python 3,
 Pillow, ffmpeg and Chrome are installed. Wrap long commands in `timeout`. Do every step; the checks are how you see your work.
