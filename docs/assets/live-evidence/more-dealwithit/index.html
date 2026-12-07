@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deal with it</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+// Pixel-art Doge homage: green flat bg, black side trim, DOGE wordmark,
+// Cheems rising from the bottom while pixel aviator shades fall onto his eyes.
+import * as THREE from 'three'; import * as K from './kit.js';
+const BG=0x9EC350, BLK=0x000000, PALE=0xd7e6ac;
+const scene=new THREE.Scene();
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:BG,shadows:false});
+renderer.toneMapping=THREE.NoToneMapping;   // pixel-art palette must stay exact
+const camera=new THREE.OrthographicCamera(-.5,.5,.5,-.5,.1,20); camera.position.set(0,0,6); camera.lookAt(0,0,0);
+const flat=c=>new THREE.MeshBasicMaterial({color:c});
+const blackM=flat(BLK), greenM=flat(BG), paleM=flat(PALE), whiteM=flat(0xffffff);
+const box=(w,h,d,mat)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+
+// ---- side trim (pinned to the screen edges) ----
+function makeBar(left){
+  const g=new THREE.Group(); const s=left?-1:1;
+  // stacked blocks (centre x = 0.106 in from the edge, w 0.0625)
+  const blocks=[[.394,.1375],[.222,.169],[.044,.1375]];
+  for(const [cy,h] of blocks){ const b=box(.0625,h,.02,blackM); b.position.set(0,cy,0); g.add(b); }
+  // thin dashes below
+  const dashes=[[-.11,.094],[-.22,.094],[-.30,.025]];
+  for(const [cy,h] of dashes){ const d=box(.019,h,.02,blackM); d.position.set(0,cy,0); g.add(d); }
+  if(left){ // key icon: head with two notches + stem
+    const head=box(.062,.05,.02,blackM); head.position.set(-.012,-.356,0); g.add(head);
+    for(const dx of [-.016,.008]){ const n=box(.014,.016,.021,greenM); n.position.set(-.012+dx,-.352,0); g.add(n); }
+    const stem=box(.013,.075,.02,blackM); stem.position.set(-.012,-.445,0); g.add(stem);
+  } else { // padlock icon: ring + top nub
+    const ring=[[0,.045,.062,.014],[0,-.045,.062,.014],[-.028,0,.014,.104],[.028,0,.014,.104]];
+    for(const [dx,dy,w,h] of ring){ const r=box(w,h,.02,blackM); r.position.set(.012+dx,-.40+dy,0); g.add(r); }
+    const nub=box(.02,.018,.02,blackM); nub.position.set(.012,-.345,0); g.add(nub);
+  }
+  scene.add(g); return g;
+}
+const barL=makeBar(true), barR=makeBar(false);
+
+// ---- DOGE wordmark (own pixel font on a canvas texture) ----
+function dogeTexture(){
+  const F={ D:['11110','10001','10001','10001','10001','10001','11110'],
+            O:['01110','10001','10001','10001','10001','10001','01110'],
+            G:['01110','10001','10000','10111','10001','10001','01111'],
+            E:['11111','10000','10000','11110','10000','10000','11111'] };
+  const S=8, gap=8, letters='DOGE'.split('');
+  const w=(5*S+gap)*letters.length-gap, h=7*S;
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  const cx=cv.getContext('2d'); cx.fillStyle='#000';
+  letters.forEach((ch,i)=>{ const rows=F[ch];
+    rows.forEach((row,r)=>{ [...row].forEach((p,c)=>{ if(p==='1') cx.fillRect(i*(5*S+gap)+c*S, r*S, S, S); }); }); });
+  const tex=new THREE.CanvasTexture(cv); tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
+  tex.colorSpace=THREE.SRGBColorSpace; return {tex, aspect:w/h};
+}
+{ const {tex,aspect}=dogeTexture(); const w=.245, h=w/aspect;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+  m.position.set(0,.2925,-.05); scene.add(m); }
+
+// ---- Cheems: wide round head, black outline via a slightly larger black blob behind ----
+const dog=new THREE.Group(); scene.add(dog);
+const headShape=[{dir:[0,.5,.6],amount:.05,width:.5},{dir:[-.75,-.55,.4],amount:.10,width:.35},{dir:[.75,-.55,.4],amount:.10,width:.35},{dir:[0,.95,.2],amount:-.05,width:.5}];
+const headBack=K.blob(.272,.257,.10,blackM,{bulges:headShape}); headBack.position.z=-.02; dog.add(headBack);
+const head=K.blob(.26,.245,.12,greenM,{bulges:headShape}); dog.add(head);
+// ears: flat black-outlined triangles poking above the head
+function ear(x,tilt){
+  const e=new THREE.Group();
+  const back=new THREE.Mesh(new THREE.ConeGeometry(.11,.16,3),blackM);
+  const front=new THREE.Mesh(new THREE.ConeGeometry(.09,.13,3),greenM);
+  back.scale.z=.15; front.scale.z=.2; front.position.z=.012;
+  e.add(back,front); e.position.set(x,.27,0); e.rotation.z=tilt; dog.add(e); return e;
+}
+ear(-.15,.14); ear(.13,-.12);
+// lopsided Cheems eyes
+const eyeL=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),blackM);
+eyeL.scale.set(.032,.024,.012); eyeL.position.set(-.145,.10,.13); dog.add(eyeL);
+const eyeR=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),blackM);
+eyeR.scale.set(.024,.017,.012); eyeR.position.set(.02,.105,.13); dog.add(eyeR);
+// muzzle blob + open mouth
+const muzzle=K.blob(.038,.034,.03,blackM); muzzle.position.set(-.07,.02,.13); dog.add(muzzle);
+// tongue: black outline behind, green front, centre line
+const tongue=new THREE.Group();
+const tBack=K.roundBox(.125,.145,.02,.032,blackM);
+const tFront=K.roundBox(.101,.121,.02,.026,greenM); tFront.position.z=.012;
+const tLine=box(.009,.085,.02,blackM); tLine.position.z=.024;
+tongue.add(tBack,tFront,tLine); tongue.position.set(-.08,-.06,.13); dog.add(tongue);
+
+// ---- pixel aviator shades ----
+const shades=new THREE.Group(); scene.add(shades);
+const bar=K.roundBox(.55,.045,.03,.016,blackM); bar.position.y=.038; shades.add(bar);
+const arm=box(.05,.02,.02,blackM); arm.position.set(.295,.05,0); shades.add(arm);
+const lensL=K.roundBox(.23,.092,.03,.018,blackM); lensL.position.set(-.135,-.006,0); lensL.rotation.z=.07; shades.add(lensL);
+const lensR=K.roundBox(.23,.092,.03,.018,blackM); lensR.position.set(.135,-.006,0); lensR.rotation.z=-.07; shades.add(lensR);
+const bridge=box(.07,.028,.03,blackM); bridge.position.set(0,.015,0); shades.add(bridge);
+// checkered glints on the lenses
+function glints(x,y){ const g=new THREE.Group();
+  const cells=[[0,0,whiteM],[1,0,paleM],[2,0,whiteM],[0,-1,paleM],[1,-1,whiteM],[1,1,paleM]];
+  for(const [cxi,cyi,m] of cells){ const q=box(.013,.013,.005,m); q.position.set((cxi-1)*.013,cyi*.013,0); g.add(q); }
+  g.position.set(x,y,.02); shades.add(g); }
+glints(-.225,.012); glints(-.02,-.005);
+
+// ---- animation (keys from the beat sheet; motion 0–1.2 s, held to 2.7 s) ----
+const dogY=K.track([[0,-.82],[.1,-.78],[.2,-.69],[.3,-.61],[.4,-.565],[.5,-.45],[.6,-.42],[.7,-.40],[.8,-.37],[1.0,-.335],[1.2,-.30]]);
+const shadeY=K.track([[0,.75],[.1,.48],[.2,.42],[.3,.375],[.4,.315],[.5,.265],[.6,.215],[.7,.145],[.8,.0375],[.95,0],[1.05,-.06],[1.15,-.19],[1.2,-.2225]]);
+const duration=2.7;
+let playing=true, start=performance.now();
+function draw(t){ t=((t%duration)+duration)%duration;
+  const ts=t<1.3?Math.floor(t*10+1e-4)/10:t;   // the clip moves in 100 ms pixel steps
+  dog.position.set(.013,dogY(ts),0);
+  shades.position.set(-.035,shadeY(ts),.2);
+  renderer.render(scene,camera);
+}
+function resize(){ renderer.setPixelRatio(1); renderer.setSize(innerWidth,innerHeight);
+  const a=innerWidth/innerHeight; camera.left=-a/2; camera.right=a/2; camera.top=.5; camera.bottom=-.5;
+  camera.updateProjectionMatrix();
+  barL.position.x=-a/2+.106; barR.position.x=a/2-.106;   // keep the trim pinned to the edges
+  draw(playing?0:drawT||0);
+}
+let drawT=0;
+const _draw=draw; draw=function(t){drawT=t;_draw(t)};
+window.__loop={duration,seek(t){playing=false;draw(t)}};
+addEventListener('resize',resize); resize();
+(function a(n){ if(playing) draw((n-start)/1000); requestAnimationFrame(a); })(0);
+</script></body></html>

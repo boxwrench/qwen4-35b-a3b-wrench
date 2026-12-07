@@ -1,0 +1,141 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mic drop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(28,16/9,.1,100);
+camera.position.set(-0.05,1.284,2.2); camera.lookAt(-0.05,1.284,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x0e0c08,exposure:1.05,key:0xffe8c8,keyI:2.4,fill:0xbcc8e0,fillI:0.55,rim:0xfff4e0,rimI:0.9,keyDir:[-3,3,5]});
+
+// ---------- curtain backdrop ----------
+{
+  const g=new THREE.PlaneGeometry(8,4.5,64,16); const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,0.10*Math.sin(x*6.5)+0.05*Math.sin(x*12.7+1.7));}
+  g.computeVertexNormals();
+  const cur=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x6e6038,roughness:0.95}));
+  cur.position.set(0,1.4,-0.8); cur.receiveShadow=true; scene.add(cur);
+}
+
+// ---------- materials ----------
+const sk=K.skin(0x7f563c,{rough:0.6,sheen:0xe8c0a8}), jacket=K.cloth(0x141416,{rough:0.85}), shirt=K.cloth(0xd9d4c8,{rough:0.8});
+const tie=K.cloth(0x0a0a0c,{rough:0.6}), navy=K.cloth(0x1c2336,{rough:0.9}), gold=K.shiny(0xb9944a,{rough:0.4});
+
+// ---------- head ----------
+const head=new THREE.Group(); head.position.set(0,1.52,0); head.scale.setScalar(0.95); scene.add(head);
+const skull=K.blob(0.16,0.2,0.18,sk,{bulges:[
+  {dir:[0,-0.75,0.55],amount:0.10,width:0.42},        // jaw
+  {dir:[-0.55,-0.35,0.7],amount:0.05,width:0.35},     // cheeks
+  {dir:[0.55,-0.35,0.7],amount:0.05,width:0.35},
+  {dir:[0,0.35,0.9],amount:0.06,width:0.3},           // brow ridge
+  {dir:[0,-0.15,1],amount:0.05,width:0.25}]});        // chin/mouth mass
+head.add(skull);
+// hair: short cap, dark with grey temples
+const hairM=K.cloth(0x241d18,{rough:0.95}), hairG=K.cloth(0x6a6258,{rough:0.95});
+const hair=K.blob(0.163,0.12,0.175,hairM,{bulges:[{dir:[0,0.6,0.2],amount:0.08,width:0.5}]});
+hair.position.set(0,0.105,-0.035); head.add(hair);
+for(const s of[-1,1]){const t=K.blob(0.022,0.045,0.038,hairG); t.position.set(s*0.145,0.045,-0.09); head.add(t);}
+// ears
+for(const s of[-1,1]){const e=K.blob(0.026,0.048,0.033,sk); e.position.set(s*0.158,-0.01,-0.01); head.add(e);}
+// extra brows (the kit's scale with eyeR and would be too thin)
+const browM=K.cloth(0x1a1410,{rough:0.9});
+for(const s of[-1,1]){const b=K.tube([[s*0.02,0.115,0.165],[s*0.06,0.125,0.16],[s*0.095,0.115,0.14]],0.0075,browM,12); head.add(b);}
+// face rig
+const face=K.face({eyeGap:0.105,eyeR:0.024,skinMat:sk,irisColor:0x241a12,lipColor:0x7a4a38,lipR:0.22,mouthW:0.105,mouthY:-0.045,browY:0.052});
+face.position.set(0,0.05,0.10); head.add(face); scene.updateMatrixWorld(true); face.fit(skull,{eyeDepth:0.55});
+face.children[0].children[0].material.color.set(0xd8d0c2); // tone the eye whites down
+
+// ---------- body ----------
+const neck=K.capsule([0,1.24,0.02],[0,1.40,0.02],0.082,0.075,sk); scene.add(neck);
+const torso=K.roundBox(0.86,0.9,0.42,0.18,jacket); torso.position.set(0,0.82,-0.04); scene.add(torso);
+const chest=K.roundBox(0.13,0.56,0.09,0.04,shirt); chest.position.set(0,1.02,0.17); scene.add(chest);
+// lapels
+for(const s of[-1,1]){const l=K.roundBox(0.16,0.52,0.05,0.03,jacket); l.position.set(s*0.185,0.95,0.19); l.rotation.z=s*0.28; scene.add(l);}
+// bow tie
+const bt=new THREE.Group(); bt.position.set(0,1.30,0.225); scene.add(bt);
+for(const s of[-1,1]){const w=K.blob(0.038,0.03,0.018,tie); w.position.set(s*0.036,0,0); w.rotation.z=-s*0.15; bt.add(w);}
+bt.add(K.blob(0.016,0.019,0.016,tie));
+// pocket square (his left chest = viewer right)
+const ps=K.roundBox(0.055,0.035,0.015,0.008,shirt); ps.position.set(0.20,1.03,0.21); ps.rotation.z=-0.2; scene.add(ps);
+
+// ---------- podium ----------
+const pod=K.roundBox(1.55,1.15,0.5,0.04,navy); pod.position.set(0,0.30,0.32); scene.add(pod);
+const podTop=K.roundBox(1.6,0.05,0.56,0.02,navy); podTop.position.set(0,0.88,0.32); scene.add(podTop);
+const seal=K.lathe([[0,0],[0.22,0.005],[0.225,0.02],[0.21,0.028],[0,0.03]],gold);
+seal.rotation.x=Math.PI/2; seal.position.set(0,0.68,0.575); scene.add(seal);
+const sealRing=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.014,12,48),gold); sealRing.position.set(0,0.68,0.585); scene.add(sealRing);
+// gooseneck mics on the podium
+for(const s of[-1,1]){
+  const gm=K.tube([[s*0.10,0.90,0.32],[s*0.09,1.00,0.32],[s*0.05,1.05,0.28]],0.011,K.cloth(0x55565a,{rough:0.5})); scene.add(gm);
+  const ghead=K.blob(0.021,0.03,0.021,K.shiny(0x1c1c1e)); ghead.position.set(s*0.047,1.07,0.27); ghead.rotation.z=s*0.25; scene.add(ghead);
+}
+
+// ---------- handheld mic ----------
+const mic=new THREE.Group(); scene.add(mic);
+{
+  const body=K.capsule([0,-0.09,0],[0,0.05,0],0.026,0.026,K.cloth(0x35363a,{rough:0.5})); mic.add(body);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,0.015,24),K.shiny(0xa8a8ae)); band.position.y=0.055; mic.add(band);
+  const h=K.blob(0.045,0.05,0.045,K.shiny(0x8f9094,{rough:0.45})); h.position.y=0.10; mic.add(h);
+}
+const MIC_REST=[0.30,0.74,0.58]; mic.position.set(...MIC_REST); mic.rotation.set(0.5,0,-0.9);
+
+// ---------- arms (2-bone IK, mitten hands) ----------
+function makeArm(side){ // side: -1 right(-x), +1 left(+x)
+  const S=new THREE.Vector3(side*0.40,1.16,0.02);
+  const up=new THREE.Mesh(new THREE.BufferGeometry(),jacket),fore=new THREE.Mesh(new THREE.BufferGeometry(),jacket);
+  scene.add(up,fore);
+  const hand=new THREE.Group();
+  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.03,20),shirt); cuff.position.set(0,-0.06,0); hand.add(cuff);
+  const palm=K.blob(0.04,0.058,0.028,sk); hand.add(palm);
+  const fing=K.capsule([side*-0.01,0.04,0.005],[side*-0.015,0.095,0.012],0.011,0.009,sk,12); hand.add(fing);
+  const th=K.capsule([side*0.03,-0.015,0.01],[side*0.05,0.025,0.03],0.011,0.009,sk,12); hand.add(th);
+  scene.add(hand);
+  const Lu=0.33,Lf=0.32;
+  const cap=(m,a,b,r0,r1)=>{const g=new THREE.LatheGeometry((()=>{const pts=[];for(let k=0;k<=8;k++){const t=k/8*Math.PI/2;pts.push(new THREE.Vector2(r0*Math.sin(t),-r0*Math.cos(t)));}for(let k=0;k<=8;k++){const t=k/8*Math.PI/2;pts.push(new THREE.Vector2(r1*Math.cos(t),a.distanceTo(b)+r1*Math.sin(t)));}return pts;})(),20);m.geometry.dispose();m.geometry=g;m.position.copy(a);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());};
+  return (H,pole)=>{
+    H=new THREE.Vector3(...H); const d0=H.clone().sub(S); const d=Math.min(Math.max(d0.length(),0.12),Lu+Lf-0.02);
+    const n=d0.clone().normalize();
+    const a=(Lu*Lu-Lf*Lf+d*d)/(2*d), h=Math.sqrt(Math.max(0.001,Lu*Lu-a*a));
+    const p=new THREE.Vector3(...pole); p.sub(n.clone().multiplyScalar(p.dot(n))).normalize();
+    const E=S.clone().addScaledVector(n,a).addScaledVector(p,h);
+    const W=H.clone().lerp(E,0.22); // wrist: forearm stops before the hand
+    cap(up,S,E,0.075,0.062); cap(fore,E,W,0.062,0.045);
+    hand.position.copy(H);
+    hand.rotation.set(0.1,0,side*-0.3);
+  };
+}
+const armR=makeArm(-1), armL=makeArm(1);
+
+// ---------- animation curves ----------
+const dur=2.7;
+const handR=K.track([[0,[-0.26,0.58,0.24]],[1.22,[-0.26,0.58,0.24]],[1.50,[-0.085,1.44,0.27]],[2.7,[-0.085,1.44,0.27]]]);
+const handL=K.track([[0,[0.26,0.58,0.24]],[0.95,[0.26,0.58,0.24]],[1.15,[0.18,0.99,0.42]],[1.45,[0.55,1.20,0.34]],[1.85,[0.70,1.48,0.20]],[2.15,[0.74,1.66,0.14]],[2.7,[0.74,1.66,0.13]]]);
+const headYaw=K.track([[0,-0.30],[0.6,-0.20],[0.95,-0.02],[2.7,0.02]]);
+const headPitch=K.track([[0,0.02],[0.95,0.02],[1.18,-0.16],[1.55,-0.10],[1.85,0.03],[2.7,0.03]]);
+const speak=K.track([[0,0.1],[0.18,0.5],[0.36,0.8],[0.5,0.2],[0.63,0.75],[0.76,0.25],[0.86,0.5],[0.96,0.05],[2.7,0.02]]);
+const smile=K.track([[0,0.05],[1.5,0.1],[1.9,0.45],[2.4,0.6],[2.7,0.6]]);
+const lookX=K.track([[0,0.1],[0.9,0.1],[1.15,0],[1.7,0.05],[2.3,0.35],[2.7,0.35]]);
+const lookY=K.track([[0,0],[0.9,0],[1.15,-0.65],[1.7,-0.25],[2.3,-0.5],[2.7,-0.5]]);
+const blink=(t)=>{const b=(c)=>Math.max(0,1-Math.abs(t-c)/0.05); return Math.min(1,b(0.34)+b(1.05)+b(2.5));};
+const GRAB=1.15, RELEASE=2.2;
+
+function draw(t){
+  t=((t%dur)+dur)%dur;
+  head.rotation.y=headYaw(t); head.rotation.x=headPitch(t);
+  const bl=blink(t), open=speak(t);
+  face.set({lidL:0.68-bl*0.7,lidR:0.68-bl*0.7,lowL:0.55,lowR:0.55,open,smile:smile(t),asym:smile(t)*0.5,look:[lookX(t),lookY(t)],browR:0.3*smile(t)});
+  const hr=handR(t), hl=handL(t);
+  armR(hr,[-0.6,-1,0.35]); armL(hl,[0.6,-1,0.3]);
+  // mic: rest -> in left hand -> released, plummets
+  if(t<GRAB){mic.position.set(...MIC_REST); mic.rotation.set(0.5,0,-0.9);}
+  else if(t<RELEASE){mic.position.set(hl[0]+0.01,hl[1]+0.06,hl[2]+0.03); mic.rotation.set(0.2,0,-0.55+(t-GRAB)*0.4);}
+  else{const dt=t-RELEASE; mic.position.set(0.76+dt*0.5,1.72-9*dt*dt,0.14); mic.rotation.set(0.2+dt*7,0,-0.5+dt*9);}
+  renderer.render(scene,camera);
+}
+window.__loop={duration:dur,seek(t){playing=false;draw(t)}};
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0);}
+let playing=true, start=performance.now();
+addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

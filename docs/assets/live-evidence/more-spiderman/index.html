@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pointing Heroes — 3D loop</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden}
+  canvas{display:block}
+  #hud{position:fixed;left:8px;bottom:6px;color:#fff;font:12px monospace;opacity:.6}
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="hud"></div>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------------------------------------------------------------- constants
+const DURATION = 2.940;                 // seconds, loop length (src: 2.94 s)
+const TAU = Math.PI * 2;
+
+// ---------------------------------------------------------------- renderer
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'default', preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// 2D mirror canvas: guaranteed-composited copy for headless capture
+const view2d = document.createElement('canvas');
+view2d.id = 'view';
+view2d.style.cssText = 'position:fixed;inset:0;width:100%;height:100%';
+document.body.appendChild(view2d);
+const ctx2d = view2d.getContext('2d');
+function mirror() {
+  view2d.width = renderer.domElement.width;
+  view2d.height = renderer.domElement.height;
+  ctx2d.drawImage(renderer.domElement, 0, 0);
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9c3ca);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 60);
+const CAM_BASE = new THREE.Vector3(0, 1.32, 3.05);
+camera.position.copy(CAM_BASE);
+camera.lookAt(0, 1.02, 0);
+
+scene.add(new THREE.HemisphereLight(0xdfe8ef, 0x55506a, 0.95));
+const sun = new THREE.DirectionalLight(0xfff2e0, 1.15);
+sun.position.set(2.5, 4, 3.5);
+scene.add(sun);
+
+// ---------------------------------------------------------------- helpers
+function mat(color, opts = {}) {
+  return new THREE.MeshLambertMaterial({ color, ...opts });
+}
+function box(w, h, d, m) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); }
+
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// ---------------------------------------------------------------- street set
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), mat(0x8b8aa3));
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(0, 0, -6);
+scene.add(ground);
+
+// darker patch in front (asphalt variation) — subtle
+const patch = new THREE.Mesh(new THREE.PlaneGeometry(40, 3.2), mat(0x84839c));
+patch.rotation.x = -Math.PI / 2;
+patch.position.set(0, 0.002, 0.6);
+scene.add(patch);
+
+// back walls
+const wallL = box(9.5, 5.2, 0.3, mat(0x524e68));
+wallL.position.set(-5.15, 2.6, -4.3);
+scene.add(wallL);
+const wallR = box(9.5, 5.2, 0.3, mat(0xbb6b64));
+wallR.position.set(4.65, 2.6, -4.3);
+scene.add(wallR);
+// wall base bands
+const bandL = box(9.5, 0.55, 0.32, mat(0x3f3c52));
+bandL.position.set(-5.15, 0.27, -4.29);
+scene.add(bandL);
+const bandR = box(9.5, 0.55, 0.32, mat(0x8f4f4b));
+bandR.position.set(4.65, 0.27, -4.29);
+scene.add(bandR);
+
+// ---------------------------------------------------------------- NYPD van
+const van = new THREE.Group();
+{
+  const bodyTex = canvasTexture(512, 384, (g, w, h) => {
+    g.fillStyle = '#e8e8e6'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2a2a33';
+    g.font = 'bold 92px Arial';
+    g.fillText('NYPD', 40, 150);
+    g.fillStyle = '#c9c9c7';
+    g.fillRect(0, h - 60, w, 60);           // lower trim
+    g.strokeStyle = '#9a9a98'; g.lineWidth = 4;
+    g.strokeRect(330, 40, 150, 220);        // side door outline
+  });
+  const bodyMats = [
+    mat(0xdedddb), mat(0xdedddb), mat(0xe4e4e2), mat(0xdedddb),
+    new THREE.MeshLambertMaterial({ map: bodyTex }), mat(0xdedddb)
+  ];
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.75, 1.35), bodyMats);
+  body.position.y = 1.02;
+  van.add(body);
+  // wheels
+  const wheelG = new THREE.CylinderGeometry(0.26, 0.26, 0.18, 14);
+  const wheelM = mat(0x23232a);
+  for (const [x, z] of [[-0.85, 0.62], [0.85, 0.62], [-0.85, -0.62], [0.85, -0.62]]) {
+    const wh = new THREE.Mesh(wheelG, wheelM);
+    wh.rotation.x = Math.PI / 2;
+    wh.position.set(x, 0.26, z);
+    van.add(wh);
+  }
+  // open side door — stands flung open in the centre gap between the walls
+  const doorTex = canvasTexture(128, 256, (g, w, h) => {
+    g.fillStyle = '#ececea'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#3a3a44'; g.fillRect(18, 22, w - 36, 84);   // window
+    g.strokeStyle = '#b9b9b7'; g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12);
+  });
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.1, 0.05),
+    [mat(0xdedddb), mat(0xdedddb), mat(0xdedddb), mat(0xdedddb),
+     new THREE.MeshLambertMaterial({ map: doorTex }), mat(0xdedddb)]);
+  door.position.set(-0.85, 1.05, -2.35);
+  door.rotation.y = 0.95;
+  scene.add(door);
+}
+van.position.set(-2.75, 0, -3.1);
+scene.add(van);
+
+// ---------------------------------------------------------------- crates
+{
+  const crateTex = canvasTexture(128, 128, (g, w, h) => {
+    g.fillStyle = '#c9a75e'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#7a5c2e'; g.lineWidth = 7;
+    g.strokeRect(4, 4, w - 8, h - 8);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h);
+    g.lineWidth = 5; g.stroke();
+  });
+  const crateM = new THREE.MeshLambertMaterial({ map: crateTex });
+  const specs = [
+    [0.95, 0, 0.475, 0.15],
+    [0.78, 0.12, 0.95 + 0.39, -0.25],
+    [0.6, -0.55, 0.3, 0.5],
+    [0.55, 0.62, 0.275, 0.9],
+  ];
+  for (const [s, x, y, ry] of specs) {
+    const c = box(s, s, s, crateM);
+    c.position.set(x, y, 0);
+    c.rotation.y = ry;
+    van.userData.crates = van.userData.crates || [];
+    const grp = new THREE.Group();
+    grp.add(c);
+    grp.position.set(2.62, 0, -2.7);
+    grp.rotation.y = ry * 0.3;
+    c.position.set(x, y, x * 0.3);
+    scene.add(grp);
+  }
+}
+
+// ---------------------------------------------------------------- hero
+// Suit palette: red mask/torso/gloves/boots, blue arms(upper)/legs, black webbing + spider.
+const RED = 0xc22b2b, BLUE = 0x2b4bb5, BLACK = 0x14141a, WHITE = 0xf2f2ee;
+
+function headTexture() {
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#c22b2b'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#14141a'; g.lineWidth = 3;
+    // webbing: radial lines from crown + concentric arcs
+    for (let i = 0; i <= 8; i++) {
+      g.beginPath();
+      g.moveTo(w / 2, 0);
+      g.lineTo((i / 8) * w, h);
+      g.stroke();
+    }
+    for (let r = 30; r < 260; r += 42) {
+      g.beginPath(); g.arc(w / 2, 0, r, 0.15, Math.PI - 0.15); g.stroke();
+    }
+  });
+}
+const HEAD_TEX = headTexture();
+
+function spiderEmblem(big) {
+  const t = canvasTexture(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#14141a';
+    const cx = w / 2, cy = h / 2;
+    const bodyR = big ? 20 : 13;
+    g.beginPath(); g.ellipse(cx, cy + 6, bodyR, bodyR * 1.3, 0, 0, TAU); g.fill();
+    g.beginPath(); g.ellipse(cx, cy - bodyR * 1.1, bodyR * 0.6, bodyR * 0.65, 0, 0, TAU); g.fill();
+    // three swept legs per side, compact
+    g.lineWidth = big ? 5 : 4; g.strokeStyle = '#14141a'; g.lineCap = 'round';
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const y0 = cy - 4 + i * 13;
+        g.beginPath();
+        g.moveTo(cx + s * 4, y0);
+        g.quadraticCurveTo(cx + s * (30 + i * 6), y0 - 10 + i * 6,
+                           cx + s * (34 + i * 9), y0 + 22 + i * 10);
+        g.stroke();
+      }
+    }
+  });
+  t.premultiplyAlpha = false;
+  return new THREE.MeshBasicMaterial({ map: t, transparent: true });
+}
+const SPIDER_FRONT = spiderEmblem(false);
+const SPIDER_BACK = spiderEmblem(true);
+
+function makeEye() {
+  const g = new THREE.Group();
+  const rim = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), mat(BLACK));
+  rim.scale.set(1.25, 0.72, 0.4);
+  const white = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat(WHITE));
+  white.scale.set(1.2, 0.62, 0.42);
+  white.position.z = 0.012;
+  g.add(rim, white);
+  return g;
+}
+
+function makeArm(pointing) {
+  // shoulder group at origin; arm hangs down -Y when rotation.z = 0
+  const shoulder = new THREE.Group();
+  const upper = box(0.115, 0.28, 0.115, mat(BLUE));
+  upper.position.y = -0.14;
+  shoulder.add(upper);
+  const elbow = new THREE.Group();
+  elbow.position.y = -0.28;
+  shoulder.add(elbow);
+  const fore = box(0.10, 0.26, 0.10, mat(RED));
+  fore.position.y = -0.13;
+  elbow.add(fore);
+  const hand = box(0.095, 0.11, 0.095, mat(RED));
+  hand.position.y = -0.30;
+  elbow.add(hand);
+  if (pointing) {
+    const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.024, 0.09, 8), mat(RED));
+    finger.position.y = -0.39;
+    elbow.add(finger);
+  }
+  return { shoulder, elbow, hand };
+}
+
+function makeHero(facingCamera) {
+  const root = new THREE.Group();
+
+  // legs, wide stance
+  for (const s of [-1, 1]) {
+    const leg = new THREE.Group();
+    const thigh = box(0.14, 0.62, 0.15, mat(BLUE));
+    thigh.position.y = -0.31;
+    leg.add(thigh);
+    const boot = box(0.165, 0.30, 0.24, mat(RED));
+    boot.position.set(0, -0.72, 0.045);
+    leg.add(boot);
+    leg.position.set(s * 0.14, 0.98, 0);
+    leg.rotation.z = s * 0.13;       // stance splay
+    leg.rotation.x = s * 0.04;
+    root.add(leg);
+  }
+
+  // torso
+  const torso = box(0.44, 0.58, 0.26, mat(RED));
+  torso.position.y = 1.24;
+  root.add(torso);
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), SPIDER_FRONT);
+  front.position.set(0, 1.32, 0.135);
+  root.add(front);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.44), SPIDER_BACK);
+  back.position.set(0, 1.30, -0.135);
+  back.rotation.y = Math.PI;
+  root.add(back);
+
+  // head
+  const head = new THREE.Group();
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14),
+    new THREE.MeshLambertMaterial({ map: HEAD_TEX }));
+  skull.scale.set(0.92, 1.05, 0.98);
+  head.add(skull);
+  if (facingCamera) {
+    for (const s of [-1, 1]) {
+      const eye = makeEye();
+      eye.position.set(s * 0.078, 0.025, 0.135);
+      eye.rotation.z = s * -0.28;     // angry tilt
+      eye.rotation.y = s * 0.25;
+      head.add(eye);
+      // angry brow ridge
+      const brow = box(0.09, 0.022, 0.03, mat(BLACK));
+      brow.position.set(s * 0.075, 0.085, 0.145);
+      brow.rotation.z = s * 0.5;
+      head.add(brow);
+    }
+  }
+  head.position.y = 1.70;
+  root.add(head);
+
+  // arms
+  const armL = makeArm(true);    // his left arm — the pointing one (local +x)
+  armL.shoulder.position.set(0.26, 1.40, 0);
+  root.add(armL.shoulder);
+  const armR = makeArm(false);   // his right arm — fist at hip (local -x)
+  armR.shoulder.position.set(-0.27, 1.44, 0);
+  root.add(armR.shoulder);
+  // fist-at-hip rest pose
+  armR.shoulder.rotation.z = -0.30;
+  armR.shoulder.rotation.x = 1.05;
+  armR.elbow.rotation.x = -2.2;
+
+  // soft shadow blob
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(0.5, 18),
+    new THREE.MeshBasicMaterial({ color: 0x3c3b52, transparent: true, opacity: 0.45 }));
+  sh.rotation.x = -Math.PI / 2;
+  sh.position.y = 0.012;
+  sh.scale.set(1.25, 0.8, 1);
+  root.add(sh);
+
+  return { root, head, armL, armR };
+}
+
+// Left hero: faces camera, points toward +x (frame right).
+const heroL = makeHero(true);
+heroL.root.position.set(-1.05, 0, 0);
+heroL.root.rotation.y = 0.10;
+scene.add(heroL.root);
+
+// Right hero: back to camera, points toward -x (frame left).
+const heroR = makeHero(false);
+heroR.root.position.set(1.08, 0, 0);
+heroR.root.rotation.y = Math.PI - 0.10;
+scene.add(heroR.root);
+
+// ---------------------------------------------------------------- animation
+// Everything is a periodic function of phase p = t/DURATION → perfect loop.
+function burst(p, center, width) {                 // periodic gaussian-ish bump
+  let d = Math.abs(p - center);
+  d = Math.min(d, 1 - d);
+  return Math.exp(-(d * d) / (width * width));
+}
+
+function poseHero(h, p, opts) {
+  const { bobPhase, pointSign, jabCenter, tilt } = opts;
+  // idle bob (2 bobs / loop)
+  const bob = 0.022 * Math.sin(TAU * 2 * p + bobPhase);
+  h.root.position.y = bob;
+  // body rattle during jab burst
+  const E = burst(p, jabCenter, 0.075);
+  h.root.position.x = h.root.userData.baseX + E * 0.03 * Math.sin(TAU * 16 * p + bobPhase);
+  // head: slight nod + tilt toward target
+  h.head.rotation.x = 0.06 * Math.sin(TAU * 2 * p + bobPhase + 1.2);
+  h.head.rotation.z = tilt + 0.03 * Math.sin(TAU * p + bobPhase);
+  // pointing arm: bent-elbow point — upper arm sweeps low→level, forearm stays level
+  const sweep = -0.50 + 0.55 * (0.5 - 0.5 * Math.cos(TAU * p));
+  const jab = E * (0.10 * Math.sin(TAU * 5 * p) + 0.05);
+  const a = h.armL.shoulder;
+  a.rotation.z = pointSign * (Math.PI / 2 + (sweep + jab) * pointSign);
+  a.rotation.x = -0.10 + 0.04 * Math.sin(TAU * 2 * p + bobPhase + 2.0);
+  a.rotation.y = 0;
+  h.armL.elbow.rotation.z = -pointSign * (sweep + jab) * 0.95;   // re-level forearm
+  h.armL.elbow.rotation.x = -0.06 - E * 0.10 * Math.max(0, Math.sin(TAU * 5 * p));
+  // other arm: subtle sway
+  h.armR.shoulder.rotation.x = 0.35 + 0.05 * Math.sin(TAU * 2 * p + bobPhase + 0.8);
+  // angry eye squint pulse
+  const squint = 0.86 + 0.14 * (0.5 + 0.5 * Math.sin(TAU * 3 * p + bobPhase));
+  h.head.children.forEach(c => { if (c.isGroup) c.scale.y = squint; });
+}
+
+function renderAt(t) {
+  const p = ((t % DURATION) + DURATION) % DURATION / DURATION;
+
+  poseHero(heroL, p, { bobPhase: 0.0, pointSign: 1, jabCenter: 0.56, tilt: -0.05 });
+  poseHero(heroR, p, { bobPhase: Math.PI * 0.7, pointSign: 1, jabCenter: 0.56, tilt: 0.05 });
+
+  // camera: handheld wobble + shake burst mid-clip
+  const E = burst(p, 0.56, 0.09);
+  camera.position.set(
+    CAM_BASE.x + 0.045 * Math.sin(TAU * 3 * p + 1.3) + E * 0.06 * Math.sin(TAU * 21 * p),
+    CAM_BASE.y + 0.035 * Math.sin(TAU * 2 * p + 0.5) + E * 0.05 * Math.sin(TAU * 17 * p + 2.0),
+    CAM_BASE.z + E * 0.04 * Math.sin(TAU * 13 * p + 1.0)
+  );
+  camera.lookAt(0, 1.02, 0);
+
+  renderer.render(scene, camera);
+  mirror();
+  return p;
+}
+
+heroL.root.userData.baseX = heroL.root.position.x;
+heroR.root.userData.baseX = heroR.root.position.x;
+
+// ---------------------------------------------------------------- loop clock
+let running = true;
+let clockT = 0;
+let last = performance.now();
+
+function frame(now) {
+  if (!running) return;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  clockT = (clockT + dt) % DURATION;
+  renderAt(clockT);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// deterministic external control
+window.__loop = {
+  duration: DURATION,
+  seek(t) {
+    running = false;                       // pause playback
+    clockT = ((t % DURATION) + DURATION) % DURATION;
+    renderAt(clockT);
+  },
+  play() {
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  },
+  renderAt
+};
+
+// headless helper: ?t=0.5 renders that exact moment and stops
+const qs = new URLSearchParams(location.search);
+if (qs.has('t')) {
+  window.__loop.seek(parseFloat(qs.get('t')) || 0);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

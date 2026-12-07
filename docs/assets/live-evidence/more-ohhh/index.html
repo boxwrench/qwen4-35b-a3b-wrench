@@ -1,0 +1,211 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ohhh — 3D homage</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+// 3D homage of ohhh.gif: calm hoodie guy centre, striped-shirt guy shouting hands-on-head at right,
+// red-tee gawker at left, and a black-tee sprinter who covers the lens mid-loop.
+import * as THREE from 'three'; import * as K from './kit.js';
+
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,4/3,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0xd9d3c2,exposure:1.05,key:0xffe8c8,keyI:2.4,fill:0xbcc8e0,fillI:0.55,rim:0xfff4e0,rimI:1.1,keyDir:[3,4,4],sky:0xe8e4d4,ground:0x4a4034,hemi:0.55});
+
+const D=2.14; // loop length from source/info.json
+const TAU=Math.PI*2;
+let heroFace,stripeFace,redFace,runnerFace;
+
+// ---------- background: trees, trunk, canopy, crowd ----------
+{
+  const bark=K.cloth(0x6b5a44), leafA=K.cloth(0x8d874e), leafB=K.cloth(0x9c9058), leafC=K.cloth(0x767a44);
+  const trunk=K.capsule([1.1,-3,-5.5],[1.0,4.5,-5.5],.28,.22,bark); scene.add(trunk);
+  const trunk2=K.capsule([-2.9,-3,-6],[-2.8,4.5,-6],.24,.2,bark); scene.add(trunk2);
+  const canopy=[[-1.5,3.6,-5.5,1.8,leafA],[1.8,3.8,-5.8,1.7,leafB],[0.2,4.2,-6.2,1.6,leafC],[-3.2,3.2,-6,1.5,leafA],[3.2,3.4,-6,1.4,leafC]];
+  for(const [x,y,z,r,m] of canopy){const b=K.blob(r,r*.7,r*.8,m);b.position.set(x,y,z);scene.add(b);}
+  // dim crowd silhouettes behind
+  const dims=[K.skin(0x6e4530),K.skin(0x7d5038)];
+  const crowd=[[-2.1,-1.35,-2.2,0],[2.2,-1.3,-2.3,1],[-0.75,-1.45,-2.4,1],[0.95,-1.4,-2.5,0]];
+  for(const [x,y,z,i] of crowd){
+    const g=new THREE.Group();
+    const torso=K.roundBox(.9,1.6,.5,.25,K.cloth(i?[0x2c2c30]:[0x54262a])); g.add(torso);
+    const head=K.blob(.3,.34,.32,dims[i]); head.position.y=1.1; g.add(head);
+    g.position.set(x,y,z); scene.add(g);
+  }
+}
+
+// ---------- helper: a limb we can re-aim every frame (unit capsule +Y, r preserved by y-scale) ----------
+function limb(mat,r0=0.13,r1=0.105){
+  const g=new THREE.Group();
+  g.add(K.capsule([0,0,0],[0,1,0],r0,r1,mat));
+  scene.add(g); // reparented by callers
+  return g;
+}
+const _dir=new THREE.Vector3();
+function aim(obj,from,to){
+  obj.position.set(...from);
+  _dir.set(to[0]-from[0],to[1]-from[1],to[2]-from[2]);
+  const L=_dir.length();
+  obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),_dir.normalize());
+  obj.scale.set(1,L,1);
+}
+// rounded-rect glasses rim
+function rim(w,h,r,mat,rad=.02){
+  const pts=[]; const n=4;
+  for(let i=0;i<=24;i++){const a=i/24*TAU;
+    const cx=Math.sign(Math.cos(a))*Math.min(Math.abs(Math.cos(a)),1)*(w/2-r)+Math.cos(a)*r;
+    const cy=Math.sign(Math.sin(a))*(h/2-r)+Math.sin(a)*r;
+    pts.push([cx,cy,0]);}
+  return K.tube(pts,rad,mat,48);
+}
+
+// ---------- 1. hoodie guy (centre, calm) ----------
+const hero=new THREE.Group(); scene.add(hero);
+{
+  const sk=K.skin(0x8a5638), jack=K.cloth(0x3b3e44), dark=K.cloth(0x24262b);
+  const torso=K.roundBox(1.55,2.0,.85,.38,jack); torso.position.set(0,-1.05,-.05); hero.add(torso);
+  const tee=K.roundBox(.34,1.5,.4,.15,K.cloth(0xe6e1d4)); tee.position.set(0,-.85,.34); hero.add(tee);
+  // jacket lapels: two dark tubes down the chest
+  hero.add(K.tube([[-.34,-.1,.42],[-.4,-.9,.45],[-.36,-1.9,.4]],.05,dark));
+  hero.add(K.tube([[.34,-.1,.42],[.4,-.9,.45],[.36,-1.9,.4]],.05,dark));
+  // hood bunched behind the neck
+  const hood=K.blob(.62,.5,.4,jack); hood.position.set(0,-.18,-.42); hero.add(hood);
+  const neck=K.capsule([0,-.55,.05],[0,.05,.08],.16,.15,sk); hero.add(neck);
+  const head=K.blob(.5,.58,.52,sk,{bulges:[{dir:[0,-.5,1],amount:.06,width:.4},{dir:[.6,-.25,.7],amount:.05,width:.35},{dir:[-.6,-.25,.7],amount:.05,width:.35}]});
+  head.position.set(0,.28,.05); hero.add(head);
+  // short dark hair cap
+  const hair=K.blob(.53,.55,.54,K.cloth(0x17130f)); hair.position.set(0,.38,-.02); hair.scale.set(1,.92,1); hero.add(hair);
+  // face
+  const f=K.face({eyeGap:.34,eyeR:.085,skinMat:sk,browColor:0x17130f,lipColor:0x7a4434,mouthY:-.32,mouthW:.3,browY:.18});
+  f.position.set(0,.34,.3); head.add(f); f.fit(head,{eyeDepth:.7}); heroFace=f;
+  // rectangular glasses
+  const gm=K.cloth(0x101010);
+  const gL=rim(.24,.19,.05,gm,.017), gR=rim(.24,.19,.05,gm,.017);
+  gL.position.set(-.17,.34,.62); gR.position.set(.17,.34,.62); head.add(gL,gR);
+  head.add(K.tube([[-.05,.36,.66],[0,.38,.67],[.05,.36,.66]],.015,gm));
+  head.add(K.tube([[-.29,.36,.6],[-.42,.36,.35],[-.5,.32,.05]],.014,gm));
+  head.add(K.tube([[.29,.36,.6],[.42,.36,.35],[.5,.32,.05]],.014,gm));
+}
+hero.position.set(0,-.1,0);
+
+// ---------- 2. striped-shirt guy (right, hands-on-head OHHH) ----------
+const stripe=new THREE.Group(); scene.add(stripe);
+const stripeArmR=limb(K.skin(0x96603c)), stripeArmL=limb(K.skin(0x96603c));
+const stripeHandR=K.blob(.13,.15,.12,K.skin(0x96603c)), stripeHandL=K.blob(.13,.15,.12,K.skin(0x96603c));
+stripe.add(stripeArmR,stripeArmL,stripeHandR,stripeHandL);
+{
+  const sk=K.skin(0x96603c), mar=K.cloth(0x5c2126), dk=K.cloth(0x26131a);
+  const torso=K.roundBox(1.15,1.8,.7,.3,mar); torso.position.set(0,-1.0,0); stripe.add(torso);
+  for(const x of [-.3,-.1,.1,.3]){const s=K.roundBox(.06,1.7,.72,.03,dk); s.position.set(x,-1.0,.0); stripe.add(s);}
+  const neck=K.capsule([0,-.45,0],[0,.05,.03],.13,.12,sk); stripe.add(neck);
+  const head=K.blob(.42,.5,.44,sk,{bulges:[{dir:[0,-.5,1],amount:.05,width:.4}]});
+  head.position.set(0,.2,.03); stripe.add(head);
+  const hair=K.blob(.44,.42,.45,K.cloth(0x14100d)); hair.position.set(0,.32,-.03); hair.scale.set(1,.85,1); stripe.add(hair);
+  const f=K.face({eyeGap:.28,eyeR:.08,skinMat:sk,browColor:0x14100d,lipColor:0x6e3a2e,mouthY:-.27,mouthW:.26,browY:.16});
+  f.position.set(0,.26,.26); head.add(f); f.fit(head,{eyeDepth:.7}); stripeFace=f;
+  const cav=K.blob(.08,.065,.05,K.cloth(0x1a0606)); cav.position.set(0,-.36,.16); f.add(cav);
+}
+stripe.position.set(1.05,-.05,-.15); stripe.rotation.y=-.12;
+
+// ---------- 3. red-tee gawker (left) ----------
+const red=new THREE.Group(); scene.add(red);
+{
+  const sk=K.skin(0x74482e);
+  const torso=K.roundBox(1.1,1.7,.7,.3,K.cloth(0xb02a26)); torso.position.set(0,-1.05,0); red.add(torso);
+  const neck=K.capsule([0,-.5,0],[0,0,.03],.13,.12,sk); red.add(neck);
+  const head=K.blob(.42,.48,.44,sk,{bulges:[{dir:[0,-.55,1],amount:.07,width:.35}]});
+  head.position.set(0,.22,.02); red.add(head);
+  const hair=K.blob(.43,.4,.44,K.cloth(0x120e0b)); hair.position.set(0,.34,-.04); hair.scale.set(1,.8,1); red.add(hair);
+  const f=K.face({eyeGap:.28,eyeR:.085,skinMat:sk,browColor:0x120e0b,lipColor:0x5e3226,mouthY:-.3,mouthW:.28,browY:.16});
+  f.position.set(0,.26,.26); head.add(f); f.fit(head,{eyeDepth:.7}); redFace=f;
+  const cav=K.blob(.08,.07,.05,K.cloth(0x1a0606)); cav.position.set(0,-.38,.16); f.add(cav);
+  // hand cupped at the mouth
+  const hand=K.blob(.12,.15,.11,sk); hand.position.set(-.16,-.18,.42); red.add(hand);
+  red.add(K.capsule([-.42,-1.1,.25],[-.18,-.28,.44],.09,.1,sk));
+}
+red.position.set(-1.2,-.05,-.35); red.rotation.y=.15;
+
+// ---------- 4. sprinter (black tee, yellow print, covers the lens) ----------
+const runner=new THREE.Group(); scene.add(runner);
+const runArmR=limb(K.skin(0x8a5a3a),.095,.08), runArmL=limb(K.skin(0x8a5a3a),.095,.08);
+const runHandR=K.blob(.17,.2,.13,K.skin(0x8a5a3a)), runHandL=K.blob(.17,.2,.13,K.skin(0x8a5a3a));
+runner.add(runArmR,runArmL,runHandR,runHandL);
+{
+  const sk=K.skin(0x8a5a3a), tee=K.cloth(0x1c1c20);
+  const torso=K.roundBox(1.25,1.9,.75,.3,tee); torso.position.set(0,-1.0,0); runner.add(torso);
+  const print=K.roundBox(.55,.14,.1,.04,K.cloth(0xd8b232)); print.position.set(0,-.55,.38); runner.add(print);
+  const print2=K.roundBox(.14,.5,.1,.04,K.cloth(0xd8b232)); print2.position.set(-.3,-.95,.38); runner.add(print2);
+  const neck=K.capsule([0,-.45,0],[0,.05,.05],.14,.13,sk); runner.add(neck);
+  const head=K.blob(.46,.54,.46,sk,{bulges:[{dir:[0,-.55,1],amount:.06,width:.35}]});
+  head.position.set(0,.28,.05); runner.add(head);
+  const hair=K.blob(.47,.42,.46,K.cloth(0x100d0a)); hair.position.set(0,.42,0); hair.scale.set(1,.8,1); runner.add(hair);
+  const f=K.face({eyeGap:.3,eyeR:.085,skinMat:sk,browColor:0x100d0a,lipColor:0x66362a,mouthY:-.3,mouthW:.28,browY:.16});
+  f.position.set(0,.26,.28); head.add(f); f.fit(head,{eyeDepth:.7}); runnerFace=f; runner.userData.head=head;
+  const cav=K.blob(.08,.07,.05,K.cloth(0x1a0606)); cav.position.set(0,-.38,.16); f.add(cav);
+}
+runner.scale.setScalar(1.35); runner.visible=false;
+
+// ---------- animation tracks ----------
+const camX=K.track([[0,0],[.7,.05],[1.4,-.04],[2.14,0]]);
+const camY=K.track([[0,.06],[.9,.11],[2.14,.06]]);
+const camZ=K.track([[0,5.6],[1.7,5.5],[2.14,5.6]]);
+// striped guy: right hand pumps 0→.5s, then both hands to head
+const handR=K.track([[0,[.7,-1.2,.4]],[.18,[.95,-.1,.5]],[.32,[.85,-.9,.45]],[.48,[1.0,.5,.35]],[.6,[.38,.42,.16]],[2.14,[.36,.45,.14]]]);
+const handL=K.track([[0,[-.8,-1.3,.4]],[.5,[-.85,-1.2,.4]],[.7,[-.4,.42,.18]],[.9,[-.37,.45,.15]],[2.14,[-.36,.45,.14]]]);
+// sprinter path: enters ~0.75s from the right, hands-on-face lean, covers the lens ~1.7s, exits by ~2.05s
+const runX=K.track([[0.75,3.4],[1.15,2.0],[1.45,1.0],[1.7,.45],[1.82,.4],[2.14,3.2]]);
+const runZ=K.track([[0.75,.2],[1.3,.8],[1.7,2.4],[1.85,2.3],[2.14,.5]]);
+const runY=K.track([[0.75,-.05],[1.4,-.15],[1.75,-.33],[1.9,-.25],[2.14,-.05]]);
+
+function draw(t){
+  t=((t%D)+D)%D;
+  // camera: handheld drift
+  camera.position.set(camX(t),camY(t),camZ(t));
+  camera.lookAt(camX(t)*.6,.12,0);
+  camera.rotation.z+=.008*Math.sin(TAU*t/D*2+1);
+
+  // hoodie guy: near-still, breathing
+  hero.position.y=-.1+.012*Math.sin(TAU*t/D);
+  hero.rotation.y=.02*Math.sin(TAU*t/D+.5);
+  heroFace.set({lidL:.72,lidR:.7,lowL:.3,lowR:.25,look:[.12,-.02],smile:.3,asym:.35,browL:.12,browR:.05});
+
+  // striped guy: bounce + head back while shouting
+  const pump=.05*Math.abs(Math.sin(TAU*t*2.2));
+  stripe.position.y=-.05+pump;
+  stripe.rotation.z=.03*Math.sin(TAU*t*1.6);
+  const sh=[.55,-.35,-.1]; // shoulder anchors (local)
+  const hr=handR(t), hl=handL(t);
+  aim(stripeArmR,[.42,-.3,.05],hr); aim(stripeArmL,[-.42,-.3,.05],hl);
+  stripeHandR.position.set(...hr); stripeHandL.position.set(...hl);
+  stripeFace.set({lidL:1,lidR:1,lowL:.2,lowR:.2,look:[.1,.25],smile:0,open:.85+.15*Math.sin(TAU*t*2.2),mouthW:1.15,browL:.7,browR:.7,browTilt:-.3});
+
+  // red tee: gawking, slight sway
+  red.position.y=-.05+.03*Math.sin(TAU*t/D*2+2);
+  redFace.set({lidL:1,lidR:1,look:[.2,.15],open:.8+.1*Math.sin(TAU*t*1.8),mouthW:1.1,browL:.5,browR:.5,browTilt:-.2});
+
+  // sprinter
+  if(t>0.7&&t<2.14){
+    runner.visible=true;
+    const bob=.07*Math.abs(Math.sin(TAU*t*3.2));
+    runner.position.set(runX(t),runY(t)+bob,runZ(t));
+    runner.rotation.y=-.35*(1-K.smooth(.75,1.5,t));
+    runner.rotation.x=.18*K.smooth(1.2,1.7,t)-.1*K.smooth(1.85,2.1,t);
+    runner.userData.head.rotation.x=.3*K.smooth(1.2,1.65,t);
+    runner.updateMatrixWorld(true);
+    const cover=K.smooth(1.2,1.65,t);
+    const hR=[.4-.08*cover,.3+.12*cover,.4], hL=[-.4+.08*cover,.3+.12*cover,.4];
+    aim(runArmR,[.42,-.55,.05],hR); aim(runArmL,[-.42,-.55,.05],hL);
+    runHandR.position.set(...hR); runHandL.position.set(...hL);
+    runnerFace.set({lidL:.55,lidR:.55,look:[0,-.3],open:.9,mouthW:1.15,browL:-.3,browR:-.3,browTilt:.5});
+  } else runner.visible=false;
+
+  renderer.render(scene,camera);
+}
+
+const duration=D;
+let playing=true, start=performance.now();
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}};
+addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

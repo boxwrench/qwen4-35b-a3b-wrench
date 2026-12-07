@@ -30,6 +30,29 @@ for n, lab in enumerate(labs, 1):
 PACK = D / "assets" / "memes" / "qwen-meme-pack.zip"
 pack = (f'<div class="dl"><a class="btn" href="assets/memes/qwen-meme-pack.zip" download>Download the meme pack</a>'
         f'<span>{len(__import__("zipfile").ZipFile(PACK).namelist()) - 1} labelled GIFs for chat, 600 px loops, with the prompt for each in README.txt ({PACK.stat().st_size / 1e6:.0f} MB zip)</span></div>') if PACK.is_file() else ""
+
+# Later homages the owner picked (2026-12-06), made on a second machine; staged by stage-more-memes.py
+MAN = D / "assets" / "memes" / "more" / "manifest.json"
+more = json.loads(MAN.read_text()) if MAN.is_file() else {}
+MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 64, "micdrop": 100, "rollsafe": 89, "ohhh": 22}
+HOW = {"bench": ("same brief as above", "7/7"), "skill": ("meme skill, one message", "skill")}
+RADMIN = {}
+for slug, m in more.items():   # Radiance runs that were only in the pack: same card as the first five
+    if m["how"] != "rad": continue
+    cards.append(f'''<article class="m"><video autoplay muted loop playsinline preload="metadata" poster="{e(m["poster"])}"><source src="{e(m["video"])}" type="video/mp4"></video>
+<div class="mb"><div class="mh"><span class="no">No. {len(cards) + 1}</span><span class="sc">7/7</span></div>
+<p class="lbl">The prompt Qwen got</p><p class="pr">“{e(m["scene"])}”</p>
+<p class="ft">{m.get("wall_s", "n/a")} s of work · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>''')
+mcards = []
+for n, (slug, m) in enumerate([(k, v) for k, v in more.items() if v["how"] != "rad"], len(cards) + 1):
+    how, badge = HOW[m["how"]]
+    mcards.append(f'''<article class="m"><video autoplay muted loop playsinline preload="metadata" poster="{e(m["poster"])}"><source src="{e(m["video"])}" type="video/mp4"></video>
+<div class="mb"><div class="mh"><span class="no">No. {n}</span><span class="sc">{e(badge)}</span></div>
+<p class="lbl">The scene ({e(how)})</p><p class="pr">“{e(m["scene"])}”</p>
+<p class="ft">about {MINUTES.get(slug, "?")} min of work · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>''')
+more_html = (f'''<h2>Round two, on a second machine</h2>
+<p class="lede">Seven more, made later on an AMD Strix Halo mini PC running the same model. The first three got the same brief as above (frames plus one neutral sentence, scored 7/7 by a hidden checker). The other four came from the <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench/tree/main/skills/meme-gif-maker">meme-gif-maker skill</a>: Qwen got the clip and a single chat message, wrote its own description of the clip, then checked its render against the frames in about ten close-up rounds before exporting. The live pages take your own caption (Caption button).</p>
+<div class="grid">{"".join(mcards)}</div>''') if mcards else ""
 reels = "".join(f'<video class="reel" controls playsinline preload="none" poster="{e(p)}"><source src="{e(v)}" type="video/mp4"></video>' for v, p in REELS)
 (D / "memes.html").write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qwen's meme homages</title><meta name="description" content="Famous reaction GIFs recreated in 3D by Qwen4-35B-A3B from the frames alone. Can you name them?">
@@ -47,6 +70,7 @@ h1{{font:700 clamp(36px,5.5vw,64px)/1 "Space Grotesk",sans-serif;letter-spacing:
 .no{{font:700 22px "Space Grotesk",sans-serif}}.sc{{background:var(--acc);color:#14110d;font:700 13px "Space Grotesk",sans-serif;border-radius:999px;padding:4px 10px}}
 .lbl{{margin:10px 0 2px;color:var(--mut);font-size:12.5px;font-weight:600}}.pr{{margin:0;color:#dfe3e8;font-size:15px}}.ft{{margin:10px 0 0;color:var(--mut);font-size:13.5px}}
 .top a{{color:#dfe3e8}}
+h2{{font:700 clamp(26px,3.6vw,40px)/1.1 "Space Grotesk",sans-serif;margin:1.6em 0 .2em}}
 .dl{{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:18px 0 6px}}
 .dl a.btn{{background:var(--acc);color:#14110d;font:700 16px "Space Grotesk",sans-serif;border-radius:999px;padding:10px 18px;text-decoration:none}}
 .dl span{{color:var(--mut);font-size:14.5px}}
@@ -56,6 +80,7 @@ h1{{font:700 clamp(36px,5.5vw,64px)/1 "Space Grotesk",sans-serif;letter-spacing:
 <p class="lede">Qwen4-35B-A3B was given a famous reaction GIF as a folder of frames, plus one neutral sentence describing the scene, and asked to rebuild the motion and comic timing in three.js with characters of its own. We never show or name the originals: below each homage is the exact prompt text it got. One unattended run each on two Radeon R9700s; every loop passed a 7-point check (loads, loop length, deterministic, moves, no errors).</p>
 {pack}<div class="reels">{reels}</div>
 <div class="grid">{"".join(cards)}</div>
+{more_html}
 </main></body></html>
 ''', encoding="utf-8")
-print("wrote docs/memes.html:", len(cards), "homages,", len(REELS), "reels")
+print("wrote docs/memes.html:", len(cards), "homages +", len(mcards), "more,", len(REELS), "reels")

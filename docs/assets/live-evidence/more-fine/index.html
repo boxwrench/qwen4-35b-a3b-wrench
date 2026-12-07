@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>unbothered — a 1.52 s loop</title>
+<style>
+  html,body{margin:0;height:100%;background:#1a120c;overflow:hidden}
+  #cap{position:fixed;left:0;right:0;bottom:4.5%;text-align:center;color:#fff;
+    font:900 5vmin/1.3 monospace;letter-spacing:.06em;
+    text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,
+      1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;
+    pointer-events:none;text-transform:uppercase}
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="cap">I'M FINE... THIS IS FINE...<br>EVERYTHING IS FINE...</div>
+<script type="module">
+import * as THREE from 'three';
+
+const T = 1.520;                       // loop duration (s)
+const TAU = Math.PI * 2;
+
+// ---------- deterministic periodic noise (period T) ----------
+// seeded per-integer so flames/smoke look random but every function is T-periodic
+function hash(n){ const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function pnoise(seed, t, harmonics = 4){
+  // sum of sines at loop-harmonics -> exactly periodic with T
+  let v = 0, amp = 1, tot = 0;
+  for (let k = 1; k <= harmonics; k++){
+    v  += amp * Math.sin(TAU * k * (t / T) + hash(seed * 13.7 + k) * TAU);
+    tot += amp; amp *= 0.62;
+  }
+  return v / tot;                      // in [-1,1]
+}
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = false;    // keep headless CPU cheap
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a1a10);
+scene.fog = new THREE.Fog(0x2a1a10, 13, 24);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 50);
+camera.position.set(0.1, 1.45, 6.5);
+camera.lookAt(0.0, 1.65, 0);
+
+scene.add(new THREE.AmbientLight(0xfff4e0, 2.0));
+const key = new THREE.DirectionalLight(0xfff2dd, 0.4);
+key.position.set(2.5, 4, 4);
+scene.add(key);
+const fireL = new THREE.PointLight(0xff7a1f, 1.1, 6, 2); fireL.position.set(-2.6, 1.2, 1.2); scene.add(fireL);
+const fireR = new THREE.PointLight(0xff7a1f, 1.0, 6, 2); fireR.position.set( 2.6, 1.2, 1.2); scene.add(fireR);
+
+const M = (c, o={}) => new THREE.MeshStandardMaterial(Object.assign({ color:c, roughness:0.9, metalness:0 }, o));
+
+// ---------- room ----------
+{
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(13, 6.4), M(0xe2eda6));
+  wall.position.set(0, 3.2, -2.2); scene.add(wall);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(13, 9), M(0x5a3a20));
+  floor.rotation.x = -Math.PI/2; floor.position.set(0, 0, 1.9); scene.add(floor);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(13, 0.22, 0.1), M(0x6b4326));
+  base.position.set(0, 0.11, -2.14); scene.add(base);
+  // no scorch panels — flames alone carry the drama; hard rectangles read as doors
+}
+
+// ---------- flames ----------
+const flames = [];
+function flame(x, z, h, seed, s=1){
+  const g = new THREE.Group();
+  const rj = 0.75 + 0.5 * hash(seed + 3);          // radius jitter
+  // per-vertex radial noise so the silhouette is irregular, like drawn tongues
+  const jit = [];
+  for (let i = 0; i < 64; i++) jit.push(0.78 + 0.45 * hash(seed*17 + i*7));
+  const jitter = (geo) => {
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++){
+      const xx = p.getX(i), zz = p.getZ(i);
+      if (Math.hypot(xx, zz) > 1e-5){ p.setX(i, xx*jit[i%64]); p.setZ(i, zz*jit[i%64]); }
+    }
+    p.needsUpdate = true; geo.computeVertexNormals();
+  };
+  const outer = new THREE.Mesh(new THREE.ConeGeometry(0.24*s*rj, 0.85*s, 7), new THREE.MeshBasicMaterial({ color:0xfbb103, transparent:true, opacity:0.9 }));
+  // black backside shell = cartoon outline like the source
+  const outline = new THREE.Mesh(new THREE.ConeGeometry(0.24*s*rj*1.22, 0.9*s, 7), new THREE.MeshBasicMaterial({ color:0x1a1208, side:THREE.BackSide }));
+  outline.position.y = 0.06*s;
+  const mid   = new THREE.Mesh(new THREE.ConeGeometry(0.20*s*rj, 0.68*s, 7), new THREE.MeshBasicMaterial({ color:0xfdd93a, transparent:true, opacity:0.95 }));
+  const core  = new THREE.Mesh(new THREE.ConeGeometry(0.13*s, 0.48*s, 6), new THREE.MeshBasicMaterial({ color:0xfff3b0 }));
+  jitter(outer.geometry); jitter(mid.geometry); jitter(outline.geometry);
+  outer.position.y = 0.42*s; mid.position.y = 0.34*s; core.position.y = 0.24*s;
+  // two small offset tongues break the single-cone silhouette
+  const sub = new THREE.Group();
+  for (let k = 0; k < 3; k++){
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.12*s, (0.4 + 0.28*hash(seed*3+k))*s, 6), new THREE.MeshBasicMaterial({ color: k===1 ? 0xfdd93a : 0xfbb103, transparent:true, opacity:0.85 }));
+    const a = hash(seed*7 + k) * TAU;
+    c.position.set(Math.cos(a)*0.26*s, (0.22 + 0.2*hash(seed*5+k))*s, Math.sin(a)*0.26*s);
+    c.rotation.z = (hash(seed*11 + k) - 0.5) * 0.8;
+    sub.add(c);
+  }
+  g.add(outer, mid, core, sub, outline);
+  g.position.set(x, 0, z);
+  g.userData = { seed, h, baseRot: hash(seed)*TAU, sub, subSeed: seed + 77, tilt: (hash(seed+40)-0.5)*0.3, x0: x, z0: z };
+  g.rotation.y = g.userData.baseRot;
+  scene.add(g); flames.push(g);
+  return g;
+}
+// edge columns sit right at the square-frame edges, dense like the source
+for (const [x,z,s,seed] of [
+  [-3.0,-1.5,3.9,1],[-2.9,-0.5,3.5,2],[-3.0,0.5,3.7,3],[-2.9,1.5,3.2,4],[-2.6,-1.0,3.7,19],[-2.7,1.0,3.5,20],[-2.75,0.0,3.6,23],
+]) flame(x,z,1.0,seed,s);
+for (const [x,z,s,seed] of [
+  [3.0,-1.5,3.9,6],[2.9,-0.5,3.5,7],[3.0,0.5,3.7,8],[2.9,1.5,3.2,9],[2.6,-1.0,3.7,21],[2.7,1.0,3.5,22],[2.75,0.0,3.6,24],
+]) flame(x,z,1.0,seed,s);
+// mid-depth flames behind the dog's back and right of the table
+for (const [x,s,seed] of [[-1.8,1.4,10],[0.8,2.0,41],[1.6,2.2,42],[1.9,1.6,17],[2.3,1.8,31],[-2.5,1.4,32]])
+  flame(x,-1.2,1.0,seed,s);
+
+// ---------- smoke ----------
+const smoke = [];
+{
+  const geo = new THREE.SphereGeometry(0.6, 10, 8);
+  const mat = new THREE.MeshBasicMaterial({ color:0x6b5a48 });   // unlit flat grey-brown like the source
+  for (let i = 0; i < 22; i++){
+    const m = new THREE.Mesh(geo, mat);
+    const x = -5.4 + i * 0.52;
+    m.position.set(x, 3.85 + hash(i+40)*0.45, -1.5 + hash(i+80)*1.0);
+    m.scale.set(1.8 + hash(i+7)*1.0, 0.8 + hash(i+9)*0.25, 1.0);
+    m.userData = { seed: 20 + i, x0: x, y0: m.position.y };
+    scene.add(m); smoke.push(m);
+  }
+  // scalloped lobe row hanging under the band's bottom edge
+  for (let i = 0; i < 22; i++){
+    const m = new THREE.Mesh(geo, mat);
+    const x = -5.15 + i * 0.52;
+    m.position.set(x, 3.52 + hash(i+140)*0.22, -1.4 + hash(i+180)*0.8);
+    m.scale.set(0.7 + hash(i+150)*0.35, 0.45 + hash(i+160)*0.2, 0.8);
+    m.userData = { seed: 200 + i, x0: x, y0: m.position.y };
+    scene.add(m); smoke.push(m);
+  }
+}
+
+// ---------- table + mug ----------
+const table = new THREE.Group();
+{
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.06, 20), M(0xa9743c));
+  top.position.y = 0.95;
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.95, 10), M(0x7c4f27));
+  leg.position.y = 0.475;
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.05, 14), M(0x7c4f27));
+  foot.position.y = 0.025;
+  table.add(top, leg, foot);
+  table.position.set(1.35, 0, 0.35);
+  scene.add(table);
+
+  const mug = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.115, 0.24, 16), M(0xe6ddca, { roughness:0.5 }));
+  body.position.y = 0.12;
+  const coffee = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.02, 16), M(0x2a1608));
+  coffee.position.y = 0.225;
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.022, 8, 14), M(0xe6ddca, { roughness:0.5 }));
+  handle.position.set(0.145, 0.13, 0);
+  mug.add(body, coffee, handle);
+  mug.position.set(1.35, 0.98, 0.35);
+  mug.rotation.y = -0.5;
+  mug.scale.setScalar(1.55);
+  scene.add(mug);
+}
+// steam wisps
+const steam = [];
+{
+  const geo = new THREE.SphereGeometry(0.035, 8, 6);
+  for (let i = 0; i < 5; i++){
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color:0xf5f2ea, transparent:true, opacity:0.5 }));
+    m.scale.set(1, 2.2, 1);
+    m.userData = { seed: 60 + i };
+    scene.add(m); steam.push(m);
+  }
+}
+
+// ---------- chair + dog (original stylized creature) ----------
+const dog = new THREE.Group();
+const head = new THREE.Group();
+let earL, earR, eyeOpen, eyeSquint, tail;
+{
+  // chair
+  const chair = new THREE.Group();
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.75), M(0x6f7562));
+  seat.position.y = 0.52;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.0, 0.95), M(0x6f7562));
+  back.position.set(-0.42, 0.95, 0);
+  chair.add(seat, back);
+  for (const [lx, lz] of [[-0.36,-0.3],[0.36,-0.3],[-0.36,0.3],[0.36,0.3]]){
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.52, 0.07), M(0x565b4b));
+    leg.position.set(lx, 0.26, lz); chair.add(leg);
+  }
+  chair.position.set(-0.75, 0, 0);
+  chair.scale.setScalar(1.8);
+  scene.add(chair);
+
+  // body
+  const fur = M(0xe8a83c), furLight = M(0xf6d49a), dark = M(0x3a2a1a);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), fur);
+  body.scale.set(0.85, 0.92, 0.8);
+  body.position.set(-0.7, 0.88, 0);
+  dog.add(body);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 12), furLight);
+  belly.scale.set(0.62, 0.8, 0.55);
+  belly.position.set(-0.56, 0.84, 0.12);
+  dog.add(belly);
+
+  // paws resting on the belly: limb capsule aimed shoulder->paw with a quaternion
+  for (const s of [-1, 1]){
+    const shoulder = new THREE.Vector3(-0.52, 1.05, s*0.16);
+    const pawPos = new THREE.Vector3(-0.34, 0.70, s*0.18);
+    const dir = pawPos.clone().sub(shoulder);
+    const len = dir.length();
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, Math.max(0.12, len - 0.12), 4, 8), fur);
+    arm.position.copy(shoulder).add(pawPos).multiplyScalar(0.5);
+    arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    dog.add(arm);
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), furLight);
+    paw.position.copy(pawPos);
+    dog.add(paw);
+  }
+  // (no visible hind foot — body sits over the seat; a stray lump read as an egg)
+
+  // tail curling around chair
+  tail = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.06, 8, 14, Math.PI*1.2), fur);
+  tail.position.set(-1.12, 0.62, 0.1);
+  tail.rotation.set(0.4, 1.2, 0.3);
+  dog.add(tail);
+
+  // head group
+  head.position.set(-0.62, 1.5, 0);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.30, 18, 14), fur);
+  skull.scale.set(1.0, 0.92, 0.9);
+  head.add(skull);
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), furLight);
+  muzzle.scale.set(1.25, 0.8, 0.95);
+  muzzle.position.set(0.22, -0.07, 0.06);
+  head.add(muzzle);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), dark);
+  nose.position.set(0.40, -0.03, 0.07);
+  head.add(nose);
+  // calm smile: thin torus arc on the muzzle
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.02, 6, 14, Math.PI*0.8), dark);
+  smile.position.set(0.25, -0.085, 0.15);
+  smile.rotation.set(0.3, 0.9, Math.PI + 0.22);
+  head.add(smile);
+  // eyes: big cartoon eyes on the camera side — one open, one content squint
+  const white = M(0xf5f0e4, { roughness:0.4 });
+  const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), white);
+  sclera.position.set(0.19, 0.13, 0.13);
+  head.add(sclera);
+  eyeOpen = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), dark);
+  eyeOpen.position.set(0.245, 0.135, 0.165);
+  head.add(eyeOpen);
+  eyeSquint = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.028, 6, 10, Math.PI), dark);
+  eyeSquint.position.set(0.25, 0.15, 0.03);
+  eyeSquint.rotation.set(0, 0.7, 0);   // ∩ arc = content squint, faces camera
+  head.add(eyeSquint);
+  const squintPatch = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), furLight);
+  squintPatch.scale.set(1, 0.7, 0.5);
+  squintPatch.position.set(0.24, 0.13, 0.02);
+  head.add(squintPatch);
+  // ears
+  earL = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 8), M(0x8a5a2a));
+  earL.position.set(-0.12, 0.30, -0.24); earL.rotation.set(-0.5, 0, -0.25);
+  earR = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 8), M(0x8a5a2a));
+  earR.position.set(-0.05, 0.30, 0.15); earR.rotation.set(0.5, 0, -0.25);
+  head.add(earL, earR);
+  // tiny cap (original touch, distinguishes from the meme dog)
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 8, 0, TAU, 0, Math.PI/2.4), M(0x5b7f4e));
+  cap.position.set(-0.03, 0.185, 0); cap.rotation.z = -0.22;
+  head.add(cap);
+  dog.add(head);
+  dog.rotation.y = -0.5;                     // three-quarter, face toward camera and mug
+  dog.scale.setScalar(1.9);
+  head.scale.setScalar(1.12);
+  scene.add(dog);
+}
+
+// ---------- animation (everything T-periodic) ----------
+function anim(t){
+  t = ((t % T) + T) % T;
+
+  // flames: flicker height + sway, each with own seed
+  for (const f of flames){
+    const { seed, h, baseRot } = f.userData;
+    const n1 = pnoise(seed, t, 4);            // -1..1
+    const n2 = pnoise(seed + 50, t, 3);
+    const sy = h * (1 + 0.62 * n1);
+    f.scale.set(1 + 0.12 * n2, sy, 1 + 0.12 * n2);
+    f.rotation.z = f.userData.tilt + 0.22 * pnoise(seed + 90, t, 2);
+    f.rotation.y = baseRot + 0.28 * n2;
+    f.position.x = f.userData.x0 + 0.12 * pnoise(seed + 120, t, 2);
+    // sub-tongues flicker on their own phase
+    f.userData.sub.scale.y = 1 + 0.90 * pnoise(f.userData.subSeed, t, 4);
+    f.userData.sub.rotation.y = 0.7 * pnoise(f.userData.subSeed + 5, t, 2);
+  }
+  // fire light flicker
+  fireL.intensity = 1.1 + 0.45 * pnoise(300, t, 5);
+  fireR.intensity = 1.0 + 0.45 * pnoise(310, t, 5);
+
+  // smoke: drift + bob, loop-periodic
+  for (const s of smoke){
+    const { seed, x0, y0 } = s.userData;
+    s.position.x = x0 + 1.20 * pnoise(seed, t, 2);
+    s.position.y = y0 + 0.40 * pnoise(seed + 3, t, 2);
+  }
+
+  // dog: slow breath (2 cycles/loop), head tilt, ear twitch, one blink near t=1.14
+  const breath = Math.sin(TAU * 2 * (t / T));
+  dog.position.y = 0.012 * breath;
+  head.rotation.z = -0.05 + 0.05 * Math.sin(TAU * (t / T) + 1.2);
+  head.rotation.y = 0.06 * Math.sin(TAU * (t / T) + 0.4);
+  const twitch = Math.max(0, Math.sin(TAU * (t / T - 0.62))) ;
+  earR.rotation.x =  0.5 + 0.28 * Math.pow(twitch, 3) + 0.04 * breath;
+  earL.rotation.x = -0.5 - 0.05 * breath;
+  // blink on the open eye (squint stays — it's a smile)
+  const bt = Math.exp(-Math.pow((t - 1.10) / 0.055, 2));   // gaussian bump, inside loop
+  eyeOpen.scale.y = Math.max(0.08, 1 - bt);
+  // tail tip sway
+  tail.rotation.z = 0.3 + 0.12 * Math.sin(TAU * (t / T) + 2.1);
+
+  // steam: wisps rise and fade, staggered phases, loop-periodic via sawtooth-of-sin
+  for (let i = 0; i < steam.length; i++){
+    const s = steam[i];
+    const ph = (t / T + i / steam.length) % 1;         // 0..1 rise cycle
+    const rise = ph;
+    s.position.set(
+      1.35 + 0.05 * Math.sin(TAU * (ph * 2 + i)),
+      1.20 + rise * 0.5,
+      0.35 + 0.04 * Math.cos(TAU * (ph * 2 + i))
+    );
+    s.material.opacity = 0.34 * Math.sin(Math.PI * ph);  // fade in/out
+    s.scale.setScalar(0.55 + ph * 1.3);
+  }
+
+  renderer.render(scene, camera);
+}
+
+// ---------- deterministic loop API ----------
+let paused = false;
+window.__loop = {
+  duration: T,
+  seek(t){ paused = true; anim(t); }
+};
+window.__seek = (t) => window.__loop.seek(t);
+
+// headless: ?t=0.5 renders that single time and stays; otherwise animate
+const q = new URLSearchParams(location.search);
+
+// headless probe for API verification: ?probe=1 exposes loop info in the DOM
+if (q.has('probe')){
+  document.body.setAttribute('data-probe', JSON.stringify({
+    duration: window.__loop.duration, seek: typeof window.__loop.seek }));
+}
+
+if (q.has('t')){
+  window.__loop.seek(parseFloat(q.get('t')));
+} else if (q.get('cap') === '0'){
+  document.getElementById('cap').style.display = 'none';
+} else {
+  const t0 = performance.now();
+  (function frame(now){
+    if (!paused){
+      anim((now - t0) / 1000);
+      requestAnimationFrame(frame);
+    }
+  })(t0);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (paused || q.has('t')) renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

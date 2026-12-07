@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Surprising Taste — 3D reaction loop</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+const DURATION = 3.720;
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd8d2c4);
+
+const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0.15, 8.8);
+
+// lights: warm key from front-left, soft fill
+const key = new THREE.DirectionalLight(0xfff1dc, 2.8);
+key.position.set(-4, 5, 6);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xbfd4e6, 0.8);
+fill.position.set(5, 2, 4);
+scene.add(fill);
+scene.add(new THREE.AmbientLight(0x9a9080, 1.1));
+
+// ---------- room backdrop ----------
+{
+  const wall = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 24),
+    new THREE.MeshStandardMaterial({ color: 0xcfc8b8, roughness: 1 }));
+  wall.position.set(0, 4, -5);
+  wall.receiveShadow = true;
+  scene.add(wall);
+
+  // white door, right side (like the source staging)
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 7.5, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9 }));
+  door.position.set(4.4, 1.6, -4.85);
+  scene.add(door);
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(2.9, 7.8, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
+  frame.position.set(4.4, 1.6, -4.92);
+  scene.add(frame);
+  const knob = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 12, 8),
+    new THREE.MeshStandardMaterial({ color: 0x9a8f7a, metalness: 0.6, roughness: 0.4 }));
+  knob.position.set(3.45, 1.5, -4.75);
+  scene.add(knob);
+}
+
+// ---------- stylized character ----------
+const skin  = new THREE.MeshStandardMaterial({ color: 0xe8b48f, roughness: 0.75 });
+const skin2 = new THREE.MeshStandardMaterial({ color: 0xdfa87f, roughness: 0.75 });
+const hairM = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.9 });
+const shirt = new THREE.MeshStandardMaterial({ color: 0x22303e, roughness: 0.95 });
+const dark  = new THREE.MeshStandardMaterial({ color: 0x2a1e18, roughness: 0.6 });
+const white = new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.35 });
+
+const char = new THREE.Group();
+scene.add(char);
+
+// torso
+const torso = new THREE.Mesh(new THREE.SphereGeometry(2.1, 24, 18), shirt);
+torso.scale.set(1.35, 0.95, 0.8);
+torso.position.set(0, -3.35, 0);
+torso.castShadow = true;
+char.add(torso);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.62, 1.2, 16), skin2);
+neck.position.set(0, -1.75, 0.1);
+char.add(neck);
+
+// head group (pivot at neck top so nods look right)
+const head = new THREE.Group();
+head.position.set(0, -1.35, 0);
+char.add(head);
+
+const skull = new THREE.Mesh(new THREE.SphereGeometry(1.35, 32, 24), skin);
+skull.scale.set(1.0, 1.12, 0.96);
+skull.position.set(0, 1.15, 0);
+skull.castShadow = true;
+head.add(skull);
+
+// chin/jaw mass (kept inside the skull silhouette to avoid a seam)
+const jaw = new THREE.Mesh(new THREE.SphereGeometry(1.0, 24, 18), skin);
+jaw.scale.set(0.95, 0.75, 0.8);
+jaw.position.set(0, 0.28, 0.12);
+head.add(jaw);
+
+// hair: cap set high and back so the forehead shows
+const hair = new THREE.Mesh(new THREE.SphereGeometry(1.4, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.55), hairM);
+hair.scale.set(1.02, 1.18, 1.02);
+hair.position.set(0, 1.42, -0.28);
+hair.rotation.x = -0.5;
+head.add(hair);
+const bun = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), hairM);
+bun.position.set(0, 2.0, -1.25);
+head.add(bun);
+
+// ears
+for (const s of [-1, 1]) {
+  const ear = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), skin2);
+  ear.scale.set(0.5, 1, 0.8);
+  ear.position.set(s * 1.32, 1.15, 0.05);
+  head.add(ear);
+}
+
+// eyes
+const eyes = [];
+for (const s of [-1, 1]) {
+  const g = new THREE.Group();
+  g.position.set(s * 0.52, 1.38, 1.06);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 14), white);
+  ball.scale.set(1, 0.9, 0.55);
+  g.add(ball);
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 10), dark);
+  pupil.scale.set(1, 1, 0.5);
+  pupil.position.set(0, 0, 0.14);
+  g.add(pupil);
+  head.add(g);
+  eyes.push({ g, pupil, side: s });
+}
+
+// brows
+const brows = [];
+for (const s of [-1, 1]) {
+  const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.42, 4, 8), hairM);
+  b.rotation.z = Math.PI / 2;
+  b.position.set(s * 0.5, 1.78, 1.11);
+  head.add(b);
+  brows.push({ m: b, side: s, base: b.position.clone() });
+}
+
+// nose
+const nose = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), skin2);
+nose.scale.set(0.9, 1.05, 1.1);
+nose.position.set(0, 0.95, 1.28);
+head.add(nose);
+const noseBase = nose.position.clone();
+
+// cheeks (puff)
+const cheeks = [];
+for (const s of [-1, 1]) {
+  const c = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 10), skin);
+  c.position.set(s * 0.52, 0.8, 0.76);
+  head.add(c);
+  cheeks.push(c);
+}
+
+// mouth: three crossfaded shapes — frown arc, neutral line, surprised "o"
+const mouthG = new THREE.Group();
+mouthG.position.set(0, 0.56, 1.24);
+head.add(mouthG);
+const frown = new THREE.Mesh(
+  new THREE.TorusGeometry(0.34, 0.07, 8, 20, Math.PI), dark); // ∩ arc = frown
+const line = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.06, 0.5, 4, 8), dark);
+line.rotation.z = Math.PI / 2;
+const oh = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.07, 8, 16), dark);
+mouthG.add(frown, line, oh);
+
+// ---------- animation tracks ----------
+// keys: [t, v] pairs, cosine-eased interpolation
+function track(keys) {
+  return keys;
+}
+function sample(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [t0, v0] = keys[i], [t1, v1] = keys[i + 1];
+    if (t <= t1) {
+      const u = (t - t0) / Math.max(1e-6, t1 - t0);
+      const e = 0.5 - 0.5 * Math.cos(Math.PI * u); // cosine ease
+      return v0 + (v1 - v0) * e;
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+
+const T = DURATION;
+const K = {
+  headYaw:   track([[0,0],[0.45,-0.12],[0.9,-0.22],[1.3,-0.16],[1.55,0.10],[1.9,0.26],[2.5,0.28],[3.0,0.10],[3.72,0]]),
+  headPitch: track([[0,0.03],[0.6,0.10],[1.0,0.17],[1.4,0.06],[1.6,-0.18],[2.2,-0.26],[2.7,-0.20],[3.05,-0.04],[3.35,0.09],[3.72,0.03]]),
+  headRoll:  track([[0,0],[0.7,0.10],[1.3,0.14],[1.6,-0.08],[2.3,-0.15],[2.9,-0.06],[3.72,0]]),
+  browFurrow:track([[0,0.05],[0.5,0.4],[0.85,1.0],[1.35,1.0],[1.5,0.15],[1.7,-0.2],[2.5,-0.15],[3.0,0.05],[3.72,0.05]]), // >0 = pressed down/in, <0 = raised
+  eyeOpen:   track([[0,1],[0.5,0.72],[0.85,0.32],[1.35,0.38],[1.5,1.32],[2.4,1.25],[2.8,1.05],[3.0,0.55],[3.3,0.06],[3.5,0.1],[3.62,0.75],[3.72,1]]),
+  pupilX:    track([[0,0.25],[0.45,0.3],[1.4,0.15],[1.7,0.55],[2.5,0.6],[2.9,0.35],[3.72,0.25]]),
+  pupilY:    track([[0,0],[0.8,-0.12],[1.5,0.45],[2.4,0.5],[2.8,0.2],[3.3,-0.1],[3.72,0]]),
+  mouthFrown:track([[0,0.1],[0.6,0.6],[1.0,1.0],[1.4,1.0],[1.55,0.1],[2.5,0.05],[3.0,0.1],[3.72,0.1]]),
+  mouthOh:   track([[0,0],[1.42,0],[1.55,0.85],[1.85,0.5],[2.3,0.15],[2.6,0],[3.72,0]]),
+  mouthLine: track([[0,0.8],[1.4,0.4],[1.55,0],[2.6,0.5],[3.72,0.8]]),
+  cheekPuff: track([[0,0],[0.6,0.6],[1.2,0.85],[1.45,0.7],[1.65,0.15],[2.5,0.05],[3.72,0]]),
+  shoulder:  track([[0,0],[0.8,0.14],[1.4,0.2],[1.6,-0.06],[2.5,0.06],[3.72,0]]),
+};
+
+// deterministic windowed helpers (zero outside their window, so the loop is seamless)
+function shake(t, t0, t1, freq) {
+  if (t < t0 || t > t1) return 0;
+  const u = (t - t0) / (t1 - t0);
+  return Math.sin(u * Math.PI) * Math.sin(t * freq);
+}
+function chew(t) { // early mastication bob
+  if (t > 0.42) return 0;
+  return Math.sin(t * 16) * (1 - t / 0.42);
+}
+function handShake(t) { // tiny handheld camera wobble, integer cycles -> loops
+  const w = (2 * Math.PI) / T;
+  return {
+    x: 0.05 * Math.sin(3 * w * t) + 0.03 * Math.sin(7 * w * t + 1.3),
+    y: 0.04 * Math.sin(5 * w * t + 0.7) + 0.02 * Math.sin(11 * w * t),
+  };
+}
+
+function applyPose(t) {
+  const yaw = sample(K.headYaw, t);
+  const pitch = sample(K.headPitch, t);
+  const roll = sample(K.headRoll, t);
+  const furrow = sample(K.browFurrow, t);
+  const open = Math.max(0.04, sample(K.eyeOpen, t));
+  const puff = sample(K.cheekPuff, t);
+  const shrug = sample(K.shoulder, t);
+
+  // head: base pose + comedic windowed motion
+  const dRock = shake(t, 0.55, 1.45, 26);     // disgust head rock
+  const dTwch = shake(t, 0.6, 1.4, 31);       // tiny second harmonic
+  head.rotation.set(
+    pitch + dRock * 0.05,
+    yaw + dTwch * 0.06,
+    roll + dRock * 0.045);
+  head.position.y = -1.35 + shrug * 0.35 + chew(t) * 0.02 - puff * 0.03;
+  head.position.x = dRock * 0.05;
+
+  // torso reacts subtly
+  torso.position.y = -3.35 + shrug * 0.12;
+
+  // brows: furrow pulls inner ends down/in; negative = raised + arched
+  for (const { m, side, base } of brows) {
+    m.position.set(
+      base.x - furrow * 0.11 * side,
+      base.y - furrow * 0.16 + Math.max(0, -furrow) * 0.14,
+      base.z);
+    m.rotation.z = Math.PI / 2 + side * furrow * 0.45 - side * Math.max(0, -furrow) * 0.15;
+    m.rotation.x = furrow * 0.25;
+  }
+
+  // eyes: squint via scaleY; pupils track gaze
+  for (const { g, pupil } of eyes) {
+    g.scale.y = open;
+    pupil.position.x = sample(K.pupilX, t) * 0.09;
+    pupil.position.y = sample(K.pupilY, t) * 0.09;
+  }
+
+  // nose scrunch: rides the furrow
+  const scrunch = Math.max(0, sample(K.browFurrow, t));
+  nose.position.y = noseBase.y + scrunch * 0.12;
+  nose.scale.set(0.9 + scrunch * 0.25, 1.05 - scrunch * 0.2, 1.1 + scrunch * 0.35);
+
+  // cheeks puff out
+  for (let i = 0; i < 2; i++) {
+    const c = cheeks[i];
+    const s = 0.62 + puff * 0.6;
+    c.scale.set(s, 0.8 + puff * 0.3, 0.8 + puff * 0.35);
+    c.position.x = (i ? 1 : -1) * (0.52 + puff * 0.1);
+    c.position.y = 0.8 - puff * 0.06;
+  }
+
+  // mouth crossfade
+  const mF = sample(K.mouthFrown, t), mO = sample(K.mouthOh, t), mL = sample(K.mouthLine, t);
+  frown.scale.setScalar(Math.max(0.001, mF * 0.85));
+  frown.visible = mF > 0.15;
+  frown.position.y = -0.04 - mF * 0.04;
+  oh.scale.setScalar(Math.max(0.001, mO));
+  oh.visible = mO > 0.02;
+  oh.position.y = -mO * 0.12;
+  line.scale.setScalar(Math.max(0.001, mL * (1 - mF)));
+  line.visible = mL > 0.02;
+  mouthG.position.y = 0.56 - mO * 0.1;
+  mouthG.scale.y = 1 + mO * 0.2;
+
+  // camera micro-shake
+  const hs = handShake(t);
+  camera.position.set(hs.x, 0.15 + hs.y, 8.8);
+  camera.lookAt(hs.x * 0.4, 0.1, 0);
+}
+
+// ---------- loop API ----------
+let currentT = 0;
+let paused = false;
+let needsRender = false;
+let holdRender = false; // ?hold=1 keeps rendering the paused pose (headless capture aid)
+
+function seek(t) {
+  paused = true;
+  currentT = ((t % DURATION) + DURATION) % DURATION;
+  applyPose(currentT);
+  renderer.render(scene, camera);
+  needsRender = true; // ensure compositor shows it even if the sync render is missed
+}
+window.__loop = { duration: DURATION, seek };
+
+// URL param ?t=0.9 -> seek immediately (used for headless frame capture)
+const qp = new URLSearchParams(location.search);
+if (qp.has('hold')) holdRender = true;
+if (qp.has('t')) {
+  seek(parseFloat(qp.get('t')) || 0);
+}
+let last = performance.now();
+function frame(now) {
+  if (!paused) {
+    currentT = ((now - last) / 1000) % DURATION;
+    applyPose(currentT);
+    renderer.render(scene, camera);
+  } else if (needsRender || holdRender) {
+    needsRender = false;
+    applyPose(currentT);
+    renderer.render(scene, camera);
+  }
+  last = now;
+  requestAnimationFrame(frame);
+}
+applyPose(paused ? currentT : 0);
+renderer.render(scene, camera);
+requestAnimationFrame(frame);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

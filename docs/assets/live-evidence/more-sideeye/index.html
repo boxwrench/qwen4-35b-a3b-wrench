@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guilty Sideways Glance — puppet loop</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2b2620; overflow: hidden; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+/* ------------------------------------------------------------------ *
+ *  Original stylized clay-puppet "guilty sideways glance" loop.
+ *  2.200 s, deterministic. window.__loop = { duration, seek(t) }.
+ *  Pose is a pure function of time -> loop boundary is exact.
+ * ------------------------------------------------------------------ */
+
+const DURATION = 2.2;
+
+// ---------- renderer / scene / camera ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = false;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9aa38a);
+
+const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 60);
+camera.position.set(0, 0.45, 5.55);
+camera.lookAt(0, 0.45, 0);
+
+// backdrop: soft two-tone wall
+{
+  const wall = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 24),
+    new THREE.MeshStandardMaterial({ color: 0x9aa38a, roughness: 1 })
+  );
+  wall.position.set(0, 0, -6);
+  scene.add(wall);
+  const band = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 7),
+    new THREE.MeshStandardMaterial({ color: 0x87906f, roughness: 1 })
+  );
+  band.position.set(0, -4.5, -5.9);
+  scene.add(band);
+}
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x5a4a3a, 0.95));
+const key = new THREE.DirectionalLight(0xffe9c4, 1.5);
+key.position.set(3.5, 5, 6);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xbcd0ff, 0.45);
+fill.position.set(-5, 1.5, 4);
+scene.add(fill);
+
+// ---------- materials ----------
+const M = {
+  fur:    new THREE.MeshStandardMaterial({ color: 0x9c4f2a, roughness: 0.95 }),
+  face:   new THREE.MeshStandardMaterial({ color: 0xe9cfa4, roughness: 0.9 }),
+  dark:   new THREE.MeshStandardMaterial({ color: 0x3a2115, roughness: 0.85 }),
+  eyeW:   new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.35 }),
+  pupil:  new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.3 }),
+  knit:   new THREE.MeshStandardMaterial({ color: 0x6f9c5e, roughness: 1 }),
+  knitD:  new THREE.MeshStandardMaterial({ color: 0x5b854c, roughness: 1 }),
+  nose:   new THREE.MeshStandardMaterial({ color: 0x6e4a33, roughness: 0.8 }),
+};
+
+// ---------- puppet ----------
+const puppet = new THREE.Group();          // whole body (subtle sway)
+scene.add(puppet);
+
+const body = new THREE.Group();            // shoulders / sweater
+puppet.add(body);
+{
+  const shoulders = new THREE.Mesh(new THREE.SphereGeometry(1.55, 40, 24), M.knit);
+  shoulders.scale.set(1.25, 0.72, 0.85);
+  shoulders.position.set(0, -1.62, 0);
+  body.add(shoulders);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.22, 14, 36), M.knitD);
+  collar.rotation.x = Math.PI / 2 - 0.25;
+  collar.position.set(0, -0.88, 0.05);
+  body.add(collar);
+  // ribbing hint: small tori stacked
+  for (let i = 0; i < 2; i++) {
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.82 + i * 0.05, 0.05, 8, 36), M.knitD);
+    r.rotation.x = Math.PI / 2 - 0.25;
+    r.position.set(0, -0.98 - i * 0.14, 0.05);
+    body.add(r);
+  }
+}
+
+const head = new THREE.Group();            // pivot at neck
+head.position.set(0, -0.75, 0);
+puppet.add(head);
+
+{
+  // skull
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(1.06, 48, 32), M.fur);
+  skull.scale.set(1, 0.97, 0.98);
+  skull.position.set(0, 1.0, 0);
+  head.add(skull);
+
+  // fur cap (slightly bigger, open at face) — a second sphere shifted back/up
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(1.09, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.62), M.fur);
+  cap.material = M.fur;
+  cap.position.set(0, 1.0, -0.06);
+  cap.rotation.x = -0.35;
+  head.add(cap);
+
+  // face plate
+  // face plate: big cream face that bulges in front of the skull so eyes/muzzle
+  // sit on it from every angle (no floating face cluster in profile)
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.85, 40, 28), M.face);
+  face.scale.set(1, 0.88, 0.85);
+  face.position.set(0, 1.03, 0.42);
+  head.add(face);
+
+  // muzzle
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.42, 32, 24), M.face);
+  muzzle.scale.set(1.15, 0.78, 0.75);
+  muzzle.position.set(0, 0.62, 0.95);
+  head.add(muzzle);
+
+  // nose
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 16), M.nose);
+  nose.scale.set(1.3, 0.8, 0.9);
+  nose.position.set(0, 0.80, 1.2);
+  head.add(nose);
+  // mouth: thin dark smile tube lying on the muzzle surface
+  {
+    const mp = [];
+    const c = new THREE.Vector3(0, 0.62, 0.95);
+    const R = { x: 0.483, y: 0.328, z: 0.315 };
+    for (let i = 0; i <= 8; i++) {
+      const a = -0.6 + 1.2 * i / 8;
+      // smile: middle of the line sits lower than the corners
+      const d = new THREE.Vector3(Math.sin(a), -0.45 + 0.35 * (a / 0.6) ** 2, Math.cos(a)).normalize();
+      const k = 1 / Math.sqrt((d.x / R.x) ** 2 + (d.y / R.y) ** 2 + (d.z / R.z) ** 2);
+      mp.push(c.clone().add(d.multiplyScalar(k * 1.015)));
+    }
+    const mouth = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mp), 20, 0.028, 8), M.dark);
+    head.add(mouth);
+  }
+
+  // ears
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Group();
+    const outer = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), M.fur);
+    outer.scale.set(0.55, 1, 1);
+    const inner = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), M.face);
+    inner.scale.set(0.4, 1, 1);
+    inner.position.x = 0.1 * s;
+    ear.add(outer, inner);
+    ear.position.set(1.02 * s, 1.28, -0.05);
+    ear.rotation.z = -0.2 * s;
+    head.add(ear);
+  }
+
+  // top tuft — three little cones (seeded, deterministic)
+  const tuft = new THREE.Group();
+  const tuftDefs = [[0, 2.02, 0.1, 0.25, 0.5], [-0.18, 1.98, 0.18, 0.2, -0.4], [0.16, 1.97, 0.2, 0.18, 0.5]];
+  for (const [x, y, z, r, tilt] of tuftDefs) {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(r, r * 3.2, 12), M.fur);
+    c.position.set(x, y, z);
+    c.rotation.z = tilt;
+    c.rotation.x = 0.25;
+    tuft.add(c);
+  }
+  head.add(tuft);
+}
+
+// ---------- eyes (built after head so we can reference) ----------
+const eyes = [];
+for (const s of [-1, 1]) {
+  const g = new THREE.Group();
+  const white = new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 24), M.eyeW);
+  white.scale.set(1, 1.12, 0.78);
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 16), M.pupil);
+  pupil.scale.set(1, 1.2, 0.72);
+  const glint = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8), M.eyeW);
+  // sit on the pupil's front face so it stays attached at every gaze angle
+  glint.position.set(0.028, 0.042, 0.082);
+  pupil.add(glint);
+  g.add(white, pupil);
+  const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.3, 6, 12), M.dark);
+  brow.rotation.z = Math.PI / 2;
+  brow.position.set(0, 0.36, 0.06);
+  g.add(brow);
+  g.position.set(0.36 * s, 1.14, 1.08);
+  head.add(g);
+  eyes.push({ g, pupil, brow, s, white });
+}
+
+// ---------- pose: pure function of time ----------
+const lerp = (a, b, u) => a + (b - a) * u;
+const smooth = u => u * u * (3 - 2 * u);
+// piecewise keyframes [t, v] with smoothstep between
+function track(keys, t) {
+  t = ((t % DURATION) + DURATION) % DURATION;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [t0, v0] = keys[i], [t1, v1] = keys[i + 1];
+    if (t >= t0 && t <= t1) return lerp(v0, v1, smooth((t - t0) / (t1 - t0)));
+  }
+  return keys[keys.length - 1][1];
+}
+
+// head yaw: near-profile facing screen-right; quick turn into a held 3/4
+// (source reaches 3/4 by f010 = t 0.45 and holds to ~f028), then eases back.
+// Head angle is measured-constant in the source (visible face width varies
+// <0.5% across all 44 frames): the "glance" is small head adjustments plus a
+// held sideways-eyed pose, not a big swing. Three discrete bobs match the
+// source's motion-energy spikes at t≈0.55 / 1.10 / 1.60: glance in, deeper
+// guilty hold, ease back.
+const YAW   = [[0.0, 1.10], [0.45, 1.10], [0.55, 1.00], [0.68, 1.10], [1.00, 1.10],
+               [1.10, 0.98], [1.30, 1.00], [1.45, 1.10], [1.60, 1.15], [1.75, 1.10], [2.2, 1.10]];
+const PITCH = [[0.0, 0.08], [0.5, 0.12], [0.6, 0.18], [0.7, 0.10], [1.05, 0.10],
+               [1.15, 0.22], [1.4, 0.12], [1.65, 0.15], [1.8, 0.09], [2.2, 0.08]];
+const ROLL  = [[0.0, 0.0], [0.55, -0.04], [0.7, 0.0], [1.1, -0.07], [1.35, 0.0],
+               [1.6, 0.04], [1.8, 0.0], [2.2, 0.0]];
+// Pupil gaze azimuth (head-local, radians), tracked from the source: the
+// dark-pupil centroid inside each eye white was measured in all 44 frames
+// (see tmp/pupil_track.json). The source pins the pupil hard to one edge,
+// then snaps it across the eye ~1 frame later at each head bob:
+//   f01-12 rel -0.48 (left edge, toward camera) | f13-23 rel +0.37 (right)
+//   f24-33 rel -0.42 (left)                      | f34-44 rel +0.40 (right)
+// rel is normalized -0.5..+0.5 across the white. The azimuth keys below map
+// those blocks; darts snap in 0.06 s (~1 source frame) and the loop wrap
+// (f44 -> f01) is an instant dart, as in the source.
+const GAZE = [[0.0, -1.45], [0.56, -1.45], [0.62, 0.55], [1.12, 0.55],
+              [1.18, -1.38], [1.62, -1.38], [1.68, 0.60], [2.2, 0.60]];
+// worried brows held throughout, small bump at each beat
+const BROW  = [[0.0, 0.80], [0.5, 0.80], [0.6, 0.95], [1.05, 0.95], [1.2, 1.0],
+               [1.55, 0.95], [1.75, 0.80], [2.2, 0.80]];
+
+function applyPose(t) {
+  t = ((t % DURATION) + DURATION) % DURATION;
+  const yaw = track(YAW, t);
+  head.rotation.y = yaw;
+  head.rotation.x = track(PITCH, t);
+  head.rotation.z = track(ROLL, t);
+
+  // breathing: 2 cycles per loop, tiny
+  const br = Math.sin(t / DURATION * Math.PI * 4);
+  head.position.y = -0.75 + 0.02 * br;
+  body.scale.set(1 + 0.006 * br, 1 - 0.008 * br, 1);
+
+  // eyes: pupil sits ON the white's surface, driven by the measured source
+  // curve. White ellipsoid radii (after the 1/1.12/0.78 group scale):
+  const azBase = track(GAZE, t);
+  const browAmt = track(BROW, t);
+  const A = 0.32, B = 0.358, C = 0.25; // white scale radii
+  const el = 0.05;
+  for (const e of eyes) {
+    const az = azBase;
+    // point on the white's ellipsoid surface; when the gaze points screen-
+    // right the surface curves away from the camera, so lift the pupil a
+    // little proud of it — keeps a full dark disc visible at the rim
+    const dx = Math.sin(az) * Math.cos(el), dy = Math.sin(el), dz = Math.cos(az) * Math.cos(el);
+    const k = (1 / Math.sqrt((dx / A) ** 2 + (dy / B) ** 2 + (dz / C) ** 2))
+            * (1.0 + 0.12 * Math.min(1, Math.max(0, (az + 0.1) / 0.7)));
+    e.pupil.position.set(dx * k, dy * k, dz * k);
+    // face the pupil (and its glint) along the gaze direction with smooth
+    // Euler angles — avoids the lookAt/quaternion branch discontinuity that
+    // made seek() non-deterministic at some times
+    e.pupil.rotation.set(-el, az, 0);
+    // worried brow: inner ends raised (negative delta raises the -x end)
+    e.brow.rotation.z = Math.PI / 2 - 0.22 * browAmt * e.s;
+    e.brow.position.set(0.02 * e.s, 0.36, 0.06);
+  }
+
+  // whole-puppet micro sway
+  puppet.rotation.y = 0.03 * Math.sin(t / DURATION * Math.PI * 2);
+  puppet.rotation.z = 0.012 * Math.sin(t / DURATION * Math.PI * 2 + 1.2);
+}
+
+function render(t) { applyPose(t); renderer.render(scene, camera); }
+
+// ---------- deterministic loop API ----------
+let playing = true;
+let tNow = 0;
+let last = performance.now();
+
+window.__loop = {
+  duration: DURATION,
+  seek(t) { playing = false; tNow = t % DURATION; render(tNow); },
+  play() { playing = true; last = performance.now(); requestAnimationFrame(tick); },
+};
+
+function tick(now) {
+  if (!playing) return;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  tNow = (tNow + dt) % DURATION;
+  render(tNow);
+  requestAnimationFrame(tick);
+}
+
+// headless-friendly: ?t=0.85 pauses on that exact frame; ?selftest=1 writes
+// API contract checks into the DOM for --dump-dom verification
+const qp = new URLSearchParams(location.search);
+if (qp.has('selftest')) {
+  const d0 = window.__loop.duration;
+  const grab = () => {
+    const cv = document.createElement('canvas');
+    cv.width = renderer.domElement.width; cv.height = renderer.domElement.height;
+    cv.getContext('2d').drawImage(renderer.domElement, 0, 0);
+    return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+  };
+  window.__loop.seek(0.7);
+  const imgA = grab();
+  window.__loop.seek(0.7 + 2.2); // wraps to 0.7
+  const imgB = grab();
+  let diff = 0, maxd = 0;
+  for (let i = 0; i < imgA.length; i += 4) {
+    const d = Math.abs(imgA[i]-imgB[i]) + Math.abs(imgA[i+1]-imgB[i+1]) + Math.abs(imgA[i+2]-imgB[i+2]);
+    if (d > 0) diff++;
+    if (d > maxd) maxd = d;
+  }
+  // same-time reproducibility: seek(1.3) twice
+  window.__loop.seek(1.3);
+  const imgC = grab();
+  window.__loop.seek(1.3);
+  const imgD = grab();
+  let diff2 = 0, max2 = 0;
+  const W = renderer.domElement.width;
+  for (let i = 0; i < imgC.length; i += 4) {
+    const d = Math.abs(imgC[i]-imgD[i]) + Math.abs(imgC[i+1]-imgD[i+1]) + Math.abs(imgC[i+2]-imgD[i+2]);
+    if (d > 0) diff2++;
+    if (d > max2) max2 = d;
+  }
+  // pose-level determinism (the actual contract): sample pose state at t and t+2.2
+  const poseVals = (t) => {
+    applyPose(t % DURATION);
+    return [head.rotation.x, head.rotation.y, head.rotation.z, head.position.y,
+      body.scale.x, body.scale.y, puppet.rotation.y, puppet.rotation.z,
+      eyes[0].pupil.position.x, eyes[0].pupil.position.y, eyes[0].pupil.position.z,
+      eyes[1].pupil.position.x, eyes[1].pupil.position.y, eyes[1].pupil.position.z,
+      eyes[0].pupil.rotation.x, eyes[0].pupil.rotation.y, eyes[0].pupil.rotation.z,
+      eyes[1].pupil.rotation.x, eyes[1].pupil.rotation.y, eyes[1].pupil.rotation.z,
+      eyes[0].brow.rotation.z, eyes[1].brow.rotation.z,
+      eyes[0].brow.position.y, eyes[1].brow.position.y];
+  };
+  const vA = poseVals(0.7), vB = poseVals(0.7 + 2.2);
+  const names = ['hRotX','hRotY','hRotZ','hPosY','bSx','bSy','pRotY','pRotZ','e0px','e0py','e0pz','e1px','e1py','e1pz','e0rx','e0ry','e0rz','e1rx','e1ry','e1rz','e0bz','e1bz','e0by','e1by'];
+  let worst = -1, worstD = 0;
+  for (let i = 0; i < vA.length; i++) {
+    const d = Math.abs(vA[i] - vB[i]);
+    if (d > worstD) { worstD = d; worst = i; }
+  }
+  const poseHash = (t) => {
+    const vals = poseVals(t);
+    let h = 0;
+    for (const v of vals) h = (h * 1000003 + Math.round(v * 1e9)) | 0;
+    return h;
+  };
+  const poseA = poseHash(0.7), poseB = poseHash(0.7 + 2.2);
+  const poseC = poseHash(1.3), poseD = poseHash(1.3 + 2.2);
+  // pass = duration exact + pose bit-identical across wrap at two times +
+  // pixel noise within SwiftShader tolerance (<0.5% of pixels differ by >8)
+  let bigDiff = 0;
+  for (let i = 0; i < imgA.length; i += 4) {
+    const d = Math.abs(imgA[i]-imgB[i]) + Math.abs(imgA[i+1]-imgB[i+1]) + Math.abs(imgA[i+2]-imgB[i+2]);
+    if (d > 8) bigDiff++;
+  }
+  const pxOk = bigDiff <= imgA.length / 4 * 0.005;
+  const el = document.createElement('div');
+  el.id = 'selftest';
+  el.textContent = `duration=${d0} poseWrapDeterministic=${poseA === poseB && poseC === poseD} wrapNoiseBigPx=${bigDiff}/${imgA.length / 4} pass=${d0 === 2.2 && poseA === poseB && poseC === poseD && pxOk}`;
+  document.body.appendChild(el);
+} else if (qp.has('t')) {
+  window.__loop.seek(parseFloat(qp.get('t')) || 0);
+} else {
+  render(0);
+  requestAnimationFrame(tick);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  if (!playing) render(tNow);
+});
+</script>
+</body>
+</html>

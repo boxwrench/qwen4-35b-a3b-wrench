@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Stage the owner's picks of the later meme homages (Strix Halo runs, 2026-12-06) for docs/memes.html, homage only.
+For each pick: a 3-loop MP4 and poster rendered from Qwen's page (no caption, no label), the live page (index.html, its
+own .js files and vendor/ only: never source/, the clip, compare.png, look.png or README.md), and the chat GIF for the
+pack. Writes docs/assets/memes/more/manifest.json, which build-memes.py reads."""
+import json, re, shutil, subprocess, sys
+from pathlib import Path
+R = Path(__file__).resolve().parents[1]; D = R / "docs"; H = Path.home() / "bench-iso"; G = Path.home() / "Desktop/qwen-x-posts"
+RENDER = R / "skills/meme-gif-maker/scripts/render.py"
+BENCH = "results/runs/q4nimo-meme-{}-S4r-high/showcase"
+# slug, page dir, chat GIF, how it was made, scene text (neutral: the original is never named)
+PICKS = [
+ ("leo", R / BENCH.format("leo"), G / "meme-gifs-nimo/leo.gif", "bench",
+  "A man in a yellow shirt lounging in an armchair with a drink suddenly leans forward and points excitedly at something off-screen."),
+ ("spiderman", R / BENCH.format("spiderman"), G / "meme-gifs-nimo/spiderman.gif", "bench",
+  "Two identical costumed superheroes in red-and-blue suits stand facing each other on a street and point accusingly at one another."),
+ ("mindblown", R / BENCH.format("mindblown"), G / "meme-gifs-nimo/mindblown.gif", "bench",
+  "A man raises both hands beside his head and flings his fingers outward as a glowing ring bursts around his head: mind blown."),
+ ("dealwithit", H / "m9-dealwithit-nimo", G / "meme-gifs-nimo/dealwithit.gif", "skill",
+  "A pixel-art dog rises into a green retro-screen frame while a pair of black pixel sunglasses slides down and lands on its face."),
+ ("micdrop", H / "m9-micdrop-nimo", G / "meme-gifs-nimo/micdrop.gif", "skill",
+  "A man in a tuxedo at a podium before gold curtains finishes his speech, touches his lips, then swings the microphone out at arm's length to drop it."),
+ ("rollsafe", H / "m9-rollsafe-nimo/meme", G / "meme-gifs-nimo/rollsafe.gif", "skill",
+  "A man in a leather jacket on a city street turns to the camera with a knowing grin and taps a finger against his temple."),
+ ("ohhh", H / "m10-ohhh-nimo", G / "meme-gifs-nimo-3/ohhh.gif", "skill",
+  "Friends outdoors erupt in excitement around the one calm guy in the middle, until one of them rushes the camera with his hands on his head."),
+]
+
+# Radiance homages that were in the pack but never got cards (owner 2026-12-06: "I want them all up"); pack versions
+RAD = "results/runs/q4rad-meme-{}-S4r-high/showcase"; MG = G / "meme-gifs"
+for slug, run, scene in [
+ ("fine", "fine-round2", "A calmly smiling animal sits at a table with a mug, seemingly unbothered by a room on fire."),
+ ("kombucha", "kombucha-round2", "A person reacts to a surprising taste, shifting from disgust to reluctant consideration."),
+ ("popcorn", "popcorn-fix", "A person in a dark theater watches with amusement while eating popcorn."),
+ ("sideeye", "sideeye-fix", "A puppet glances awkwardly sideways and back with guilty comic timing."),
+ ("flames", "flames-round3", "A furry red puppet stands with both arms raised high and a wide-open mouth while a wall of flames roars and flickers behind it."),
+ ("vibe", "vibe-round3", "A white cat, seen side-on against a dark background, bobs its head up and down to a beat with half-closed eyes, completely in the groove."),
+ ("squint", "squint", "A suspicious narrowing of the eyes and a slow lean toward the camera."),
+ ("harold", "harold", "A fixed smile slowly gives way to an uneasy glance."),
+ ("boyfriend", "boyfriend", "One character turns to look back while their companion reacts in disbelief."),
+ ("nod", "nod-fix", "A quiet pause followed by an approving nod and smile."),
+ ("catyell", "catyell", "An indignant character gestures while a bewildered cat sits at a table."),
+]:
+    PICKS.append((slug, R / RAD.format(run), MG / f"{slug}.gif", "rad", scene))
+only = set(sys.argv[1:])
+out = D / "assets/memes/more"; out.mkdir(parents=True, exist_ok=True)
+man = json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").is_file() else {}
+for slug, src, gif, how, scene in PICKS:
+    if only and slug not in only: continue
+    page = src / "index.html"; h = page.read_text()
+    assert "data:image" not in h and not re.search(r"""["'(]\.?/?source/""", h), f"{slug}: page loads reference frames"
+    d = out / slug; d.mkdir(exist_ok=True)
+    loop = d / "loop.mp4"
+    subprocess.run([sys.executable, str(RENDER), str(src), "--mp4", str(loop), "--top", "", "--bottom", ""], check=True, timeout=900)   # no caption text: owner wants only the label on chat GIFs, none on the site loops
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-stream_loop", "2", "-i", str(loop), "-c:v", "libx264", "-crf", "21", "-pix_fmt", "yuv420p",
+                    "-movflags", "+faststart", str(d / "video.mp4")], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.6", "-i", str(loop), "-frames:v", "1", "-q:v", "3", str(d / "poster.jpg")], check=True)
+    loop.unlink()
+    live = D / "assets/live-evidence" / f"more-{slug}"; shutil.rmtree(live, ignore_errors=True); live.mkdir(parents=True)
+    (live / "index.html").write_text(re.sub(r"window\.MEME_DEFAULTS\s*=\s*\{[^}]*\}", "window.MEME_DEFAULTS={top:'',bottom:''}", h))   # live page starts blank; viewers add text
+    for js in src.glob("*.js"): shutil.copy2(js, live / js.name)
+    shutil.copytree(src / "vendor", live / "vendor")
+    PS = R / "results/meme-pack-src"; PS.mkdir(exist_ok=True); shutil.copy2(gif, PS / f"{slug}.gif")   # pack source, kept out of docs/
+    man[slug] = {"scene": scene, "how": how, "video": f"assets/memes/more/{slug}/video.mp4", "poster": f"assets/memes/more/{slug}/poster.jpg",
+                 "live": f"assets/live-evidence/more-{slug}/index.html", "gif": f"results/meme-pack-src/{slug}.gif"}
+    if how == "rad": man[slug]["wall_s"] = json.loads((src / "run.json").read_text()).get("wall_s")
+    print("staged", slug)
+order = [p[0] for p in PICKS]
+cur = json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").is_file() else {}
+man = {**cur, **{k: v for k, v in man.items() if not only or k in only}}
+(out / "manifest.json").write_text(json.dumps({k: man[k] for k in order if k in man}, indent=1))

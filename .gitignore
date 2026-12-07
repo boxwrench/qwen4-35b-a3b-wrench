@@ -41,3 +41,4 @@ results/rerender/
 results/radiance/watch/prompt-*.md
 results/radiance/watch/snap-*.json
 bench/wtf*/data/ddr5_*.csv
+results/meme-pack-src/

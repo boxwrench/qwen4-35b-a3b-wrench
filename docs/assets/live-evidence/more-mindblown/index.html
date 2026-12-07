@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Mind Blown — 3D loop</title>
+<style>html,body{margin:0;padding:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------- constants ----------
+const DURATION = 2.160;            // s, loop length
+const W = 480, H = 360;            // source resolution
+
+// ---------- deterministic RNG ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd = mulberry32(1234);
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(1);
+renderer.setSize(W,H);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070c);
+
+const camera = new THREE.PerspectiveCamera(40, W/H, 0.1, 50);
+camera.position.set(0, 1.50, 1.8);
+camera.lookAt(0, 1.46, 0);
+
+scene.add(new THREE.AmbientLight(0x232c42, 1.15));
+const keyLight = new THREE.DirectionalLight(0x8899bb, 0.5);
+keyLight.position.set(-1,2,3);
+scene.add(keyLight);
+const ringLight = new THREE.PointLight(0xffffff, 0, 8, 2);
+ringLight.position.set(0, 1.66, 0.75);
+scene.add(ringLight);
+
+// ---------- background stars ----------
+{
+  const n=220, pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const r=6+rnd()*8, a=rnd()*Math.PI*2, y=(rnd()-0.4)*8;
+    pos[i*3]=Math.cos(a)*r; pos[i*3+1]=y; pos[i*3+2]=Math.sin(a)*r-3;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const m=new THREE.PointsMaterial({color:0x88aaff,size:0.045,sizeAttenuation:true,transparent:true,opacity:0.8});
+  scene.add(new THREE.Points(g,m));
+}
+
+// ---------- helper: keyframe track ----------
+function track(pts){ // [[t,v],...] smoothstep between keys, clamped ends
+  return function(t){
+    if(t<=pts[0][0]) return pts[0][1];
+    for(let i=0;i<pts.length-1;i++){
+      if(t<=pts[i+1][0]){
+        let u=(t-pts[i][0])/(pts[i+1][0]-pts[i][0]);
+        u=u*u*(3-2*u);
+        return pts[i][1]+(pts[i+1][1]-pts[i][1])*u;
+      }
+    }
+    return pts[pts.length-1][1];
+  };
+}
+
+// ---------- character ----------
+const SKIN=0xc9997a, JACKET=0x241a12, SHIRT=0x1a1c24, HAIR=0x241b13;
+const matSkin=new THREE.MeshStandardMaterial({color:SKIN,roughness:0.8});
+const matJacket=new THREE.MeshStandardMaterial({color:JACKET,roughness:0.9});
+const matShirt=new THREE.MeshStandardMaterial({color:SHIRT,roughness:0.9});
+const matHair=new THREE.MeshStandardMaterial({color:HAIR,roughness:0.95});
+const matDark=new THREE.MeshStandardMaterial({color:0x150c08,roughness:1});
+const matWhite=new THREE.MeshStandardMaterial({color:0xf5f0e8,roughness:0.4});
+
+const man=new THREE.Group();
+scene.add(man);
+
+// torso (chest-up)
+const torso=new THREE.Group();
+man.add(torso);
+{
+  const chest=new THREE.Mesh(new THREE.SphereGeometry(0.40,24,18),matJacket);
+  chest.scale.set(1.02,0.88,0.62); chest.position.set(0,1.00,0);
+  torso.add(chest);
+  const belly=new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.46,0.7,24),matJacket);
+  belly.scale.z=0.62; belly.position.set(0,0.45,0);
+  torso.add(belly);
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.045,10,24,Math.PI),matShirt);
+  collar.position.set(0,1.32,0.10); collar.rotation.x=-0.4; collar.rotation.z=Math.PI;
+  torso.add(collar);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.22,16),matSkin);
+  neck.position.set(0,1.36,0.02);
+  torso.add(neck);
+}
+
+// head
+const head=new THREE.Group();
+head.position.set(0,1.56,0.02);
+man.add(head);
+{
+  const skull=new THREE.Mesh(new THREE.SphereGeometry(0.24,28,22),matSkin);
+  skull.scale.set(0.92,1.05,0.95);
+  head.add(skull);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(0.245,28,22),matHair);
+  hair.scale.set(0.98,1.0,0.92); hair.position.set(0,0.065,-0.055);
+  head.add(hair);
+  const goatee=new THREE.Mesh(new THREE.SphereGeometry(0.05,16,12),matHair);
+  goatee.scale.set(1.1,0.6,0.5); goatee.position.set(0,-0.215,0.175);
+  head.add(goatee);
+  // eyes
+  for(const s of [-1,1]){
+    const eye=new THREE.Group();
+    const white=new THREE.Mesh(new THREE.SphereGeometry(0.034,16,12),matWhite);
+    white.scale.set(1,1.15,0.55);
+    const pupil=new THREE.Mesh(new THREE.SphereGeometry(0.014,10,8),matDark);
+    pupil.position.set(0,0,0.02);
+    eye.add(white,pupil);
+    eye.position.set(s*0.085,0.03,0.195);
+    eye.name='eye';
+    head.add(eye);
+  }
+  // brows
+  for(const s of [-1,1]){
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.02,0.02),matHair);
+    brow.position.set(s*0.085,0.10,0.205); brow.rotation.z=s*-0.15;
+    brow.name='brow';
+    head.add(brow);
+  }
+  // nose
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.035,12,10),matSkin);
+  nose.scale.set(0.8,1.2,1); nose.position.set(0,-0.015,0.225);
+  head.add(nose);
+  // mouth (scales open)
+  const mouth=new THREE.Mesh(new THREE.SphereGeometry(0.05,16,12),matDark);
+  mouth.scale.set(1.0,0.05,0.4); mouth.position.set(0,-0.105,0.205);
+  mouth.name='mouth';
+  head.add(mouth);
+  // glasses
+  const gm=new THREE.MeshStandardMaterial({color:0x222222,roughness:0.5});
+  for(const s of [-1,1]){
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(0.062,0.008,8,24),gm);
+    rim.position.set(s*0.085,0.03,0.235);
+    head.add(rim);
+  }
+  const bridge=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.01,0.01),gm);
+  bridge.position.set(0,0.04,0.225);
+  head.add(bridge);
+}
+
+// ---------- arms ----------
+// hierarchy: shoulderGrp (at shoulder) -> upperArm mesh + elbowGrp -> forearm + handGrp
+function makeHand(side){
+  const hand=new THREE.Group();
+  const palm=new THREE.Mesh(new THREE.BoxGeometry(0.085,0.10,0.04),matSkin);
+  palm.position.y=0.05;
+  hand.add(palm);
+  const fingers=[];
+  for(let i=0;i<5;i++){
+    const f=new THREE.Group();
+    const len=(i<4)?0.085:0.065;
+    const seg=new THREE.Mesh(new THREE.BoxGeometry(0.02,len,0.022),matSkin);
+    seg.position.y=len/2;
+    f.add(seg);
+    f.position.set((i-2)*0.024,0.095,0);
+    // base rotation: fan direction in palm plane (z spread), plus curl on x
+    hand.add(f);
+    fingers.push(f);
+  }
+  return {hand,fingers};
+}
+
+function makeArm(side){ // side: -1 left, +1 right
+  const shoulder=new THREE.Group();
+  shoulder.position.set(side*0.40,1.28,0.02);
+  const upper=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.05,0.34,14),matJacket);
+  upper.position.y=-0.17;
+  shoulder.add(upper);
+  const elbow=new THREE.Group();
+  elbow.position.y=-0.34;
+  shoulder.add(elbow);
+  const fore=new THREE.Mesh(new THREE.CylinderGeometry(0.048,0.04,0.32,14),matJacket);
+  fore.position.y=-0.16;
+  elbow.add(fore);
+  const wrist=new THREE.Group();
+  wrist.position.y=-0.32;
+  elbow.add(wrist);
+  const {hand,fingers}=makeHand(side);
+  wrist.add(hand);
+  man.add(shoulder);
+  return {shoulder,elbow,wrist,fingers};
+}
+const armL=makeArm(-1), armR=makeArm(1);
+
+// ---- simple 2-bone IK ----
+const L1=0.34, L2=0.32;
+const SHO=[-1,1].map(s=>new THREE.Vector3(s*0.40,1.28,0.02));
+const _v1=new THREE.Vector3(), _v2=new THREE.Vector3(), _v3=new THREE.Vector3();
+const _m4=new THREE.Matrix4();
+function aimY(obj, yDir, xDir){ // orient so local -Y -> yDir, local +X -> (projected) xDir
+  const y=yDir.clone().normalize();
+  const x=xDir.clone().sub(y.clone().multiplyScalar(xDir.dot(y))).normalize();
+  const z=new THREE.Vector3().crossVectors(x,y);
+  _m4.makeBasis(x, y, z);
+  obj.quaternion.setFromRotationMatrix(_m4);
+}
+function poseArm(arm, side, wristTarget, fingerDir, palmNormal, bend){
+  const S=SHO[side>0?1:0];
+  const w=_v1.copy(wristTarget).sub(S);
+  const d=THREE.MathUtils.clamp(w.length(), Math.abs(L1-L2)+0.02, (L1+L2)*0.995);
+  w.normalize();
+  const pp=_v2.set(side*1.0,-0.7,-0.25);            // elbow pole: out & down
+  pp.addScaledVector(w,-pp.dot(w)).normalize();
+  // shoulder->target angle
+  const ca=THREE.MathUtils.clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1);
+  const alpha=Math.acos(ca);
+  const upperDir=_v3.copy(w).multiplyScalar(Math.cos(alpha)).addScaledVector(pp,Math.sin(alpha)).normalize();
+  // orient shoulder: local -Y -> upperDir, local +X -> pp
+  aimY(arm.shoulder, upperDir.clone().negate(), pp);
+  // elbow position & forearm direction
+  const elbowPos=S.clone().addScaledVector(upperDir,L1);
+  const fdir=wristTarget.clone().sub(elbowPos).normalize();
+  // express fdir in shoulder-local basis to get bend angle about local Z
+  const q=arm.shoulder.quaternion;
+  const inv=q.clone().invert();
+  const fl=fdir.clone().applyQuaternion(inv);
+  const theta=Math.atan2(fl.x, -fl.y);
+  arm.elbow.rotation.set(0,0,theta*bend);
+  // hand orientation: local +Y along fingerDir, local +Z along palm normal
+  const fy=fingerDir.clone().normalize();
+  const fx=palmNormal.clone().sub(fy.clone().multiplyScalar(palmNormal.dot(fy))).normalize();
+  const fz=new THREE.Vector3().crossVectors(fx,fy);
+  _m4.makeBasis(fx,fy,fz);
+  arm.wrist.quaternion.setFromRotationMatrix(_m4);
+  return elbowPos;
+}
+
+// ---------- glow ring ----------
+const ringGrp=new THREE.Group();
+ringGrp.position.set(0,1.60,0.30);
+scene.add(ringGrp);
+
+const ringMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1,0.115,20,48),ringMat);
+ringGrp.add(ring);
+const ringMat2=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+const ring2=new THREE.Mesh(new THREE.TorusGeometry(1,0.20,20,48),ringMat2);
+ringGrp.add(ring2);
+
+// soft glow sprite (canvas radial gradient)
+function glowTexture(inner,outer){
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(64,64,4,64,64,64);
+  g.addColorStop(0,inner); g.addColorStop(1,outer);
+  ctx.fillStyle=g; ctx.fillRect(0,0,128,128);
+  return new THREE.CanvasTexture(c);
+}
+const glowTex=glowTexture('rgba(255,255,255,1)','rgba(255,255,255,0)');
+const glowMat=new THREE.SpriteMaterial({map:glowTex,color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+const glow=new THREE.Sprite(glowMat);
+ringGrp.add(glow);
+// inner fill glow so the ring hole isn't empty background
+const innerMat=new THREE.SpriteMaterial({map:glowTex,color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+const innerGlow=new THREE.Sprite(innerMat);
+ringGrp.add(innerGlow);
+
+// fire particles on the ring
+const FIRE_N=260;
+const fireBase=[]; // angle, radius jitter, z jitter, speed, phase
+const firePos=new Float32Array(FIRE_N*3);
+const fireCol=new Float32Array(FIRE_N*3);
+for(let i=0;i<FIRE_N;i++){
+  fireBase.push({a:rnd()*Math.PI*2, rj:0.45+rnd()*0.70, zj:(rnd()-0.5)*0.4, sp:1+Math.floor(rnd()*3), ph:rnd()*Math.PI*2, sz:0.5+rnd()});
+}
+const fireGeo=new THREE.BufferGeometry();
+fireGeo.setAttribute('position',new THREE.BufferAttribute(firePos,3));
+fireGeo.setAttribute('color',new THREE.BufferAttribute(fireCol,3));
+const fireMat=new THREE.PointsMaterial({size:0.055,map:glowTex,vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
+const firePts=new THREE.Points(fireGeo,fireMat);
+ringGrp.add(firePts);
+
+// spark stars around
+const SPARK_N=24;
+const sparkPos=new Float32Array(SPARK_N*3);
+const sparkSeed=[];
+for(let i=0;i<SPARK_N;i++){
+  const a=rnd()*Math.PI*2, r=0.8+rnd()*1.0;
+  sparkSeed.push({a,r,z:(rnd()-0.3)*0.8,ph:rnd()*Math.PI*2,sp:1+Math.floor(rnd()*2)});
+  sparkPos[i*3]=Math.cos(a)*r; sparkPos[i*3+1]=Math.sin(a)*r*0.85; sparkPos[i*3+2]=(rnd()-0.3)*0.6;
+}
+const sparkGeo=new THREE.BufferGeometry();
+sparkGeo.setAttribute('position',new THREE.BufferAttribute(sparkPos,3));
+const sparkMat=new THREE.PointsMaterial({size:0.025,map:glowTex,color:0xcfe4ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+const sparks=new THREE.Points(sparkGeo,sparkMat);
+scene.add(sparks);
+sparks.position.set(0,1.56,-0.35);
+
+// ---------- animation tracks ----------
+// ring radius: tiny seed -> burst -> big -> (loop reset) tiny
+const ringR=track([
+  [0.00,0.05],[0.27,0.09],[0.40,0.22],[0.60,0.38],[0.90,0.47],
+  [1.44,0.50],[1.95,0.50],[2.06,0.22],[2.16,0.05]]);
+// fire visibility (particles shouldn't cover face at t=0)
+const fireVis=track([[0.00,0.0],[0.12,0.0],[0.35,0.55],[0.60,1.0],[2.0,1.0],[2.16,0.0]]);
+// ring heat 0..1 (white hot -> visible)
+const ringHeat=track([
+  [0.00,0.55],[0.27,0.9],[0.45,1.0],[1.35,1.0],[1.8,0.85],[2.05,0.6],[2.16,0.55]]);
+// arm lift: 0 cupped-in-front-of-face, 1 thrown up beside head
+const armLift=track([
+  [0.00,0],[0.36,0],[0.52,1],[1.95,1],[2.08,0.3],[2.16,0]]);
+// finger splay: 0 closed, 1 spread
+const fingerSplay=track([
+  [0.00,0.15],[0.40,0.15],[0.55,1.0],[2.0,1.0],[2.16,0.15]]);
+// head tilt back (rad)
+const headTilt=track([
+  [0.00,-0.25],[0.45,-0.25],[0.75,-0.55],[1.9,-0.50],[2.16,-0.25]]);
+// mouth open 0..1
+const mouthOpen=track([
+  [0.00,0.1],[0.45,0.1],[0.7,1.0],[2.0,1.0],[2.16,0.1]]);
+// camera dolly
+const camZ=track([[0.00,1.72],[0.45,1.85],[1.0,2.15],[1.90,2.15],[2.16,1.72]]);
+
+const BLUE=new THREE.Color(0x66aaff), WHITE=new THREE.Color(0xffffff);
+const tmpC=new THREE.Color();
+
+function update(t){
+  t=((t%DURATION)+DURATION)%DURATION;
+
+  // ---- character pose ----
+  const lift=armLift(t), splay=fingerSplay(t);
+  // wrist targets: cupped-in-front-of-forehead -> thrown up beside head
+  for(const [arm,side] of [[armL,-1],[armR,1]]){
+    const wt=new THREE.Vector3(
+      THREE.MathUtils.lerp(side*0.11, side*0.40, lift),
+      THREE.MathUtils.lerp(1.60, 1.74, lift),
+      THREE.MathUtils.lerp(0.30, 0.10, lift));
+    const fd=new THREE.Vector3(           // finger direction
+      THREE.MathUtils.lerp(side*-0.15, side*0.45, lift),
+      1, THREE.MathUtils.lerp(0.25,0.15,lift));
+    const pn=new THREE.Vector3(           // palm normal (palm faces camera-ish)
+      THREE.MathUtils.lerp(side*0.3, side*0.25, lift),
+      0.1, THREE.MathUtils.lerp(1.0,0.9,lift));
+    poseArm(arm, side, wt, fd, pn, 1.0);
+    for(let i=0;i<arm.fingers.length;i++){
+      const f=arm.fingers[i];
+      const spread=(i-2)*0.34*splay;
+      f.rotation.z=-spread;
+      f.rotation.x=THREE.MathUtils.lerp(-0.9,-0.10,splay)+(i===4?0.45*splay:0);
+    }
+  }
+  head.rotation.x=headTilt(t);
+  const mo=mouthOpen(t);
+  const mouth=head.getObjectByName('mouth');
+  mouth.scale.set(0.9+0.35*mo, 0.05+1.2*mo, 0.4);
+  for(const e of head.children){
+    if(e.name==='eye') e.scale.setScalar(1+0.25*mo);
+    if(e.name==='brow') e.position.y=0.115+0.03*mo;
+  }
+
+  // ---- ring ----
+  const R=ringR(t), heat=ringHeat(t);
+  const blueMix=THREE.MathUtils.smoothstep(t,1.0,1.6)*(t<2.05?1:1-THREE.MathUtils.smoothstep(t,2.05,2.16));
+  tmpC.copy(WHITE).lerp(BLUE,blueMix*0.85);
+  ringMat.color.copy(tmpC); ringMat2.color.copy(tmpC);
+  ringMat.opacity=Math.min(1,0.95*heat+0.1); ringMat2.opacity=0.045*heat;
+  ring.scale.set(R,R,R);
+  ring2.scale.set(R,R,R*0.7);
+  glowMat.color.copy(tmpC);
+  glowMat.opacity=0.7*heat;
+  const gs=(t<0.3)?0.16+R*0.8:0.30+R*1.0;
+  glow.scale.set(gs,gs,1);
+  innerMat.color.copy(tmpC);
+  innerMat.opacity=0.20*heat*fireVis(t);
+  const is=R*1.8;
+  innerGlow.scale.set(is,is,1);
+  ringLight.color.copy(tmpC);
+  ringLight.intensity=2.4*heat;
+  ringGrp.position.z=0.34-0.95*R;
+
+  // fire particles
+  fireMat.opacity=0.6*heat*fireVis(t);
+  fireMat.size=0.045+0.05*heat*R;
+  const cyc=(t/DURATION)*Math.PI*2; // integer cycles => loops
+  for(let i=0;i<FIRE_N;i++){
+    const p=fireBase[i];
+    const a=p.a+cyc*p.sp*0; // angle fixed; flicker via ph
+    const fl=0.5+0.5*Math.sin(cyc*p.sp+p.ph);
+    const r=R*(0.75+0.45*p.rj)+0.12*fl;
+    firePos[i*3]=Math.cos(a)*r;
+    firePos[i*3+1]=Math.sin(a)*r;
+    firePos[i*3+2]=p.zj*(0.4+R)+0.10*fl*p.sz;
+    // color: white core near center, blue outer, flicker brightness
+    const hot=1-p.rj*0.6;
+    fireCol[i*3]=tmpC.r*(0.5+0.7*hot)*(0.55+0.45*fl);
+    fireCol[i*3+1]=tmpC.g*(0.5+0.7*hot)*(0.55+0.45*fl);
+    fireCol[i*3+2]=tmpC.b*(0.5+0.7*hot)*(0.55+0.45*fl);
+  }
+  fireGeo.attributes.position.needsUpdate=true;
+  fireGeo.attributes.color.needsUpdate=true;
+
+  // sparks
+  const sparkAmt=track([[0,0],[0.5,0],[0.75,0.4],[1.9,0.4],[2.16,0]])(t);
+  sparkMat.opacity=sparkAmt;
+  for(let i=0;i<SPARK_N;i++){
+    const s=sparkSeed[i];
+    const fl=0.5+0.5*Math.sin(cyc*s.sp+s.ph);
+    sparkPos[i*3+2]=s.z+0.05*fl;
+  }
+  sparkGeo.attributes.position.needsUpdate=true;
+  sparks.scale.setScalar(0.5+ringR(t)*0.5);
+
+  // ---- camera ----
+  camera.position.z=camZ(t);
+  camera.lookAt(0,1.46,0);
+  camera.updateMatrixWorld();
+
+  renderer.render(scene,camera);
+}
+
+// ---------- loop API ----------
+let playing=true, lastNow=null;
+window.__loop={
+  duration:DURATION,
+  seek(t){ playing=false; update(t); },
+  play(){ playing=true; lastNow=performance.now(); requestAnimationFrame(tick); }
+};
+function tick(now){
+  if(!playing) return;
+  if(lastNow===null) lastNow=now;
+  const t=(now-lastNow)/1000; lastNow=now;
+  update(t);
+  requestAnimationFrame(tick);
+}
+
+// headless capture mode: ?t=0.5 renders a single frame
+const params=new URLSearchParams(location.search);
+if(params.has('t')){
+  window.__loop.seek(parseFloat(params.get('t')));
+  window.__ready=true;
+}else{
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

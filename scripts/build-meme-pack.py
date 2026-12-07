@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Rebuild docs/assets/memes/qwen-meme-pack.zip: the 16 Radiance GIFs already in it keep their numbers (01-16) and the
+owner's picks from the second machine (stage-more-memes.py, how != rad) follow as 17+. Neutral names, prompts in
+README.txt, originals never included or named."""
+import io, json, zipfile
+from pathlib import Path
+D = Path(__file__).resolve().parents[1] / "docs"; Z = D / "assets/memes/qwen-meme-pack.zip"
+old = zipfile.ZipFile(io.BytesIO(Z.read_bytes()))
+RAD_N = 16   # the Radiance GIFs; anything after them is rebuilt from the manifest
+rad = {n: old.read(n) for n in sorted(old.namelist()) if n.endswith(".gif")}
+rad = dict(list(rad.items())[:RAD_N])
+lines = [l for l in old.read("README.txt").decode().splitlines() if l.startswith("qwen-meme-")][:len(rad)]
+more = [(k, m) for k, m in json.loads((D / "assets/memes/more/manifest.json").read_text()).items() if m["how"] != "rad"]
+total = len(rad) + len(more)
+head = f"""Qwen meme pack: {total} reaction-GIF homages made by Qwen4-35B-A3B
+
+Each one is a real-time three.js loop that Qwen4-35B-A3B (3B active parameters) built after studying a famous reaction
+GIF frame by frame. 01-{len(rad):02d} were made unattended on two AMD Radeon R9700s; {len(rad) + 1:02d}-{total:02d} on an AMD Strix Halo mini PC,
+the last four with the meme-gif-maker skill from a single chat message. The originals are not included.
+Below is the scene for each. Loops are 600 px on the longer side, labelled in the corner. Use them freely in chat.
+
+More: https://boxwrench.github.io/qwen4-35b-a3b-wrench/memes.html
+"""
+buf = io.BytesIO()
+with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+    for n, b in rad.items(): z.writestr(n, b)
+    for i, (k, m) in enumerate(more, len(rad) + 1):
+        n = f"qwen-meme-{i:02d}.gif"; z.writestr(n, (D.parent / m["gif"]).read_bytes()); lines.append(f"{n}  {m['scene']}")
+    z.writestr("README.txt", head + "\n" + "\n".join(lines) + "\n")
+Z.write_bytes(buf.getvalue()); print("wrote", Z.name, total, "GIFs,", round(Z.stat().st_size / 1e6, 1), "MB")
