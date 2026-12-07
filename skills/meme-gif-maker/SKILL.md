@@ -29,7 +29,9 @@ Pillow, ffmpeg and Chrome are installed. Wrap long commands in `timeout`. Do eve
    cylinders: `blob` (heads, bodies, noses, cheeks with bulges), `capsule` (limbs, necks, fingers), `roundBox` (torsos,
    jackets, furniture), `lathe` (ears, cups, hats), `tube` (brows, hair, wires), `face` (lidded eyes, brows and mouth with
    a `set` pose and `fit(head)` to seat them on the head), `look` (soft three-point light and tone mapping) and `track`
-   (eased keyframes). The template shows each in use; read kit.js's comments for the options. Never show the clip in the page (no image planes, textures or
+   (eased keyframes). The template's comments show each call; read kit.js's comments for the options. Shape faces into the
+   head with `blob` bulges rather than sticking extra spheres on (stuck-on bulbs read as lumps), and keep features attached.
+   The kit `examples/kit-demo` is only a demo: build your own subject, never adapt it. Never show the clip in the page (no image planes, textures or
    flipbooks of its frames) and do not ship `source/` with it. Match the framing first: if the subject fills the frame in
    the clip, it fills the frame in yours.
    - Place the big shapes first: on one source frame, measure where the head outline, eyes, nose, mouth and ears sit

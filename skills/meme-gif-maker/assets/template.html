@@ -1,23 +1,29 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meme loop</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#2a2622}canvas{display:block;width:100%;height:100%}</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
 <script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
 <script type="module">
-// Starter scene built from kit.js (smooth parts, face rig, soft light). Replace the demo head with the clip's subject.
+// Starter: renderer, camera, kit look and the loop contract. The scene is empty on purpose: build the clip's subject
+// from your own description of it (README), using kit.js parts. Shape faces INTO the head with blob bulges (cheeks, brow
+// ridge, jaw, snout) instead of sticking extra spheres on it; keep added features flat-ish and attached.
+// Examples (delete what you do not use):
+//   const sk = K.skin(0xc89a78);
+//   const head = K.blob(1, 1.1, .95, sk, {bulges:[{dir:[0,.3,1],amount:.1,width:.3}, {dir:[.6,-.2,.8],amount:.08,width:.35}]});
+//   const f = K.face({eyeGap:.5, eyeR:.12, skinMat:sk, mouthY:-.55}); f.position.set(0,.15,0); head.add(f); f.fit(head);
+//   f.set({lidL:.6, lidR:.6, look:[.3,0], browL:.4, smile:.6, asym:.5});      // per frame, from your face curves
+//   const arm = K.capsule([.9,-1,0], [1.4,-1.8,.3], .16, .13, K.cloth(0x222222));
+//   const body = K.roundBox(1.8,1.3,1,.3, K.cloth(0x333a44));
+//   const ear = K.lathe([[0,0],[.06,.1],[.12,.3],[.1,.34],[0,.3]], sk);
+//   const brow = K.tube([[-.3,.3,.9],[0,.34,.95],[.3,.3,.9]], .03, K.cloth(0x2a2018));
+//   const yaw = K.track([[0,.4],[1.2,.1],[3,.1]]);   // eased keyframes: yaw(t)
 import * as THREE from 'three'; import * as K from './kit.js';
-const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,16/9,.1,50); camera.position.set(0,.1,5.2); camera.lookAt(0,.05,0);
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,16/9,.1,100); camera.position.set(0,0,6); camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
-K.look(renderer,scene,{bg:0x2a2622,keyDir:[-3,4,5]});
-const sk=K.skin(0x8a9a5a), head=new THREE.Group(); scene.add(head);
-head.add(K.blob(.95,1.0,.9,sk,{bulges:[{dir:[.55,-.25,.8],amount:.16,width:.35},{dir:[-.55,-.25,.8],amount:.16,width:.35},{dir:[0,.3,1],amount:.1,width:.35},{dir:[0,-.6,.6],amount:.12,width:.4}]}));
-const nose=K.blob(.24,.2,.22,sk); nose.position.set(0,-.12,.92); head.add(nose);
-[-1,1].forEach(s=>{const ear=K.lathe([[.0,0],[.05,.05],[.06,.2],[.14,.32],[.12,.36],[.0,.3]],sk); ear.rotation.z=s*-1.2; ear.position.set(s*.95,.25,0); head.add(ear);});
-const f=K.face({eyeGap:.5,eyeR:.12,skinMat:sk,browColor:0x2c3a1c,lipColor:0x5a4a30,mouthY:-.62,mouthW:.55,browY:.2}); f.position.set(0,.18,0); head.add(f); f.fit(head.children[0]);
-const body=K.roundBox(1.9,1.2,1,.35,K.cloth(0x4a3a2a)); body.position.set(0,-1.55,-.1); scene.add(body);
-const lid=K.track([[0,1],[1.2,1],[1.8,.55],[3,.55]]), low=K.track([[0,0],[1.2,0],[1.8,.4],[3,.4]]), sm=K.track([[0,0],[1.5,0],[2.4,.8],[3,.8]]),
-  as=K.track([[0,0],[1.5,0],[2.4,.9],[3,.9]]), brow=K.track([[0,0],[1.4,0],[2,.6],[3,.6]]), lk=K.track([[0,[0,0]],[.8,[.6,0]],[1.4,[0,0]],[3,[0,0]]]), yaw=K.track([[0,.35],[1.4,.1],[3,.1]]);
-const duration=3; let playing=true, start=performance.now();
-function draw(t){t=((t%duration)+duration)%duration; head.rotation.y=yaw(t); f.set({lidL:lid(t),lidR:lid(t),lowL:low(t),lowR:low(t),smile:sm(t),asym:as(t),browR:brow(t),browL:brow(t)*.3,browTilt:-.4*brow(t),look:lk(t)}); renderer.render(scene,camera);}
+K.look(renderer,scene,{bg:0x20242c});
+// ... build the scene here ...
+const duration=3;   // set to the clip's length from source/info.json
+let playing=true, start=performance.now();
+function draw(t){t=((t%duration)+duration)%duration; /* pose everything for time t */ renderer.render(scene,camera);}
 function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
 window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
 (function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
