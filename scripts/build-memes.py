@@ -34,7 +34,7 @@ pack = (f'<div class="dl"><a class="btn" href="assets/memes/qwen-meme-pack.zip" 
 # Later homages the owner picked (2026-12-06), made on a second machine; staged by stage-more-memes.py
 MAN = D / "assets" / "memes" / "more" / "manifest.json"
 more = json.loads(MAN.read_text()) if MAN.is_file() else {}
-MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 64, "micdrop": 100, "rollsafe": 89, "ohhh": 22}
+MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 64, "micdrop": 100, "rollsafe": 89, "ohhh": 22, "peek-kit": 25, "peek-7c": 25}
 HOW = {"bench": ("same brief as above", "7/7"), "skill": ("meme skill, one message", "skill")}
 RADMIN = {}
 for slug, m in more.items():   # Radiance runs that were only in the pack: same card as the first five
@@ -48,7 +48,7 @@ def mcard(n, slug, m, lbl):
     return f'''<article class="m"><video autoplay muted loop playsinline preload="metadata" poster="{e(m["poster"])}"><source src="{e(m["video"])}" type="video/mp4"></video>
 <div class="mb"><div class="mh"><span class="no">No. {n}</span><span class="sc">{badge}</span></div>
 <p class="lbl">{lbl}</p><p class="pr">“{e(m["scene"])}”</p>
-<p class="ft">about {MINUTES.get(slug, "?")} min of work · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>'''
+<p class="ft">about {MINUTES.get(slug, "?")} min on {"the Strix Halo" if m.get("machine", "halo") == "halo" else "two R9700s"} · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>'''
 later = [(k, v) for k, v in more.items() if v["how"] != "rad"]   # pack numbers 17+ in manifest order
 num = {k: i for i, (k, _) in enumerate(later, len(cards) + 1)}
 bcards = [mcard(num[k], k, m, "The prompt Qwen got (on the Strix Halo mini PC)") for k, m in later if m["how"] == "bench"]
@@ -56,7 +56,7 @@ scards = [mcard(num[k], k, m, "What the clip shows") for k, m in later if m["how
 mcards = bcards + scards
 SKILL = "https://github.com/boxwrench/qwen4-35b-a3b-wrench/tree/main/skills/meme-gif-maker"
 skill_html = f'''<h1>Qwen 4 makes memes</h1>
-<p class="lede"><a href="{SKILL}">meme-gif-maker</a> is an agent skill for Qwen4-35B-A3B. Hand it any GIF or short clip and it rebuilds the moment as a real-time 3D scene, then exports a GIF or MP4 with your own caption, plus a web page where anyone can change the text. Qwen describes the clip in words first, builds its own characters from a small kit of smooth parts, then checks its render against the clip in about ten close-up rounds before exporting. Each of these four came from one chat message on an AMD Strix Halo mini PC, with no corrections.</p>
+<p class="lede"><a href="{SKILL}">meme-gif-maker</a> is an agent skill for Qwen4-35B-A3B. Hand it any GIF or short clip and it rebuilds the moment as a real-time 3D scene, then exports a GIF or MP4 with your own caption, plus a web page where anyone can change the text. Qwen describes the clip in words first, builds its own characters from a small kit of smooth parts, then checks its render against the clip in about ten close-up rounds before exporting. Each of these came from one chat message with no corrections, on an AMD Strix Halo mini PC or on two Radeon R9700s.</p>
 <div class="steps"><h3>How to make your own</h3><ol>
 <li><b>You need</b> Qwen4-35B-A3B served locally (any OpenAI-compatible endpoint, thinking on high), an agent harness that loads skills (<a href="https://github.com/earendil-works/pi">pi</a> or DeepSeek's dsh), and Python 3 with Pillow, ffmpeg and Chrome on the same machine.</li>
 <li><b>Get the skill:</b> clone the repo or download the <a href="{SKILL}">skills/meme-gif-maker</a> folder.</li>

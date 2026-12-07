@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shrek peek</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#14120d}canvas{display:block;width:100%;height:100%;filter:sepia(.45) saturate(.62) contrast(1.12) brightness(.95)}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,16/9,.1,60); camera.position.set(0,.1,5.4); camera.lookAt(0,.05,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x14110d,exposure:.72,key:0xffe9c9,keyI:3.6,keyDir:[-4,2,2],fill:0xb8c0d8,fillI:.06,rim:0xfff2dd,rimI:.5,sky:0xd8dcc8,ground:0x241c12,hemi:.09});
+
+// ---- Shrek's head ----
+const sk=K.skin(0x6e734f,{rough:.5,sheen:0xe8e4c8});
+const head=new THREE.Group(); scene.add(head);
+const skull=K.blob(1.0,1.3,1.02,sk,{bulges:[
+  {dir:[.6,-.25,.75],amount:.18,width:.45},{dir:[-.6,-.25,.75],amount:.18,width:.45},  // wide cheeks/jaw
+  {dir:[.55,-.5,.65],amount:.12,width:.38},{dir:[-.55,-.5,.65],amount:.12,width:.38},  // cheek pouches
+  {dir:[0,.45,.8],amount:.1,width:.4},                                                 // brow ridge
+  {dir:[0,-.75,.45],amount:.18,width:.5},                                              // heavy rounded chin
+  {dir:[0,-.9,.25],amount:.15,width:.45},                                              // under-jaw bulk
+  {dir:[0,.9,.2],amount:.06,width:.5}]});                                              // tall bald cranium
+head.add(skull);
+// trumpet ear, image-left (his right), thin stem flaring to a wide rim
+const ear=K.lathe([[0,0],[.07,0],[.06,.1],[.058,.22],[.075,.34],[.13,.46],[.22,.56],[.27,.62],[.235,.645],[.16,.56],[.09,.48],[.055,.42],[0,.4]],sk);
+ear.scale.set(.85,.85,.85); ear.rotation.z=.6; ear.rotation.x=-.35; ear.position.set(-.78,.98,.05); head.add(ear);
+
+// face rig: heavy lids, angry dark brows, wide sly one-sided smirk
+const f=K.face({eyeGap:.62,eyeR:.14,skinMat:sk,irisColor:0x2a2010,browColor:0x8b9068,lipColor:0x4a4b34,lipR:.4,mouthY:-.95,mouthW:1.2,mouthZ:.1,browY:.28});
+f.position.set(0,.4,0); head.add(f); f.fit(skull,{eyeDepth:.12});
+// hide the kit's eyes (first two children) — Shrek's eyes are custom dark slits; kit brows blend into skin
+f.children[0].visible=false; f.children[1].visible=false;
+
+head.updateMatrixWorld(true);
+const rc=new THREE.Raycaster();
+const surfZ=(x,y)=>{ rc.set(new THREE.Vector3(x,y,5),new THREE.Vector3(0,0,-1)); const h=rc.intersectObject(skull,true)[0]; return h? h.point.z : 1; };
+
+// custom heavy-lidded eyes: dark sunken socket, small eyeball, overhanging skin lid shelf
+const socketM=new THREE.MeshStandardMaterial({color:0x12100a,roughness:1});
+const ballM=new THREE.MeshStandardMaterial({color:0x4a4736,roughness:.4});
+const irisM=new THREE.MeshStandardMaterial({color:0x4a4230,roughness:.25});
+const pupilM=new THREE.MeshStandardMaterial({color:0x050505,roughness:.2});
+const browM=K.cloth(0x1c1b10);
+const creaseM=new THREE.MeshStandardMaterial({color:0x4f5238,roughness:.8});
+for(const s of [-1,1]){
+  const x=s*.38, z0=surfZ(x,.29);
+  // dark sunken socket
+  const socket=new THREE.Mesh(new THREE.CircleGeometry(.18,32),socketM);
+  socket.position.set(x,.28,z0-.06); socket.scale.set(1.6,1,1); head.add(socket);
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(.12,24,18),ballM);
+  ball.position.set(x,.27,z0-.02); ball.scale.set(1.4,.7,.5); head.add(ball);
+  const iris=new THREE.Mesh(new THREE.CircleGeometry(.065,24),irisM);
+  iris.position.set(x-s*.02,.265,z0+.04); head.add(iris);
+  const pupil=new THREE.Mesh(new THREE.CircleGeometry(.028,20),pupilM);
+  pupil.position.set(x-s*.02,.265,z0+.047); head.add(pupil);
+  // angry brow slanting down toward the nose bridge, hugging the socket
+  const pts=[[s*.62,.42],[s*.36,.6],[s*.1,.4]].map(([px,py])=>[px,py,surfZ(px,py)+.02]);
+  head.add(K.tube(pts,.11,browM,24));
+  // smile crease from nose side down to mouth corner
+  const cr=K.tube([[s*.24,-.26,1.06],[s*.5,-.44,.92],[s*.62,-.6,.78]],.03,creaseM,16); head.add(cr);
+}
+
+// big potato nose low between the cheeks, wide and flat like the source
+const nose=K.blob(.32,.22,.32,sk); nose.position.set(0,-.2,1.06); head.add(nose);
+// nostrils
+const nostrilM=new THREE.MeshStandardMaterial({color:0x1a170e,roughness:1});
+for(const s of [-1,1]){ const n=new THREE.Mesh(new THREE.SphereGeometry(.04,12,10),nostrilM); n.position.set(s*.11,-.32,1.28); n.scale.set(1.3,.8,.7); head.add(n); }
+
+// dark cloth collar (moves with the head)
+const collar=K.roundBox(2.4,1.1,1.4,.4,K.cloth(0x2a2116)); collar.position.set(-.1,-1.75,-.25); head.add(collar);
+
+// ---- cream door frame bar, right edge, closer to camera ----
+const barMat=new THREE.MeshStandardMaterial({color:0xd9d2b2,roughness:.85});
+const bar=K.roundBox(.55,9,.6,.08,barMat); bar.position.set(.72,0,.9); scene.add(bar);
+
+// ---- animation: head eases out from behind the bar over the full 5.2 s, expression held ----
+const duration=5.2;
+const hx=K.track([[0,.28],[4.8,-.1],[5.2,-.1]]);
+const hz=K.track([[0,-.4],[4.8,.05],[5.2,.05]]);
+const hy=K.track([[0,.1],[4.8,0],[5.2,0]]);
+const hyaw=K.track([[0,.15],[4.8,.05],[5.2,.05]]);
+const roll0=K.track([[0,-.12],[4.8,-.05],[5.2,-.05]]);
+const bx=K.track([[0,.72],[4.8,.97],[5.2,.97]]);
+let playing=true, start=performance.now();
+function draw(t){t=((t%duration)+duration)%duration;
+  head.position.set(hx(t),hy(t),hz(t)); head.rotation.z=roll0(t); head.rotation.y=hyaw(t);
+  bar.position.x=bx(t);
+  f.set({lidL:.45,lidR:.4,lowL:.5,lowR:.45,smile:.85,asym:.8,browTilt:-.55,browL:.1,browR:.1,look:[-.25,0],mouthW:1});
+  f.children.forEach(c=>{ if(c.isMesh) c.visible=false; });   // hide kit brows (skin-coloured tubes) re-added by set()
+  renderer.render(scene,camera);}
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

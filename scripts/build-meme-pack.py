@@ -15,14 +15,16 @@ rad.update({n: (D.parent / f).read_bytes() for n, f in OVERRIDE.items()})
 lines = [l for l in old.read("README.txt").decode().splitlines() if l.startswith("qwen-meme-")][:len(rad)]
 more = [(k, m) for k, m in json.loads((D / "assets/memes/more/manifest.json").read_text()).items() if m["how"] != "rad"]
 total = len(rad) + len(more)
+nb = sum(1 for _, m in more if m["how"] == "bench")
 head = f"""Qwen meme pack: {total} reaction-GIF homages made by Qwen4-35B-A3B
 
 Each one is a real-time three.js loop that Qwen4-35B-A3B (3B active parameters) built after studying a famous reaction
-GIF frame by frame. 01-{len(rad):02d} were made unattended on two AMD Radeon R9700s; {len(rad) + 1:02d}-{total:02d} on an AMD Strix Halo mini PC,
-the last four with the meme-gif-maker skill from a single chat message. The originals are not included.
-Below is the scene for each. Loops are 600 px on the longer side, labelled in the corner. Use them freely in chat.
+GIF frame by frame. 01-{len(rad):02d}: unattended on two AMD Radeon R9700s from the frames plus one neutral sentence.
+{len(rad) + 1:02d}-{len(rad) + nb:02d}: the same brief on an AMD Strix Halo mini PC. {len(rad) + nb + 1:02d}-{total:02d}: made with the meme-gif-maker skill from a
+single chat message (on either machine). The originals are not included. Below is the scene for each.
+Loops are about 600 px on the longer side, labelled in the corner. Use them freely in chat.
 
-More: https://boxwrench.github.io/qwen4-35b-a3b-wrench/memes.html
+More, and how to use the skill: https://boxwrench.github.io/qwen4-35b-a3b-wrench/memes.html
 """
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:

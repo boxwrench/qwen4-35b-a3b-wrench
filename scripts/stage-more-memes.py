@@ -42,6 +42,12 @@ for slug, run, scene in [
  ("catyell", "catyell", "An indignant character gestures while a bewildered cat sits at a table."),
 ]:
     PICKS.append((slug, R / RAD.format(run), MG / f"{slug}.gif", "rad", scene))
+
+# owner 2026-12-06: two door peeks from the meme skill on Radiance ("not accurate but still funny")
+PEEK = "A big round-headed figure with little ear stalks slowly leans in from behind a door frame and peeks into the dark room."
+PICKS += [("peek-kit", H / "m8-peek-rad", G / "meme-gifs/peek-kit.gif", "skill", PEEK),
+          ("peek-7c", H / "human-meme7c", G / "meme-gifs/peek-7c.gif", "skill", PEEK)]
+RADIANCE_SKILL = {"peek-kit", "peek-7c"}
 only = set(sys.argv[1:])
 out = D / "assets/memes/more"; out.mkdir(parents=True, exist_ok=True)
 man = json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").is_file() else {}
@@ -63,6 +69,7 @@ for slug, src, gif, how, scene in PICKS:
     PS = R / "results/meme-pack-src"; PS.mkdir(exist_ok=True); shutil.copy2(gif, PS / f"{slug}.gif")   # pack source, kept out of docs/
     man[slug] = {"scene": scene, "how": how, "video": f"assets/memes/more/{slug}/video.mp4", "poster": f"assets/memes/more/{slug}/poster.jpg",
                  "live": f"assets/live-evidence/more-{slug}/index.html", "gif": f"results/meme-pack-src/{slug}.gif"}
+    man[slug]["machine"] = "rad" if (how == "rad" or slug in RADIANCE_SKILL) else "halo"
     if how == "rad": man[slug]["wall_s"] = json.loads((src / "run.json").read_text()).get("wall_s")
     print("staged", slug)
 order = [p[0] for p in PICKS]

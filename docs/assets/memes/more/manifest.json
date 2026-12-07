@@ -5,7 +5,8 @@
   "video": "assets/memes/more/leo/video.mp4",
   "poster": "assets/memes/more/leo/poster.jpg",
   "live": "assets/live-evidence/more-leo/index.html",
-  "gif": "results/meme-pack-src/leo.gif"
+  "gif": "results/meme-pack-src/leo.gif",
+  "machine": "halo"
  },
  "spiderman": {
   "scene": "Two identical costumed superheroes in red-and-blue suits stand facing each other on a street and point accusingly at one another.",
@@ -13,7 +14,8 @@
   "video": "assets/memes/more/spiderman/video.mp4",
   "poster": "assets/memes/more/spiderman/poster.jpg",
   "live": "assets/live-evidence/more-spiderman/index.html",
-  "gif": "results/meme-pack-src/spiderman.gif"
+  "gif": "results/meme-pack-src/spiderman.gif",
+  "machine": "halo"
  },
  "mindblown": {
   "scene": "A man raises both hands beside his head and flings his fingers outward as a glowing ring bursts around his head: mind blown.",
@@ -21,7 +23,8 @@
   "video": "assets/memes/more/mindblown/video.mp4",
   "poster": "assets/memes/more/mindblown/poster.jpg",
   "live": "assets/live-evidence/more-mindblown/index.html",
-  "gif": "results/meme-pack-src/mindblown.gif"
+  "gif": "results/meme-pack-src/mindblown.gif",
+  "machine": "halo"
  },
  "dealwithit": {
   "scene": "A pixel-art dog rises into a green retro-screen frame while a pair of black pixel sunglasses slides down and lands on its face.",
@@ -29,7 +32,8 @@
   "video": "assets/memes/more/dealwithit/video.mp4",
   "poster": "assets/memes/more/dealwithit/poster.jpg",
   "live": "assets/live-evidence/more-dealwithit/index.html",
-  "gif": "results/meme-pack-src/dealwithit.gif"
+  "gif": "results/meme-pack-src/dealwithit.gif",
+  "machine": "halo"
  },
  "micdrop": {
   "scene": "A man in a tuxedo at a podium before gold curtains finishes his speech, touches his lips, then swings the microphone out at arm's length to drop it.",
@@ -37,7 +41,8 @@
   "video": "assets/memes/more/micdrop/video.mp4",
   "poster": "assets/memes/more/micdrop/poster.jpg",
   "live": "assets/live-evidence/more-micdrop/index.html",
-  "gif": "results/meme-pack-src/micdrop.gif"
+  "gif": "results/meme-pack-src/micdrop.gif",
+  "machine": "halo"
  },
  "rollsafe": {
   "scene": "A man in a leather jacket on a city street turns to the camera with a knowing grin and taps a finger against his temple.",
@@ -45,7 +50,8 @@
   "video": "assets/memes/more/rollsafe/video.mp4",
   "poster": "assets/memes/more/rollsafe/poster.jpg",
   "live": "assets/live-evidence/more-rollsafe/index.html",
-  "gif": "results/meme-pack-src/rollsafe.gif"
+  "gif": "results/meme-pack-src/rollsafe.gif",
+  "machine": "halo"
  },
  "ohhh": {
   "scene": "Friends outdoors erupt in excitement around the one calm guy in the middle, until one of them rushes the camera with his hands on his head.",
@@ -53,7 +59,8 @@
   "video": "assets/memes/more/ohhh/video.mp4",
   "poster": "assets/memes/more/ohhh/poster.jpg",
   "live": "assets/live-evidence/more-ohhh/index.html",
-  "gif": "results/meme-pack-src/ohhh.gif"
+  "gif": "results/meme-pack-src/ohhh.gif",
+  "machine": "halo"
  },
  "fine": {
   "scene": "A calmly smiling animal sits at a table with a mug, seemingly unbothered by a room on fire.",
@@ -62,7 +69,8 @@
   "poster": "assets/memes/more/fine/poster.jpg",
   "live": "assets/live-evidence/more-fine/index.html",
   "gif": "results/meme-pack-src/fine.gif",
-  "wall_s": 1314
+  "wall_s": 1314,
+  "machine": "rad"
  },
  "kombucha": {
   "scene": "A person reacts to a surprising taste, shifting from disgust to reluctant consideration.",
@@ -71,7 +79,8 @@
   "poster": "assets/memes/more/kombucha/poster.jpg",
   "live": "assets/live-evidence/more-kombucha/index.html",
   "gif": "results/meme-pack-src/kombucha.gif",
-  "wall_s": 430
+  "wall_s": 430,
+  "machine": "rad"
  },
  "popcorn": {
   "scene": "A person in a dark theater watches with amusement while eating popcorn.",
@@ -80,7 +89,8 @@
   "poster": "assets/memes/more/popcorn/poster.jpg",
   "live": "assets/live-evidence/more-popcorn/index.html",
   "gif": "results/meme-pack-src/popcorn.gif",
-  "wall_s": 2456
+  "wall_s": 2456,
+  "machine": "rad"
  },
  "sideeye": {
   "scene": "A puppet glances awkwardly sideways and back with guilty comic timing.",
@@ -89,7 +99,8 @@
   "poster": "assets/memes/more/sideeye/poster.jpg",
   "live": "assets/live-evidence/more-sideeye/index.html",
   "gif": "results/meme-pack-src/sideeye.gif",
-  "wall_s": 929
+  "wall_s": 929,
+  "machine": "rad"
  },
  "flames": {
   "scene": "A furry red puppet stands with both arms raised high and a wide-open mouth while a wall of flames roars and flickers behind it.",
@@ -98,7 +109,8 @@
   "poster": "assets/memes/more/flames/poster.jpg",
   "live": "assets/live-evidence/more-flames/index.html",
   "gif": "results/meme-pack-src/flames.gif",
-  "wall_s": 1546
+  "wall_s": 1546,
+  "machine": "rad"
  },
  "vibe": {
   "scene": "A white cat, seen side-on against a dark background, bobs its head up and down to a beat with half-closed eyes, completely in the groove.",
@@ -107,7 +119,8 @@
   "poster": "assets/memes/more/vibe/poster.jpg",
   "live": "assets/live-evidence/more-vibe/index.html",
   "gif": "results/meme-pack-src/vibe.gif",
-  "wall_s": 347
+  "wall_s": 347,
+  "machine": "rad"
  },
  "squint": {
   "scene": "A suspicious narrowing of the eyes and a slow lean toward the camera.",
@@ -116,7 +129,8 @@
   "poster": "assets/memes/more/squint/poster.jpg",
   "live": "assets/live-evidence/more-squint/index.html",
   "gif": "results/meme-pack-src/squint.gif",
-  "wall_s": 2167
+  "wall_s": 2167,
+  "machine": "rad"
  },
  "harold": {
   "scene": "A fixed smile slowly gives way to an uneasy glance.",
@@ -125,7 +139,8 @@
   "poster": "assets/memes/more/harold/poster.jpg",
   "live": "assets/live-evidence/more-harold/index.html",
   "gif": "results/meme-pack-src/harold.gif",
-  "wall_s": 1780
+  "wall_s": 1780,
+  "machine": "rad"
  },
  "boyfriend": {
   "scene": "One character turns to look back while their companion reacts in disbelief.",
@@ -134,7 +149,8 @@
   "poster": "assets/memes/more/boyfriend/poster.jpg",
   "live": "assets/live-evidence/more-boyfriend/index.html",
   "gif": "results/meme-pack-src/boyfriend.gif",
-  "wall_s": 2166
+  "wall_s": 2166,
+  "machine": "rad"
  },
  "nod": {
   "scene": "A quiet pause followed by an approving nod and smile.",
@@ -143,7 +159,8 @@
   "poster": "assets/memes/more/nod/poster.jpg",
   "live": "assets/live-evidence/more-nod/index.html",
   "gif": "results/meme-pack-src/nod.gif",
-  "wall_s": 1778
+  "wall_s": 1778,
+  "machine": "rad"
  },
  "catyell": {
   "scene": "An indignant character gestures while a bewildered cat sits at a table.",
@@ -152,6 +169,25 @@
   "poster": "assets/memes/more/catyell/poster.jpg",
   "live": "assets/live-evidence/more-catyell/index.html",
   "gif": "results/meme-pack-src/catyell.gif",
-  "wall_s": 2877
+  "wall_s": 2877,
+  "machine": "rad"
+ },
+ "peek-kit": {
+  "scene": "A big round-headed figure with little ear stalks slowly leans in from behind a door frame and peeks into the dark room.",
+  "how": "skill",
+  "video": "assets/memes/more/peek-kit/video.mp4",
+  "poster": "assets/memes/more/peek-kit/poster.jpg",
+  "live": "assets/live-evidence/more-peek-kit/index.html",
+  "gif": "results/meme-pack-src/peek-kit.gif",
+  "machine": "rad"
+ },
+ "peek-7c": {
+  "scene": "A big round-headed figure with little ear stalks slowly leans in from behind a door frame and peeks into the dark room.",
+  "how": "skill",
+  "video": "assets/memes/more/peek-7c/video.mp4",
+  "poster": "assets/memes/more/peek-7c/poster.jpg",
+  "live": "assets/live-evidence/more-peek-7c/index.html",
+  "gif": "results/meme-pack-src/peek-7c.gif",
+  "machine": "rad"
  }
 }
