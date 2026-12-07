@@ -21,9 +21,13 @@ Pillow, ffmpeg and Chrome are installed. Wrap long commands in `timeout`. Do eve
    every render against it. Then the beat sheet: loop length (from `source/info.json`), camera framing (how much of the frame the subject
    fills, angle, lens feel), composition (what is where), palette and lighting, and a timestamped list of key poses,
    expressions and movements. Note what actually moves; do not invent motion the clip does not have.
-3. **Build the page.** Copy `$SKILL/assets/template.html` to `index.html` and `$SKILL/assets/caption.js` to `caption.js`;
+3. **Build the page.** Copy `$SKILL/assets/template.html` to `index.html`, and `$SKILL/assets/caption.js` and `$SKILL/assets/kit.js` beside it;
    if there is no `./vendor/three.module.min.js`, copy `$SKILL/assets/vendor/` to `./vendor/`. Rebuild the scene with your
-   own three.js geometry, materials, lights and animation. Never show the clip in the page (no image planes, textures or
+   own three.js geometry, materials, lights and animation. Build characters from `kit.js` rather than raw boxes and
+   cylinders: `blob` (heads, bodies, noses, cheeks with bulges), `capsule` (limbs, necks, fingers), `roundBox` (torsos,
+   jackets, furniture), `lathe` (ears, cups, hats), `tube` (brows, hair, wires), `face` (lidded eyes, brows and mouth with
+   a `set` pose and `fit(head)` to seat them on the head), `look` (soft three-point light and tone mapping) and `track`
+   (eased keyframes). The template shows each in use; read kit.js's comments for the options. Never show the clip in the page (no image planes, textures or
    flipbooks of its frames) and do not ship `source/` with it. Match the framing first: if the subject fills the frame in
    the clip, it fills the frame in yours.
    - Place the big shapes first: on one source frame, measure where the head outline, eyes, nose, mouth and ears sit

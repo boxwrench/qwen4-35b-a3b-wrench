@@ -1,19 +1,24 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meme loop</title>
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18263a}canvas{display:block;width:100%;height:100%}</style>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meme loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#2a2622}canvas{display:block;width:100%;height:100%}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
-<script>window.MEME_DEFAULTS = {top:'', bottom:''};</script>
-<script src="./caption.js"></script>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
 <script type="module">
-import * as THREE from 'three';
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x18263a);
-const camera = new THREE.OrthographicCamera(-3,3,2,-2,.1,100); camera.position.set(0,0,10);
-const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
-const ball = new THREE.Mesh(new THREE.SphereGeometry(.65,32,24),new THREE.MeshNormalMaterial()); scene.add(ball);
-const duration = 2.4; let playing = true, start = performance.now();
-function draw(t) { const p=((t%duration)+duration)%duration/duration; ball.position.y = -1 + 2*Math.abs(Math.sin(Math.PI*p)); ball.rotation.y=2*Math.PI*p; renderer.render(scene,camera); }
-function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.left=-2*innerWidth/innerHeight;camera.right=2*innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
-window.__loop = {duration, seek(t){playing=false;draw(t)}};
-addEventListener('resize',resize); resize();
-function animate(now){if(playing) draw((now-start)/1000);requestAnimationFrame(animate)} requestAnimationFrame(animate);
+// Starter scene built from kit.js (smooth parts, face rig, soft light). Replace the demo head with the clip's subject.
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,16/9,.1,50); camera.position.set(0,.1,5.2); camera.lookAt(0,.05,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x2a2622,keyDir:[-3,4,5]});
+const sk=K.skin(0x8a9a5a), head=new THREE.Group(); scene.add(head);
+head.add(K.blob(.95,1.0,.9,sk,{bulges:[{dir:[.55,-.25,.8],amount:.16,width:.35},{dir:[-.55,-.25,.8],amount:.16,width:.35},{dir:[0,.3,1],amount:.1,width:.35},{dir:[0,-.6,.6],amount:.12,width:.4}]}));
+const nose=K.blob(.24,.2,.22,sk); nose.position.set(0,-.12,.92); head.add(nose);
+[-1,1].forEach(s=>{const ear=K.lathe([[.0,0],[.05,.05],[.06,.2],[.14,.32],[.12,.36],[.0,.3]],sk); ear.rotation.z=s*-1.2; ear.position.set(s*.95,.25,0); head.add(ear);});
+const f=K.face({eyeGap:.5,eyeR:.12,skinMat:sk,browColor:0x2c3a1c,lipColor:0x5a4a30,mouthY:-.62,mouthW:.55,browY:.2}); f.position.set(0,.18,0); head.add(f); f.fit(head.children[0]);
+const body=K.roundBox(1.9,1.2,1,.35,K.cloth(0x4a3a2a)); body.position.set(0,-1.55,-.1); scene.add(body);
+const lid=K.track([[0,1],[1.2,1],[1.8,.55],[3,.55]]), low=K.track([[0,0],[1.2,0],[1.8,.4],[3,.4]]), sm=K.track([[0,0],[1.5,0],[2.4,.8],[3,.8]]),
+  as=K.track([[0,0],[1.5,0],[2.4,.9],[3,.9]]), brow=K.track([[0,0],[1.4,0],[2,.6],[3,.6]]), lk=K.track([[0,[0,0]],[.8,[.6,0]],[1.4,[0,0]],[3,[0,0]]]), yaw=K.track([[0,.35],[1.4,.1],[3,.1]]);
+const duration=3; let playing=true, start=performance.now();
+function draw(t){t=((t%duration)+duration)%duration; head.rotation.y=yaw(t); f.set({lidL:lid(t),lidR:lid(t),lowL:low(t),lowR:low(t),smile:sm(t),asym:as(t),browR:brow(t),browL:brow(t)*.3,browTilt:-.4*brow(t),look:lk(t)}); renderer.render(scene,camera);}
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
 </script></body></html>
