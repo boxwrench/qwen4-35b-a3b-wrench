@@ -1,0 +1,160 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Surprised Pikachu</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#396a39}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+// Homage of surprised_pikachu.gif: flat cel-shaded close-up of a yellow Pokémon head in a blurred
+// forest. Orthographic camera: the source is a flat 2D cel, so depth must not magnify features.
+// Frame fractions map to world: x = fx-0.5, y = 0.5-fy, visible height exactly 1. See README.md.
+import * as THREE from 'three'; import * as K from './kit.js';
+
+const DURATION = 2.1;                       // source clip length (source/info.json)
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 50);
+camera.position.set(0, 0, 10);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.prepend(renderer.domElement);
+
+// ---- flat cel palette, sampled from the source frames ----
+const flat = (c) => new THREE.MeshBasicMaterial({ color: c });
+const M = {
+  yellow:  flat(0xefbe41), outline: new THREE.MeshBasicMaterial({ color: 0x3b1203, side: THREE.BackSide }),
+  iris:    flat(0x822908), white: flat(0xffffff), cheek: flat(0xcf531f),
+  mouth:   flat(0xec8060), mouthIn: flat(0xf2a68c), earTip: flat(0x661905),
+};
+const hull = (mesh, sx, sy, sz) => { const h = new THREE.Mesh(mesh.geometry, M.outline);
+  h.scale.set(sx, sy, sz); mesh.add(h); return h; };
+
+// ---- blurred forest backdrop: one procedural canvas. With the ortho camera the design square is
+//      exactly 1x1 world units, so the texture repeat maps its middle onto the 6x4 plane and the
+//      clamp at the edges lets wide windows smear edge colours instead of showing gaps ----
+function backdropTexture() {
+  const S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const c = cv.getContext('2d');
+  const g = c.createLinearGradient(0, 0, 0, S);
+  g.addColorStop(0, '#3c6b3a'); g.addColorStop(0.5, '#396a39'); g.addColorStop(1, '#4a7d3d');
+  c.fillStyle = g; c.fillRect(0, 0, S, S);
+  const blob = (x, y, r, col, a) => { const rg = c.createRadialGradient(x * S, y * S, 0, x * S, y * S, r * S);
+    rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = a; c.fillStyle = rg;
+    c.fillRect((x - r) * S, (y - r) * S, 2 * r * S, 2 * r * S); c.globalAlpha = 1; };
+  blob(0.15, 0.62, 0.40, '#2c5534', 0.55);          // darker green left of the head
+  blob(0.88, 0.08, 0.24, '#76ba97', 0.8);           // teal bokeh, top right
+  blob(0.03, 0.38, 0.17, '#4c933c', 0.8);           // light green bokeh, left
+  blob(0.98, 0.52, 0.15, '#6fae8c', 0.6);           // teal bokeh, right edge
+  blob(0.55, 0.95, 0.35, '#57944a', 0.4);           // lighter green, bottom
+  // diagonal brown trunk, top centre, plus its wedge on the left edge
+  c.fillStyle = '#914d3c';
+  c.beginPath();
+  c.moveTo(0.28 * S, 0); c.lineTo(0.79 * S, 0); c.lineTo(0.70 * S, 0.28 * S); c.lineTo(0.58 * S, 0.46 * S);
+  c.lineTo(0.30 * S, 0.46 * S); c.lineTo(0.08 * S, 0.30 * S); c.lineTo(0.0, 0.26 * S); c.lineTo(0.0, 0.08 * S);
+  c.lineTo(0.14 * S, 0.10 * S); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(70,35,25,0.35)';             // soft dot grain on the trunk
+  for (let y = 0.02; y < 0.44; y += 0.035) for (let x = 0.05; x < 0.8; x += 0.04) {
+    c.beginPath(); c.arc((x + (y * 7 % 0.04)) * S, y * S, 1.6, 0, 7); c.fill();
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.repeat.set(6, 4); t.offset.set(-2.5, -1.5);    // design square = middle 1x1 of the 6x4 plane
+  return t;
+}
+const bg = new THREE.Group(); bg.position.z = -0.6; scene.add(bg);
+bg.add(new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshBasicMaterial({ map: backdropTexture() })));
+// soft bokeh glints that drift almost imperceptibly over the loop (keeps the hold alive)
+function glintTexture() {
+  const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const c = cv.getContext('2d'); const rg = c.createRadialGradient(S/2, S/2, 0, S/2, S/2, S/2);
+  rg.addColorStop(0, 'rgba(255,255,255,0.9)'); rg.addColorStop(0.5, 'rgba(255,255,255,0.25)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = rg; c.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glintTex = glintTexture();
+const glints = [[0.88, 0.08, 0.34, 0.0], [0.03, 0.38, 0.26, 2.1], [0.98, 0.52, 0.22, 4.2]].map(([fx, fy, s, ph]) => {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, transparent: true, opacity: 0.35, depthWrite: false }));
+  sp.position.set(fx - 0.5, 0.5 - fy, 0.01); sp.scale.set(s, s, 1);
+  sp.userData = { ph }; bg.add(sp); return sp;
+});
+
+// ---- Pikachu: head group carries everything; local coords relative to head centre (0.585, 0.79) ----
+const head = new THREE.Group(); scene.add(head);
+const HEAD_C = new THREE.Vector3(0.085, -0.29, 0);
+
+// barrel skull: lathe profile = exact front silhouette (flat crown, near-vertical sides)
+const skull = K.lathe([
+  [0, -0.60], [0.10, -0.56], [0.18, -0.48], [0.28, -0.40], [0.34, -0.32], [0.375, -0.22],
+  [0.385, -0.10], [0.375, 0.0], [0.36, 0.10], [0.345, 0.18], [0.30, 0.26], [0.27, 0.30],
+  [0.23, 0.335], [0.18, 0.365], [0.12, 0.385], [0.06, 0.396], [0, 0.40],
+], M.yellow, 96);
+skull.scale.z = 0.75; head.add(skull); hull(skull, 1.02, 1.015, 1.02);
+
+// ears: flattened lathe spikes; the left one carries a dark red-brown tip that is slightly wider
+// than the ear itself so it covers the silhouette instead of reading as an inner stripe
+function ear(prof, tip, width, zscale) {
+  const g = new THREE.Group(); const top = prof[prof.length - 1][1];
+  const m = K.lathe(prof, M.yellow, 32); m.scale.set(width, 1, zscale); g.add(m);
+  hull(m, 1.10, 1.01, 0.62);
+  if (tip) { const t = K.lathe(tip, M.earTip, 32); t.scale.set(width, 1, zscale); g.add(t); }
+  return g;
+}
+const earLprof = [[0, 0], [0.105, 0.05], [0.088, 0.18], [0.060, 0.30], [0.030, 0.40], [0, 0.42]];
+const earLtip = [[0.066, 0.28], [0.049, 0.34], [0.031, 0.40], [0, 0.425]];
+const earL = ear(earLprof, earLtip, 1.35, 0.5); earL.position.set(-0.225, 0.25, -0.02); earL.rotation.z = 0.60; head.add(earL);
+// right ear: flat extruded fin matching the source silhouette exactly (widens off-screen)
+const earR = new THREE.Group();
+{
+  const sh = new THREE.Shape();
+  sh.moveTo(0.115, 0.39); sh.lineTo(0.45, 0.543); sh.lineTo(0.45, 0.281); sh.lineTo(0.255, 0.27); sh.closePath();
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }), M.yellow);
+  earR.add(m); hull(m, 1.03, 1.03, 1.01);
+}
+earR.position.set(0, 0, -0.02); head.add(earR);
+
+// face, local coords and surface z from the head ellipsoid
+const eyeL = new THREE.Group(); eyeL.position.set(-0.195, 0.18, 0.204); head.add(eyeL);
+eyeL.add(K.blob(0.048, 0.052, 0.020, M.iris));
+const hlL = K.blob(0.015, 0.015, 0.010, M.white); hlL.position.set(-0.014, 0.014, 0.014); eyeL.add(hlL);
+const eyeR = new THREE.Group(); eyeR.position.set(0.145, 0.18, 0.226); head.add(eyeR);
+eyeR.add(K.blob(0.048, 0.052, 0.020, M.iris));
+const hlR = K.blob(0.015, 0.015, 0.010, M.white); hlR.position.set(-0.014, 0.014, 0.014); eyeR.add(hlR);
+
+const nose = K.blob(0.026, 0.012, 0.010, M.iris); nose.position.set(-0.045, 0.085, 0.268); head.add(nose);
+const cheekL = K.blob(0.064, 0.062, 0.020, M.cheek); cheekL.position.set(-0.315, 0.02, 0.163); head.add(cheekL);
+const cheekR = K.blob(0.064, 0.062, 0.020, M.cheek); cheekR.position.set(0.265, 0.02, 0.207); head.add(cheekR);
+
+const mouth = new THREE.Group(); mouth.position.set(-0.025, -0.04, 0.315); head.add(mouth);
+mouth.add(K.blob(0.078, 0.068, 0.015, M.outline));
+const mFill = K.blob(0.066, 0.056, 0.015, M.mouth); mFill.position.z = 0.008; mouth.add(mFill);
+const mIn = K.blob(0.036, 0.022, 0.012, M.mouthIn); mIn.position.set(0, -0.020, 0.016); mouth.add(mIn);
+
+// ---- motion: 0-0.42 s the head slides left/settles while the mouth opens; then a hold ----
+const settleX = K.track([[0, 0.070], [0.42, 0.0]]);
+const settleY = K.track([[0, -0.010], [0.42, 0.0]]);
+const open    = K.track([[0, 0.72], [0.42, 1.0]]);
+const bgPan   = K.track([[0, 0.050], [0.42, 0.0]]);
+const TAU = Math.PI * 2;
+
+function draw(t) {
+  t = ((t % DURATION) + DURATION) % DURATION;
+  const idle = Math.sin(TAU * t / DURATION);            // period = loop: seamless
+  head.position.set(HEAD_C.x + settleX(t), HEAD_C.y + settleY(t) + 0.003 * idle, 0);
+  mouth.scale.set(open(t), open(t), 1);
+  earL.rotation.z = 0.60 + 0.012 * Math.sin(TAU * t / DURATION + 1.0);
+  earR.rotation.z = 0.010 * Math.sin(TAU * t / DURATION + 2.0);
+  bg.position.x = bgPan(t);
+  for (const s of glints) s.material.opacity = 0.20 + 0.08 * Math.sin(TAU * t / DURATION + s.userData.ph);
+  renderer.render(scene, camera);
+}
+let lastT = 0;
+function resize() {
+  const a = innerWidth / innerHeight;
+  camera.left = -0.5 * a; camera.right = 0.5 * a; camera.top = 0.5; camera.bottom = -0.5;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+  draw(lastT);
+}
+const step = (t) => { lastT = t; draw(t); };
+let playing = true, start = performance.now();
+window.__loop = { duration: DURATION, seek(t) { playing = false; step(t); } };
+addEventListener('resize', resize); resize();
+(function a(n) { if (playing) step((n - start) / 1000); requestAnimationFrame(a); })(0);
+</script></body></html>

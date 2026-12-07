@@ -34,7 +34,7 @@ pack = (f'<div class="dl"><a class="btn" href="assets/memes/qwen-meme-pack.zip" 
 # Later homages the owner picked (2026-12-06), made on a second machine; staged by stage-more-memes.py
 MAN = D / "assets" / "memes" / "more" / "manifest.json"
 more = json.loads(MAN.read_text()) if MAN.is_file() else {}
-MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 64, "micdrop": 100, "rollsafe": 89, "ohhh": 22, "peek-kit": 25, "peek-7c": 25, "shaq": 60, "pizzafire": 47}
+MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 64, "micdrop": 100, "rollsafe": 89, "ohhh": 22, "peek-kit": 25, "peek-7c": 25, "shaq": 60, "pizzafire": 47, "pikachu": 58, "cinema": 35}
 HOW = {"bench": ("same brief as above", "7/7"), "skill": ("meme skill, one message", "skill")}
 RADMIN = {}
 for slug, m in more.items():   # Radiance runs that were only in the pack: same card as the first five

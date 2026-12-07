@@ -209,5 +209,23 @@
   "gif": "results/meme-pack-src/pizzafire.gif",
   "note": "two follow-ups: add the room-on-fire shot, give him a face",
   "machine": "halo"
+ },
+ "pikachu": {
+  "scene": "A round yellow cartoon creature with pointed ears and red cheeks stares straight ahead, its mouth open in a small shocked O.",
+  "how": "skill",
+  "video": "assets/memes/more/pikachu/video.mp4",
+  "poster": "assets/memes/more/pikachu/poster.jpg",
+  "live": "assets/live-evidence/more-pikachu/index.html",
+  "gif": "results/meme-pack-src/pikachu.gif",
+  "machine": "halo"
+ },
+ "cinema": {
+  "scene": "A man in glasses and a black T-shirt, in black and white, slowly raises both hands beside his head in awe.",
+  "how": "skill",
+  "video": "assets/memes/more/cinema/video.mp4",
+  "poster": "assets/memes/more/cinema/poster.jpg",
+  "live": "assets/live-evidence/more-cinema/index.html",
+  "gif": "results/meme-pack-src/cinema.gif",
+  "machine": "halo"
  }
 }

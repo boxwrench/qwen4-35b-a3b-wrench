@@ -1,0 +1,160 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absolute Cinema — 3D meme loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:'ABSOLUTE CINEMA'};</script><script src="./caption.js"></script>
+<script type="module">
+// 3D homage of absolute_cinema.gif: deadpan man in glasses + black ribbed tee throws both hands up,
+// camera pulls back from a close bust to a wide shot. Monochrome, grey gradient wall. No clip frames shown.
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(28,1,.1,200);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+document.body.prepend(renderer.domElement);
+// monochrome grade: neutral white lights, desaturated palette
+K.look(renderer,scene,{bg:0x565656, key:0xffffff, fill:0xffffff, rim:0xffffff, keyI:1.5, fillI:.55, rimI:.7, hemi:.5, sky:0xf0f0f0, ground:0x3c3c3c, exposure:1.05});
+
+// ---------- backdrop: grey gradient wall, lighter left, darker right, faint vertical seam ----------
+{
+  const c=document.createElement('canvas'); c.width=1024; c.height=512; const g=c.getContext('2d');
+  const grad=g.createLinearGradient(0,0,1024,0);
+  grad.addColorStop(0,'#b4b4b4'); grad.addColorStop(.55,'#8a8a8a'); grad.addColorStop(1,'#4e4e4e');
+  g.fillStyle=grad; g.fillRect(0,0,1024,512);
+  g.fillStyle='rgba(0,0,0,.28)'; g.fillRect(1024*.78,0,3,512);          // panel seam
+  g.fillStyle='rgba(255,255,255,.10)'; g.fillRect(1024*.78+3,0,2,512);
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(60,30), new THREE.MeshBasicMaterial({map:tex}));
+  wall.position.set(0,2,-14); scene.add(wall);
+}
+
+// ---------- materials (monochrome palette) ----------
+const sk=K.skin(0xb9aca2,{rough:.6, sheen:0xd8ccc2, coat:.05});
+const hairM=K.cloth(0x141414,{rough:.7});
+const shirtM=(()=>{ const c=document.createElement('canvas'); c.width=128; c.height=8; const g=c.getContext('2d');
+  for(let x=0;x<128;x+=4){ g.fillStyle= x%8? '#181818':'#101010'; g.fillRect(x,0,4,8); }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(6,1); t.colorSpace=THREE.SRGBColorSpace;
+  return K.cloth(0xffffff,{rough:.95}); })();
+{ // attach rib texture to shirt material
+  const c=document.createElement('canvas'); c.width=128; c.height=8; const g=c.getContext('2d');
+  for(let x=0;x<128;x+=4){ g.fillStyle= x%8? '#1a1a1a':'#111111'; g.fillRect(x,0,4,8); }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(7,1); t.colorSpace=THREE.SRGBColorSpace;
+  shirtM.map=t; shirtM.color.set(0xffffff);
+}
+
+// ---------- character ----------
+const rig=new THREE.Group(); scene.add(rig);
+
+// torso: baggy ribbed tee
+const torso=K.roundBox(3.3,2.0,.9,.34,shirtM); torso.position.set(0,.35,0); rig.add(torso);
+const neck=K.capsule([0,1.35,0],[0,1.75,0],.2,.19,sk); rig.add(neck);
+
+// head
+const head=new THREE.Group(); head.position.set(0,2.05,0); rig.add(head);
+const headMesh=K.blob(.55,.68,.60,sk,{bulges:[
+  {dir:[0,-.55,.75],amount:.10,width:.5},          // jaw
+  {dir:[0,-.8,.5],amount:.08,width:.35},           // chin
+  {dir:[.55,-.15,.7],amount:.06,width:.4},         // cheeks
+  {dir:[.55,-.15,.7],amount:-.04,width:.3},        // slight hollow under cheekbones
+  {dir:[0,.25,1],amount:.06,width:.3}              // brow ridge
+]});
+head.add(headMesh);
+
+// face rig: heavy-lidded deadpan stare
+const face=K.face({eyeGap:.34,eyeR:.11,skinMat:sk,irisColor:0x241a12,lipColor:0x96766c,mouthY:-.34,mouthW:.26,browY:.19});
+face.position.set(0,.05,.25); head.add(face); scene.updateMatrixWorld(true); face.fit(headMesh,{eyeDepth:.8});
+
+// ears
+for(const s of[-1,1]){ const ear=K.blob(.08,.13,.05,sk); ear.position.set(s*.53,-.02,0); ear.rotation.z=s*-.15; head.add(ear); }
+
+// glasses: thick black rectangular frames + bridge + temples
+{
+  const fr=K.shiny(0x0a0a0a,{rough:.3});
+  const zg=.66;
+  for(const s of[-1,1]){
+    const cx=s*.20, w=.34, h=.25, r=.06;
+    const pts=[[cx-w/2+r,h/2,zg],[cx+w/2-r,h/2,zg],[cx+w/2,h/2-r,zg],[cx+w/2,-h/2+r,zg],
+               [cx+w/2-r,-h/2,zg],[cx-w/2+r,-h/2,zg],[cx-w/2,-h/2+r,zg],[cx-w/2,h/2-r,zg],[cx-w/2+r,h/2,zg]];
+    const rim=K.tube(pts,.035,fr,64); rim.position.y=.06; head.add(rim);
+    const lens=new THREE.Mesh(new THREE.PlaneGeometry(w-.04,h-.04),
+      new THREE.MeshPhysicalMaterial({color:0x1c1c1c,transparent:true,opacity:.28,roughness:.15,clearcoat:1}));
+    lens.position.set(cx,.06,zg-.01); head.add(lens);
+    const temple=K.tube([[cx+s*w/2,.08,zg],[s*.45,.09,.3],[s*.52,.07,-.1]],.025,fr,16); head.add(temple);
+  }
+  const bridge=K.tube([[-.05,.12,zg],[0,.16,zg],[.05,.12,zg]],.03,fr,16); head.add(bridge);
+}
+
+// hair: messy shag cap + fringe over the forehead + stray tufts
+{
+  const cap=K.blob(.60,.55,.62,hairM,{bulges:[{dir:[0,.2,1],amount:.12,width:.5}]});
+  cap.position.set(0,.24,-.04); head.add(cap);
+  const fringe=K.blob(.56,.38,.40,hairM,{bulges:[{dir:[0,-.5,.9],amount:.12,width:.4}]});
+  fringe.position.set(0,.34,.34); fringe.rotation.x=.45; head.add(fringe);
+  for(const s of[-1,1]){ const side=K.blob(.13,.26,.30,hairM); side.position.set(s*.50,.22,.05); side.rotation.z=s*.15; head.add(side); }
+  const tuft=K.blob(.20,.16,.20,hairM); tuft.position.set(.18,.62,.1); tuft.rotation.z=.5; head.add(tuft);
+  const tuft2=K.blob(.16,.14,.16,hairM); tuft2.position.set(-.25,.60,.05); tuft2.rotation.z=-.4; head.add(tuft2);
+  const strand=K.tube([[-.2,.55,.55],[-.05,.35,.62],[.05,.2,.6]],.03,hairM,16); head.add(strand);
+}
+
+// ---------- arms: rebuilt per frame from lerped joints ----------
+function makeHand(){ // palm + spread fingers + thumb, palm facing +z, fingers up
+  const h=new THREE.Group(); h.scale.setScalar(1.25);
+  const palm=K.blob(.15,.19,.08,sk); h.add(palm);
+  for(let i=0;i<4;i++){ const x=-.105+i*.07, sp=(i-1.5)*.16;
+    h.add(K.capsule([x,.14,0],[x+sp,.42-.03*Math.abs(i-1.5),0],.042,.036,sk)); }
+  h.add(K.capsule([-.13,-.02,.04],[-.26,.16,.1],.05,.04,sk)); // thumb
+  return h;
+}
+const arms=[-1,1].map(s=>{
+  const g=new THREE.Group(); rig.add(g);
+  const sleeve=new THREE.Group(), fore=new THREE.Group(), hand2=new THREE.Group(); g.add(sleeve,fore,hand2);
+  const hand=makeHand(); g.add(hand);
+  return {s,sleeve,fore,fore2:hand2,hand};
+});
+const JOINT={ // [shoulder, elbow, wrist] per pose (side x = s * value)
+  down:[[.95,1.05,0],[1.12,.2,.12],[1.16,-.95,.28]],
+  up:[[.95,1.05,0],[1.7,1.3,.05],[2.0,2.55,.1]]
+};
+function setLimb(group,a,b,r0,r1,mat){
+  const m=K.capsule(a,b,r0,r1,mat); group.clear(); group.add(m);
+}
+const raiseT=K.track([[.45,0],[.56,1]]);
+const zoomT=K.track([[.55,0],[.66,1]]);
+
+function poseArms(t){
+  const r=raiseT(t), sway=Math.sin(t*2*Math.PI/1.67)*.02;
+  for(const A of arms){
+    const s=A.s;
+    const j=[0,1,2].map(i=>{
+      const d=JOINT.down[i], u=JOINT.up[i];
+      return [s*(d[0]+(u[0]-d[0])*r), d[1]+(u[1]-d[1])*r+sway*.3, d[2]+(u[2]-d[2])*r];
+    });
+    // sleeve covers the upper arm; forearm bare in two segments
+    const mid=[j[0][0]+(j[1][0]-j[0][0])*.55,j[0][1]+(j[1][1]-j[0][1])*.55,j[0][2]+(j[1][2]-j[0][2])*.55];
+    setLimb(A.sleeve,j[0],mid,.30,.27,shirtM);
+    setLimb(A.fore,mid,j[1],.16,.14,sk);
+    setLimb(A.fore2,j[1],j[2],.14,.12,sk);
+    A.hand.position.set(j[2][0],j[2][1]+.16,j[2][2]);
+    A.hand.rotation.z=s*-.12*(1-r);
+  }
+}
+
+// ---------- camera: close bust → pull back to wide ----------
+function poseCamera(t){
+  const z=zoomT(t);
+  const d=6.8+(9.2-6.8)*z, ly=1.2+(1.05-1.2)*z;
+  camera.position.set(0,ly,d); camera.lookAt(0,ly,0);
+}
+
+const duration=1.67;
+let playing=true, start=performance.now();
+function draw(t){
+  t=((t%duration)+duration)%duration;
+  poseArms(t); poseCamera(t);
+  const b=Math.sin(t*2*Math.PI*1.1)*.01;           // breathing sway
+  head.position.y=2.05+b; head.rotation.y=Math.sin(t*2*Math.PI/1.67)*.02;
+  head.rotation.z=Math.sin(t*2*Math.PI/1.67+.7)*.01;
+  face.set({lidL:.52,lidR:.52,lowL:.45,lowR:.45,browL:-.15,browR:-.15,smile:-.05,asym:0,open:0,look:[0,0]});
+  renderer.render(scene,camera);
+}
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

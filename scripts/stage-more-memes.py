@@ -56,22 +56,30 @@ PICKS += [("shaq", H / "m10-shaq-nimo", G3 / "shaq.gif", "skill",
           ("pizzafire", H / "m10-pizzafire-nimo", G3 / "pizzafire.gif", "skill",
            "A man walks in through a door carrying pizza boxes, smiling; the shot cuts to the room behind him on fire, then back to him screaming with his hands up.")]
 NOTES = {"shaq": "one follow-up: make the shimmy bigger", "pizzafire": "two follow-ups: add the room-on-fire shot, give him a face"}
+
+# owner 2026-12-06 night: "Pikachu and absolute cinema, yes!"; cinema keeps its caption ("that's part of the meme")
+PICKS += [("pikachu", H / "m10-pikachu-nimo", G3 / "pikachu.gif", "skill",
+           "A round yellow cartoon creature with pointed ears and red cheeks stares straight ahead, its mouth open in a small shocked O."),
+          ("cinema", H / "m10-cinema-nimo", G3 / "cinema.gif", "skill",
+           "A man in glasses and a black T-shirt, in black and white, slowly raises both hands beside his head in awe.")]
+CAPTIONS = {"cinema": ("", "ABSOLUTE CINEMA")}
 only = set(sys.argv[1:])
 out = D / "assets/memes/more"; out.mkdir(parents=True, exist_ok=True)
 man = json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").is_file() else {}
 for slug, src, gif, how, scene in PICKS:
     if only and slug not in only: continue
     page = src / "index.html"; h = page.read_text()
-    assert "data:image" not in h and not re.search(r"""["'(]\.?/?source/""", h), f"{slug}: page loads reference frames"
+    code = re.sub(r"(?m)//.*$|/\*.*?\*/", "", h, flags=re.S)   # comments may mention source/info.json; only real loads count
+    assert "data:image" not in code and not re.search(r"""["'(]\.?/?source/""", code), f"{slug}: page loads reference frames"
     d = out / slug; d.mkdir(exist_ok=True)
     loop = d / "loop.mp4"
-    subprocess.run([sys.executable, str(RENDER), str(src), "--mp4", str(loop), "--top", "", "--bottom", ""], check=True, timeout=900)   # no caption text: owner wants only the label on chat GIFs, none on the site loops
+    subprocess.run([sys.executable, str(RENDER), str(src), "--mp4", str(loop), "--top", CAPTIONS.get(slug, ("", ""))[0], "--bottom", CAPTIONS.get(slug, ("", ""))[1]], check=True, timeout=900)   # no caption text: owner wants only the label on chat GIFs, none on the site loops
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-stream_loop", "2", "-i", str(loop), "-c:v", "libx264", "-crf", "21", "-pix_fmt", "yuv420p",
                     "-movflags", "+faststart", str(d / "video.mp4")], check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.6", "-i", str(loop), "-frames:v", "1", "-q:v", "3", str(d / "poster.jpg")], check=True)
     loop.unlink()
     live = D / "assets/live-evidence" / f"more-{slug}"; shutil.rmtree(live, ignore_errors=True); live.mkdir(parents=True)
-    (live / "index.html").write_text(re.sub(r"window\.MEME_DEFAULTS\s*=\s*\{[^}]*\}", "window.MEME_DEFAULTS={top:'',bottom:''}", h))   # live page starts blank; viewers add text
+    (live / "index.html").write_text(re.sub(r"window\.MEME_DEFAULTS\s*=\s*\{[^}]*\}", "window.MEME_DEFAULTS={top:'%s',bottom:'%s'}" % CAPTIONS.get(slug, ("", "")), h))   # live page starts blank; viewers add text
     for js in src.glob("*.js"): shutil.copy2(js, live / js.name)
     shutil.copytree(src / "vendor", live / "vendor")
     PS = R / "results/meme-pack-src"; PS.mkdir(exist_ok=True); shutil.copy2(gif, PS / f"{slug}.gif")   # pack source, kept out of docs/
