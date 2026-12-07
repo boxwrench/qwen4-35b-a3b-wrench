@@ -57,6 +57,7 @@ mcards = bcards + scards
 SKILL = "https://github.com/boxwrench/qwen4-35b-a3b-wrench/tree/main/skills/meme-gif-maker"
 skill_html = f'''<h1>Qwen 4 makes memes</h1>
 <p class="lede"><a href="{SKILL}">meme-gif-maker</a> is an agent skill for Qwen4-35B-A3B. Hand it any GIF or short clip and it rebuilds the moment as a real-time 3D scene, then exports a GIF or MP4 with your own caption, plus a web page where anyone can change the text. Qwen describes the clip in words first, builds its own characters from a small kit of smooth parts, then checks its render against the clip in about ten close-up rounds before exporting. Most of these came from one chat message with no corrections; where we asked for a fix, the card says so. Made on an AMD Strix Halo mini PC or on two Radeon R9700s.</p>
+<p class="follow">New memes and experiments land on X first: follow <a href="https://x.com/boxwrenchx">@boxwrenchx</a> for the latest.</p>
 <div class="steps"><h3>How to make your own</h3><ol>
 <li><b>You need</b> Qwen4-35B-A3B served locally (any OpenAI-compatible endpoint, thinking on high), an agent harness that loads skills (<a href="https://github.com/earendil-works/pi">pi</a> or DeepSeek's dsh), and Python 3 with Pillow, ffmpeg and Chrome on the same machine.</li>
 <li><b>Get the skill:</b> clone the repo or download the <a href="{SKILL}">skills/meme-gif-maker</a> folder.</li>
@@ -83,6 +84,7 @@ h1{{font:700 clamp(36px,5.5vw,64px)/1 "Space Grotesk",sans-serif;letter-spacing:
 .no{{font:700 22px "Space Grotesk",sans-serif}}.sc{{background:var(--acc);color:#14110d;font:700 13px "Space Grotesk",sans-serif;border-radius:999px;padding:4px 10px}}
 .lbl{{margin:10px 0 2px;color:var(--mut);font-size:12.5px;font-weight:600}}.pr{{margin:0;color:#dfe3e8;font-size:15px}}.ft{{margin:10px 0 0;color:var(--mut);font-size:13.5px}}
 .top a{{color:#dfe3e8}}
+.follow{{color:#dfe3e8;font-size:16px;margin:8px 0 0}}.follow.end{{margin-top:40px;text-align:center;font-size:17px}}
 .steps{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 20px 14px;margin:18px 0}}.steps h3{{font:700 20px "Space Grotesk",sans-serif;margin:12px 0 6px}}.steps li{{margin:8px 0;color:#dfe3e8}}.steps code{{background:#0f1218;padding:1px 6px;border-radius:6px;font-size:14px}}.steps p{{color:var(--mut)}}
 .how{{background:#0f1218;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:#cfd5dd;font:13.5px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto;margin:8px 0 4px}}
 h2{{font:700 clamp(26px,3.6vw,40px)/1.1 "Space Grotesk",sans-serif;margin:1.6em 0 .2em}}
@@ -97,6 +99,7 @@ h2{{font:700 clamp(26px,3.6vw,40px)/1.1 "Space Grotesk",sans-serif;margin:1.6em 
 <p class="lede">Qwen4-35B-A3B was given a famous reaction GIF as a folder of frames, plus one neutral sentence describing the scene, and asked to rebuild the motion and comic timing in three.js with characters of its own. We never show or name the originals: below each homage is the exact prompt text it got. One unattended run each on two Radeon R9700s; every loop passed a 7-point check (loads, loop length, deterministic, moves, no errors).</p>
 <div class="reels">{reels}</div>
 <div class="grid">{"".join(cards + bcards)}</div>
+<p class="follow end">For the latest, follow <a href="https://x.com/boxwrenchx">@boxwrenchx</a> on X.</p>
 </main></body></html>
 ''', encoding="utf-8")
 print("wrote docs/memes.html:", len(cards), "homages +", len(mcards), "more,", len(REELS), "reels")

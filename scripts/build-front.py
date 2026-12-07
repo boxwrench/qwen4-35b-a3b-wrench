@@ -181,17 +181,18 @@ footer{{color:var(--mut);font-size:13px;padding-block:28px 48px;border-top:1px s
   <div class="explore">
     <a href="games.html"><b>Games</b><span>Play them in the browser</span></a>
     <a href="aquarium.html"><b>Aquarium</b><span>Six live tanks</span></a>
-    <a href="memes.html"><b>Meme homages</b><span>Famous GIFs, rebuilt in 3D</span></a>
+    <a href="memes.html"><b>Memes</b><span>A meme skill, plus famous GIFs rebuilt in 3D</span></a>
     <a href="stories.html"><b>Data stories</b><span>Bitcoin, the WTF index</span></a>
     <a href="runs.html"><b>Runs log</b><span>Every number, every prompt</span></a>
     <a href="all.html"><b>All runs</b><span>Every video</span></a>
     <a href="qwen-design.html"><b>Qwen's own page</b><span>The site as Qwen redesigned it</span></a>
     <a href="https://boxwrench.dev/posts/qwen4-35b-a3b-bench/"><b>The write-up</b><span>On boxwrench.dev</span></a>
     <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench"><b>The repo</b><span>Evidence, briefs, scripts</span></a>
+    <a href="https://x.com/boxwrenchx"><b>Follow on X</b><span>@boxwrenchx for the latest</span></a>
   </div>
 </div></section>
 </main>
-<footer><div class="wrap">Qwen4-35B-A3B on two AMD Radeon AI PRO R9700s, unattended through an agent harness. Every score comes from a checker in the repo's evidence folders; one run per task unless a follow-up pass is named. Page designed by hand from the site's data; Qwen's own design is <a href="qwen-design.html">here</a>.</div></footer>
+<footer><div class="wrap">For the latest, follow <a href="https://x.com/boxwrenchx">@boxwrenchx</a> on X. Qwen4-35B-A3B on two AMD Radeon AI PRO R9700s, unattended through an agent harness. Every score comes from a checker in the repo's evidence folders; one run per task unless a follow-up pass is named. Page designed by hand from the site's data; Qwen's own design is <a href="qwen-design.html">here</a>.</div></footer>
 <script>
 {{
 const vids = [...document.querySelectorAll(".tile video")];
