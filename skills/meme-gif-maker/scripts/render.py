@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render a meme page's loop to MP4 and/or GIF, with optional caption text and a corner label.
-  python3 render.py [page_dir=.] [--mp4 meme.mp4] [--gif meme.gif] [--top TEXT] [--bottom TEXT] [--label TEXT]
+  python3 render.py [page_dir=.] [--mp4 meme.mp4] [--gif meme.gif] [--top TEXT] [--bottom TEXT] [--label TEXT] [--label-corner br|bl|tr|tl]
                     [--loops 1] [--gif-width 600] [--gif-fps 15]
 The page must define window.__loop = {duration, seek(t)} (seek pauses and renders that moment at once). Captions are
 passed to the page as ?top=&bottom= (caption.js draws them), so the MP4, the GIF and the live page all match; ?clean=1
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent)); import _chrome as C
 
 ap = argparse.ArgumentParser(); ap.add_argument("dir", nargs="?", default=".")
 ap.add_argument("--mp4", nargs="?", const="meme.mp4"); ap.add_argument("--gif", nargs="?", const="meme.gif"); ap.add_argument("--top", default=None); ap.add_argument("--bottom", default=None)
-ap.add_argument("--label", default=None); ap.add_argument("--loops", type=int, default=1)
+ap.add_argument("--label", default=None); ap.add_argument("--label-corner", default="br", choices=["br", "bl", "tr", "tl"]); ap.add_argument("--loops", type=int, default=1)
 ap.add_argument("--gif-width", type=int, default=600)  # longer side of the GIF
 ap.add_argument("--gif-fps", type=int, default=15); ap.add_argument("--page", default="index.html")
 a = ap.parse_args()
@@ -67,7 +67,8 @@ font = subprocess.run(["fc-match", "-f", "%{file}", "DejaVu Sans:bold"], capture
 lab = ""
 if a.label and font:
     safe = a.label.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’")
-    lab = (f",drawtext=fontfile={font}:text='{safe}':x=w-tw-10:y=h-th-9:fontsize=h*0.032:fontcolor=white@0.92:"
+    lx = "w-tw-10" if a.label_corner[1] == "r" else "10"; ly = "h-th-9" if a.label_corner[0] == "b" else "9"   # move it off a bottom caption with --label-corner tr
+    lab = (f",drawtext=fontfile={font}:text='{safe}':x={lx}:y={ly}:fontsize=h*0.032:fontcolor=white@0.92:"
            "box=1:boxcolor=black@0.45:boxborderw=5")
 if a.mp4:
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-stream_loop", str(max(0, a.loops - 1)), "-i", str(loop), "-vf", "null" + lab,
