@@ -237,5 +237,15 @@
   "live": "assets/live-evidence/more-facepalm/index.html",
   "gif": "results/meme-pack-src/facepalm.gif",
   "machine": "halo"
+ },
+ "rubbing": {
+  "scene": "A man in a bright yellow jacket leans out from behind a tree trunk in a sunny autumn park, rubbing his hands together with a scheming look.",
+  "how": "skill",
+  "video": "assets/memes/more/rubbing/video.mp4",
+  "poster": "assets/memes/more/rubbing/poster.jpg",
+  "live": "assets/live-evidence/more-rubbing/index.html",
+  "gif": "results/meme-pack-src/rubbing.gif",
+  "note": "one follow-up: put him behind the tree",
+  "machine": "halo"
  }
 }

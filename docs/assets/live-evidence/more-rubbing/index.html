@@ -1,0 +1,192 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rubbing hands — 3D meme loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+
+// ---------- renderer / camera / look ----------
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,5/3,.1,100);
+camera.position.set(0,0.15,7.2); camera.lookAt(0,0.05,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0xb5a274,exposure:1.05,sky:0xffe9c8,ground:0x4a3b28,hemi:.65,key:0xffdca8,keyI:2.5,fill:0xcfe0ff,fillI:.5,rim:0xfff0d0,rimI:1.5,keyDir:[3,4,5]});
+scene.fog=new THREE.Fog(0xb5a274,7.5,14);   // hazy warm distance
+
+// deterministic PRNG for the forest backdrop
+let seed=7; const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+
+// ---------- autumn forest backdrop (blurred trunks + bokeh) ----------
+{
+  const bark=K.cloth(0x574636), barkFar=K.cloth(0x6b5a44);
+  for(let i=0;i<9;i++){ // distant thin trunks
+    const t=new THREE.Mesh(new THREE.CylinderGeometry(.10+rnd()*.10,.14+rnd()*.12,14,10), i%2?bark:barkFar);
+    t.position.set(-3.4+rnd()*7.4, .4, -3.6-rnd()*2.4); t.rotation.z=(rnd()-.5)*.16; scene.add(t);
+  }
+  const bokehCols=[0xffc96a,0xf2a94c,0xe8d078,0xffb855,0xf0e0a0];
+  for(let i=0;i<34;i++){ // sun-through-leaves bokeh
+    const r=.10+rnd()*.26;
+    const m=new THREE.Mesh(new THREE.CircleGeometry(r,24), new THREE.MeshBasicMaterial({color:bokehCols[i%5],transparent:true,opacity:.28+rnd()*.25,fog:false}));
+    m.position.set(-3.6+rnd()*7.6, -1.6+rnd()*3.8, -3.2-rnd()*1.8); scene.add(m);
+  }
+}
+
+// ---------- the tree trunk (foreground left, close to the camera) ----------
+const trunk=new THREE.Group();
+{
+  const barkMat=K.cloth(0x4c3f2e,{rough:1});
+  const body=K.blob(1,1,1,barkMat,{seg:48,bulges:[
+    {dir:[0,.2,1],amount:.09,width:.5},
+    {dir:[0,-.3,1],amount:-.07,width:.4},
+    {dir:[.8,0,1],amount:.05,width:.5},
+    {dir:[-.8,0,1],amount:-.05,width:.5}]});
+  body.scale.set(1.2,7.5,.95); trunk.add(body);
+  // rough bark: tall dark/lit ridges fanned across the front, centred on the surface curve so
+  // they break the silhouette like real bark; x clamped inside so nothing projects past the trunk
+  const barkDark=K.cloth(0x32271a), barkLit=K.cloth(0x6f5f45);
+  // surface of the bulged body blob (bulges add ~6% to the front radius), so ridges always protrude
+  const surf=x=>Math.sqrt(Math.max(.02,1-(x/1.2)**2))*.95*1.06;
+  for(let i=0;i<24;i++){
+    const x=-1.02+i*.088+(rnd()-.5)*.04;   // fan across the whole visible face
+    const r=.05+rnd()*.085;                // varied widths keep the stripes from reading as planks
+    const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.3,10,8), i%2?barkDark:barkLit);
+    c.position.set(x,(rnd()-.5)*2,surf(x)-r*.15);
+    c.rotation.z=(rnd()-.5)*.07; c.rotation.x=(rnd()-.5)*.05;
+    trunk.add(c);
+  }
+  for(let i=0;i<8;i++){ // a few cross-grain chips for irregularity
+    const x=-.9+rnd()*1.7, y=-2.2+rnd()*4.4;
+    const chip=K.blob(.09+rnd()*.08,.16+rnd()*.2,.07,barkDark);
+    chip.position.set(x,y,surf(x)-.03); chip.rotation.z=rnd()*3; trunk.add(chip);
+  }
+  // flare: the trunk swells toward the bottom like the source
+  const flare=K.blob(1,1,1,barkMat,{seg:32,bulges:[{dir:[0,.3,1],amount:.06,width:.6}]});
+  flare.scale.set(1.45,2.6,1.05); flare.position.y=-4.6; trunk.add(flare);
+  trunk.position.set(-1.85,0,1.15); trunk.rotation.z=.13; scene.add(trunk);
+}
+
+// ---------- the man ----------
+const SKIN=0x5c3a26, JACKET=0xdcc916, HAIR=0x17110d;
+const sk=K.skin(SKIN), jacket=K.cloth(JACKET), hair=K.cloth(HAIR,{rough:.7});
+const man=new THREE.Group(); scene.add(man);
+man.scale.setScalar(1.22); man.position.set(-1.14,.26,-.15); // behind the trunk, tucked left
+
+// torso: leaning out from behind the trunk, body turned toward the tree
+const torso=K.roundBox(2.3,2.7,1.05,.42,jacket);
+torso.position.set(1.22,-.98,-.35); torso.rotation.z=-.14; torso.rotation.y=-.34; man.add(torso);
+const shoulder=K.blob(1.35,.55,.66,jacket); shoulder.position.set(.78,-.28,-.35); man.add(shoulder);
+const shoulderL=K.blob(.95,.7,.7,jacket); shoulderL.position.set(.3,-.18,-.4); man.add(shoulderL); // fills in right up to the trunk edge
+// jacket lapels sit low on the chest
+const collar=K.tube([[.45,-.25,.5],[.8,-.15,.56],[1.2,-.14,.4]],.07,jacket); man.add(collar);
+
+// neck + head
+const neck=K.capsule([.78,.18,.05],[.72,.62,.12],.20,.17,sk); man.add(neck);
+const head=K.blob(.58,.62,.56,sk,{seg:64,bulges:[
+  {dir:[0,.35,1],amount:.10,width:.30},   // brow ridge
+  {dir:[.6,-.25,.8],amount:.09,width:.35},// cheek
+  {dir:[-.6,-.25,.8],amount:.09,width:.35},
+  {dir:[0,-.6,.9],amount:.10,width:.35},  // jaw/chin
+]});
+const headPivot=new THREE.Group(); headPivot.position.set(.74,.96,.12); headPivot.scale.setScalar(1.07); headPivot.add(head); man.add(headPivot);
+// hair: a close cap following the skull, hairline high like a buzz cut
+const hairCap=K.blob(.605,.64,.585,hair,{bulges:[{dir:[0,.45,1],amount:.075,width:.5}]});
+hairCap.position.set(0,.035,-.005); head.add(hairCap);
+// ears
+for(const s of [-1,1]){
+  const ear=K.lathe([[0,0],[.04,.02],[.07,.08],[.06,.16],[.015,.20]],sk,24);
+  ear.position.set(s*.50,-.05,-.10); ear.rotation.z=s*-1.45; ear.scale.setScalar(.55); head.add(ear); // tucked back, barely peeking
+}
+// goatee and moustache: flat patches hugging the chin, not protruding lumps
+const goatee=K.blob(.13,.10,.07,K.cloth(0x1d150f)); goatee.position.set(0,-.55,.44); head.add(goatee);
+const stache=K.blob(.13,.03,.05,K.cloth(0x1d150f)); stache.position.set(0,-.36,.50); head.add(stache);
+
+// face rig
+const face=K.face({eyeGap:.38,eyeR:.058,skinMat:sk,irisColor:0x2a1a10,browColor:0x17110d,lipColor:0x7a4632,mouthY:-.34,mouthW:.28,lipR:.15,browY:.16});
+face.position.set(0,.09,.1); head.add(face); face.fit(head,{eyeDepth:.5});
+// heavy sly brows, low over the eyes (the rig's own are too fine at this eye size)
+const browMat=K.cloth(0x17110d);
+for(const s of [-1,1]){
+  const b=K.tube([[s*.07,.185,.57],[s*.20,.225,.54],[s*.33,.20,.46]],.032,browMat,16);
+  head.add(b);
+}
+
+// ---------- arms + hands ----------
+const sleeve=jacket;
+function armSeg(from,to){ return K.capsule(from,to,.13,.105,sleeve); }
+function makeHand(){
+  const g=new THREE.Group();
+  const palm=K.blob(.155,.20,.075,sk,{bulges:[{dir:[0,-.6,.6],amount:.06,width:.4}]}); g.add(palm);
+  for(let i=0;i<4;i++){ // fingers, kept close together
+    const x=-.075+i*.05;
+    g.add(K.capsule([x,.14,0],[x*1.05,.40+(i===0||i===3?-.03:.02),.02],.030,.024,sk,10));
+  }
+  g.add(K.capsule([.13,-.02,.03],[.26,.12,.08],.038,.03,sk,10)); // thumb
+  return g;
+}
+const handR=makeHand(), handL=makeHand(); handL.scale.x=-1;
+man.add(handR,handL);
+const cuffR=K.roundBox(.16,.16,.16,.05,K.cloth(0x141414)); man.add(cuffR); // black label patch on left cuff
+let limbs=[]; // rebuilt per frame
+function setLimbs(armDefs){
+  for(const m of limbs){ man.remove(m); m.geometry&&m.geometry.dispose(); }
+  limbs=[];
+  for(const [a,b] of armDefs){ const m=armSeg(a,b); man.add(m); limbs.push(m); }
+}
+
+// ---------- animation ----------
+const P=10.54/3, D=10.54;              // one rub-and-press cycle; D = full loop
+const w2=2*Math.PI*2/D;                // slow ambient sway, exactly 2 cycles per loop (seamless)
+const rubF=K.track([[0,0],[.12,1],[.40,1],[.50,0]]);            // rubbing intensity
+const press=K.track([[0,0],[.52,0],[.62,1],[.86,1],[.96,0],[1,0]]); // 1 = palms pressed; quick release before the cycle restarts (no snap at the seam)
+const headBob=K.track([[0,0],[.55,-.02],[.7,-.09],[.92,0],[1,0]]); // chin tucks toward hands, returns
+const browTrack=K.track([[0,.6],[.5,.75],[.7,.35],[.95,.6],[1,.6]]); // brows
+const smileTrack=K.track([[0,.55],[.5,.6],[.7,.85],[.92,.58],[1,.55]]);
+const squintTrack=K.track([[0,.75],[.5,.8],[.7,.95],[.92,.78],[1,.75]]);
+
+function draw(t){
+  t=((t%10.54)+10.54)%10.54;
+  const ph=(t%P)/P;                    // phase within the cycle
+  const rub=rubF(ph), pr=press(ph);
+
+  // hand targets: rubbing slide vs pressed-together
+  const slide=Math.sin(t*2*Math.PI*34/D)*.16*rub+.02*Math.sin(w2*t*5);  // quick slides (34 cycles/loop) + slow drift
+  const jig=pr*Math.sin(t*2*Math.PI*63/D)*.012;                   // squeeze jitter (63 cycles/loop, seamless)
+  const base=[.62,.14+.44*pr,.66+.04*pr]; // pressed palms reach the mouth, not the chin
+  const hR=new THREE.Vector3(base[0]+.055*(1-pr)+.015*pr, base[1]+.16*(1-pr)+slide+jig, base[2]+.10*pr);
+  const hL=new THREE.Vector3(base[0]-.055*(1-pr)-.015*pr, base[1]-.10*(1-pr)-slide+jig, base[2]+.06*pr);
+  handR.position.copy(hR); handL.position.copy(hL);
+  // rubbing: hands edge-on sliding past each other; pressed: palms facing, fingertips up in prayer pose
+  handR.rotation.set(-.15+.1*pr, .9*(1-pr)+1.30*pr, -.35*(1-pr));
+  handL.rotation.set(.15-.1*pr, -.9*(1-pr)-1.30*pr, .35*(1-pr));
+
+  // arms: shoulder -> elbow -> wrist, elbows swing with the rub
+  const shR=[1.62,-.05,.05], shL=[.05,.02,.15];
+  const wrR=[hR.x+.05,hR.y-.26,hR.z-.06], wrL=[hL.x-.05,hL.y-.26,hL.z-.06];
+  const elR=[1.5,-1.6,.3], elL=[.15,-1.65,.35]; // elbows low, near the bottom of the frame
+  setLimbs([[shR,elR],[elR,wrR],[shL,elL],[elL,wrL]]);
+  cuffR.position.set(wrL[0]+.02,wrL[1]+.16,wrL[2]); cuffR.rotation.set(0,0,.3);
+
+  // head: bob and slight tilt toward the hands while pressing, plus a slow ambient sway
+  headPivot.position.y=.96+headBob(ph)+.015*Math.sin(w2*t*2);
+  headPivot.rotation.x=.17*pr+.02*rub+.012*Math.cos(w2*t); // chin tucks further toward the hands
+  headPivot.rotation.y=-.20+.05*rub+.04*Math.sin(w2*t);
+  headPivot.rotation.z=.04*(1-pr)+.025*Math.cos(w2*t*2);
+
+  // face: sly squint, raised brows, one-sided smirk; eyes flick camera <-> hands
+  const squint=squintTrack(ph), brow=browTrack(ph), smile=smileTrack(ph);
+  const lookAtHands=rub>0.3?[.15,-.55]:[-.05,-.1];
+  face.set({lidL:1-.5*squint,lidR:1-.46*squint,lowL:squint*.85,lowR:squint*.75,
+    look:lookAtHands,browL:brow*.7,browR:brow*.65,browTilt:-.15,smile,asym:.45,
+    open:.10*pr,mouthW:1+.08*pr});
+  renderer.render(scene,camera);
+}
+
+// ---------- loop contract ----------
+const duration=10.54;
+let playing=true,start=performance.now();
+window.__loop={duration,seek(t){playing=false;draw(t)}};
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0);}
+addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

@@ -67,6 +67,10 @@ CAPTIONS = {"cinema": ("", "ABSOLUTE CINEMA"), "dealwithit": ("", "DEAL WITH IT"
 # owner 2026-12-07: "deal with it, facepalm good"; squint v2 and the temple-tap Roll Safe swapped in
 PICKS.append(("facepalm", H / "m11-facepalm-nimo", G / "meme-gifs-nimo-4/facepalm.gif", "skill",
               "A tired bald man in a dark uniform, in front of a glowing panel wall, closes his eyes, bows his head and slowly presses his palm over his face."))
+# owner 2026-12-07: "we'll upload hand rubbing" (after one follow-up putting him behind the tree)
+PICKS.append(("rubbing", H / "m11-rubbing-nimo", G / "meme-gifs-nimo-4/rubbing.gif", "skill",
+              "A man in a bright yellow jacket leans out from behind a tree trunk in a sunny autumn park, rubbing his hands together with a scheming look."))
+NOTES["rubbing"] = "one follow-up: put him behind the tree"
 NOTES["rollsafe"] = "one follow-up, on two R9700s: tap the temple, don't wave"
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
