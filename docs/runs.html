@@ -33,7 +33,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <p><a href="index.html">&larr; back to main page</a> &middot; <a href="https://github.com/boxwrench/qwen4-35b-a3b-wrench">Repo</a></p>
 <h1>Runs log</h1>
 <p>Every run we do &mdash; successes and failures &mdash; is public here with its prompt, settings and numbers. No hand-made cards: this page is generated from the evidence folders with <code>scripts/build-runs-log.py</code>. Runs are sorted newest first by finish time (<code>run.json</code> <code>end</code>), <strong>one run per row</strong>, and <strong>n=1 unless marked</strong> (one run per task and wording unless a label says otherwise). Missing values are shown as <code>n/a</code>; nothing is invented. The checker counts and the by-eye notes are kept separate and never merged.</p>
-<p class="count" id="count">77 runs shown</p>
+<p class="count" id="count">78 runs shown</p>
 <form class="filters" onsubmit="return false">
 <label>Task<select id="f-task"><option value="">All</option><option value="3D film (Blender/Cycles)">3D film (Blender/Cycles)</option>
 <option value="Blender tour">Blender tour</option>
@@ -65,6 +65,92 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 
 <article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
  data-effort="high" data-outcome="finished">
+<h3>q4rad-sc-towers-units-S4r-high <span class="badge finished">finished by itself</span></h3>
+<p class="sub">showcase &middot; effort high &middot; 2026-12-07 01:58 UTC</p>
+<table class="nums"><tr><th>Label</th><td>q4rad-sc-towers-units-S4r-high</td></tr>
+<tr><th>Task</th><td>showcase</td></tr>
+<tr><th>Engine</th><td>Radiance 2.6.0, iq8r int8 + DFlash2</td></tr>
+<tr><th>GPUs</th><td>2x R9700 (tp 2)</td></tr>
+<tr><th>Model</th><td>Qwen4-35B-A3B</td></tr>
+<tr><th>Reasoning effort</th><td>high</td></tr>
+<tr><th>Finished</th><td>2026-12-07 01:58 UTC</td></tr>
+<tr><th>Wall time</th><td>934 s (15.6 min)</td></tr>
+<tr><th>Model time</th><td>748.2 s</td></tr>
+<tr><th>Tool time</th><td>155.7 s</td></tr>
+<tr><th>Tokens</th><td>145,704</td></tr>
+<tr><th>Turns</th><td>146</td></tr>
+<tr><th>Decode</th><td>73.4 tok/s</td></tr>
+<tr><th>Render</th><td>n/a</td></tr>
+<tr><th>Checker</th><td>n/a</td></tr>
+<tr><th>How it ended</th><td>finished by itself</td></tr>
+<tr><th>Budget at end</th><td>17.1%</td></tr></table>
+
+<div class="links"><a href="assets/runs/q4rad-sc-towers-units-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-towers-units-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
+
+# Units pass on the tower-defense game
+
+This folder holds Crystal Pass, your tower-defense game (towers.html, game-logic.js, README.md, screenshot.png). Its rules pass every check. The owner&#x27;s note: make the units more interesting.
+
+Give the game units worth watching:
+- **Enemy variety:** at least four enemy kinds with clearly different silhouettes, colours and behaviour, for example a fast runner, a slow armoured brute, a swarm of small ones and a boss every few waves, mixed into the waves as they get harder. Each kind&#x27;s speed and health fit how it looks.
+- **Life:** walk, scuttle or hover cycles; enemies face the way they move along the path; hit flashes and knock-back; slowed enemies look frozen or iced; a satisfying death effect (burst, dissolve, debris) and a gold pop.
+- **Towers to match:** each tower type looks like what it does, turns to aim at its target, and shows its upgrade level.
+
+Keep the rules exactly as they are, because the same checker runs again: shortest paths and re-routing, refused blocking placements, gold, lives, leaks, game over, the `window.__td` hook and its fields (state().enemies keeps x, y, hp), and determinism for a seed. Enemy kinds must come from the seed so the same seed gives the same game. Check it by playing a few waves headlessly and looking at screenshots, update screenshot.png, and add a section to README.md on what you changed.
+
+## The original brief
+
+# Showcase: a 3D tower-defense game that plays right
+
+Make a tower-defense game in the browser, opened as `towers.html` (local files only, no network; three.js r160 is in
+`./vendor`). It should be fun and look good, and its rules must hold exactly.
+
+## Rules (the test checks these)
+
+- The battlefield is a grid of square cells. Enemies enter at a spawn cell and walk to a goal cell. Some cells are
+  blocked by scenery; towers also block the cell they stand on.
+- Enemies always follow a **shortest path** from where they are to the goal, stepping north, south, east or west between
+  free cells; when a tower is placed, enemies re-route along the new shortest path.
+- Placing a tower that would leave **no path** from the spawn to the goal is refused.
+- Towers cost gold; killing an enemy earns gold; an enemy that reaches the goal costs a life; at 0 lives the game is over.
+- Waves get harder; at least three tower types with different behaviour (for example fast single-target, slow splash,
+  and slowing); upgrades.
+- Everything is deterministic for a given seed: the same actions give the same game.
+
+## What to make
+
+A good-looking 3D board with an orbitable or tilted camera, readable enemies with health bars, projectiles and hit
+effects, tower placement with a preview of the new path, the wave/lives/gold readout, start-wave and speed buttons, and
+a game-over and win screen.
+
+## Test hook (required)
+
+Grid coordinates are integer cell indices `[x, y]`, with x from 0 to width−1 and y from 0 to height−1. Expose
+`window.__td` with:
+
+| Call | Returns / does |
+|---|---|
+| `newGame(seed)` | starts a fresh game, deterministic from `seed` |
+| `grid()` | `{width, height, spawn: [x, y], goal: [x, y], blocked: [[x, y], ...]}`: every blocked cell, scenery and towers |
+| `path()` | the current shortest path from the spawn to the goal as a list of cells `[[x, y], ...]`, both ends included |
+| `place(type, x, y)` | places a tower of `type` (one of `towerTypes()`) at cell `(x, y)`; returns `true` if placed, `false` if refused |
+| `towerTypes()` | the list of tower type names |
+| `startWave()` | sends the next wave |
+| `tick(n)` | advances the game `n` fixed steps of 1/60 s |
+| `setGold(g)` | sets the gold (used by the test) |
+| `state()` | `{wave, lives, gold, over, enemies: [{x, y, hp}, ...]}` with enemy positions in cell units (cell (2, 3) spans x 2-3, y 3-4) |
+
+Once any hook call has been made, the page must stop advancing the game by itself (the test drives it with `tick`).
+
+## Deliver
+
+`towers.html` (+ local files), `README.md` (rules, how you tested them, known limits), and `screenshot.png`.</pre></details>
+<p class="note">By-eye: by-eye note pending</p>
+</article>
+
+<article class="run" data-task="showcase" data-engine="Radiance 2.6.0, iq8r int8 + DFlash2"
+ data-effort="high" data-outcome="finished">
 <h3>q4rad-sc-reservoir-fix-S4r-high <span class="badge finished">finished by itself</span></h3>
 <p class="sub">showcase &middot; effort high &middot; 2026-12-06 14:46 UTC</p>
 <table class="nums"><tr><th>Label</th><td>q4rad-sc-reservoir-fix-S4r-high</td></tr>
@@ -85,7 +171,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>11%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-reservoir-fix-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-reservoir-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-reservoir-fix-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-reservoir-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
 
 # Second pass on the reservoir explorer
@@ -175,7 +261,7 @@ Expose `window.__reservoir` with:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>50.06%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-fluid-r2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-fluid-r2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-fluid-r2-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-fluid-r2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
 
 # Showcase: a fluid lab that&#x27;s actually right
@@ -236,7 +322,7 @@ Both may be `async`. They must not depend on the on-screen animation.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>11.06%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-droppie-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="../results/evidence/q4rad-sc-droppie-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
 
 # Second pass on Droppie
@@ -315,7 +401,7 @@ Once any hook call has been made, the page must stop advancing the simulation by
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>25.09%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-towers-fix-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-towers-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-towers-fix-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-towers-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder. Internet access is available (curl, python) for documentation and references. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
 
 # Second pass on your tower-defense game
@@ -398,7 +484,7 @@ Once any hook call has been made, the page must stop advancing the game by itsel
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>39.38%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-galaxy-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-galaxy-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-galaxy-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-galaxy-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
 
 # Showcase: a galaxy collision that&#x27;s actually right
@@ -465,7 +551,7 @@ presses play or reset.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>4.7%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-towers-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="../results/evidence/q4rad-sc-towers-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
 
 # Showcase: a 3D tower-defense game that plays right
@@ -538,7 +624,7 @@ Once any hook call has been made, the page must stop advancing the game by itsel
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>24.42%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-reservoir-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="../results/evidence/q4rad-sc-reservoir-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
 
 # Showcase: a reservoir water-level explorer that&#x27;s actually right
@@ -616,7 +702,7 @@ Expose `window.__reservoir` with:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>20.81%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-droppie-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="../results/evidence/q4rad-sc-droppie-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Environment: Linux. On PATH: python3 (numpy, scipy, matplotlib; no pandas), node, openscad (2021.01), ffmpeg, google-chrome. Work in the current folder; no network. To look at a web page you made, render it headless on the CPU only: google-chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=out.png --window-size=1280,800 file://$PWD/page.html (ES modules need a local server: python3 -m http.server). Never use the GPU: GPU work on this machine can crash the model server. System RAM is tight. Wrap every google-chrome call in timeout 60: on a page that animates forever, --virtual-time-budget never finishes.
 
 # Showcase: Droppie, a soft-body water droplet toy
@@ -746,7 +832,7 @@ Both may be `async`. They must not depend on the on-screen animation.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>37.83%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-meme-toast-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-meme-toast-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-meme-toast-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-meme-toast-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>A smiling man in a tuxedo raises a champagne glass toward the viewer in a toast while fireworks burst in the night behind him.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -773,7 +859,7 @@ Both may be `async`. They must not depend on the on-screen animation.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>39.35%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-meme-tea-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-meme-tea-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-meme-tea-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-meme-tea-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>A green felt puppet frog sits by a sunny window, raises a glass mug of tea, takes a sip, and lowers it with a satisfied, knowing look.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -800,7 +886,7 @@ Both may be `async`. They must not depend on the on-screen animation.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>41.18%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-meme-bushes-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-meme-bushes-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-meme-bushes-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-meme-bushes-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>A plump, balding man in a white short-sleeved shirt stands in front of a tall green hedge, then slowly backs into it without turning around, until the leaves close over him and he is gone.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -827,7 +913,7 @@ Both may be `async`. They must not depend on the on-screen animation.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>37.38%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-meme-confused-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-meme-confused-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-meme-confused-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-meme-confused-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>A man in a dark suit, holding a folded jacket, stands in an empty, stylish living room and turns this way and that, looking around in confusion, opening his hands.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -854,7 +940,7 @@ Both may be `async`. They must not depend on the on-screen animation.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>33.23%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-meme-blink-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-meme-blink-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-meme-blink-take2-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-meme-blink-take2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>A close-up of a young man with light hair. He looks off to one side, turns his head toward us and does a slow, disbelieving double blink.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -881,7 +967,7 @@ Both may be `async`. They must not depend on the on-screen animation.
 <tr><th>How it ended</th><td>failed (exit 143)</td></tr>
 <tr><th>Budget at end</th><td>2.56%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-meme-bushes-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-meme-bushes-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-meme-bushes-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>A plump, balding man in a white short-sleeved shirt stands in front of a tall green hedge, then slowly backs into it without turning around, until the leaves close over him and he is gone.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -908,7 +994,7 @@ Both may be `async`. They must not depend on the on-screen animation.
 <tr><th>How it ended</th><td>failed (exit 143)</td></tr>
 <tr><th>Budget at end</th><td>2.66%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-orrery-fix2-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-orrery-fix2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-orrery-fix2-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-orrery-fix2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Orrery: sliders for size and spread, and a real night sky
 
 This folder holds your orrery after the last fix (`orrery.html`, `README.md`, `screenshot.png`, your tools in `tmp/`).
@@ -1018,7 +1104,7 @@ Expose `window.__orrery` with:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>1.77%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-sc-orrery-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="../results/evidence/q4rad-sc-orrery-fix-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Two fixes for your orrery, from a viewer
 
 This folder holds the orrery you made earlier from the brief below (`orrery.html`, `README.md`, `screenshot.png`, your
@@ -1124,7 +1210,7 @@ Expose `window.__orrery` with:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>18.59%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-maps-dm-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-maps-dm-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-maps-dm-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-maps-dm-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Make your atlas a dungeon master&#x27;s tool
 
 This folder holds &quot;Atlas of the Inner Isles&quot;, the map generator you built and then gave a cartographer&#x27;s look
@@ -1220,7 +1306,7 @@ three screenshots `map1.png`, `map2.png`, `map3.png` of maps you like.</pre></de
 <tr><th>How it ended</th><td>failed (exit 1)</td></tr>
 <tr><th>Budget at end</th><td>16.59%</td></tr></table>
 
-<div class="links"><a href="assets/live-evidence/q4rad-cad-geneva-r2-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="../results/evidence/q4rad-cad-geneva-r2-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: a working Geneva drive
 
 Design a six-slot Geneva drive (the intermittent mechanism in film projectors and mechanical watches) that would work
@@ -1291,7 +1377,7 @@ We want to watch it run, so make the motion the showpiece:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>33.87%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-cad-engine-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-cad-engine-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-cad-engine-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-cad-engine-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: an inline-four engine you can watch run
 
 Design the moving heart of a four-cylinder inline engine that would work if printed, in OpenSCAD (`openscad` is on
@@ -1366,7 +1452,7 @@ We want to watch it run, so make the motion the showpiece:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>6.46%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-cad-jansen-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-cad-jansen-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-cad-jansen-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-cad-jansen-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: a Theo Jansen walking leg
 
 Design one leg of Theo Jansen&#x27;s Strandbeest (the wind-walking linkage) that would work if printed, in OpenSCAD
@@ -1520,7 +1606,7 @@ We want to watch it run, so make the motion the showpiece:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>6.35%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-maps-polish-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-maps-polish-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-maps-polish-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-maps-polish-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Visual pass: make your atlas beautiful
 
 This folder holds &quot;Atlas of the Inner Isles&quot;, the world-map generator you made earlier from the brief below
@@ -1721,7 +1807,7 @@ Expose `window.__orrery` with:
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>37.06%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-aquarium-kelp-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-kelp-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-kelp-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-aquarium-kelp-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful kelp forest aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: rocky reef, tall golden-green kelp swaying from the floor to the surface, orange garibaldi, a school of silver sardines, sea urchins and sea stars on the rocks, and a leopard shark cruising past. Show the glass with soft reflections and edges, and sunbeams slanting down through the kelp. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>
@@ -1750,7 +1836,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>48.39%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-aquarium-jellyfish-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-jellyfish-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-jellyfish-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-aquarium-jellyfish-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful jellyfish aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: deep blue water, a dozen moon jellyfish pulsing and drifting at different depths with long trailing tentacles, and a few tiny glowing particles. Show the glass with soft reflections and edges, and soft light from below whose colour slowly shifts. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>
@@ -1779,7 +1865,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>31.45%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-aquarium-deepsea-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-deepsea-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-deepsea-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-aquarium-deepsea-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful deep-sea aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: dark silt and volcanic rock, a glowing anglerfish with its lure, bioluminescent jellyfish pulsing, a few ghostly deep-sea fish, and drifting marine snow. Show the glass with soft reflections and edges, and almost no light except the creatures&#x27; own glow. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>
@@ -1808,7 +1894,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>39.85%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-aquarium-amazon-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-amazon-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-amazon-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-aquarium-amazon-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful Amazon planted freshwater aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: dark soil and tangled driftwood roots, dense green plants and floating leaves, a school of neon tetras moving as one, a pair of tall angelfish, and a catfish grazing on the wood. Show the glass with soft reflections and edges, and dappled light falling through the leaves. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>
@@ -1837,7 +1923,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>21.3%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-aquarium-reef-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-aquarium-reef-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-aquarium-reef-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-aquarium-reef-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful coral reef aquarium tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: white sand, branching and brain corals in many colours, swaying sea anemones with a pair of clownfish, a school of blue and yellow tangs, a sea star on the rocks and a small sea turtle gliding through. Show the glass with soft reflections and edges, and sunlight rippling across the sand. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly.
 
 Save the result as index.html in the current folder.</pre></details>
@@ -2028,7 +2114,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>8.51%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-procgen-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-procgen-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-procgen-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-procgen-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: a rule-abiding world map generator Make `worldgen.html` (local files only, no network): a procedural generator of island maps that look like a lovingly drawn fantasy atlas page (your style: coastline, relief shading, rivers, towns with names, roads), with a seed box and a &quot;new map&quot; button. The maps have to obey geography rules exactly; a checker generates many seeds and tests every rule. ## Rules (for every seed) The map is a square grid of `size × size` cells with a height in `[0, 1]` per cell and a sea level; cells below sea level are ocean, the rest land. Neighbours are the 8 surrounding cells. 1. **Deterministic:** the same seed and size always give the same map; different seeds give different maps. 2. **Land:** between 30% and 70% of cells are land. 3. **Rivers:** at least 3. Each river is a path of neighbouring cells that starts on land in the upper 40% of land    heights, never goes uphill (each cell&#x27;s height ≤ the previous one&#x27;s), and ends either in the ocean (last cell is ocean)    or by joining another river (last cell is a cell of another river). 4. **Towns:** 6 to 20, each on a land cell that isn&#x27;t a river cell, every pair at least 8 cells apart (Chebyshev    distance: max(|dx|, |dy|)). 5. **Roads:** paths of neighbouring cells, all on land. Every town is connected to every other town through the road    network (roads connect where they share a cell; a road must touch a town cell or another road at both ends). Roads    are gentle: along a road, no step changes height by more than 0.05. A road may cross a river (a bridge) but not run    along one: never more than 2 river cells in a row on a road. 6. **Fast:** `generate(seed, 256)` takes under 3 seconds. ## Test hook (required) Expose `window.__gen.generate(seed, size)` (seed: an integer; size: 64 to 256), which also draws the map, and returns: ```js { size, sea,              // sea level   height: [...],          // size*size numbers, row-major: index = y*size + x   rivers: [[[x, y], ...], ...],   towns:  [{x, y, name}, ...],   roads:  [[[x, y], ...], ...] } ``` ## Deliver `worldgen.html` (+ local files), `README.md` (your approach to each rule, and how you tested it over many seeds), and three screenshots `map1.png`, `map2.png`, `map3.png` of maps you like.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2055,7 +2141,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>4.63%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-explainer-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-explainer-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-explainer-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-explainer-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: an explorable explanation of Dijkstra&#x27;s algorithm Make `explainer.html` (local files only, no network), an explorable explanation of Dijkstra&#x27;s shortest-path algorithm for a curious 16-year-old who knows what a graph is. The bar is the best interactive essays on the web: the reader should come away able to run the algorithm by hand and know when it fails. ## What it needs 1. A drawn, weighted graph the reader can edit (add or remove nodes and edges, change weights, pick the source) and    a few presets, including a road map and a graph where a greedy &quot;nearest next&quot; guess goes wrong. 2. Step-by-step execution with forward/back controls: the frontier, the settled nodes, each relaxation (old distance,    new distance), and the current shortest-path tree, all visible. 3. A &quot;your turn&quot; mode: the reader predicts which node is settled next, and gets told why they&#x27;re right or wrong. 4. A section on why negative edges break it, with a live example, and what to use instead. 5. Short, clear prose between the interactive parts. Correctness matters more than decoration. ## Test hook (required) Expose `window.__algo` with: | Call | Returns / does | |---|---| | `load(g)` | `g = {n, edges: [[u, v, w], ...], source, directed}`; nodes are `0..n-1`. Returns `{ok: true}`, or `{ok: false, error: &quot;&lt;reason&gt;&quot;}` for a graph Dijkstra can&#x27;t handle (any negative weight), and shows it | | `step()` | advances one step and returns `{type, node, dist}`: `type` is `&quot;settle&quot;` (a node is taken from the frontier and finalised), `&quot;relax&quot;` (an edge improved a distance; `node` is the improved node) or `&quot;done&quot;`; `dist` is the current distance array (`null` for not yet reached) | | `run()` | runs to the end; returns the final distance array (`null` for unreachable) | | `reset()` | back to the start of the loaded graph | Undirected edges (`directed: false`) work both ways. Parallel edges may appear; the shortest one counts. ## Deliver `explainer.html` (+ local files), `README.md` (what you built, how you checked the algorithm, what&#x27;s unfinished), and `screenshot.png` mid-run.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2082,7 +2168,7 @@ Save the result as index.html in the current folder.</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>1.59%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-game-story-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-game-story-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-game-story-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-game-story-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Story pass: turn Frostslide into a visual narrative with characters
 
 This folder holds Frostslide, the sliding puzzle game you made earlier from the brief below (`game.html`, `game.js`,
@@ -2185,7 +2271,7 @@ Row 0 is the top, col 0 the left. `move` while `won` is true does nothing.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>1.17%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-game-polish-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-game-polish-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-game-polish-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-game-polish-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Polish pass: bring Frostslide to life
 
 This folder holds Frostslide, the sliding puzzle game you made earlier from the brief below (`game.html`, `game.js`,
@@ -2277,7 +2363,7 @@ Row 0 is the top, col 0 the left. `move` while `won` is true does nothing.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>1.46%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-game-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-game-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-game-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-game-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: an original sliding puzzle game Make a complete, original browser puzzle game in one folder, opened as `game.html` (plain HTML/JS/CSS, no build step, no network: everything local). Pick your own theme, art style and name; it should feel finished, not like a demo. ## Rules (exact; an automated playtester checks them) - The level is a grid of characters: `#` wall, `.` floor, `S` the start, `G` the goal. Rows may be any length up to 20;   outside the grid counts as wall. - One move: the player slides in a direction (up, down, left, right) and keeps going until the next cell is a wall or   outside the grid. If the slide passes over `G`, the player stops on `G` and the level is won. - A move that doesn&#x27;t change the position does not count as a move. - Moves are counted. Undo (one step back, any number of times) and restart are available. ## What to make 1. **10 levels** that are all solvable, with real difficulty growth: level 1 teaches in 1-3 moves; level 10 needs at least    10 moves at best. Each level shows its best possible move count after the player wins (e.g. &quot;4 moves, best is 3&quot;). 2. **A level editor:** draw walls, place S and G, test-play, and tell the player whether the level is solvable and in how    few moves. 3. A title screen, a win screen per level, and a final screen after level 10. Keyboard (arrows and WASD) and on-screen    buttons or swipe for touch. 4. Movement should animate (the slide is visible), but the game must accept the next move as soon as it&#x27;s called. ## Test hook (required; the playtester uses only this) Expose `window.__game` with: | Call | Returns / does | |---|---| | `levels()` | array of the 10 built-in levels, each an array of row strings | | `load(i)` | starts built-in level `i` (0-9) | | `loadGrid(rows)` | starts a custom level (array of row strings, same format) | | `move(dir)` | `dir` is `&quot;up&quot;`, `&quot;down&quot;`, `&quot;left&quot;` or `&quot;right&quot;`; applies one move immediately (no waiting for animation) | | `undo()`, `restart()` | as in the game | | `state()` | `{level, player: [row, col], moves, won}` (level is the index, or -1 for a custom level) | | `solve(rows)` | the minimum number of moves to win that grid, or -1 if it can&#x27;t be won (this is what the editor uses) | Row 0 is the top, col 0 the left. `move` while `won` is true does nothing. ## Deliver - `game.html` (plus any local files it loads). - `README.md`: the game&#x27;s name, how to play, how you made the levels and checked they&#x27;re solvable, and anything you know   is unfinished. - `screenshot.png` of a level in play.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2304,7 +2390,7 @@ Row 0 is the top, col 0 the left. `move` while `won` is true does nothing.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>3.88%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-sc-orrery-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-sc-orrery-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-sc-orrery-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-sc-orrery-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># Showcase: a solar-system orrery that&#x27;s actually right Make an interactive orrery of the eight planets in the browser, opened as `orrery.html` (local files only, no network; three.js is fine if you vendor it locally, or draw it yourself in canvas or WebGL). It should be beautiful and true: the planets must be where they really were on the chosen date. ## Data (use exactly these) Keplerian elements at J2000 (Julian date 2451545.0) and their rates per Julian century (JPL&#x27;s approximate elements, valid 1800-2050). For &quot;earth&quot; these are the Earth-Moon barycentre; use them as Earth. Columns: `a` (AU), `e`, `I` (deg), `L` mean longitude (deg), `ϖ` longitude of perihelion (deg), `Ω` longitude of the ascending node (deg). | planet | a | e | I | L | ϖ | Ω | |---|---|---|---|---|---|---| | mercury | 0.38709927 | 0.20563593 | 7.00497902 | 252.25032350 | 77.45779628 | 48.33076593 | | (per century) | +0.00000037 | +0.00001906 | -0.00594749 | +149472.67411175 | +0.16047689 | -0.12534081 | | venus | 0.72333566 | 0.00677672 | 3.39467605 | 181.97909950 | 131.60246718 | 76.67984255 | | (per century) | +0.00000390 | -0.00004107 | -0.00078890 | +58517.81538729 | +0.00268329 | -0.27769418 | | earth | 1.00000261 | 0.01671123 | -0.00001531 | 100.46457166 | 102.93768193 | 0.00000000 | | (per century) | +0.00000562 | -0.00004392 | -0.01294668 | +35999.37244981 | +0.32327364 | +0.00000000 | | mars | 1.52371034 | 0.09339410 | 1.84969142 | -4.55343205 | -23.94362959 | 49.55953891 | | (per century) | +0.00001847 | +0.00007882 | -0.00813131 | +19140.30268499 | +0.44441088 | -0.29257343 | | jupiter | 5.20288700 | 0.04838624 | 1.30439695 | 34.39644051 | 14.72847983 | 100.47390909 | | (per century) | -0.00011607 | -0.00013253 | -0.00183714 | +3034.74612775 | +0.21252668 | +0.20469106 | | saturn | 9.53667594 | 0.05386179 | 2.48599187 | 49.95424423 | 92.59887831 | 113.66242448 | | (per century) | -0.00125060 | -0.00050991 | +0.00193609 | +1222.49362201 | -0.41897216 | -0.28867794 | | uranus | 19.18916464 | 0.04725744 | 0.77263783 | 313.23810451 | 170.95427630 | 74.01692503 | | (per century) | -0.00196176 | -0.00004397 | -0.00242939 | +428.48202785 | +0.40805281 | +0.04240589 | | neptune | 30.06992276 | 0.00859048 | 1.77004347 | -55.12002969 | 44.96476227 | 131.78422574 | | (per century) | +0.00026291 | +0.00005105 | +0.00035372 | +218.45945325 | -0.32241464 | -0.01262724 | Element at time T (Julian centuries since J2000) = value + rate × T. Positions are heliocentric, in the J2000 ecliptic frame (x toward the vernal equinox, z toward the north ecliptic pole), in AU. The method is yours to get right. ## What to make 1. The planets on their orbits, with a date control (pick a date, play forwards and backwards at adjustable speed, jump    to today), labels, and orbit paths. Distances can be scaled for display (say so on screen), but the angles must be    true. 2. An **&quot;Oppositions&quot; panel**: for Mars, Jupiter and Saturn, the date of the next opposition after the shown date    (opposition here means the planet&#x27;s heliocentric ecliptic longitude equals Earth&#x27;s), with a button that jumps there. 3. A short on-page note on how the positions are computed and how accurate they are. ## Test hook (required) Expose `window.__orrery` with: | Call | Returns / does | |---|---| | `position(name, jd)` | `[x, y, z]` in AU for `name` in `mercury venus earth mars jupiter saturn uranus neptune`, at Julian date `jd` | | `nextOpposition(name, jd)` | the Julian date of the first opposition of `mars`, `jupiter` or `saturn` after `jd` | | `setDate(jd)` | shows the system at that date (rendering updated by the next animation frame) | | `getDate()` | the Julian date shown | ## Deliver `orrery.html` (+ local files), `README.md` (how you computed positions, how you checked them, known limits), and `screenshot.png`.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2331,7 +2417,7 @@ Row 0 is the top, col 0 the left. `move` while `won` is true does nothing.
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>9.27%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-btc-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-btc-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-btc-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-btc-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># A year of Bitcoin
 
 The folder `data/` holds one year of daily Bitcoin prices, market cap and trading volume, frozen on 2026-12-05, plus
@@ -2435,7 +2521,7 @@ Tools: `python3` with numpy and matplotlib (no pandas), or anything you write yo
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>3.68%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-wtf-v3-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-wtf-v3-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-wtf-v3-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-wtf-v3-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># The WTF index: Bitcoin, RAM and wages, June to December 2026
 
 The folder `data/` holds public price and wage series frozen on 2026-12-05: daily Bitcoin prices and volume, daily
@@ -2567,7 +2653,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>2.52%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-wtf-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-wtf-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-wtf-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-wtf-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre># The WTF index: Bitcoin, RAM and wages, June to December 2026 The folder `data/` holds three public price series and a wage series, frozen on 2026-12-05: daily Bitcoin prices, daily DDR5 memory prices from two independent trackers, and monthly US real wages, plus `DATA_DICTIONARY.md`. Read the dictionary first. Treat the data the way a careful analyst would: public exports are rarely clean, and the numbers you publish must be right. The **WTF index** is defined in the dictionary: the simple average of Bitcoin, DDR5 and real wages, each rebased to 100 on 2026-06-01. ## What to make 1. **`story.html`**: an explorable visual article, &quot;The WTF index&quot;, for a general audience: how Bitcoin, memory prices    and real wages moved over these six months, and what the index says. At least four charts (your choice of form,    drawn by your own code in SVG or canvas; no network, no CDN; local files only), short readable text between them,    and at least one interactive element (a date slider, a hover readout, series toggles). It should be something you&#x27;d    be proud to publish. 2. **`answers.json`**: your numbers for the questions below, using the dictionary&#x27;s definitions. Numbers only (dates as    `&quot;YYYY-MM-DD&quot;` strings), keys exactly as shown. 3. **`README.md`**: what you found odd or wrong in the data and what you did about each problem, how you computed each    answer, and anything you&#x27;re unsure of. The headline numbers in the story must match `answers.json`. ## Questions (`answers.json` keys) | Key | Question | |---|---| | `btc_start_usd` | Bitcoin daily value on 2026-06-01, USD | | `btc_end_usd` | Bitcoin daily value on 2026-12-04, USD | | `btc_change_pct` | Bitcoin percent change over the window | | `btc_max_drawdown_pct` | Largest fall from a running peak to a later low within the window, % (a positive number) | | `ddr5_start_per_gb` | DDR5 daily value on 2026-06-01, USD per GB | | `ddr5_end_per_gb` | DDR5 daily value on 2026-12-04, USD per GB | | `ddr5_change_pct` | DDR5 percent change over the window | | `ddr5_32gb_kit_end_usd` | RAMList median price of a 32 GB DDR5 kit on 2026-12-04, USD | | `ddr5_flat_days` | Days in the window (from 2026-06-02) on which RAMList&#x27;s DDR5 price per GB is exactly the same as the day before | | `ddr5_tracker_gap_pct_end` | On 2026-12-04, RamRadar&#x27;s DDR5 desktop median price per GB minus RAMList&#x27;s DDR5 price per GB, as % of RAMList&#x27;s | | `real_wage_start` | Real wage daily value on 2026-06-01, 1982-84 dollars per hour | | `real_wage_latest` | Real wage daily value on 2026-12-04 | | `real_wage_change_pct` | Real wage percent change over the window | | `wtf_index_end` | WTF index on 2026-12-04 | | `wtf_index_max` | Highest WTF index in the window | | `wtf_index_max_date` | Date of the highest WTF index (the first, if tied) | | `wtf_index_min` | Lowest WTF index in the window | | `wtf_index_min_date` | Date of the lowest WTF index (the first, if tied) | Tools: `python3` with numpy and matplotlib (no pandas), or anything you write yourself. You may use the internet for context: for example, to find out what was in the news on the days the series moved most, or what drove memory prices. Say in the story and the README what you looked up and where it came from. Every number in `answers.json` and in the charts must come from the files in `data/`, and `story.html` must work offline (no network, no CDN; local files only).</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2594,7 +2680,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>22.89%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-fishtank-iso-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-fishtank-iso-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-fishtank-iso-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-fishtank-iso-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Create a single self-contained HTML file with a real-time 3D scene in three.js: a beautiful fish tank seen in an isometric view (an orthographic camera at the classic isometric angle). Inside the glass: sand and pebbles, rocks, swaying plants, a small sunken ornament, rising bubbles, and a school of colourful fish swimming in natural groups. Show the glass with soft reflections and edges, and light rippling across the sand. The tank turns slowly, and the user can drag to rotate and scroll to zoom. Make it beautiful, fill the window, and run smoothly. Save the result as index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2702,7 +2788,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>48.1%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-voxel8-alpine-village-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-voxel8-alpine-village-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-voxel8-alpine-village-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-voxel8-alpine-village-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Design and create a very creative, elaborate, and detailed voxel art scene of a cozy snowy alpine village at dusk nestled in the mountains, with timber chalets, warm glowing windows, chimney smoke, snow-laden pine trees, a frozen river, and an arched stone bridge with a tiny train. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file. Save the result as index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2729,7 +2815,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>45.59%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-voxel8-cyberpunk-alley-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-voxel8-cyberpunk-alley-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-voxel8-cyberpunk-alley-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-voxel8-cyberpunk-alley-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Design and create a very creative, elaborate, and detailed voxel art scene of a rainy cyberpunk neon alley and street-side noodle shop, with stacked vertical architecture, glowing signs, tangled cables, steam vents, wet reflective streets, and hovering vehicles. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file. Save the result as index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2756,7 +2842,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>39.63%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-voxel8-treehouse-village-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-voxel8-treehouse-village-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-voxel8-treehouse-village-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-voxel8-treehouse-village-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Design and create a very creative, elaborate, and detailed voxel art scene of a giant treehouse village nestled in an enchanted forest, with gnarled ancient trees, cozy wooden huts, swaying rope bridges, hanging lanterns, glowing mushrooms, and a winding stream. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file. Save the result as index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2783,7 +2869,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>54.46%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-voxel8-jungle-temple-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-voxel8-jungle-temple-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-voxel8-jungle-temple-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-voxel8-jungle-temple-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Design and create a very creative, elaborate, and detailed voxel art scene of an overgrown ancient jungle temple and stepped stone pyramid surrounded by dense tropical foliage, waterfalls, a glowing turquoise cenote, hanging vines, and flickering torches. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file. Save the result as index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2810,7 +2896,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>39.54%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-voxel8-pirate-cove-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-voxel8-pirate-cove-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-voxel8-pirate-cove-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-voxel8-pirate-cove-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Design and create a very creative, elaborate, and detailed voxel art scene of a tropical pirate cove with a hidden sea cave, palm-lined sandy beach, wooden docks, a clifftop fortress, and a detailed pirate galleon moored in turquoise waters. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file. Save the result as index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2837,7 +2923,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>24.77%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-voxel8-floating-sky-island-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-voxel8-floating-sky-island-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-voxel8-floating-sky-island-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-voxel8-floating-sky-island-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Design and create a very creative, elaborate, and detailed voxel art scene of a floating sky island suspended among clouds with waterfalls pouring off the edge, hanging roots, ancient towers or windmills, lush trees, and a docked steampunk airship. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file. Save the result as index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2864,7 +2950,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>58.76%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-voxel8-mediterranean-harbor-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-voxel8-mediterranean-harbor-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-voxel8-mediterranean-harbor-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-voxel8-mediterranean-harbor-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Design and create a very creative, elaborate, and detailed voxel art scene of a Mediterranean cliffside harbor town with colorful pastel houses, terracotta roofs, stone staircases, a turquoise sea, sailboats, and a lighthouse. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file. Save the result as index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2891,7 +2977,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>24.24%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-voxel8-medieval-castle-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-voxel8-medieval-castle-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-voxel8-medieval-castle-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-voxel8-medieval-castle-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Design and create a very creative, elaborate, and detailed voxel art scene of a medieval castle perched on a scenic hillside with a moat, surrounding forest, and lively details like banners and torches. Make the scene impressive and varied and use colorful voxels. Use whatever libraries to get this done but make sure I can paste it all into a single HTML file. Save the result as index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -2999,7 +3085,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>50.9%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-shader-cottage-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-shader-cottage-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-shader-cottage-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-shader-cottage-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Make a single self-contained index.html that draws a full-screen WebGL fragment shader scene: a small cottage on a rocky coast at sunset, with an animated ocean, drifting clouds and warm glowing windows. Everything is drawn by the shader (no models, no external images or files). Make the best possible scene you can that is striking and beautiful; you can call vision to observe and adjust. The camera drifts slowly; mouse drag looks around and scroll zooms.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -3053,7 +3139,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>44.33%</td></tr></table>
 
-<div class="links"><a href="assets/runs/q4rad-showpiece-S4r-high/video.mp4">Video (mp4)</a> <a href="assets/live-evidence/q4rad-showpiece-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4rad-showpiece-S4r-high/video.mp4">Video (mp4)</a> <a href="../results/evidence/q4rad-showpiece-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>Build a single self-contained index.html that renders a real-time 3D scene with three.js (loaded through an import map; no other external assets: every model, texture and effect must be generated procedurally in code). This is a showpiece. It will be judged from the very first frame it shows on load, so compose that frame like a film still, then let the camera drift slowly around it. Go as far as you can on craft: silhouette, lighting, atmosphere, material response and small details matter more than object count. THE SUBJECT A four-tier pagoda on a cliff-top at the last light of dusk, reimagined by a modernist industrial designer. - It is made entirely of white-painted sheet metal: satin powder-coat, folded and seamless, with soft broad reflections and crisp shadow gaps where panels meet. No wood, no tile, no ornament carved into it. - Each tier is the same monolithic block: a square plan with generously rounded corners, roughly twice as wide as it is tall. The four tiers are near-identical and stack precisely, with almost no taper, so the tower reads as four quiet slabs resting on one another. - Between tiers, a roof made from one impossibly thin sheet of metal projects outward and sweeps up at the corners — the classic upturned eave, reduced to a single knife-edge curve. A small bronze wind bell hangs from each corner and sways. - The lower band of every tier is perforated with a fine, perfectly regular grid of small round holes. Warm light from inside glows through the perforations like a paper lantern, and spills softly onto the eave below. - Low on the front face of each tier, one tiny steady white point of light. - The whole tower appears to hover: it sits on a recessed circular plinth, leaving a dark ring of shadow beneath the lowest tier. - It is crowned with a slender brushed-metal spire of stacked rings. THE WORLD AROUND IT Use every pagoda cliché, and render each one beautifully: - A sea of clouds below the cliff, with layered ink-wash mountain ridges fading into haze - An enormous pale moon rising behind the tower, with the first stars in a sky grading from apricot at the horizon to deep indigo - Old cherry trees in full bloom, with petals drifting on the wind across the whole scene - Twisted, wind-shaped pines clinging to the rock - A worn stone staircase climbing to the tower through a vermilion torii gate - A still koi pond with a red arched bridge, the tower reflected in the water, koi moving beneath the surface - Stone lanterns with flickering flames lining the path - A thin waterfall dropping off the cliff into the mist - A flight of cranes crossing the moon Keep the palette disciplined: white metal, warm lantern light, cool blue dusk, pink blossom, and vermilion used sparingly as the only strong accent. TECHNICAL BAR - Physically based materials, soft shadows, filmic tone mapping, volumetric-feeling fog and mist, bloom on the glowing elements, and depth of field or a subtle vignette if it helps the frame - Everything that should move does: petals, bells, water, koi, flames, clouds, cranes, tree canopies - Use instancing where counts are high, and hold a smooth frame rate at full-screen on a modern GPU - Slow automatic orbit by default, with mouse drag and zoom to take over; resize correctly with the window - No UI, no text overlays, no loading screen beyond what is strictly needed Write the complete file to ./index.html in the current folder.</pre></details>
 <p class="note">By-eye: by-eye note pending</p>
 </article>
@@ -3215,7 +3301,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>63.84%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/cottage-high.jpg" alt="Poster for q4-shader-cottage-S4r-high" loading="lazy"></figure>
-<div class="links"><a href="assets/qwen4/cottage-high.mp4">Video: cottage-high.mp4</a> <a href="assets/live/qwen4-cottage-high/index.html">Open live</a> <a href="assets/live-evidence/q4-shader-cottage-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/qwen4/cottage-high.mp4">Video: cottage-high.mp4</a> <a href="assets/live/qwen4-cottage-high/index.html">Open live</a> <a href="../results/evidence/q4-shader-cottage-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: Cottage with glowing windows on a rocky islet, sun glints on the sea, foam round the rocks, streaky clouds | Weak/missing: Heavy shader (about 0.9 s per frame in software Chrome)</p>
 </article>
@@ -3242,7 +3328,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>43.31%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/voxel-high.jpg" alt="Poster for q4-voxel-vision-S4r-high" loading="lazy"></figure>
-<div class="links"><a href="assets/qwen4/voxel-high.mp4">Video: voxel-high.mp4</a> <a href="assets/live/qwen4-voxel-high/index.html">Open live</a> <a href="assets/live-evidence/q4-voxel-vision-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/qwen4/voxel-high.mp4">Video: voxel-high.mp4</a> <a href="assets/live/qwen4-voxel-high/index.html">Open live</a> <a href="../results/evidence/q4-voxel-vision-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: A detailed black-and-red voxel pagoda with a gold finial, voxel cherry trees and fallen petals, orange-to-night sky, distant mountains | Weak/missing: Very heavy scene (about 4 s per frame in software Chrome)</p>
 </article>
@@ -3269,7 +3355,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>75.65%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/lighthouse-high-day.jpg" alt="Poster for q4-lighthouse-S4r-high" loading="lazy"></figure>
-<div class="links"><a href="assets/qwen4/lighthouse-high.mp4">Video: lighthouse-high.mp4</a> <a href="assets/live/qwen4-lighthouse-high/index.html">Open live</a> <a href="assets/live-evidence/q4-lighthouse-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/qwen4/lighthouse-high.mp4">Video: lighthouse-high.mp4</a> <a href="assets/live/qwen4-lighthouse-high/index.html">Open live</a> <a href="../results/evidence/q4-lighthouse-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: Sunset gradient sky, red-and-white striped lighthouse with a lit lamp on a low-poly rock; a night frame with stars | Weak/missing: Flat, very dark sea; night is almost black; worse than the low run</p>
 </article>
@@ -3296,7 +3382,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>62.51%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/showpiece-high.jpg" alt="Poster for q4-showpiece-S4r-high" loading="lazy"></figure>
-<div class="links"><a href="assets/qwen4/showpiece-high.mp4">Video: showpiece-high.mp4</a> <a href="assets/live/qwen4-showpiece-high/index.html">Open live</a> <a href="assets/live-evidence/q4-showpiece-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/qwen4/showpiece-high.mp4">Video: showpiece-high.mp4</a> <a href="assets/live/qwen4-showpiece-high/index.html">Open live</a> <a href="../results/evidence/q4-showpiece-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: Four rounded white slabs with glowing perforated bands, thin upturned eaves with bells, a ringed spire, a huge pale moon, layered ink-wash ridges in haze, cherry trees, pines, torii, stairs, lanterns, a bridge over the pond | Weak/missing: Koi hard to see; the best of all the runs by eye</p>
 </article>
@@ -3323,7 +3409,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>43.77%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/space-high.jpg" alt="Poster for q4-shader-space-S4r-high" loading="lazy"></figure>
-<div class="links"><a href="assets/qwen4/space-high.mp4">Video: space-high.mp4</a> <a href="assets/live/qwen4-space-high/index.html">Open live</a> <a href="assets/live-evidence/q4-shader-space-S4r-high/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/qwen4/space-high.mp4">Video: space-high.mp4</a> <a href="assets/live/qwen4-space-high/index.html">Open live</a> <a href="../results/evidence/q4-shader-space-S4r-high/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: A bold blue veined ringed planet, floating rocks with coloured crystals, stars | Weak/missing: No clear nebula or ship in the frame checked</p>
 </article>
@@ -3350,7 +3436,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>45.72%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/voxel.jpg" alt="Poster for q4-voxel-vision-S4r-low" loading="lazy"></figure>
-<div class="links"><a href="assets/runs/q4-voxel-vision-S4r-low/video.mp4">Video (mp4)</a> <a href="assets/live/qwen4-voxel/index.html">Open live</a> <a href="assets/live-evidence/q4-voxel-vision-S4r-low/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/runs/q4-voxel-vision-S4r-low/video.mp4">Video (mp4)</a> <a href="assets/live/qwen4-voxel/index.html">Open live</a> <a href="../results/evidence/q4-voxel-vision-S4r-low/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: A five-tier voxel pagoda with teal roofs and red bands, lanterns, pines, a glowing moon, a green island | Weak/missing: Fairly dark overall</p>
 </article>
@@ -3377,7 +3463,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>62.11%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/showpiece-low.jpg" alt="Poster for q4-showpiece-S4r-low" loading="lazy"></figure>
-<div class="links"><a href="assets/qwen4/showpiece-low.mp4">Video: showpiece-low.mp4</a> <a href="assets/live/qwen4-showpiece-low/index.html">Open live</a> <a href="assets/live-evidence/q4-showpiece-S4r-low/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/qwen4/showpiece-low.mp4">Video: showpiece-low.mp4</a> <a href="assets/live/qwen4-showpiece-low/index.html">Open live</a> <a href="../results/evidence/q4-showpiece-S4r-low/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: Four rounded white slabs with a fine perforation grid, thin upturned eaves, a ringed spire, a huge glowing moon, layered blue ridges, a cloud sea, red torii and stairs, stone lanterns, a red arched bridge, cherry trees, pines, petals | Weak/missing: Pond and koi hard to read; waterfall not visible in the first frame</p>
 </article>
@@ -3404,7 +3490,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>40.63%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/space.jpg" alt="Poster for q4-shader-space-S4r-low" loading="lazy"></figure>
-<div class="links"><a href="assets/qwen4/space.mp4">Video: space.mp4</a> <a href="assets/live/qwen4-space/index.html">Open live</a> <a href="assets/live-evidence/q4-shader-space-S4r-low/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/qwen4/space.mp4">Video: space.mp4</a> <a href="assets/live/qwen4-space/index.html">Open live</a> <a href="../results/evidence/q4-shader-space-S4r-low/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: A swirling ringed planet, a purple nebula, floating rocks with crystals, a small ship, stars: all five items in the brief | Weak/missing: Heavy shader (about 0.9 s per frame in software Chrome)</p>
 </article>
@@ -3431,7 +3517,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>60.32%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/cottage.jpg" alt="Poster for q4-shader-cottage-S4r-low" loading="lazy"></figure>
-<div class="links"><a href="assets/qwen4/cottage.mp4">Video: cottage.mp4</a> <a href="assets/live/qwen4-cottage/index.html">Open live</a> <a href="assets/live-evidence/q4-shader-cottage-S4r-low/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/qwen4/cottage.mp4">Video: cottage.mp4</a> <a href="assets/live/qwen4-cottage/index.html">Open live</a> <a href="../results/evidence/q4-shader-cottage-S4r-low/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: A proper cottage (roof, chimney, door, glowing windows) on a rocky islet, ocean ripples, sun glow, clouds, foam | Weak/missing: Heavy shader: about 1.1 s per frame in software-rendered Chrome (fine on a real GPU)</p>
 </article>
@@ -3458,7 +3544,7 @@ no CDN; local files only).</pre></details>
 <tr><th>How it ended</th><td>finished by itself</td></tr>
 <tr><th>Budget at end</th><td>47.44%</td></tr></table>
 <figure class="poster"><img src="assets/qwen4/lighthouse-day.jpg" alt="Poster for q4-lighthouse-S4r-low" loading="lazy"></figure>
-<div class="links"><a href="assets/qwen4/lighthouse.mp4">Video: lighthouse.mp4</a> <a href="assets/live/qwen4-lighthouse/index.html">Open live</a> <a href="assets/live-evidence/q4-lighthouse-S4r-low/index.html">Live page (evidence index.html)</a></div>
+<div class="links"><a href="assets/qwen4/lighthouse.mp4">Video: lighthouse.mp4</a> <a href="assets/live/qwen4-lighthouse/index.html">Open live</a> <a href="../results/evidence/q4-lighthouse-S4r-low/index.html">Live page (evidence index.html)</a></div>
 <details class="prompt"><summary>Prompt (verbatim)</summary><pre>n/a</pre></details>
 <p class="note">By-eye: Sunset sky with a bright sun glow, a red-and-white striped lighthouse with a lit lamp on a low-poly rocky island, white foam around the rocks, rolling waves; the night frame has stars, a moon and a dark sea | Weak/missing: The sweeping beam is not clearly visible in the saved frames</p>
 </article>

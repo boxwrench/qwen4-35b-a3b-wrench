@@ -347,6 +347,12 @@
   "Second go from Qwen's own files, the brief naming the one miss (a frozen board on load): it added an attract mode where the first wave walks the path and the towers fire, stopping the moment the test hook is used. Same hidden grader: 16/16 in 911 s.",
   "showcase-next/tasks/towers_fix.md (results/briefs); hidden grader check_towers.py, unchanged"
  ],
+ "showcase_towers-units": [
+  "Tower defense: more interesting units",
+  25.22,
+  "Third go from its own files, asking for more interesting units: five enemy kinds with their own shapes, speeds and motion (a scuttling swarm, quick darts, slow brutes, a hovering spiked boss every fourth wave), ice shells on slowed enemies, hit flashes and knock-back, shard bursts and gold pops, towers that turn to aim, and upgrade rims. Same hidden grader: 16/16 in 934 s, and its own scripted bot wins all 12 waves on 21 of 21 seeds. The video shows the attract mode from a closer camera than the page's default.",
+  "showcase-next/tasks/towers_units.md (results/briefs); hidden grader check_towers.py, unchanged"
+ ],
  "showcase_reservoir": [
   "Calaveras Reservoir explorer (first try)",
   25.3,

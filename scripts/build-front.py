@@ -15,7 +15,7 @@ TILES = [
  ("q4rad-sc-galaxy-S4r-high", "Simulation", "Two galaxies collide", "Two spinning disks of stars fall together and throw out tidal tails; a hidden checker recomputes energy and momentum: under 1% drift."),
  ("q4rad-sc-fluid-r2-S4r-high", "Simulation", "Fluid Lab", "A lid-driven cavity and a vortex street behind a cylinder, both matched to published benchmark results."),
  ("q4rad-sc-reservoir-fix-S4r-high", "Tool", "Fill Calaveras Reservoir", "Real USGS lidar: raise the water to the spill point, with area and storage the checker recomputes from the terrain."),
- ("q4rad-sc-towers-fix-S4r-high", "Game", "Crystal Pass tower defense", "Enemies always take a shortest path and re-route around every tower; walling them in is refused."),
+ ("q4rad-sc-towers-units-S4r-high", "Game", "Crystal Pass tower defense", "Five enemy kinds, from a scuttling swarm to a spiked boss. They always take a shortest path and re-route around every tower; walling them in is refused."),
  ("q4rad-sc-orrery-fix2-S4r-high", "Simulation", "Orrery, improved from a viewer's note", "Every planet where it really was, 1800 to 2050. Size and spread are now sliders, from true scale to 3,000x."),
  ("q4rad-cad-engine-S4r-high", "CAD", "Inline-four engine", "Crankshaft, rods, pistons and a cut-away block. A hidden checker turned it a full revolution: nothing collides."),
  ("q4rad-cad-jansen-S4r-high", "CAD", "Theo Jansen walking leg", "Seven links on one crank, from Jansen's own lengths. The linkage walks without a single collision."),

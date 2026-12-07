@@ -27,9 +27,10 @@ for n, lab in enumerate(labs, 1):
 <div class="mb"><div class="mh"><span class="no">No. {n}</span><span class="sc">{e(sc)}</span></div>
 <p class="lbl">The prompt Qwen got</p><p class="pr">“{e(prompt)}”</p>
 <p class="ft">{r.get("wall_s", "n/a")} s of work{' · <a href="assets/live-evidence/' + lab + '/index.html">open the live 3D loop</a>' if live else ""}</p></div></article>''')
-PACK = D / "assets" / "memes" / "qwen-meme-pack.zip"
-pack = (f'<div class="dl"><a class="btn" href="assets/memes/qwen-meme-pack.zip" download>Download the meme pack</a>'
-        f'<span>{len(__import__("zipfile").ZipFile(PACK).namelist()) - 1} labelled GIFs for chat, 600 px loops, with the prompt for each in README.txt ({PACK.stat().st_size / 1e6:.0f} MB zip)</span></div>') if PACK.is_file() else ""
+PK = D / "assets" / "memes" / "packs.json"   # written by build-meme-pack.py (pack split into zips, 2026-12-07)
+_pk = json.loads(PK.read_text()) if PK.is_file() else None
+pack = (f'<div class="dl">' + " ".join(f'<a class="btn" href="assets/memes/{p["file"]}" download>Part {i}: Nos. {int(p["range"][:2])}-{int(p["range"][3:])}</a>' for i, p in enumerate(_pk["parts"], 1))
+        + f'<span>The meme pack: {_pk["total"]} labelled GIFs for chat in {len(_pk["parts"])} zips ({", ".join(str(round(p["mb"])) + " MB" for p in _pk["parts"])}), 600 px loops, with the prompt for each in README.txt</span></div>') if _pk else ""
 
 # Later homages the owner picked (2026-12-06), made on a second machine; staged by stage-more-memes.py
 MAN = D / "assets" / "memes" / "more" / "manifest.json"

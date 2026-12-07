@@ -1,5 +1,28 @@
 [
   {
+    "label": "q4rad-sc-towers-units-S4r-high",
+    "arm": "showcase_towers-units",
+    "effort": "high",
+    "machine": "machine-radiance",
+    "wall_s": 934,
+    "finished_utc": "2026-12-07",
+    "stopped_at": "17%",
+    "checker": "checker 16/16",
+    "tokens": 145704,
+    "turns": 146,
+    "arm_name": "Tower defense: more interesting units",
+    "machine_sub": "Radiance 2.5.0 · iq8r int8 + DFlash2",
+    "video": "assets/runs/q4rad-sc-towers-units-S4r-high/video.mp4",
+    "posters": [
+      "assets/runs/q4rad-sc-towers-units-S4r-high/video-poster.jpg"
+    ],
+    "stills": [],
+    "live": null,
+    "eye": null,
+    "notes": [],
+    "checker_src": "showcase_checks.json"
+  },
+  {
     "label": "q4rad-sc-reservoir-fix-S4r-high",
     "arm": "showcase_reservoir-fix",
     "effort": "high",
