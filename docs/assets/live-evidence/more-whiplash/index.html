@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0a0705}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const CUT = 0.735, duration = 1.68;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,2,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+const L = K.look(renderer,scene,{bg:0x070402, exposure:.72, hemi:0.16, sky:0x55402a, ground:0x140a04,
+  key:0xffb066, keyI:2.2, keyDir:[-3,1.2,3], fill:0x4a3a2a, fillI:0.28, rim:0xff8a3a, rimI:0.8});
+
+const dark = K.cloth(0x14100c);
+function glint(x,y,z,r,c=0xffcf9a){ const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10), new THREE.MeshBasicMaterial({color:c})); m.position.set(x,y,z); return m; }
+function crowd(g, x0, x1, z){ for(let i=0;i<4;i++){ const b=K.blob(.5,.8,.4, dark); b.position.set(x0+(x1-x0)*i/3, -.3+((i*37)%13)/40, z); g.add(b);} 
+  g.add(glint(x0+.7,.25,z+.4,.02)); g.add(glint(x1-.5,.05,z+.3,.014,0xffb066)); }
+
+const A = new THREE.Group(); scene.add(A);
+const skA = K.skin(0x9c7048,{rough:.7});
+const headA = K.blob(.46,.52,.48, skA, {bulges:[
+  {dir:[0,.35,.95],amount:.10,width:.22},
+  {dir:[0,-.15,1],amount:.10,width:.14},
+  {dir:[0,-.55,.75],amount:.14,width:.3},
+  {dir:[.55,-.15,.7],amount:.06,width:.3},
+  {dir:[-.55,-.15,.7],amount:.06,width:.3},
+  {dir:[0,.8,.2],amount:.05,width:.5}]});
+A.add(headA); headA.position.set(.68,.26,0);
+headA.rotation.set(.42,-.6,.05);
+const faceA = K.face({eyeGap:.36,eyeR:.088,skinMat:skA,mouthY:-.26,mouthW:.3,browY:.14,irisColor:0x3a2a1a,lipColor:0x8a5342,lipR:.18});
+faceA.position.set(0,.06,0); headA.add(faceA); faceA.fit(headA);
+[[-1],[1]].forEach(([s])=>{ const e=K.blob(.05,.11,.08,skA); e.position.set(s*.42,-.02,-.03); headA.add(e); });
+const neckA = K.capsule([.46,-.18,-.05],[.52,-.6,0],.16,.19,skA); A.add(neckA);
+const torsoA = K.roundBox(1.6,.9,.7,.3,K.cloth(0x0e0c0a)); torsoA.position.set(.6,-.95,-.1); A.add(torsoA);
+const shoulderA = K.blob(.42,.3,.36,K.cloth(0x0e0c0a)); shoulderA.position.set(-.15,-.75,.05); A.add(shoulderA);
+const fistA = K.blob(.13,.115,.12, skA, {bulges:[
+  {dir:[0,.1,1],amount:.35,width:.35},
+  {dir:[.3,.5,.6],amount:.25,width:.3},
+  {dir:[0,-.6,.3],amount:.15,width:.4}]});
+fistA.position.set(-1.0,.28,.45); A.add(fistA);
+let armA = K.capsule([-.55,-.78,.1],[-1.0,.28,.45],.11,.09,skA); A.add(armA);
+crowd(A,-2.6,2.6,-3.2);
+
+const B = new THREE.Group(); B.position.x = 40; scene.add(B);
+const skB = K.skin(0xa07248,{rough:.65});
+const headB = K.blob(.55,.6,.56, skB, {bulges:[
+  {dir:[0,.3,.95],amount:.07,width:.25},
+  {dir:[0,-.08,1],amount:.15,width:.16},
+  {dir:[0,-.6,.7],amount:.1,width:.35},
+  {dir:[.5,-.2,.75],amount:.05,width:.3},
+  {dir:[-.5,-.2,.75],amount:.05,width:.3}]});
+B.add(headB); headB.position.set(-.3,0,0);
+headB.rotation.set(.42,.16,-.12);
+const hairM = K.cloth(0x191410,{rough:.75});
+const hairG = new THREE.Group(); headB.add(hairG);
+const hair = K.blob(.58,.52,.58,hairM); hair.position.set(0,.2,-.06); hairG.add(hair);
+const hairBack = K.blob(.52,.5,.35,hairM); hairBack.position.set(0,-.06,-.28); hairG.add(hairBack);
+[[-.28,.32,.48,.16,.05],[-.12,.4,.52,.07,.06],[.08,.36,.53,-.08,.06],[.26,.3,.48,-.15,.05],[.18,.26,.53,.15,.045],[-.2,.28,.53,-.14,.045]].forEach(([x,y,z,rx,r])=>{
+  const s=K.tube([[x-rx,y+.06,z-.09],[x,y,z],[x+rx*.7,y-.02,z-.06]],r,hairM,12); hairG.add(s); });
+[[.14,.5,.14],[-.18,.48,.1],[0,.54,-.06],[.3,.42,-.02]].forEach(([x,y,z])=>{
+  const s=K.tube([[x,y-.06,z],[x,y+.02,z+.01],[x+.02,y+.06,z-.04]],.035,hairM,10); hairG.add(s); });
+[[-1],[1]].forEach(([s])=>{ const t2=K.tube([[s*.5,.18,.24],[s*.55,0,.22],[s*.52,-.16,.14]],.05,hairM,10); headB.add(t2); });
+const faceB = K.face({eyeGap:.47,eyeR:.095,skinMat:skB,mouthY:-.34,mouthW:.34,browY:.2,irisColor:0x2a1c10,lipColor:0xb07a5e,lipR:.15});
+faceB.position.set(0,.03,0); headB.add(faceB); faceB.fit(headB,{eyeDepth:.5});
+const glowB = new THREE.PointLight(0xffb877,.55,8,1.4); glowB.position.set(-1.3,.2,1.6); B.add(glowB);
+[[-1],[1]].forEach(([s])=>{ const e=K.blob(.05,.12,.09,skB); e.position.set(s*.53,-.06,-.02); headB.add(e); });
+const neckB = K.capsule([-.28,-.42,-.05],[-.3,-.68,0],.22,.24,skB); B.add(neckB);
+const sweater = K.cloth(0x1a1510);
+const torsoB = K.roundBox(2.6,1.2,.8,.35,sweater); torsoB.position.set(-.3,-1.15,-.1); B.add(torsoB);
+const shoulderB = K.blob(.6,.42,.5,sweater); shoulderB.position.set(.42,-.62,.05); B.add(shoulderB);
+const shoulderBL = K.blob(.5,.38,.46,sweater); shoulderBL.position.set(-.95,-.58,.05); B.add(shoulderBL);
+const brass = new THREE.MeshPhysicalMaterial({color:0x6a4a22, metalness:.6, roughness:.5});
+const cymbal = new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.025,48), brass);
+cymbal.position.set(-1.55,-.5,.25); cymbal.rotation.set(.25,0,.35); B.add(cymbal);
+const cymGlint = glint(-1.18,-.42,.32,.02,0xcc8844); B.add(cymGlint);
+const drum = new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.45,40), K.cloth(0x1a0f08,{rough:.7}));
+drum.position.set(1.25,-1.05,.35); drum.rotation.x=.12; B.add(drum);
+const rim = new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.06,40), K.cloth(0x6a5a48,{rough:.6}));
+rim.position.set(1.25,-.85,.36); rim.rotation.x=.12; B.add(rim);
+const wood = K.cloth(0x9a7a52,{rough:.6});
+function makeArm(sx, hand, tip){
+  const g=new THREE.Group(); g.position.set(sx[0],sx[1],sx[2]);
+  g.add(K.capsule([0,0,0],hand,.14,.1,sweater));
+  const hnd=K.blob(.1,.09,.1,skB); hnd.position.set(...hand); g.add(hnd);
+  g.add(K.capsule(hand,tip,.024,.016,wood));
+  B.add(g); return g; }
+const armL = makeArm([-.95,-.55,.15], [-.2,.02,.28], [-.45,-.12,.42]);
+const armR = makeArm([.42,-.6,.15],  [.25,-.02,.3],  [.55,-.16,.48]);
+crowd(B,-2.6,2.6,-3.2);
+B.add(glint(1.9,.5,-1.5,.05,0xd88a3a));
+
+const snarl = K.track([[.42,0],[.55,1],[.63,.5],[.735,.1]]);
+const sway = K.track([[0,0],[.35,.03],[.735,-.01]]);
+const fistSwing = K.track([[0,.02],[.14,.22],[.34,-.06],[.52,.2],[.735,.0]]);
+const BEAT = 4.0;
+function draw(t){t=((t%duration)+duration)%duration;
+  if(t<CUT){
+    A.visible=true; B.visible=false;
+    camera.fov=30; camera.aspect=innerWidth/innerHeight;
+    camera.position.set(.15,0,3.0); camera.lookAt(.15,0,0); camera.updateProjectionMatrix();
+    const s=sway(t);
+    headA.rotation.set(.42+s*.25,-.6+s*.2,.05);
+    const op=snarl(t);
+    faceA.set({lidL:.22,lidR:.2,lowL:.95,lowR:.96,look:[-.7,-.1],browL:-.35,browR:-.4,browTilt:-.7,smile:-.5,asym:.2,open:op});
+    const h=fistSwing(t);
+    fistA.position.y=.28+h; fistA.rotation.z=h*1.2;
+    A.remove(armA); armA.geometry.dispose();
+    armA=K.capsule([-.55,-.78,.1],[-1.0,.28+h,.45],.11,.09,skA); A.add(armA);
+  } else {
+    A.visible=false; B.visible=true;
+    const tb=t-CUT;
+    camera.fov=30; camera.aspect=innerWidth/innerHeight;
+    camera.position.set(40,0,3.05); camera.lookAt(40,0,0); camera.updateProjectionMatrix();
+    const ph=Math.PI*BEAT*tb, beat=Math.abs(Math.sin(ph));
+    const sL=Math.max(0,Math.sin(ph)), sR=Math.max(0,-Math.sin(ph));
+    headB.position.y=-.06*beat;
+    headB.rotation.set(.36+.09*beat,.16-.1*Math.sin(ph*.5),-.12+.06*beat);
+    hairG.rotation.x=.16*Math.sin(2*Math.PI*BEAT*tb-1.1);
+    hairG.position.y=-.02*Math.sin(2*Math.PI*BEAT*tb-.8);
+    torsoB.position.y=-1.15+.03*beat;
+    shoulderB.position.y=-.62+.05*sR; shoulderBL.position.y=-.58+.05*sL;
+    armL.rotation.x=-.3+.5*sL; armR.rotation.x=-.3+.5*sR;
+    faceB.set({lidL:.42,lidR:.4,lowL:.85,lowR:.88,look:[-.1,-.6],browL:-.45,browR:-.5,browTilt:-.8,
+      smile:1,asym:.3,open:.3+.12*beat,mouthW:1.15});
+  }
+  camera.updateProjectionMatrix();
+  renderer.render(scene,camera);}
+let playing=true, start=performance.now();
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);draw(playing?((performance.now()-start)/1000):lastT)}
+let lastT=0;
+window.__loop={duration,seek(t){playing=false;lastT=t;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing){lastT=(n-start)/1000;draw(lastT)}requestAnimationFrame(a)})(0);
+</script></body></html>

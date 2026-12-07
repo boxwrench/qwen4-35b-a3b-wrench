@@ -245,7 +245,27 @@
   "poster": "assets/memes/more/rubbing/poster.jpg",
   "live": "assets/live-evidence/more-rubbing/index.html",
   "gif": "results/meme-pack-src/rubbing.gif",
-  "note": "one follow-up: put him behind the tree",
+  "note": "two follow-ups: behind the tree, then narrower and angled",
+  "machine": "halo"
+ },
+ "cat": {
+  "scene": "A black cat with white paws sits at a wooden table with its paws on an open laptop and taps the keys like a person typing, dead serious.",
+  "how": "skill",
+  "video": "assets/memes/more/cat/video.mp4",
+  "poster": "assets/memes/more/cat/poster.jpg",
+  "live": "assets/live-evidence/more-cat/index.html",
+  "gif": "results/meme-pack-src/cat.gif",
+  "note": "resumed once after a dropped connection",
+  "machine": "halo"
+ },
+ "whiplash": {
+  "scene": "In a dim rehearsal room a bald conductor in black leans in and cues the beat with a clenched fist; cut to a young drummer hunched over his kit, playing hard with a strained grin.",
+  "how": "skill",
+  "video": "assets/memes/more/whiplash/video.mp4",
+  "poster": "assets/memes/more/whiplash/poster.jpg",
+  "live": "assets/live-evidence/more-whiplash/index.html",
+  "gif": "results/meme-pack-src/whiplash.gif",
+  "note": "one follow-up: make the drummer drum",
   "machine": "halo"
  }
 }

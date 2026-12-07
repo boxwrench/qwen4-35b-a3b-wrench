@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Flames Puppet Loop</title>
+<title>Qwen4-35B-A3B · 3D loop</title>
 <style>
   html,body{margin:0;padding:0;background:#000;overflow:hidden}
   canvas{display:block}
@@ -20,12 +20,9 @@
 <script type="module">
 import * as THREE from 'three';
 
-// ---------- constants ----------
-const DURATION = 2.700;                 // seconds, exact loop period
+const DURATION = 2.700;
 const TAU = Math.PI * 2;
 
-// ---------- renderer / scene / camera ----------
-// optional ?w=&h= override so headless shots can force an exact viewport
 const _qp = new URLSearchParams(location.search);
 const VW = parseInt(_qp.get('w')) || window.innerWidth;
 const VH = parseInt(_qp.get('h')) || window.innerHeight;
@@ -41,14 +38,11 @@ const camera = new THREE.PerspectiveCamera(38, VW/VH, 0.1, 100);
 camera.position.set(0, 0.35, 7.2);
 camera.lookAt(0, 0.15, 0);
 
-// deterministic pseudo-random (for fur placement)
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
 const rand = mulberry32(1337);
 
-// ---------- lights ----------
 const ambient = new THREE.AmbientLight(0x30160c, 0.9);
 scene.add(ambient);
-// fire glow lights (flicker deterministically)
 const fireLight1 = new THREE.PointLight(0xff6a00, 45, 30, 1.8);
 fireLight1.position.set(0, 1.5, -2.2);
 scene.add(fireLight1);
@@ -59,10 +53,9 @@ const keyLight = new THREE.DirectionalLight(0xffd9b0, 0.85);
 keyLight.position.set(1.5, 2.5, 6);
 scene.add(keyLight);
 
-// ---------- flame wall (shader, exactly looping) ----------
 const flameUniforms = {
-  uPhase: {value: 0},   // angle on circle: cos/sin sampled -> exact loop
-  uRes: {value: 1},     // noise frequency scale: keeps flame detail pixel-sized at any viewport
+  uPhase: {value: 0},
+  uRes: {value: 1},
 };
 flameUniforms.uRes.value = Math.max(1.0, VW/440.0);
 const flameMat = new THREE.ShaderMaterial({
@@ -77,7 +70,6 @@ const flameMat = new THREE.ShaderMaterial({
     uniform float uPhase;
     uniform float uRes;
 
-    // hash-based 3D value noise, deterministic
     float hash(vec3 p){
       p = fract(p*0.3183099 + vec3(0.1,0.2,0.3));
       p *= 17.0;
@@ -99,51 +91,39 @@ const flameMat = new THREE.ShaderMaterial({
       return s;
     }
     void main(){
-      // time loop: sample noise z on a circle -> uPhase drives everything
       float cz = cos(uPhase)*1.7;
       float cw = sin(uPhase)*1.7;
 
       vec2 uv = vUv;
-      // flame field: upward-drifting noise, stretched vertically into licks
       vec2 q = vec2(uv.x*6.5, uv.y*1.35 - 1.1);
-      // heat shimmer: shear x by height so licks bend as they rise
       q.x += 0.55*uv.y*uv.y*sin(uPhase*2.0 + uv.y*3.0);
       q *= uRes;
       float n = fbm(vec3(q.x + cz, q.y + cw, uPhase*0.0));
       float n2 = fbm(vec3(q.x*2.1 + cw, q.y*1.7 - cz, 3.7));
-      // fine high-frequency detail for turbulent lick edges
       float n3 = fbm(vec3(q.x*4.5 - cz*1.3, q.y*3.2 + cw*1.7, 9.1));
       float fire = n*0.72 + n2*0.30 + n3*0.22;
 
-      // vertical shaping: strong flames at bottom, tips reach up ~70% of frame
-      float tip = smoothstep(0.15, 0.95, uv.y);          // fade out with height
+      float tip = smoothstep(0.15, 0.95, uv.y);
       float heightBoost = (1.0 - tip*1.15);
-      // per-column lick height: some columns shoot higher than others
       float lick = smoothstep(0.45, 0.85, fbm(vec3(uv.x*2.5*uRes + cz*0.7, uv.y*1.2*uRes - cw*0.5, 5.0)));
       float field = fire*1.45*(1.35 - uv.y*1.15 + lick*0.55*tip) + heightBoost*0.15;
 
-      // horizontal churn: stretch noise sideways so licks wander like real flames
       field += 0.30*fbm(vec3(uv.x*9.0*uRes + cw*2.0, uv.y*3.5*uRes - cz*1.5, 7.3)) - 0.15;
 
-      // flame color ramp: dark red -> red -> orange -> yellow -> white core
       vec3 col = vec3(0.0);
-      // sharpen lick edges
       float f = clamp(field, 0.0, 1.6);
       f = f + 0.30*smoothstep(0.55, 0.95, f);
-      col = mix(vec3(0.045,0.026,0.028), vec3(0.26,0.030,0.024),  smoothstep(0.35,0.65,f)); // smoke->dark red
-      col = mix(col,                  vec3(0.62,0.21,0.055), smoothstep(0.75,1.00,f)); // deep orange
-      col = mix(col,                  vec3(0.85,0.32,0.09),  smoothstep(0.95,1.25,f)); // orange
+      col = mix(vec3(0.045,0.026,0.028), vec3(0.26,0.030,0.024),  smoothstep(0.35,0.65,f));
+      col = mix(col,                  vec3(0.62,0.21,0.055), smoothstep(0.75,1.00,f));
+      col = mix(col,                  vec3(0.85,0.32,0.09),  smoothstep(0.95,1.25,f));
       float ym = smoothstep(1.30,1.70,f);
-      ym *= 0.45 + 0.90*vnoise(vec3(uv.x*9.0*uRes + cz*1.2, uv.y*7.0*uRes - cw*1.2, 51.0)); // mottle the core so it never reads as a flat band
-      col = mix(col, vec3(1.0,0.58,0.17), clamp(ym,0.0,1.0)); // bright core
-      // dark smoke gaps, strong at top and in patches across the frame
+      ym *= 0.45 + 0.90*vnoise(vec3(uv.x*9.0*uRes + cz*1.2, uv.y*7.0*uRes - cw*1.2, 51.0));
+      col = mix(col, vec3(1.0,0.58,0.17), clamp(ym,0.0,1.0));
       float smoke = smoothstep(0.40, 0.88, uv.y + 0.30*fbm(vec3(uv.x*4.0*uRes - cw, uv.y*2.2*uRes + cz, 11.0)));
       float patchAmt = smoothstep(0.35, 0.68, fbm(vec3(uv.x*3.0*uRes + cz, uv.y*3.0*uRes - cw, 21.0)));
       col *= 1.0 - smoke*0.88;
       col *= 1.0 - patchAmt*0.85*(1.0-smoke);
-      // smoke reads as a flat dark reddish-brown haze (measured from source)
       col = mix(col, vec3(0.150,0.040,0.022), smoke*0.88);
-      // radial darkening behind the puppet so it reads as backlit silhouette
       float d = distance(uv, vec2(0.5, 0.42));
       col *= mix(0.80, 1.0, smoothstep(0.15, 0.60, d));
 
@@ -155,7 +135,6 @@ const flameWall = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), flameMat);
 flameWall.position.set(0, 1.6, -4.5);
 scene.add(flameWall);
 
-// ---------- puppet (original stylized furry red puppet) ----------
 const puppet = new THREE.Group();
 scene.add(puppet);
 
@@ -166,7 +145,6 @@ const whiteMat = new THREE.MeshStandardMaterial({color:0xf5f0e6, roughness:0.5})
 const blackMat = new THREE.MeshStandardMaterial({color:0x0a0a0a, roughness:0.4});
 const noseMat = new THREE.MeshStandardMaterial({color:0xe06a10, roughness:0.6});
 
-// fuzzy body: sphere + instanced fur cones
 const BODY_R = 1.0;
 function makeFurryBall(radius, count, seed, faceClear){
   const g = new THREE.Group();
@@ -180,12 +158,10 @@ function makeFurryBall(radius, count, seed, faceClear){
   let placed = 0, tries = 0;
   while (placed < count && tries < count*4){
     tries++;
-    // fibonacci-ish sphere with jitter
     const y = 1 - 2*((tries*0.6180339887)%1);
     const rad = Math.sqrt(Math.max(0,1-y*y));
     const th = tries * 2.399963;
     const dir = new THREE.Vector3(Math.cos(th)*rad, y, Math.sin(th)*rad);
-    // keep the face area clear so eyes/mouth/nose read cleanly
     if (faceClear && dir.z > 0.45 && Math.abs(dir.x) < 0.55 && dir.y < 0.50 && dir.y > -0.80) continue;
     q.setFromUnitVectors(up, dir);
     const jitter = 0.7 + r()*0.7;
@@ -194,7 +170,6 @@ function makeFurryBall(radius, count, seed, faceClear){
     inst.setMatrixAt(placed, m);
     placed++;
   }
-  // zero out any unused slots
   const zero = new THREE.Matrix4().makeScale(0,0,0);
   for(let i=placed;i<count;i++) inst.setMatrixAt(i, zero);
   inst.instanceMatrix.needsUpdate = true;
@@ -211,24 +186,20 @@ torso.position.set(0, -0.15, 0);
 torso.scale.set(1.15, 1.15, 0.95);
 puppet.add(torso);
 
-// mouth: big dark open oval on lower face
 const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), darkMat);
 mouth.scale.set(1.5, 0.85, 0.45);
 mouth.position.set(0, -0.26, 0.60);
-head.add(mouth);           // position relative to head center
-// tongue hint
+head.add(mouth);
 const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshStandardMaterial({color:0xa81a0a, roughness:0.8}));
 tongue.scale.set(1.5, 0.5, 0.8);
 tongue.position.set(0, -0.20, 0.42);
 mouth.add(tongue);
 
-// nose
 const nose = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), noseMat);
 nose.scale.set(0.9, 0.75, 0.8);
 nose.position.set(0, 0.10, 0.64);
 head.add(nose);
 
-// eyes: big white disks with small black pupils, slightly bulging
 function makeEye(side){
   const g = new THREE.Group();
   const white = new THREE.Mesh(new THREE.SphereGeometry(0.30, 18, 14), whiteMat);
@@ -244,13 +215,11 @@ function makeEye(side){
 const eyeL = makeEye(-1), eyeR = makeEye(1);
 head.add(eyeL); head.add(eyeR);
 
-// arms raised in a V
 function makeArm(side){
   const g = new THREE.Group();
   const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 1.6, 10), furMat);
   upper.position.y = 0.8;
   g.add(upper);
-  // hand: furry ball + 3 finger nubs
   const hand = makeFurryBall(0.26, 220, 33 + side, false);
   hand.position.y = 1.62;
   g.add(hand);
@@ -262,7 +231,7 @@ function makeArm(side){
     g.add(f);
   }
   g.position.set(0.58*side, 0.45, 0.05);
-  g.rotation.z = -0.6*side;   // raised high V
+  g.rotation.z = -0.6*side;
   return g;
 }
 const armL = makeArm(-1), armR = makeArm(1);
@@ -271,47 +240,38 @@ puppet.add(armL); puppet.add(armR);
 puppet.scale.setScalar(1.25);
 puppet.position.set(0, -1.55, 0);
 
-// ---------- deterministic animation (pure functions of t) ----------
 function applyTime(t){
-  const w = TAU * t / DURATION;      // base angular frequency (one cycle per loop)
+  const w = TAU * t / DURATION;
 
-  // bounce: 3 gentle bounces per loop (loops exactly), squash at bottom
-  const bounce = Math.sin(w*3 + Math.PI/2);        // starts at peak? start mid so t=0 == t=T
-  const bounce2 = Math.sin(w*2);                   // slower sway component
+  const bounce = Math.sin(w*3 + Math.PI/2);
+  const bounce2 = Math.sin(w*2);
   const y = 0.10*bounce + 0.05*bounce2;
   const squash = 1.0 - 0.04*Math.max(0, -bounce);
   puppet.position.y = -1.55 + y;
   torso.scale.set(1.15/Math.sqrt(squash), 1.15*squash, 0.95/Math.sqrt(squash));
 
-  // head bobs slightly out of phase, tiny tilt
   head.rotation.z = 0.05*Math.sin(w*2 + 0.7);
   head.rotation.x = 0.04*Math.sin(w*3);
   head.position.y = 1.05 + 0.03*Math.sin(w*3 + 0.5);
 
-  // arms: wave outward alternately
   armL.rotation.z = 0.6 + 0.14*Math.sin(w*2 + 1.2);
   armR.rotation.z = -0.6 - 0.14*Math.sin(w*2 + 1.2 + Math.PI);
   armL.rotation.x = 0.08*Math.sin(w*3 + 0.4);
   armR.rotation.x = 0.08*Math.sin(w*3 + 0.4 + Math.PI);
 
-  // mouth chatters open a bit more at bounces
   const open = 1.0 + 0.12*Math.max(0, Math.sin(w*3 + 1.0));
   mouth.scale.set(1.5*open, 0.85*open, 0.45);
 
-  // eyes widen/pulse subtly
   const ew = 1.0 + 0.05*Math.sin(w*2 + 2.0);
   eyeL.scale.setScalar(ew); eyeR.scale.setScalar(ew);
 
-  // flames: phase on a circle -> perfectly periodic
   flameUniforms.uPhase.value = w;
 
-  // fire lights flicker via periodic combinations
   fireLight1.intensity = 45 + 16*Math.sin(w*4 + 1.0) + 8*Math.sin(w*7 + 2.0);
   fireLight2.intensity = 20 + 9*Math.sin(w*5 + 3.0) + 5*Math.sin(w*3);
   fireLight1.position.x = 1.5*Math.sin(w*2 + 1.0);
 }
 
-// ---------- loop API + playback ----------
 let rafId = null;
 let playing = false;
 let startTime = 0;
@@ -349,20 +309,16 @@ window.addEventListener('resize', ()=>{
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// headless shot mode: index.html?t=1.23 renders that instant, no animation loop
 const params = new URLSearchParams(location.search);
 if (params.has('t')){
   const t0 = parseFloat(params.get('t'));
   const tt = isFinite(t0) ? t0 : 0;
   if (params.has('seekapi')){
-    // exercise the public API: start playback, then seek (must pause + render)
     window.__loop.play();
     window.__loop.seek(tt);
   } else {
     renderAt(tt);
   }
-  // this headless Chrome does not composite WebGL canvases into screenshots,
-  // so blit the finished frame into a 2D canvas that does composite.
   const cv = document.createElement('canvas');
   cv.width = renderer.domElement.width; cv.height = renderer.domElement.height;
   cv.getContext('2d').drawImage(renderer.domElement, 0, 0);

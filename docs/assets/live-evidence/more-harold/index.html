@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Uneasy Grin — 3D loop</title>
+<title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;padding:0;background:#3a2018;overflow:hidden}canvas{display:block}</style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -15,7 +15,6 @@ import * as THREE from 'three';
 const DURATION = 4.25;
 const SAMPLES = [{"t": 0.0, "gazeL": 0.0, "gazeR": 0.0, "pitchL": 0.0, "pitchR": 0.0, "lidL": 0.482, "lidR": 0.259, "yaw": 0.0, "brow": 0.0, "jaw": 0.0}, {"t": 0.08, "gazeL": 0.0429, "gazeR": 0.034, "pitchL": -0.015, "pitchR": -0.0273, "lidL": 0.471, "lidR": 0.259, "yaw": -0.0367, "brow": 0.0, "jaw": 0.038}, {"t": 0.17, "gazeL": 0.0507, "gazeR": 0.0322, "pitchL": -0.0034, "pitchR": -0.0165, "lidL": 0.424, "lidR": 0.259, "yaw": -0.0409, "brow": 0.0, "jaw": -0.214}, {"t": 0.25, "gazeL": 0.0597, "gazeR": 0.0328, "pitchL": 0.0006, "pitchR": -0.0125, "lidL": 0.4, "lidR": 0.294, "yaw": -0.043, "brow": 0.0, "jaw": -0.358}, {"t": 0.33, "gazeL": 0.0663, "gazeR": 0.0358, "pitchL": 0.0026, "pitchR": -0.0093, "lidL": 0.388, "lidR": 0.329, "yaw": -0.0472, "brow": 0.0, "jaw": -0.503}, {"t": 0.42, "gazeL": 0.0693, "gazeR": 0.037, "pitchL": 0.0034, "pitchR": -0.0097, "lidL": 0.4, "lidR": 0.353, "yaw": -0.0493, "brow": 0.0, "jaw": -0.038}, {"t": 0.5, "gazeL": 0.0663, "gazeR": 0.0346, "pitchL": 0.0018, "pitchR": -0.0117, "lidL": 0.459, "lidR": 0.365, "yaw": -0.05, "brow": 0.0, "jaw": 0.113}, {"t": 0.58, "gazeL": 0.0639, "gazeR": 0.0316, "pitchL": 0.0014, "pitchR": -0.0125, "lidL": 0.553, "lidR": 0.294, "yaw": -0.0493, "brow": 0.0, "jaw": 0.145}, {"t": 0.67, "gazeL": 0.0609, "gazeR": 0.028, "pitchL": 0.0062, "pitchR": -0.0089, "lidL": 0.565, "lidR": 0.212, "yaw": -0.05, "brow": 0.0, "jaw": -0.126}, {"t": 0.75, "gazeL": 0.0603, "gazeR": 0.0268, "pitchL": 0.007, "pitchR": -0.0097, "lidL": 0.541, "lidR": 0.129, "yaw": -0.0521, "brow": 0.0, "jaw": -0.654}, {"t": 0.83, "gazeL": 0.0597, "gazeR": 0.0268, "pitchL": 0.0078, "pitchR": -0.0101, "lidL": 0.494, "lidR": 0.035, "yaw": -0.0563, "brow": 0.0, "jaw": -0.39}, {"t": 0.92, "gazeL": 0.0585, "gazeR": 0.0268, "pitchL": 0.0082, "pitchR": -0.0105, "lidL": 0.471, "lidR": 0.012, "yaw": -0.0535, "brow": 0.0, "jaw": 0.057}, {"t": 1.0, "gazeL": 0.0555, "gazeR": 0.028, "pitchL": 0.0054, "pitchR": -0.0125, "lidL": 0.435, "lidR": 0.059, "yaw": -0.0542, "brow": 0.0, "jaw": -0.013}, {"t": 1.08, "gazeL": 0.0513, "gazeR": 0.0256, "pitchL": 0.0082, "pitchR": -0.0077, "lidL": 0.447, "lidR": 0.059, "yaw": -0.0528, "brow": 0.0, "jaw": -0.208}, {"t": 1.17, "gazeL": 0.0441, "gazeR": 0.0214, "pitchL": 0.0082, "pitchR": -0.0069, "lidL": 0.471, "lidR": 0.071, "yaw": -0.0444, "brow": 0.0, "jaw": -0.415}, {"t": 1.25, "gazeL": 0.0375, "gazeR": 0.0154, "pitchL": 0.0078, "pitchR": -0.0073, "lidL": 0.482, "lidR": 0.082, "yaw": -0.0381, "brow": 0.0, "jaw": -0.811}, {"t": 1.33, "gazeL": 0.0303, "gazeR": 0.013, "pitchL": 0.0078, "pitchR": -0.0021, "lidL": 0.494, "lidR": 0.212, "yaw": -0.029, "brow": 0.0, "jaw": -0.258}, {"t": 1.42, "gazeL": 0.0237, "gazeR": 0.0112, "pitchL": 0.0062, "pitchR": 0.0015, "lidL": 0.494, "lidR": 0.318, "yaw": -0.0199, "brow": 0.0, "jaw": -0.201}, {"t": 1.5, "gazeL": 0.0111, "gazeR": 0.0094, "pitchL": 0.0066, "pitchR": 0.0011, "lidL": 0.388, "lidR": 0.447, "yaw": -0.0108, "brow": 0.0, "jaw": -0.579}, {"t": 1.58, "gazeL": -0.0003, "gazeR": 0.0058, "pitchL": 0.0038, "pitchR": 0.0031, "lidL": 0.388, "lidR": 0.635, "yaw": 0.0025, "brow": 0.0, "jaw": -0.623}, {"t": 1.67, "gazeL": -0.0123, "gazeR": 0.0004, "pitchL": 0.0018, "pitchR": 0.0075, "lidL": 0.424, "lidR": 0.776, "yaw": 0.013, "brow": 0.0, "jaw": -0.61}, {"t": 1.75, "gazeL": -0.0219, "gazeR": -0.005, "pitchL": 0.0006, "pitchR": 0.0075, "lidL": 0.424, "lidR": 0.812, "yaw": 0.0158, "brow": 0.0, "jaw": -0.233}, {"t": 1.83, "gazeL": -0.0303, "gazeR": -0.014, "pitchL": 0.0018, "pitchR": 0.0083, "lidL": 0.447, "lidR": 0.847, "yaw": 0.0193, "brow": 0.0, "jaw": -0.264}, {"t": 1.92, "gazeL": -0.0339, "gazeR": -0.0182, "pitchL": -0.0054, "pitchR": 0.0047, "lidL": 0.588, "lidR": 0.965, "yaw": 0.0221, "brow": 0.0, "jaw": -0.327}, {"t": 2.0, "gazeL": -0.0381, "gazeR": -0.0224, "pitchL": -0.003, "pitchR": 0.0079, "lidL": 0.647, "lidR": 0.976, "yaw": 0.02, "brow": 0.0, "jaw": -0.717}, {"t": 2.08, "gazeL": -0.0417, "gazeR": -0.0242, "pitchL": -0.001, "pitchR": 0.0099, "lidL": 0.647, "lidR": 0.988, "yaw": 0.0235, "brow": 0.0, "jaw": -0.434}, {"t": 2.17, "gazeL": -0.0411, "gazeR": -0.026, "pitchL": 0.0018, "pitchR": 0.0115, "lidL": 0.671, "lidR": 0.941, "yaw": 0.0228, "brow": 0.0, "jaw": -0.365}, {"t": 2.25, "gazeL": -0.0399, "gazeR": -0.0224, "pitchL": -0.0006, "pitchR": 0.0103, "lidL": 0.659, "lidR": 0.918, "yaw": 0.0228, "brow": 0.0, "jaw": -0.314}, {"t": 2.33, "gazeL": -0.0363, "gazeR": -0.0206, "pitchL": -0.005, "pitchR": 0.0087, "lidL": 0.635, "lidR": 0.882, "yaw": 0.0158, "brow": 0.0, "jaw": -0.509}, {"t": 2.42, "gazeL": -0.0351, "gazeR": -0.0188, "pitchL": -0.0078, "pitchR": 0.0079, "lidL": 0.612, "lidR": 0.824, "yaw": 0.0081, "brow": 0.0, "jaw": -0.428}, {"t": 2.5, "gazeL": -0.0315, "gazeR": -0.0188, "pitchL": -0.0074, "pitchR": 0.0075, "lidL": 0.588, "lidR": 0.788, "yaw": 0.0039, "brow": 0.0, "jaw": -0.101}, {"t": 2.58, "gazeL": -0.0315, "gazeR": -0.0158, "pitchL": -0.0074, "pitchR": 0.0095, "lidL": 0.565, "lidR": 0.694, "yaw": 0.0039, "brow": 0.0, "jaw": -0.119}, {"t": 2.67, "gazeL": -0.0321, "gazeR": -0.0128, "pitchL": -0.0066, "pitchR": 0.0079, "lidL": 0.518, "lidR": 0.682, "yaw": 0.0004, "brow": 0.0, "jaw": -0.252}, {"t": 2.75, "gazeL": -0.0363, "gazeR": -0.0116, "pitchL": -0.0054, "pitchR": 0.0075, "lidL": 0.494, "lidR": 0.682, "yaw": 0.0032, "brow": 0.0, "jaw": -0.553}, {"t": 2.83, "gazeL": -0.0357, "gazeR": -0.0146, "pitchL": -0.0034, "pitchR": 0.0079, "lidL": 0.482, "lidR": 0.718, "yaw": 0.0095, "brow": 0.0, "jaw": -0.44}, {"t": 2.92, "gazeL": -0.0363, "gazeR": -0.0158, "pitchL": -0.0038, "pitchR": 0.0071, "lidL": 0.494, "lidR": 0.718, "yaw": 0.0137, "brow": 0.0, "jaw": -0.214}, {"t": 3.0, "gazeL": -0.0363, "gazeR": -0.0188, "pitchL": -0.0026, "pitchR": 0.0059, "lidL": 0.494, "lidR": 0.824, "yaw": 0.0193, "brow": 0.0, "jaw": -0.138}, {"t": 3.08, "gazeL": -0.0375, "gazeR": -0.023, "pitchL": -0.0002, "pitchR": 0.0087, "lidL": 0.553, "lidR": 0.871, "yaw": 0.0256, "brow": 0.0, "jaw": -0.289}, {"t": 3.17, "gazeL": -0.0327, "gazeR": -0.026, "pitchL": 0.0006, "pitchR": 0.0063, "lidL": 0.541, "lidR": 0.882, "yaw": 0.0375, "brow": 0.0, "jaw": -0.547}, {"t": 3.25, "gazeL": -0.0303, "gazeR": -0.026, "pitchL": -0.0002, "pitchR": 0.0015, "lidL": 0.518, "lidR": 0.894, "yaw": 0.0403, "brow": 0.0, "jaw": -0.585}, {"t": 3.33, "gazeL": -0.0291, "gazeR": -0.0242, "pitchL": -0.0014, "pitchR": -0.0005, "lidL": 0.565, "lidR": 0.929, "yaw": 0.0522, "brow": 0.0, "jaw": 0.05}, {"t": 3.42, "gazeL": -0.0309, "gazeR": -0.0272, "pitchL": -0.0022, "pitchR": -0.0041, "lidL": 0.6, "lidR": 0.929, "yaw": 0.0536, "brow": 0.0, "jaw": -0.031}, {"t": 3.5, "gazeL": -0.0297, "gazeR": -0.0302, "pitchL": -0.0014, "pitchR": -0.0049, "lidL": 0.6, "lidR": 0.882, "yaw": 0.0585, "brow": 0.0, "jaw": -0.031}, {"t": 3.58, "gazeL": -0.0303, "gazeR": -0.029, "pitchL": -0.001, "pitchR": -0.0009, "lidL": 0.647, "lidR": 0.906, "yaw": 0.0529, "brow": 0.0, "jaw": -0.371}, {"t": 3.67, "gazeL": -0.0303, "gazeR": -0.0266, "pitchL": 0.0002, "pitchR": 0.0043, "lidL": 0.671, "lidR": 0.941, "yaw": 0.0501, "brow": 0.0, "jaw": -0.447}, {"t": 3.75, "gazeL": -0.0327, "gazeR": -0.026, "pitchL": 0.0038, "pitchR": 0.0079, "lidL": 0.553, "lidR": 0.965, "yaw": 0.0396, "brow": 0.0, "jaw": 0.05}, {"t": 3.83, "gazeL": -0.0321, "gazeR": -0.02, "pitchL": 0.0038, "pitchR": 0.0099, "lidL": 0.412, "lidR": 1.0, "yaw": 0.0354, "brow": 0.0, "jaw": 0.189}, {"t": 3.92, "gazeL": -0.0267, "gazeR": -0.0104, "pitchL": 0.0018, "pitchR": 0.0107, "lidL": 0.388, "lidR": 0.965, "yaw": 0.0284, "brow": 0.0, "jaw": -0.013}, {"t": 4.0, "gazeL": -0.0189, "gazeR": 0.001, "pitchL": 0.001, "pitchR": 0.0107, "lidL": 0.353, "lidR": 0.929, "yaw": 0.0305, "brow": 0.0, "jaw": -0.258}, {"t": 4.08, "gazeL": -0.0117, "gazeR": 0.0124, "pitchL": -0.0002, "pitchR": 0.0099, "lidL": 0.329, "lidR": 0.882, "yaw": 0.0326, "brow": 0.0, "jaw": -0.484}, {"t": 4.17, "gazeL": -0.0015, "gazeR": 0.0244, "pitchL": -0.0046, "pitchR": 0.0079, "lidL": 0.376, "lidR": 0.871, "yaw": 0.0319, "brow": 0.0, "jaw": 0.006}];
 
-// ---- piecewise-linear interpolation over the measured sample table ----
 function sampleAt(t) {
   t = ((t % DURATION) + DURATION) % DURATION;
   let i = 0;
@@ -25,7 +24,6 @@ function sampleAt(t) {
   const L = (k) => a[k] + (b[k] - a[k]) * f;
   const v = { gazeL: L('gazeL'), gazeR: L('gazeR'), pitchL: L('pitchL'), pitchR: L('pitchR'),
               lidL: L('lidL'), lidR: L('lidR'), yaw: L('yaw'), brow: L('brow'), jaw: L('jaw') };
-  // smooth loop seam: blend the last 0.35 s toward the opening pose
   const W = 0.35;
   if (t > DURATION - W) {
     let g = (t - (DURATION - W)) / W; g = g * g * (3 - 2 * g);
@@ -35,7 +33,6 @@ function sampleAt(t) {
   return v;
 }
 
-// ---- renderer / scene ----
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -44,7 +41,7 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x4a2a20);
-{ // soft vignette-ish background gradient via big plane
+{
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const g = c.getContext('2d');
   const grad = g.createRadialGradient(128, 100, 20, 128, 128, 180);
@@ -62,7 +59,6 @@ const key = new THREE.DirectionalLight(0xfff4e4, 1.15); key.position.set(-3, 4, 
 const fill = new THREE.DirectionalLight(0xffd8c0, 0.35); fill.position.set(4, -1, 3); scene.add(fill);
 const rim = new THREE.DirectionalLight(0xffe8d8, 0.5); rim.position.set(0, 3, -4); scene.add(rim);
 
-// ---- materials ----
 const M = {
   skin:  new THREE.MeshStandardMaterial({ color: 0xd9a685, roughness: 0.75 }),
   skinD: new THREE.MeshStandardMaterial({ color: 0xc99478, roughness: 0.8 }),
@@ -79,41 +75,32 @@ const M = {
   cheek: new THREE.MeshStandardMaterial({ color: 0xdb9f80, roughness: 0.8 }),
 };
 
-// ================= rig =================
 const root = new THREE.Group(); scene.add(root);
 const head = new THREE.Group(); head.position.set(0, 0.45, 0); root.add(head);
 
 const HEAD_R = 1.55;
-// skull
 const skull = new THREE.Mesh(new THREE.SphereGeometry(HEAD_R, 48, 32), M.skin);
 skull.scale.set(0.92, 1.05, 0.95);
 head.add(skull);
-// jaw / chin (lower face mass)
 const jaw = new THREE.Mesh(new THREE.SphereGeometry(1.32, 40, 28), M.skin);
 jaw.scale.set(0.88, 0.74, 0.88); jaw.position.set(0, -0.62, 0.12);
 head.add(jaw);
-// neck
 const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 1.2, 24), M.skinD);
 neck.position.set(0, -2.0, 0.05); head.add(neck);
-// nose
 const nose = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 18), M.skinD);
 nose.scale.set(0.9, 1.1, 1.0); nose.position.set(0, -0.22, 1.42); head.add(nose);
-// ears
 for (const s of [-1, 1]) {
   const ear = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 16), M.skinD);
   ear.scale.set(0.5, 1.1, 0.8); ear.position.set(s * 1.42, -0.05, 0); head.add(ear);
 }
-// cheeks (smile push-up) — mostly covered by the beard
 for (const s of [-1, 1]) {
   const ch = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), M.skin);
   ch.scale.set(0.7, 0.45, 0.35); ch.position.set(s * 0.62, -0.55, 0.88); head.add(ch);
 }
-// white beard around mouth and jaw (source has grey stubble/beard)
 const beardM = new THREE.MeshStandardMaterial({ color: 0xd9d5cd, roughness: 0.95 });
 const beard = new THREE.Mesh(new THREE.SphereGeometry(1.0, 32, 24), beardM);
 beard.scale.set(1.12, 0.55, 0.6); beard.position.set(0, -1.0, 0.45); head.add(beard);
 
-// ---- hair: swept grey cap + side fringe ----
 const hair = new THREE.Mesh(new THREE.SphereGeometry(HEAD_R * 1.06, 48, 32), M.hair);
 hair.scale.set(0.99, 1.16, 1.02);
 hair.position.set(0, 0.26, -0.58);
@@ -123,7 +110,6 @@ for (const s of [-1, 1]) {
   side.scale.set(0.55, 1.15, 0.9); side.position.set(s * 1.32, 0.35, 0.15); head.add(side);
 }
 
-// ---- eyes ----
 function makeEye() {
   const g = new THREE.Group();
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.30, 28, 22), M.eyeW);
@@ -135,23 +121,21 @@ function makeEye() {
   return g;
 }
 function makeLid(isUpper) {
-  // shallow spherical cap, skin coloured, rotates over the eyeball to close
   const lid = new THREE.Mesh(new THREE.SphereGeometry(0.315, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.40), M.skin);
   if (!isUpper) lid.rotation.x = Math.PI;
   return lid;
 }
 const eyes = [];
 for (const s of [-1, 1]) {
-  const eg = new THREE.Group();               // socket group
+  const eg = new THREE.Group();
   eg.position.set(s * 0.58, 0.10, 1.18);
-  eg.scale.set(1.0, 0.8, 1.0);                // narrowed, aged eye opening
+  eg.scale.set(1.0, 0.8, 1.0);
   head.add(eg);
-  const pivot = new THREE.Group();            // rotates for gaze
+  const pivot = new THREE.Group();
   eg.add(pivot);
   pivot.add(makeEye());
   const up = new THREE.Group(); up.add(makeLid(true)); eg.add(up);
   const lo = new THREE.Group(); lo.add(makeLid(false)); eg.add(lo);
-  // brow
   const brow = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.11, 0.14), M.brow);
   brow.geometry.translate(0, 0, 0);
   brow.position.set(s * 0.58, 0.40, 1.27);
@@ -160,10 +144,9 @@ for (const s of [-1, 1]) {
   eyes.push({ pivot, up, lo, brow, s });
 }
 
-// ---- mouth: wide fixed grin (dark cavity + teeth + lips + corners) ----
 const mouthG = new THREE.Group(); mouthG.position.set(0, -0.78, 1.22); head.add(mouthG);
 const smile = new THREE.Shape();
-{ // grin shape: crescent between corners
+{
   smile.moveTo(-0.78, 0.10);
   smile.quadraticCurveTo(0, -0.38, 0.78, 0.10);
   smile.quadraticCurveTo(0, -0.08, -0.78, 0.10);
@@ -172,35 +155,29 @@ const cavity = new THREE.Mesh(new THREE.ExtrudeGeometry(smile, { depth: 0.06, be
 cavity.position.z = 0.0; mouthG.add(cavity);
 const teeth = new THREE.Mesh(new THREE.ExtrudeGeometry(smile, { depth: 0.05, bevelEnabled: false }), M.teeth);
 teeth.scale.set(0.92, 0.8, 1); teeth.position.set(0, 0.13, 0.062); mouthG.add(teeth);
-// mustache above the lip
 const stache = new THREE.Group(); stache.position.set(0, 0.27, 0.09); mouthG.add(stache);
 for (const s of [-1, 1]) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 16), M.hair);
   m.scale.set(1.15, 0.36, 0.36); m.rotation.z = s * 0.18; m.position.set(s * 0.26, -0.02, 0.0);
   stache.add(m);
 }
-// mouth corners
 const corners = [];
 for (const s of [-1, 1]) {
   const c = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), M.skinD);
   c.position.set(s * 0.78, 0.10, 0.05); mouthG.add(c); corners.push({ c, s });
 }
 
-// ---- body: sweater torso + shoulders ----
 const torso = new THREE.Mesh(new THREE.SphereGeometry(2.6, 32, 24), M.sweater);
 torso.scale.set(1.25, 0.85, 0.85); torso.position.set(0, -3.7, 0); root.add(torso);
-// collar
 const collar = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.22, 14, 28), M.sleeve);
 collar.rotation.x = Math.PI / 2 - 0.25; collar.position.set(0, -2.25, 0.15); root.add(collar);
 
-// ---- thumbs up hands ----
 function makeHand() {
   const g = new THREE.Group();
   const fist = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 18), M.skinD);
   fist.scale.set(0.85, 1.05, 0.9); g.add(fist);
   const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.55, 8, 14), M.skinD);
   thumb.position.set(0.05, 0.72, 0.18); thumb.rotation.z = -0.15; g.add(thumb);
-  // folded finger ridges
   for (let i = 0; i < 3; i++) {
     const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.30, 6, 10), M.skinD);
     f.rotation.z = Math.PI / 2; f.position.set(-0.18, 0.12 - i * 0.26, 0.42); g.add(f);
@@ -210,59 +187,52 @@ function makeHand() {
 const handL = makeHand(), handR = makeHand();
 handL.position.set(-1.8, -1.3, 2.1); handL.rotation.set(0.25, 0.3, 0.15); root.add(handL);
 handR.position.set(1.8, -1.2, 2.1);  handR.rotation.set(0.25, -0.3, -0.15); root.add(handR);
-// sleeves under hands
 for (const [h, s] of [[handL, -1], [handR, 1]]) {
   const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 1.4, 18), M.sleeve);
   sl.position.set(h.position.x * 0.8, h.position.y - 1.1, h.position.z - 0.2);
   sl.rotation.z = s * 0.25; root.add(sl);
 }
 
-// ================= pose from curves =================
 const rig = {
   apply(t) {
     const s = sampleAt(t);
-    head.rotation.y = s.yaw * 0.6;              // head yaw from mouth shift (source: ~2.5px, exaggerated)
-    head.rotation.z = -s.yaw * 0.6;          // slight counter tilt
+    head.rotation.y = s.yaw * 0.6;
+    head.rotation.z = -s.yaw * 0.6;
     head.rotation.x = 0.0;
     for (const [i, e] of eyes.entries()) {
       const yaw = i === 0 ? s.gazeL : s.gazeR;
       const pitch = i === 0 ? s.pitchL : s.pitchR;
-      const open = i === 0 ? s.lidL : s.lidR;   // 0 closed .. 1 open
-      const open2 = 0.62 + (open - 0.5) * 0.4;  // compress: aged squint, both eyes stay open
-      e.pivot.rotation.y = yaw * 8.0;      // negative (source drift left) -> pupil toward viewer-left
+      const open = i === 0 ? s.lidL : s.lidR;
+      const open2 = 0.62 + (open - 0.5) * 0.4;
+      e.pivot.rotation.y = yaw * 8.0;
       e.pivot.rotation.x = -pitch * 4.0;
-      // upper lid: positive x rotation tips the cap forward over the eye
-      e.up.rotation.x = -0.15 + (1 - open2) * 1.2;   // open=1 -> raised, open=0 -> covers pupil
-      e.lo.rotation.x = -0.22 + open2 * 0.15;        // lower lid rides up when closing
+      e.up.rotation.x = -0.15 + (1 - open2) * 1.2;
+      e.lo.rotation.x = -0.22 + open2 * 0.15;
       e.brow.position.y = 0.40 + (open - 0.5) * 0.05 + s.brow;
     }
-    // jaw: small opening variation from measured cavity area (rebased at t=0)
-    const jd = s.jaw;                      // ~ -0.8..0.2
+    const jd = s.jaw;
     jaw.position.y = -0.62 - jd * 0.045;
     jaw.rotation.x = jd * 0.05;
     mouthG.position.y = -0.78 - jd * 0.03;
-    // mouth corners pull up very slightly with head turn (grin stays)
     const pull = 1 + s.yaw * 0.6;
     for (const { c, s: sg } of corners) {
       c.position.x = sg * 0.74 * pull;
       c.position.y = 0.10 + Math.abs(s.yaw) * 0.25;
       c.position.z = 0.08;
     }
-    // hands bob imperceptibly, one full period per loop (seamless)
     const ph = 2 * Math.PI * t / DURATION;
     handL.position.y = -1.3 + Math.sin(ph) * 0.01;
     handR.position.y = -1.2 + Math.sin(ph + 1.7) * 0.01;
   }
 };
 
-// ================= loop control =================
 let playing = true;
 let simT = 0;
 let last = performance.now();
 function renderNow() { rig.apply(simT); renderer.render(scene, camera); }
 function frame(now) {
   requestAnimationFrame(frame);
-  if (!playing) { last = now; return; }   // paused: canvas frozen until seek() renders
+  if (!playing) { last = now; return; }
   simT = (simT + (now - last) / 1000) % DURATION;
   last = now;
   renderNow();

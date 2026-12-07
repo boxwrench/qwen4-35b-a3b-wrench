@@ -1,10 +1,8 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CANT GET MERGE CONFLICTS — meme loop</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
 <script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
 <script type="module">
-// A three.js homage of roll_safe.gif: a sly man on a sidewalk glances aside, turns to camera and taps his temple
-// with two fingers ("I know something"), then looks away again. Mauve cast, fluted column, storefront chalkboard.
 import * as THREE from 'three'; import * as K from './kit.js';
 
 const scene = new THREE.Scene();
@@ -17,7 +15,6 @@ document.body.prepend(renderer.domElement);
 K.look(renderer, scene, {bg:0x77707e, exposure:1.06, hemi:.5, sky:0xcfc4e0, ground:0x332a33,
   key:0xffe9d6, keyI:1.5, keyDir:[2,3,4], fill:0xbcc8ff, fillI:.55, rim:0xf0eaff, rimI:.7});
 
-// ---- palette ----
 const SK = K.skin(0x4a352c, {rough:.6, sheen:0x7a6a62});
 const HAIR = K.cloth(0x120d0a, {rough:.75});
 const JACKET = K.cloth(0x5d5c66, {rough:.85});
@@ -25,12 +22,11 @@ const GOLD = new THREE.MeshPhysicalMaterial({color:0xd8ae4a, roughness:.3, metal
 const CHALK_C = new THREE.MeshBasicMaterial({color:0x86dbe8});
 const CHALK_W = new THREE.MeshBasicMaterial({color:0xdadada});
 
-// ---- background: fluted column, storefront + chalkboard, brick building, street ----
 (function backdrop(){
   const col = new THREE.Group(); col.position.set(1.8, 0, -1.7); scene.add(col);
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.62,.66,8,40), K.cloth(0x918d9b,{rough:.95}));
   shaft.position.y = .6; col.add(shaft);
-  for (let i=0;i<9;i++){ const a = -1.05 + i*.26;   // fluting ridges on the camera-facing side
+  for (let i=0;i<9;i++){ const a = -1.05 + i*.26;
     const r = new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,8,12), K.cloth(0x9c98a6,{rough:.95}));
     r.position.set(Math.sin(a)*.6, .6, Math.cos(a)*.6); col.add(r); }
 
@@ -47,41 +43,34 @@ const CHALK_W = new THREE.MeshBasicMaterial({color:0xdadada});
   const street = K.roundBox(8, .2, 5, .05, K.cloth(0x575360,{rough:.95})); street.position.set(-1.5, -1.7, -3); scene.add(street);
 })();
 
-// ---- the man ----
 const man = new THREE.Group(); man.position.set(-.82, 0, 0); scene.add(man);
 const headG = new THREE.Group(); headG.position.set(0, .28, 0); man.add(headG);
 
 const head = K.blob(.82, .98, .84, SK, {bulges:[
-  {dir:[0,.32,1], amount:.07, width:.4},          // brow ridge
-  {dir:[.55,-.05,.8], amount:.05, width:.4}, {dir:[-.55,-.05,.8], amount:.05, width:.4},  // cheekbones
-  {dir:[0,-.8,.55], amount:.1, width:.45},        // jaw / chin
-  {dir:[0,.1,-1], amount:-.03, width:.5}]});      // slightly flat back
+  {dir:[0,.32,1], amount:.07, width:.4},
+  {dir:[.55,-.05,.8], amount:.05, width:.4}, {dir:[-.55,-.05,.8], amount:.05, width:.4},
+  {dir:[0,-.8,.55], amount:.1, width:.45},
+  {dir:[0,.1,-1], amount:-.03, width:.5}]});
 headG.add(head);
 
-// hair: short fade cap, pushed back so the forehead reads
 const hair = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32, 0, Math.PI*2, 0, Math.PI*.46), HAIR);
 hair.scale.set(.86, .82, .89); hair.position.set(0, .34, -.07); hair.rotation.x = -.18;
 hair.castShadow = true; headG.add(hair);
-// shaved line design above his right temple (frame-left)
 headG.add(K.tube([[-.7,.12,.5],[-.74,.34,.42],[-.68,.55,.34],[-.56,.7,.28]], .014, K.cloth(0x0a0705,{rough:.6}), 16));
 
-// ears
 [-1,1].forEach(s=>{ const ear = K.blob(.1,.19,.14, SK, {bulges:[{dir:[s*.6,0,.4], amount:-.25, width:.4}]});
   ear.position.set(s*.8, -.06, .02); ear.rotation.y = s*.35; headG.add(ear); });
 
-// nose + moustache
 const nose = K.blob(.2, .11, .12, SK, {bulges:[{dir:[0,-.4,.8], amount:.1, width:.5}]});
 nose.position.set(0, -.18, .8); headG.add(nose);
 headG.add(K.tube([[-.26,-.34,.78],[-.13,-.37,.88],[0,-.38,.92],[.13,-.37,.88],[.26,-.34,.78]], .04, K.cloth(0x17100b,{rough:.7}), 24));
 
-// face rig, fitted onto the head
 const face = K.face({eyeGap:.6, eyeR:.13, skinMat:SK, irisColor:0x241609, browColor:0x140e09,
   lipColor:0x6a3f34, lipR:.2, mouthW:.46, mouthY:-.52, browY:.18});
 face.position.set(0, .06, .3); headG.add(face);
-scene.updateMatrixWorld(true);            // fresh world matrices, else fit() seats the eyes at stale depths
+scene.updateMatrixWorld(true);
 face.fit(head, {eyeDepth:.45});
 
-// neck, torso, jacket collar, chain
 man.add(K.capsule([0,-.62,0],[0,-.98,.06], .3,.34, SK));
 const torso = K.roundBox(2.2, 1.6, 1.0, .38, JACKET); torso.position.set(0,-1.8,-.08); man.add(torso);
 [-1,1].forEach(s=>{ const col = K.roundBox(.5,.62,.16,.07, JACKET);
@@ -89,31 +78,26 @@ const torso = K.roundBox(2.2, 1.6, 1.0, .38, JACKET); torso.position.set(0,-1.8,
 const chain = new THREE.Mesh(new THREE.TorusGeometry(.34,.022,10,48), GOLD);
 chain.position.set(0,-1.28,.32); chain.rotation.x = 1.25; man.add(chain);
 
-// ---- hand + forearm (child of head so the tap follows the head) ----
-// One index finger taps the temple; middle/ring curled, palm toward the camera (knuckles face +z).
-// Fingertip sits at local (.19,.55,0) — handG is placed so that point lands on the head at the temple.
 const handG = new THREE.Group(); headG.add(handG);
-handG.add(K.blob(.26,.30,.23, SK, {bulges:[{dir:[0,0,1], amount:.07, width:.5}]}));   // fist, palm to camera
-handG.add(K.blob(.18,.13,.14, SK));                                                    // curled-knuckle lump over the fist
-handG.add(K.capsule([.02,.14,.16],[.03,.23,.07], .072,.062, SK));                      // middle finger, curled
+handG.add(K.blob(.26,.30,.23, SK, {bulges:[{dir:[0,0,1], amount:.07, width:.5}]}));
+handG.add(K.blob(.18,.13,.14, SK));
+handG.add(K.capsule([.02,.14,.16],[.03,.23,.07], .072,.062, SK));
 handG.add(K.capsule([.03,.23,.07],[-.02,.17,-.02], .062,.056, SK));
-handG.add(K.capsule([-.09,.12,.15],[-.07,.21,.05], .068,.058, SK));                    // ring finger, curled
+handG.add(K.capsule([-.09,.12,.15],[-.07,.21,.05], .068,.058, SK));
 handG.add(K.capsule([-.07,.21,.05],[-.11,.15,-.03], .058,.052, SK));
-handG.add(K.capsule([.10,.24,.05],[.15,.48,-.03], .082,.068, SK));                     // index, long, angled back toward the temple
-handG.add(K.capsule([.15,.48,-.03],[.19,.66,-.12], .068,.054, SK));                    // index tip at (.19,.70,-.12)
-handG.add(K.capsule([.16,-.08,.14],[.21,.09,.17], .080,.068, SK));                     // thumb folded across the front
-handG.add(K.capsule([0,-.24,0],[0,-.58,-.02], .16,.17, SK));                           // wrist
+handG.add(K.capsule([.10,.24,.05],[.15,.48,-.03], .082,.068, SK));
+handG.add(K.capsule([.15,.48,-.03],[.19,.66,-.12], .068,.054, SK));
+handG.add(K.capsule([.16,-.08,.14],[.21,.09,.17], .080,.068, SK));
+handG.add(K.capsule([0,-.24,0],[0,-.58,-.02], .16,.17, SK));
 const watch = new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.13,24), GOLD);
 watch.position.set(0,-.5,-.02); handG.add(watch);
-handG.add(K.capsule([0,-.62,-.02],[-.3,-2.7,-.1], .21,.25, JACKET));                   // sleeve, out of frame below
+handG.add(K.capsule([0,-.62,-.02],[-.3,-2.7,-.1], .21,.25, JACKET));
 
-// ---- mauve cast over everything (the clip's purple tint) ----
 const cast = new THREE.Mesh(new THREE.PlaneGeometry(1,1),
   new THREE.MeshBasicMaterial({color:0x9a7fb4, transparent:true, opacity:.15, depthTest:false, fog:false}));
 cast.renderOrder = 999; camera.add(cast); cast.position.z = -.5;
 function fitCast(){ const h = 2*.5*Math.tan(camera.fov*Math.PI/360); cast.scale.set(h*camera.aspect, h, 1); }
 
-// ---- animation tracks (1.8 s loop) ----
 const D = 1.8;
 const yaw    = K.track([[0,-.46],[.45,-.5],[.62,-.12],[.78,.09],[1.5,.11],[1.62,-.3],[1.8,-.46]]);
 const pitch  = K.track([[0,.06],[.6,.02],[.9,-.02],[1.5,0],[1.8,.06]]);
@@ -122,13 +106,11 @@ const gaze   = K.track([[0,[-.65,.08]],[.5,[-.55,.2]],[.68,[0,.02]],[1.5,[0,0]],
 const smile  = K.track([[0,.3],[.65,.35],[.85,.62],[1.5,.55],[1.7,.35],[1.8,.3]]);
 const mouthW = K.track([[0,.85],[.7,.9],[.9,1.02],[1.5,1.0],[1.8,.85]]);
 const brow   = K.track([[0,0],[.8,.25],[1.5,.3],[1.7,0],[1.8,0]]);
-// rest position below frame → up to the temple by .9 s, fingertip stays on the head the whole hold, drop at 1.6 s
 const handP  = K.track([[0,[-1.15,-3.05,.55]],[.72,[-1.15,-3.05,.55]],[.9,[-.71,-.17,.64]],[1.0,[-.71,-.17,.64]],
                         [1.5,[-.71,-.17,.64]],[1.60,[-1.0,-1.9,.45]],[1.72,[-1.15,-3.05,.55]]]);
 
 function pose(t){
   headG.rotation.set(pitch(t), yaw(t), roll(t));
-  // gentle handheld sway on the whole man + camera
   const w = 2*Math.PI*t/D;
   man.position.y = .015*Math.sin(2*w) + .01*Math.sin(3*w+1.3);
   man.rotation.z = .008*Math.sin(2*w+.7);
@@ -140,8 +122,8 @@ function pose(t){
     browL:brow(t), browR:brow(t), browTilt:-.15});
 
   const hp = handP(t); handG.position.set(hp[0], hp[1], hp[2]);
-  handG.rotation.set(-.05, -.1, .06);                             // palm toward camera, fingertip angled back to the temple
-  if (t > .95 && t < 1.5){ const k = (t-.95)/.55*Math.PI*4;      // gentle tap: fingertip slides a hair on the head, never leaves it
+  handG.rotation.set(-.05, -.1, .06);
+  if (t > .95 && t < 1.5){ const k = (t-.95)/.55*Math.PI*4;
     handG.position.y += .012*Math.sin(k); handG.rotation.x += .02*Math.sin(k); }
 }
 

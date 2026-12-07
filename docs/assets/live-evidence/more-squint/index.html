@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Squint loop</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
 <script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
@@ -9,7 +9,6 @@ camera.position.set(0,0,9.0); camera.lookAt(0,-0.1,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
 K.look(renderer,scene,{bg:0x4d5666, sky:0xdde6f5, ground:0x33302f, hemi:.55, keyI:2.4, fillI:.5, rimI:.8, keyDir:[2.5,3,5], exposure:1.25, shadows:false});
 
-// ---------- background: blue-grey wall + tilted dark-teal window band ----------
 const wall=new THREE.Mesh(new THREE.PlaneGeometry(40,24), new THREE.MeshStandardMaterial({color:0x49536b, roughness:1}));
 wall.position.set(0,0,-6); wall.receiveShadow=true; scene.add(wall);
 const bandM=new THREE.MeshStandardMaterial({color:0x2b4a54, roughness:.9});
@@ -18,39 +17,29 @@ const band=new THREE.Group(); band.position.set(0,2.6,-5.4); band.rotation.z=0.0
 const rail=new THREE.Mesh(new THREE.BoxGeometry(24,1.5,0.25), bandM); band.add(rail);
 [[-2.6,-.15,1.5,1.05],[0.6,-.1,1.9,1.1]].forEach(([x,y,w,h])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.3),paneM);p.position.set(x,y,0.02);band.add(p);});
 scene.add(band);
-// ---------- Fry rig ----------
 const rig=new THREE.Group(); rig.position.y=0.28; rig.scale.setScalar(1.16); scene.add(rig);
 const sk=K.skin(0xf09a62,{rough:.6}), hairM=K.cloth(0xe05f08,{rough:.85}), jacketM=K.cloth(0x8a2f22,{rough:.92}), shirtM=K.cloth(0xf2efe8,{rough:.95});
 
-// torso: red jacket over white tee
 const torso=new THREE.Group(); torso.position.set(0,-2.3,0); rig.add(torso);
 const jacket=K.roundBox(2.35,1.7,1.25,.34,jacketM); torso.add(jacket);
 const shirt=K.roundBox(0.65,0.8,0.42,.18,shirtM); shirt.position.set(0.12,0.0,0.5); torso.add(shirt);
-// lapels
 [-1,1].forEach(s=>{const l=K.roundBox(0.5,1.5,0.18,.07,jacketM); l.position.set(0.06+s*0.62,-0.05,0.6); l.rotation.z=s*0.16; l.rotation.y=-s*0.25; torso.add(l);});
-// neck
 const neck=K.capsule([0,0.5,0.08],[0,1.35,0.12],.3,.26,sk); torso.add(neck);
 
-// head group (pivots at the neck)
 const head=new THREE.Group(); head.position.set(0,-0.3,0.05); rig.add(head);
 const skull=K.blob(0.88,1.06,0.9,sk,{bulges:[
-  {dir:[0,.32,1], amount:.06, width:.35},          // brow ridge
-  {dir:[0,-.68,.66], amount:.26, width:.3},        // pointed chin jutting down-forward
-  {dir:[0,-.15,1], amount:.24, width:.17},         // nose bump
-  {dir:[.55,-.25,.75], amount:.05, width:.3}       // near cheek
+  {dir:[0,.32,1], amount:.06, width:.35},
+  {dir:[0,-.68,.66], amount:.26, width:.3},
+  {dir:[0,-.15,1], amount:.24, width:.17},
+  {dir:[.55,-.25,.75], amount:.05, width:.3}
 ]});
 head.add(skull);
-// ear (near side only; the far one is hidden by the head in this view)
 {const ear=K.lathe([[0,0],[.1,.02],[.12,.12],[.09,.26],[0,.3]],sk); ear.scale.set(.9,1.25,.9); ear.rotation.z=1.57; ear.position.set(-0.86,-0.22,-0.08); head.add(ear);}
 
-// face rig on the front of the head
 const f=K.face({eyeGap:.48, eyeR:.18, skinMat:sk, irisColor:0x241209, browColor:0xf09a62, lipColor:0x9c5450, lipR:.13, mouthW:.34, mouthY:-.66, browY:.23},{});
 f.position.set(0,0.08,0.42); skull.add(f); f.fit(skull,{eyeDepth:.15});
-// Fry's eyes are wide ovals, not balls: stretch them horizontally and squash vertically
 const eyeG=[f.children[0],f.children[1]];
 eyeG.forEach(e=>{e.scale.set(1.25,.85,.55); e.children[1].scale.setScalar(.75);});
-// flat cartoon eye decals (the kit's 3D eyeballs are hidden): white slit bands with a pupil,
-// narrowed by scaling the band vertically — heavy flat lids read as skin above/below the slit
 const whiteM=new THREE.MeshStandardMaterial({color:0xf7f3ea, roughness:.5});
 const pupilM=new THREE.MeshStandardMaterial({color:0x241209, roughness:.5});
 const bands=[];
@@ -58,10 +47,8 @@ eyeG.forEach((e,i)=>{const s=i?1:-1, ez=e.position.z; e.visible=false;
   const band=K.roundBox(0.46,0.3,0.03,0.08,whiteM); band.position.set(s*0.24,0,ez+0.04); f.add(band);
   const pup=K.roundBox(0.09,0.3,0.02,0.04,pupilM); pup.position.set(0.03,0,0.03); band.add(pup);
   bands.push({band,pup});});
-// thin flat suspicious brows above the lids (the kit's own brows are camouflaged as skin)
 const browM=K.skin(0xc05a10,{rough:.6});
 [-1,1].forEach(s=>{const b=K.roundBox(0.34,0.07,0.06,0.03,browM); b.position.set(s*0.24,0.26,eyeG[s>0?1:0].position.z+0.1); b.rotation.z=s*0.12; f.add(b);});
-// glasses: thin grey rings + bridge + temples, seated on the fitted eyes
 const glM=new THREE.MeshStandardMaterial({color:0x7d838c, roughness:.35, metalness:.55});
 const gl=new THREE.Group(); f.add(gl);
 const eyeZ0=f.children[0].position.z, eyeZ1=f.children[1].position.z;
@@ -70,22 +57,19 @@ const eyeZ0=f.children[0].position.z, eyeZ1=f.children[1].position.z;
 const bridge=new THREE.Mesh(new THREE.CylinderGeometry(0.013,0.013,0.12,10),glM); bridge.rotation.z=Math.PI/2; bridge.position.set(0,0.05,(eyeZ0+eyeZ1)/2+0.1); gl.add(bridge);
 [-1,1].forEach((s,i)=>{if(s>0){const arm=K.capsule([0.45,0.06,eyeZ1+0.08],[0.82,0.02,-0.15],0.013,0.011,glM); gl.add(arm);}});
 
-// hair: cap + spikes (swept up and back, i.e. toward -x since he faces +x/right)
 const hair=new THREE.Group(); head.add(hair);
 const cap=K.blob(0.97,0.8,0.9,hairM); cap.position.set(-0.15,0.52,-0.18); hair.add(cap);
-// front quiff: a broad mass swept up off the forehead towards the back
 const quiff=K.blob(0.6,0.38,0.52,hairM); quiff.position.set(0.05,0.88,0.02); quiff.rotation.z=-0.6; hair.add(quiff);
 const spike=(a,b,r0)=>hair.add(K.capsule(a,b,r0,0.02,hairM));
-spike([ 0.2, 0.9,-0.05 ],[-0.95,2.05,-0.5],.42);    // big top spike, swept back
-spike([-0.4, 0.85,-0.05 ],[-1.55,1.6,-0.3],.36);    // second spike
-spike([ 0.45, 0.85, 0.2 ],[-0.55,1.8,-0.25],.32);   // front spike leaning back
-spike([-0.05, 0.9, 0.3 ],[-0.85,1.6,0.15],.24);     // mid spike
-spike([-0.82, 0.35,-0.1 ],[-1.25,0.75,-0.15],.17);  // back point
-spike([ 0.3, 0.62, 0.45 ],[ 0.45, 0.9, 0.32],.12);  // hairline point on the forehead
-spike([-0.7,-0.1, 0.4 ],[-0.78,-0.5, 0.28],.1);     // sideburn point on the visible side
+spike([ 0.2, 0.9,-0.05 ],[-0.95,2.05,-0.5],.42);
+spike([-0.4, 0.85,-0.05 ],[-1.55,1.6,-0.3],.36);
+spike([ 0.45, 0.85, 0.2 ],[-0.55,1.8,-0.25],.32);
+spike([-0.05, 0.9, 0.3 ],[-0.85,1.6,0.15],.24);
+spike([-0.82, 0.35,-0.1 ],[-1.25,0.75,-0.15],.17);
+spike([ 0.3, 0.62, 0.45 ],[ 0.45, 0.9, 0.32],.12);
+spike([-0.7,-0.1, 0.4 ],[-0.78,-0.5, 0.28],.1);
 
-// ---------- motion tracks (1.4 s loop, from the beat sheet) ----------
-const squintT=K.track([[0,.55],[1.4,.2]]);     // eye-slit height: narrows a bit more over the loop
+const squintT=K.track([[0,.55],[1.4,.2]]);
 const pitchT=K.track([[0,0],[1.4,-.07]]);
 const yawT  =K.track([[0,0],[1.4,.04]]);
 const driftT=K.track([[0,0],[1.4,.11]]);

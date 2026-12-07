@@ -1,27 +1,24 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deal With It — 3D meme loop</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
 <script>window.MEME_DEFAULTS={top:'',bottom:'DEAL WITH IT'};</script><script src="./caption.js"></script>
 <script type="module">
-// Deal With It Doge: shiba head fills the frame, pixel sunglasses slide down onto its eyes over 1.4 s.
 import * as THREE from 'three'; import * as K from './kit.js';
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(32,16/9,.1,100); camera.position.set(0,0,4.35); camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
 K.look(renderer,scene,{bg:0xe8d7b0,exposure:1.06,key:0xfff2e0,keyI:2.0,keyDir:[2,3,6],hemi:.5,sky:0xf5e8cf,ground:0x8a6f52});
 
-// ---- soft warm interior backdrop ----
 const wall=new THREE.Mesh(new THREE.PlaneGeometry(26,15),new THREE.MeshStandardMaterial({color:0xe6d4ac,roughness:1})); wall.position.set(0,0,-2.6); scene.add(wall);
 const band=new THREE.Mesh(new THREE.PlaneGeometry(9,1.5),new THREE.MeshStandardMaterial({color:0xf7ecd2,roughness:1})); band.position.set(-1.2,1.35,-2.55); band.rotation.z=.04; scene.add(band);
 const band2=new THREE.Mesh(new THREE.PlaneGeometry(7,1.1),new THREE.MeshStandardMaterial({color:0xdcc79c,roughness:1})); band2.position.set(1.6,-.4,-2.55); band2.rotation.z=-.03; scene.add(band2);
 
-// ---- doge ----
-const sk=K.skin(0xd7a35f,{rough:.6});          // warm tan fur
-const cream=K.skin(0xf3e7cf,{rough:.62});      // cream muzzle / cheeks / chest
+const sk=K.skin(0xd7a35f,{rough:.6});
+const cream=K.skin(0xf3e7cf,{rough:.62});
 const head=new THREE.Group(); head.rotation.y=-.4; head.position.x=-.05; scene.add(head);
 
 const skull=K.blob(1.32,1.12,1.0,sk,{bulges:[
-  {dir:[0,.35,1],amount:.08,width:.3},                    // brow ridge
-  {dir:[-.75,-.15,.6],amount:.10,width:.35},              // cheeks
+  {dir:[0,.35,1],amount:.08,width:.3},
+  {dir:[-.75,-.15,.6],amount:.10,width:.35},
   {dir:[.75,-.15,.6],amount:.10,width:.35}]});
 skull.position.set(0,-.05,0); head.add(skull);
 
@@ -29,7 +26,6 @@ const muzzle=K.blob(1.0,.6,.5,cream); muzzle.position.set(-.05,-.45,.55); head.a
 const chest=K.blob(1.15,.65,.8,cream); chest.position.set(0,-1.35,-.05); head.add(chest);
 const nose=K.blob(.14,.1,.11,K.shiny(0x17100c,{rough:.3})); nose.position.set(-.09,-.06,1.02); head.add(nose);
 
-// ears: pointed lathe cones, darker tan
 const earM=K.skin(0xc08a45,{rough:.65}), innerM=K.skin(0x6b4a2a,{rough:.7});
 function ear(x,y,z,rz,rx){
   const g=new THREE.Group();
@@ -37,16 +33,14 @@ function ear(x,y,z,rz,rx){
   const inner=K.lathe([[0,.04],[.15,.05],[.09,.34],[0,.44]],innerM); inner.scale.set(1,1,.4); inner.position.z=.06; g.add(inner);
   g.position.set(x,y,z); g.rotation.set(rx,0,rz); g.scale.setScalar(1.25); head.add(g); return g;
 }
-ear(-.62,.5,.02,.55,-.12);   // viewer-left ear
-ear(.7,.48,.0,-.5,-.1);       // viewer-right ear (prominent)
+ear(-.62,.5,.02,.55,-.12);
+ear(.7,.48,.0,-.5,-.1);
 
-// face rig: wide dark eyes, smug little mouth
 const face=K.face({eyeGap:.46,eyeR:.12,skinMat:sk,irisColor:0x2b1a0e,browColor:0xc99a5c,
   lipColor:0x241009,lipR:.13,mouthW:.26,mouthY:-.63});
 face.position.set(.04,.31,0); head.add(face); face.fit(head,{eyeDepth:.42});
 face.set({lidL:1,lidR:1,lowL:.18,lowR:.18,look:[-.05,.05],smile:.35,asym:.5,open:.12,browTilt:.08});
 
-// ---- pixel sunglasses ----
 const PIX=[
  '####################',
  '####################',
@@ -63,7 +57,6 @@ PIX.forEach((row,j)=>{ for(let i=0;i<row.length;i++){ const ch=row[i]; if(ch==='
   m.position.set((i-(row.length-1)/2)*cell,((PIX.length-1)/2-j)*cell,0); glasses.add(m);}});
 glasses.position.set(-.3,.73,1.3); glasses.rotation.z=-.08; scene.add(glasses);
 
-// ---- animation: glasses slide down and settle, head drifts slightly ----
 const gy=K.track([[0,.73],[1.02,.27],[1.4,.26]]);
 const dy=K.track([[0,0],[1.4,-.05]]);
 const ry=K.track([[0,-.4],[1.4,-.44]]);

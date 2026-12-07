@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Look Back — 3D loop</title>
+<title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;padding:0;background:#000;overflow:hidden}canvas{display:block}</style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }
@@ -12,11 +12,9 @@
 <script type="module">
 import * as THREE from 'three';
 
-// ---------------- face curves (measured from source frames, see face_curves.json) ----------------
 const CURVES = {"note": "woman=girlfriend(red), man=boyfriend(plaid). yaw + = toward the other. normalized units.", "fps_key": 12, "woman": [{"frame": "f001", "t_s": 0.0, "headYaw_deg": 0, "headTilt_deg": 2, "eyeOpenL": 0.87, "eyeOpenR": 0.87, "pupilX": -0.15, "pupilY": -0.01, "browY": 0, "browAngle": 0, "mouthOpen": 0.3, "mouthWidth": 0.91, "mouthCornerY": 0.3}, {"frame": "f002", "t_s": 0.245, "headYaw_deg": 0, "headTilt_deg": 2, "eyeOpenL": 1.0, "eyeOpenR": 1.0, "pupilX": -0.11, "pupilY": 0.02, "browY": 0, "browAngle": 0, "mouthOpen": 0.3, "mouthWidth": 0.94, "mouthCornerY": 0.3}, {"frame": "f003", "t_s": 0.491, "headYaw_deg": 0, "headTilt_deg": 3, "eyeOpenL": 1.0, "eyeOpenR": 1.0, "pupilX": -0.12, "pupilY": 0.04, "browY": 0, "browAngle": 0, "mouthOpen": 0.28, "mouthWidth": 0.91, "mouthCornerY": 0.28}, {"frame": "f004", "t_s": 0.736, "headYaw_deg": 0, "headTilt_deg": 3, "eyeOpenL": 1.0, "eyeOpenR": 1.0, "pupilX": -0.1, "pupilY": -0.03, "browY": 0, "browAngle": 0, "mouthOpen": 0.3, "mouthWidth": 0.97, "mouthCornerY": 0.3}, {"frame": "f005", "t_s": 0.982, "headYaw_deg": 0, "headTilt_deg": 3, "eyeOpenL": 1.0, "eyeOpenR": 1.0, "pupilX": -0.1, "pupilY": -0.01, "browY": 0, "browAngle": 0, "mouthOpen": 0.32, "mouthWidth": 1.0, "mouthCornerY": 0.32}, {"frame": "f006", "t_s": 1.227, "headYaw_deg": 0, "headTilt_deg": 4, "eyeOpenL": 1.0, "eyeOpenR": 1.0, "pupilX": -0.18, "pupilY": -0.01, "browY": 0, "browAngle": 0, "mouthOpen": 0.32, "mouthWidth": 1.0, "mouthCornerY": 0.32}, {"frame": "f007", "t_s": 1.473, "headYaw_deg": 0, "headTilt_deg": 5, "eyeOpenL": 1.0, "eyeOpenR": 1.0, "pupilX": -0.25, "pupilY": -0.03, "browY": 0.0, "browAngle": 0.0, "mouthOpen": 0.25, "mouthWidth": 0.95, "mouthCornerY": 0.25}, {"frame": "f008", "t_s": 1.718, "headYaw_deg": 8, "headTilt_deg": 6, "eyeOpenL": 1.0, "eyeOpenR": 1.0, "pupilX": -0.2, "pupilY": -0.03, "browY": 0.0, "browAngle": 0.0, "mouthOpen": 0.3, "mouthWidth": 1.0, "mouthCornerY": 0.3}, {"frame": "f009", "t_s": 1.964, "headYaw_deg": 30, "headTilt_deg": 6, "eyeOpenL": 0.85, "eyeOpenR": 0.85, "pupilX": -0.1, "pupilY": -0.03, "browY": 0.0, "browAngle": 0.0, "mouthOpen": 0.3, "mouthWidth": 1.0, "mouthCornerY": 0.3}, {"frame": "f010", "t_s": 2.209, "headYaw_deg": 52, "headTilt_deg": 8, "eyeOpenL": 0.7, "eyeOpenR": 0.7, "pupilX": 0.05, "pupilY": 0.0, "browY": 0.1, "browAngle": 0.0, "mouthOpen": 0.3, "mouthWidth": 0.95, "mouthCornerY": 0.2}, {"frame": "f011", "t_s": 2.455, "headYaw_deg": 72, "headTilt_deg": 9, "eyeOpenL": 0.9, "eyeOpenR": 0.9, "pupilX": 0.15, "pupilY": 0.0, "browY": 0.3, "browAngle": -0.25, "mouthOpen": 0.5, "mouthWidth": 0.8, "mouthCornerY": 0.0}, {"frame": "f012", "t_s": 2.7, "headYaw_deg": 85, "headTilt_deg": 8, "eyeOpenL": 0.7, "eyeOpenR": 0.7, "pupilX": 0.2, "pupilY": 0.0, "browY": 0.25, "browAngle": -0.2, "mouthOpen": 0.4, "mouthWidth": 0.85, "mouthCornerY": 0.0}], "man": [{"frame": "f001", "t_s": 0.0, "headYaw_deg": 32, "headTilt_deg": 6, "eyeOpen": 0.8, "mouthOpen": 0.15}, {"frame": "f002", "t_s": 0.245, "headYaw_deg": 42, "headTilt_deg": 7, "eyeOpen": 0.8, "mouthOpen": 0.15}, {"frame": "f003", "t_s": 0.491, "headYaw_deg": 50, "headTilt_deg": 8, "eyeOpen": 0.8, "mouthOpen": 0.15}, {"frame": "f004", "t_s": 0.736, "headYaw_deg": 55, "headTilt_deg": 9, "eyeOpen": 0.8, "mouthOpen": 0.15}, {"frame": "f005", "t_s": 0.982, "headYaw_deg": 59, "headTilt_deg": 9, "eyeOpen": 0.8, "mouthOpen": 0.15}, {"frame": "f006", "t_s": 1.227, "headYaw_deg": 62, "headTilt_deg": 9, "eyeOpen": 0.8, "mouthOpen": 0.15}, {"frame": "f007", "t_s": 1.473, "headYaw_deg": 67, "headTilt_deg": 8, "eyeOpen": 0.8, "mouthOpen": 0.15}, {"frame": "f008", "t_s": 1.718, "headYaw_deg": 74, "headTilt_deg": 7, "eyeOpen": 0.8, "mouthOpen": 0.15}, {"frame": "f009", "t_s": 1.964, "headYaw_deg": 81, "headTilt_deg": 5, "eyeOpen": 0.8, "mouthOpen": 0.15}, {"frame": "f010", "t_s": 2.209, "headYaw_deg": 86, "headTilt_deg": 3, "eyeOpen": 0.9, "mouthOpen": 0.3}, {"frame": "f011", "t_s": 2.455, "headYaw_deg": -8, "headTilt_deg": 1, "eyeOpen": 1.0, "mouthOpen": 0.5}, {"frame": "f012", "t_s": 2.7, "headYaw_deg": -38, "headTilt_deg": 0, "eyeOpen": 1.0, "mouthOpen": 0.55}]};
 const DUR = 3.0;
 
-// ---------------- renderer / scene ----------------
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(1);
@@ -29,7 +27,6 @@ scene.fog = new THREE.Fog(0xbfd4e0, 14, 30);
 const camera = new THREE.PerspectiveCamera(33, innerWidth/innerHeight, 0.1, 60);
 camera.position.set(-0.1, 0.1, 4.35);
 camera.lookAt(0.0, 0.05, 0);
-// lock horizontal FOV to the design aspect (854x453) so framing survives any window aspect
 const DESIGN_ASPECT = 854/453, TAN_V0 = Math.tan(33*Math.PI/360);
 function fitCamera(){
   const a = innerWidth/innerHeight;
@@ -48,7 +45,6 @@ const fill = new THREE.DirectionalLight(0xcfe0ff, 0.35);
 fill.position.set(5, 2, -3);
 scene.add(fill);
 
-// ---------------- street set ----------------
 {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(60,60),
     new THREE.MeshLambertMaterial({color:0x9a9a94}));
@@ -56,7 +52,6 @@ scene.add(fill);
   const walk = new THREE.Mesh(new THREE.BoxGeometry(30,0.12,4),
     new THREE.MeshLambertMaterial({color:0xb8b2a6}));
   walk.position.set(0,-2.14,-1.2); scene.add(walk);
-  // distant buildings
   const bmat=[0xc9b8a4,0xa8b4bc,0xd8cfc0,0x93a3ad].map(c=>new THREE.MeshLambertMaterial({color:c}));
   let x=-14;
   for(let i=0;i<10;i++){
@@ -67,14 +62,12 @@ scene.add(fill);
   }
 }
 
-// ---------------- character factory ----------------
 function makeCharacter(o){
   const root = new THREE.Group();
   const skin = new THREE.MeshLambertMaterial({color:o.skin});
   const hairM = new THREE.MeshLambertMaterial({color:o.hair});
   const shirt = o.plaid ? new THREE.MeshLambertMaterial({map:plaidTexture()}) : new THREE.MeshLambertMaterial({color:o.shirt});
 
-  // torso
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.46,0.52,1.5,20), shirt);
   torso.position.y = -1.08; root.add(torso);
   if(o.skirt){
@@ -85,34 +78,28 @@ function makeCharacter(o){
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.17,0.26,12), skin);
   neck.position.y = -0.33; root.add(neck);
 
-  // head group (yaw/tilt applied here), face looks +Z
   const head = new THREE.Group(); head.position.y = 0.25; root.add(head);
   const skull = new THREE.Mesh(new THREE.SphereGeometry(0.5,24,20), skin);
   skull.scale.set(0.92,1.05,0.95); head.add(skull);
-  // hair cap
   const hair = new THREE.Mesh(new THREE.SphereGeometry(0.53,24,16,0,Math.PI*2,0,Math.PI*0.44), hairM);
   hair.position.set(0,0.16,-0.08); hair.scale.set(0.95,1.02,0.98); head.add(hair);
   if(o.longHair){
     const lh = new THREE.Mesh(new THREE.SphereGeometry(0.5,20,16), hairM);
     lh.scale.set(0.9,1.15,0.55); lh.position.set(0,-0.35,-0.28); head.add(lh);
   }
-  // ears
   for(const s of [-1,1]){
     const ear=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),skin);
     ear.position.set(0.46*s,-0.02,0.02); ear.scale.set(0.5,1,0.8); head.add(ear);
   }
-  // nose
   const nose=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.16,10),skin);
   nose.rotation.x=Math.PI/2; nose.position.set(0,-0.07,0.5); head.add(nose);
 
-  // ---- eyes ----
   const eyes=[];
   for(const s of [-1,1]){
     const eg=new THREE.Group(); eg.position.set(0.185*s,0.06,0.36); head.add(eg);
     const ball=new THREE.Mesh(new THREE.SphereGeometry(0.09,18,14),
       new THREE.MeshLambertMaterial({color:0xf5f2ec}));
     eg.add(ball);
-    // pupil pivot (rotates to move pupil)
     const piv=new THREE.Group(); eg.add(piv);
     const iris=new THREE.Mesh(new THREE.SphereGeometry(0.055,12,10),
       new THREE.MeshLambertMaterial({color:o.iris}));
@@ -120,24 +107,20 @@ function makeCharacter(o){
     const pup=new THREE.Mesh(new THREE.SphereGeometry(0.03,10,8),
       new THREE.MeshLambertMaterial({color:0x14100c}));
     pup.position.set(0,0,0.088); pup.scale.set(1,1,0.4); piv.add(pup);
-    // upper lid: spherical cap, rotates about X to open/close
     const upGeo=new THREE.SphereGeometry(0.096,18,10,0,Math.PI*2,0,Math.PI*0.62);
     const up=new THREE.Mesh(upGeo,new THREE.MeshLambertMaterial({color:o.skin,side:THREE.DoubleSide}));
     eg.add(up);
-    // lower lid: bottom cap
     const loGeo=new THREE.SphereGeometry(0.097,18,8,0,Math.PI*2,Math.PI*0.45,Math.PI*0.55);
     const lo=new THREE.Mesh(loGeo,new THREE.MeshLambertMaterial({color:o.skin,side:THREE.DoubleSide}));
     eg.add(lo);
     eyes.push({g:eg,piv,up,lo});
   }
-  // ---- brows ----
   const brows=[];
   for(const s of [-1,1]){
     const b=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.032,0.045),hairM);
     b.position.set(0.185*s,0.185,0.44); head.add(b);
     brows.push({m:b,s,baseY:0.185});
   }
-  // ---- mouth + jaw ----
   const mouth=new THREE.Group(); mouth.position.set(0,-0.19,0.42); head.add(mouth);
   const openM=new THREE.Mesh(new THREE.SphereGeometry(0.5,16,10),
     new THREE.MeshLambertMaterial({color:0x5c2320}));
@@ -151,7 +134,6 @@ function makeCharacter(o){
       new THREE.MeshLambertMaterial({color:0x5c2320}));
     mouth.add(c); corners.push({m:c,s});
   }
-  // jaw: chin block pivoting at hinge
   const jaw=new THREE.Group(); jaw.position.set(0,-0.12,0.06); head.add(jaw);
   const chin=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12),skin);
   chin.scale.set(0.8,0.62,0.72); chin.position.set(0,-0.17,0.08); jaw.add(chin);
@@ -161,7 +143,6 @@ function makeCharacter(o){
   return root;
 }
 
-// ---------------- characters ----------------
 const girlfriend = makeCharacter({skin:0xe8b48f,hair:0x2e2018,shirt:0xc22a30,skirt:0x3a3f52,iris:0x4a2f1c,longHair:true});
 girlfriend.position.set(-1.45,-0.5,0.7);
 girlfriend.rotation.y = 0.06; girlfriend.scale.setScalar(0.92);
@@ -177,24 +158,22 @@ function plaidTexture(){
 }
 const boyfriend = makeCharacter({skin:0xd9a67e,hair:0x5a4632,shirt:0x3f6fa8,plaid:true,iris:0x3a2a18});
 boyfriend.position.set(0.75,-0.45,-0.55);
-boyfriend.rotation.y = -0.18;   // body angled away, like source
+boyfriend.rotation.y = -0.18;
 
 const passerby = makeCharacter({skin:0xe3b189,hair:0x6b4a2e,shirt:0x3a6fb8,skirt:0x3a6fb8,iris:0x2c2c2c,longHair:true});
 passerby.position.set(2.75,-0.5,-1.7);
 passerby.rotation.y = -0.5;
 
-// ---------------- animation ----------------
 const D2R = Math.PI/180;
 function lerp(a,b,t){return a+(b-a)*t;}
 function smooth(t){return t*t*(3-2*t);}
 
-function cr(p0,p1,p2,p3,u){ // catmull-rom
+function cr(p0,p1,p2,p3,u){
   const u2=u*u,u3=u2*u;
   return 0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u2+(-p0+3*p1-3*p2+p3)*u3);
 }
 function sampleTrack(track,t){
   if(!Array.isArray(track)||!track.length){console.error('BAD TRACK',track,t);return {headYaw_deg:0,headTilt_deg:0,eyeOpenL:1,eyeOpenR:1,pupilX:0,pupilY:0,browY:0,browAngle:0,mouthOpen:0,mouthWidth:1,mouthCornerY:0,eyeOpen:1};}
-  // key frames at t_i = i*2.7/11 ; hold last, then blend to start during [2.78,3.0]
   const n=track.length, span=2.7/(n-1);
   let i=Math.min(Math.floor(t/span),n-2);
   let u=Math.min(Math.max((t-i*span)/span,0),1);
@@ -203,7 +182,6 @@ function sampleTrack(track,t){
     o[key]=cr(g(i-1),g(i),g(i+1),g(i+2),u);}return o;};
   if(!Number.isFinite(t)||!Number.isFinite(i)){console.error('BAD t/i',t,i,span,n,track.length);}
   const a=get();
-  // reset blend for seamless loop
   if(t>2.78){
     const b=smooth(Math.min((t-2.78)/(DUR-2.78),1));
     const s=track[0];
@@ -215,7 +193,6 @@ const W=CURVES.woman, M=CURVES.man;
 
 function applyPose(tIn){
   const t=((tIn%DUR)+DUR)%DUR;
-  // ---- girlfriend ----
   const w=sampleTrack(W,t);
   const g=girlfriend.userData.rig;
   g.head.rotation.y = w.headYaw_deg*D2R;
@@ -223,15 +200,14 @@ function applyPose(tIn){
   const openL=Math.max(w.eyeOpenL,0.02), openR=Math.max(w.eyeOpenR,0.02);
   [ [g.eyes[0],openL], [g.eyes[1],openR] ].forEach(([e,o])=>{
     const oo=Math.min(o,1); e.up.rotation.x = oo<0.3? lerp(0.35,-0.33,(oo-0.1)/0.2) : lerp(-0.33,-0.95,(oo-0.3)/0.7);
-    e.lo.rotation.x = lerp(-0.05, -0.5, (1-Math.min(o,1))); // lower lid rises when squinting
+    e.lo.rotation.x = lerp(-0.05, -0.5, (1-Math.min(o,1)));
   });
   const px=w.pupilX*0.35, py=w.pupilY*0.28;
   for(const e of g.eyes){ e.piv.rotation.y=px + (w.headYaw_deg>15?0.35:0); e.piv.rotation.x=-py; }
   for(const b of g.brows){
     b.m.position.y = b.baseY + w.browY*0.09;
-    b.m.rotation.z = -b.s*w.browAngle*0.9;   // inner ends drop for disbelief
+    b.m.rotation.z = -b.s*w.browAngle*0.9;
   }
-  // mouth
   const mw=w.mouthWidth, mo=w.mouthOpen, cy=w.mouthCornerY;
   const mhalf=Math.max(0.014,0.05+0.16*mo)/2;
   g.openM.scale.set(0.34*mw, mhalf*2, 0.06);
@@ -240,7 +216,6 @@ function applyPose(tIn){
   for(const c of g.corners) c.m.position.set(0.165*mw*c.s, cy*mhalf*0.9, 0.02);
   g.jaw.rotation.x = Math.max(0,mo-0.18)*0.9;
 
-  // ---- boyfriend ----
   const m=sampleTrack(M,t);
   const b=boyfriend.userData.rig;
   b.head.rotation.y = m.headYaw_deg*D2R;
@@ -249,7 +224,7 @@ function applyPose(tIn){
   for(const e of b.eyes){
     const oo=Math.min(o,1); e.up.rotation.x = oo<0.3? lerp(0.35,-0.33,(oo-0.1)/0.2) : lerp(-0.33,-0.95,(oo-0.3)/0.7);
     e.lo.rotation.x = -0.05;
-    e.piv.rotation.y = m.headYaw_deg*D2R*0.3;  // eyes lead the head turn
+    e.piv.rotation.y = m.headYaw_deg*D2R*0.3;
     e.piv.rotation.x = 0.12;
   }
   for(const br of b.brows){ br.m.position.y=br.baseY+(o-0.8)*0.05; br.m.rotation.z=0; }
@@ -258,7 +233,6 @@ function applyPose(tIn){
   for(const c of b.corners) c.m.position.set(0.135*c.s,-0.01,0.02);
   b.jaw.rotation.x = m.mouthOpen*0.28;
 
-  // ---- passerby: walks slowly right, glances neutrally ----
   passerby.position.x = 2.5 + Math.sin(t*Math.PI*2/3)*0.06;
   passerby.userData.rig.head.rotation.y = -0.55 + Math.sin(t*Math.PI*2/3)*0.08;
   {
@@ -269,13 +243,11 @@ function applyPose(tIn){
     for(const br of pr.brows){ br.m.position.y=br.baseY+sur*0.03; }
   }
 
-  // subtle life: breathing bob
   const bob=Math.sin(t*Math.PI*2/1.5)*0.012;
   girlfriend.position.y = -0.5+bob;
   boyfriend.position.y = -0.45-bob;
 }
 
-// ---------------- loop API ----------------
 let playing=true, pausedT=0, lastNow=performance.now();
 function frame(now){
   if(playing){
@@ -296,7 +268,6 @@ window.__loop={
 };
 window.__ready=true;
 
-// headless: ?t=0.5 seeks to a fixed time
 const q=new URLSearchParams(location.search);
 if(q.has('t')){ window.__loop.seek(parseFloat(q.get('t'))||0); }
 </script>

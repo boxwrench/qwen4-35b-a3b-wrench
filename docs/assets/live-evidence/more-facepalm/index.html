@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Facepalm meme loop</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#14171b}canvas{display:block;width:100%;height:100%}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
 <script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
@@ -11,31 +11,28 @@ const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:tru
 K.look(renderer,scene,{bg:0x101317,exposure:1.05,keyDir:[2,3,5],key:0xffe8d2,keyI:2.0,fill:0xbdd2ff,fillI:.5,rim:0x9fd4ff,rimI:.7});
 const blueGlow=new THREE.DirectionalLight(0x3fa9e8,.9); blueGlow.position.set(-2,1,-3); scene.add(blueGlow);
 
-// ---- background wall: dark panels with glowing blue circuitry, tan pillar on the left ----
 function bgTexture(){
   const c=document.createElement('canvas'); c.width=1024; c.height=700; const g=c.getContext('2d');
   let seed=7; const rnd=()=> (seed=(seed*16807)%2147483647)/2147483647;
   g.fillStyle='#14181c'; g.fillRect(0,0,1024,700); g.globalAlpha=.72;
   for(const [x,w,col] of [[340,16,'#05070a'],[684,16,'#05070a'],[76,6,'#0b0d0f']]){ g.fillStyle=col; g.fillRect(x,0,w,700); }
   g.fillStyle='#171b20'; g.fillRect(0,0,345,700); g.fillStyle='#12161a'; g.fillRect(692,0,332,700);
-  // glowing blue geometric circuitry
   g.lineJoin='round';
   for(let i=0;i<52;i++){
     const x=100+rnd()*880, y=20+rnd()*660, s=32+rnd()*62;
     g.save(); g.shadowColor='#1878ac'; g.shadowBlur=7; g.strokeStyle=rnd()<.5?'#1878ac':'#10587e'; g.lineWidth=9+rnd()*6;
     const kind=rnd();
-    if(kind<.45){ // octagon
+    if(kind<.45){
       g.beginPath(); for(let k=0;k<8;k++){const a=k/8*Math.PI*2+Math.PI/8; const px=x+Math.cos(a)*s, py=y+Math.sin(a)*s*.8; k?g.lineTo(px,py):g.moveTo(px,py);} g.closePath(); g.stroke();
-    } else if(kind<.75){ // rounded rect outline
+    } else if(kind<.75){
       g.strokeRect(x-s,y-s*.8,s*2,s*1.6);
-    } else { // bracket lines
+    } else {
       g.beginPath(); g.moveTo(x-s,y+s*.6); g.lineTo(x-s,y-s*.4); g.lineTo(x+s*.6,y-s*.4); g.stroke();
     }
     g.restore();
   }
   for(let i=0;i<14;i++){ const x=100+rnd()*880,y=rnd()*700; g.save(); g.shadowColor='#1d84c4'; g.shadowBlur=6; g.strokeStyle='#136089'; g.lineWidth=5;
     g.beginPath(); g.moveTo(x,y); g.lineTo(x+(rnd()<.5?0:(rnd()<.5?-60:60)),y+(rnd()<.5?80:-80)); g.stroke(); g.restore(); }
-  // tan pillar on the left edge
   const grad=g.createLinearGradient(0,0,80,0); grad.addColorStop(0,'#5d4936'); grad.addColorStop(.5,'#8a6c4e'); grad.addColorStop(1,'#4c3b2b');
   g.fillStyle=grad; g.fillRect(0,0,78,700);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
@@ -43,7 +40,6 @@ function bgTexture(){
 const wall=new THREE.Mesh(new THREE.PlaneGeometry(7.2,5), new THREE.MeshBasicMaterial({map:bgTexture()}));
 wall.position.set(0,0,-2.6); scene.add(wall);
 
-// ---- materials ----
 const sk=K.skin(0xc98f6e,{rough:.55,coat:.1});
 const uni=K.cloth(0x5f0e1a);
 const blk=K.cloth(0x151414);
@@ -51,20 +47,18 @@ const silver=K.shiny(0xd6d9dc,{rough:.3});
 
 const root=new THREE.Group(); scene.add(root);
 
-// torso + yoke + insignia
 const torso=K.roundBox(2.3,1.8,.9,.35,uni); torso.position.set(.05,-.95,0); root.add(torso);
 const yoke=K.roundBox(2.5,.66,.95,.28,blk); yoke.position.set(.05,-.08,0); root.add(yoke);
 const insignia=K.blob(.06,.085,.025,silver); insignia.position.set(.68,-.5,.46); root.add(insignia);
 const neck=K.capsule([.32,-.1,0],[.34,.45,.02],.17,.16,sk); root.add(neck);
 
-// ---- head ----
 const headG=new THREE.Group(); headG.position.set(.37,.86,.02); headG.scale.setScalar(1.2); root.add(headG);
 const head=K.blob(.47,.68,.52,sk,{bulges:[
-  {dir:[0,.25,1],amount:.06,width:.35},      // brow ridge
-  {dir:[0,-.6,.7],amount:.06,width:.4},      // jaw/chin
-  {dir:[0,.15,-1],amount:.05,width:.5},      // back of skull
-  {dir:[0,-.85,.1],amount:-.07,width:.35},   // narrower jaw
-  {dir:[0,-.9,0],amount:.03,width:.35}       // under-jaw
+  {dir:[0,.25,1],amount:.06,width:.35},
+  {dir:[0,-.6,.7],amount:.06,width:.4},
+  {dir:[0,.15,-1],amount:.05,width:.5},
+  {dir:[0,-.85,.1],amount:-.07,width:.35},
+  {dir:[0,-.9,0],amount:.03,width:.35}
 ]}); headG.add(head);
 for(const s of [-1,1]){ const ear=K.blob(.05,.09,.05,sk); ear.position.set(s*.42,-.04,-.05); headG.add(ear); }
 const face=K.face({eyeGap:.33,eyeR:.075,skinMat:sk,browColor:0x665d54,lipColor:0x6a3f36,lipR:.1,mouthW:.24,mouthY:-.42,browY:.15});
@@ -72,7 +66,6 @@ face.position.set(0,.1,.1); headG.add(face); root.updateMatrixWorld(true); face.
 const faceZ0=face.position.z;
 const faceSink=K.track([[0,0],[.9,0],[1.2,-.14],[2.46,-.14]]);
 
-// ---- arms: limb meshes re-aimed each frame between keyed joints ----
 const UP=new THREE.Vector3(0,1,0);
 function limb(L,r0,r1){ const m=K.capsule([0,0,0],[0,L,0],r0,r1,uni); m.userData.L=L; root.add(m); return m; }
 function aim(m,a,b){ const d=b.clone().sub(a); m.position.copy(a); m.quaternion.setFromUnitVectors(UP,d.clone().normalize()); m.scale.set(1,d.length()/m.userData.L,1); }
@@ -80,16 +73,13 @@ const armUL=limb(.7,.14,.11), armUF=limb(.62,.11,.085);
 const armRL=limb(.7,.14,.11), armRF=limb(.62,.11,.085);
 const shL=new THREE.Vector3(.95,.05,.05), shR=new THREE.Vector3(-.85,.05,.05);
 
-// left hand: palm + fingers + thumb, fingers along +y, palm normal z
 const hand=new THREE.Group(); hand.scale.setScalar(1.15); root.add(hand);
 { const palm=K.blob(.16,.19,.075,sk); palm.position.set(0,-.05,0); hand.add(palm);
   for(let i=0;i<4;i++){ const x=-.11+i*.073; const f=K.capsule([x,.08,.0],[x,.22,.05],.05,.042,sk); hand.add(f); }
   const th=K.capsule([.14,-.12,.02],[.19,0,.06],.05,.04,sk); hand.add(th); }
-// right hand: simple, stays below frame
 const handR=new THREE.Group(); root.add(handR);
 { const palm=K.blob(.15,.18,.08,sk); handR.add(palm); }
 
-// ---- animation tracks ----
 const pitch=K.track([[0,.06],[.35,.18],[.7,.65],[1.0,1.0],[1.45,1.12],[2.46,1.15]]);
 const yaw  =K.track([[0,0],[.6,0],[1.1,-.14],[1.8,-.18],[2.46,-.18]]);
 const roll =K.track([[0,0],[.6,0],[1.2,.14],[2.46,.16]]);
@@ -99,11 +89,9 @@ const lookY=K.track([[0,-.6],[.4,-.5],[.7,-.2],[1,0],[2.46,0]]);
 const browT=K.track([[0,-.2],[.6,-.4],[1,-.6],[2.46,-.6]]);
 const lean =K.track([[0,0],[1.0,.02],[1.8,.1],[2.46,.12]]);
 const leanX=K.track([[0,0],[1.4,-.04],[2.46,-.08]]);
-// left (raising) arm joints in root space
 const elL=K.track([[0,[.95,-.8,.15]],[.4,[1.0,-.5,.3]],[.8,[1.05,-.3,.4]],[1.15,[1.05,-.3,.45]],[2.46,[1.05,-.3,.45]]]);
 const wrL=K.track([[0,[.85,-2.05,.25]],[.4,[.62,-.7,.5]],[.7,[.62,-.2,.6]],[1.0,[.46,.4,.6]],[1.3,[.33,.48,.58]],[2.46,[.33,.48,.58]]]);
 const hdL=K.track([[0,[.3,0,.2]],[.7,[-.05,-.1,.4]],[1.1,[-.1,-.2,.25]],[2.46,[-.1,-.2,.25]]]);
-// right (hanging) arm
 const elR=K.track([[0,[-.95,-1.0,.12]],[1.4,[-.95,-1.0,.12]],[2.46,[-1.03,-1.05,.18]]]);
 const wrR=K.track([[0,[-.85,-2.05,.25]],[2.46,[-.95,-2.1,.3]]]);
 

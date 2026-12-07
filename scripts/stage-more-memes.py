@@ -70,7 +70,15 @@ PICKS.append(("facepalm", H / "m11-facepalm-nimo", G / "meme-gifs-nimo-4/facepal
 # owner 2026-12-07: "we'll upload hand rubbing" (after one follow-up putting him behind the tree)
 PICKS.append(("rubbing", H / "m11-rubbing-nimo", G / "meme-gifs-nimo-4/rubbing.gif", "skill",
               "A man in a bright yellow jacket leans out from behind a tree trunk in a sunny autumn park, rubbing his hands together with a scheming look."))
-NOTES["rubbing"] = "one follow-up: put him behind the tree"
+NOTES["rubbing"] = "two follow-ups: behind the tree, then narrower and angled"
+PICKS = [(sl, src, G / "meme-gifs-nimo-4/rubbing-v3.gif", how, sc) if sl == "rubbing" else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]
+# owner 2026-12-07: "put the cat up, and drummer and yellow guy"
+PICKS += [("cat", H / "m10-cat-nimo", G3 / "cat.gif", "skill",
+           "A black cat with white paws sits at a wooden table with its paws on an open laptop and taps the keys like a person typing, dead serious."),
+          ("whiplash", H / "m13-whiplash-nimo", G / "meme-gifs-nimo-5/whiplash-v2.gif", "skill",
+           "In a dim rehearsal room a bald conductor in black leans in and cues the beat with a clenched fist; cut to a young drummer hunched over his kit, playing hard with a strained grin.")]
+NOTES["cat"] = "resumed once after a dropped connection"
+NOTES["whiplash"] = "one follow-up: make the drummer drum"
 NOTES["rollsafe"] = "one follow-up, on two R9700s: tap the temple, don't wave"
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
@@ -92,6 +100,7 @@ for slug, src, gif, how, scene in PICKS:
     loop.unlink()
     live = D / "assets/live-evidence" / f"more-{slug}"; shutil.rmtree(live, ignore_errors=True); live.mkdir(parents=True)
     (live / "index.html").write_text(re.sub(r"window\.MEME_DEFAULTS\s*=\s*\{[^}]*\}", "window.MEME_DEFAULTS={top:'%s',bottom:'%s'}" % CAPTIONS.get(slug, ("", "")), h))   # live page starts blank; viewers add text
+    subprocess.run([sys.executable, str(R / "scripts/scrub_page.py"), str(live / "index.html")], check=True)   # no names of originals in comments or titles
     for js in src.glob("*.js"): shutil.copy2(js, live / js.name)
     shutil.copytree(src / "vendor", live / "vendor")
     PS = R / "results/meme-pack-src"; PS.mkdir(exist_ok=True); shutil.copy2(gif, PS / f"{slug}.gif")   # pack source, kept out of docs/

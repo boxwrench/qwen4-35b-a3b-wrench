@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Popcorn Theater Loop</title>
+<title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;padding:0;background:#000;overflow:hidden}canvas{display:block}</style>
 <script type="importmap">
 { "imports": {
@@ -15,13 +15,11 @@
 <script type="module">
 import * as THREE from 'three';
 
-const D = 1.7; // loop duration seconds
+const D = 1.7;
 
-// ---------- deterministic animation helpers ----------
 const clamp = (x,a,b)=>Math.min(b,Math.max(a,x));
 const smooth = (a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
-// smooth pulse between key times
-function keys(t, pts){ // pts: [time, value] sorted; smoothstep interpolation, clamped ends
+function keys(t, pts){
   if(t<=pts[0][0]) return pts[0][1];
   for(let i=0;i<pts.length-1;i++){
     if(t<=pts[i+1][0]){
@@ -32,28 +30,20 @@ function keys(t, pts){ // pts: [time, value] sorted; smoothstep interpolation, c
   return pts[pts.length-1][1];
 }
 
-// pose(t): everything is a pure function of loop time t in [0, D)
 function pose(t){
-  // hand raise amount: at mouth (1) early, down (0) mid, back up (1) at end.
   const h = keys(t, [[0,1],[0.34,1],[0.46,0],[1.12,0],[1.28,1],[1.7,1]]);
-  // mouth open: baseline chew -> small o -> big laugh -> chew
   const chewEnv = keys(t, [[0,1],[0.38,1],[0.52,0.25],[1.38,0.25],[1.52,1],[1.7,1]]);
   const mouth = keys(t, [[0,0.14],[0.40,0.14],[0.47,0.5],[0.60,1.0],[0.75,0.85],[1.05,1.0],[1.32,0.9],[1.5,0.22],[1.7,0.14]]);
   const brow = keys(t, [[0,0.15],[0.40,0.15],[0.48,1.0],[0.62,0.75],[1.35,0.85],[1.55,0.3],[1.7,0.15]]);
-  // head sway (2 full cycles per loop -> loops cleanly) and nod accents
   const sway = 0.07*Math.sin(4*Math.PI*t/D) * (0.5+0.5*mouth);
   const nod = 0.10*Math.exp(-Math.pow((t-0.66)/0.16,2)) + 0.08*Math.exp(-Math.pow((t-1.25)/0.15,2));
-  const headTurn = keys(t, [[0,0.18],[0.45,0.0],[1.7,0.18]]); // looking at screen early, frontal mid
-  // chewing jaw: 10 cycles per loop (loop-safe), amplitude follows chewEnv & hand
+  const headTurn = keys(t, [[0,0.18],[0.45,0.0],[1.7,0.18]]);
   const jaw = Math.abs(Math.sin(Math.PI*10*t/D)) * chewEnv;
-  // blink at t=0.95 (0.09 s)
   const blink = clamp(1 - Math.abs(t-0.95)/0.045, 0, 1);
-  // tiny nibble jitter while hand at mouth
   const nib = h * 0.012*Math.sin(2*Math.PI*14*t/D);
   return {h, mouth, brow, sway, nod, headTurn, jaw, blink, nib};
 }
 
-// ---------- scene ----------
 const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(1);
 renderer.setSize(innerWidth, innerHeight);
@@ -61,7 +51,7 @@ renderer.shadowMap.enabled = false;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a0605); // near-black, warm
+scene.background = new THREE.Color(0x0a0605);
 scene.fog = new THREE.Fog(0x0b0605, 4, 11);
 
 const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.1, 50);
@@ -73,7 +63,6 @@ window.addEventListener('resize', () => {
 camera.position.set(0.05, 1.56, 1.62);
 camera.lookAt(0.0, 1.40, 0);
 
-// lights: warm "screen" key from front-upper-left, warm ambience, soft warm rim
 scene.add(new THREE.AmbientLight(0x2e1c12, 0.62));
 const key = new THREE.DirectionalLight(0xffb070, 3.3);
 key.position.set(-2.6, 2.2, 3.6);
@@ -87,39 +76,32 @@ scene.add(screenGlow);
 const fill = new THREE.PointLight(0x6a4830, 2.2, 6, 2);
 fill.position.set(0.3, 0.6, 2.6);
 scene.add(fill);
-// dim warm bounce for the audience faces behind (as if from the screen)
 const audGlow = new THREE.PointLight(0xff8a45, 1.6, 4, 2);
 audGlow.position.set(-2.6, 1.7, -0.4);
 scene.add(audGlow);
 
-const skin = new THREE.MeshStandardMaterial({color:0x8f5a3a, roughness:0.7}); // warm brown
+const skin = new THREE.MeshStandardMaterial({color:0x8f5a3a, roughness:0.7});
 const hairM = new THREE.MeshStandardMaterial({color:0x201410, roughness:0.9});
-// glossy red jacket (sampled from source: ~rgb(172,30,25) lit, dark folds ~rgb(85,34,26))
 const shirtM = new THREE.MeshStandardMaterial({color:0x8c1712, roughness:0.45, metalness:0.08});
-const whiteM = new THREE.MeshStandardMaterial({color:0xd9d3c6, roughness:0.9}); // warm off-white shirt
-const panelM = new THREE.MeshStandardMaterial({color:0x17120e, roughness:0.6}); // matte black panels
+const whiteM = new THREE.MeshStandardMaterial({color:0xd9d3c6, roughness:0.9});
+const panelM = new THREE.MeshStandardMaterial({color:0x17120e, roughness:0.6});
 const darkM = new THREE.MeshStandardMaterial({color:0x1a120c, roughness:1});
 
-// ---------- character ----------
 const person = new THREE.Group();
 scene.add(person);
 
-// torso: glossy red jacket
 const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.42, 6, 16), shirtM);
 torso.position.set(0, 0.72, 0);
 torso.scale.set(1.25, 1, 0.75);
 person.add(torso);
-// collar behind the neck (jacket collar, set back so it doesn't read as ear-puffs)
 const hood = new THREE.Mesh(new THREE.SphereGeometry(0.30, 16, 12), shirtM);
 hood.position.set(0, 1.12, -0.26);
 hood.scale.set(1.05, 0.5, 0.62);
 person.add(hood);
-// white shirt collar peeking under the chin (ring around the neck base)
 const shirtV = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 10, 20), whiteM);
 shirtV.position.set(0, 1.20, 0.0);
 shirtV.rotation.x = Math.PI/2 - 0.10;
 person.add(shirtV);
-// black jacket panels: shoulder yokes and outer side seams
 for(const s of [-1,1]){
   const yoke = new THREE.Mesh(new THREE.SphereGeometry(0.23, 14, 10), panelM);
   yoke.position.set(s*0.27, 1.06, -0.06);
@@ -131,12 +113,10 @@ for(const s of [-1,1]){
   person.add(seam);
 }
 
-// neck
 const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.22, 12), skin);
 neck.position.set(0, 1.22, 0.02);
 person.add(neck);
 
-// head group (pivots at neck top)
 const head = new THREE.Group();
 head.position.set(0, 1.30, 0.02);
 person.add(head);
@@ -146,7 +126,6 @@ skull.position.set(0, 0.22, 0);
 skull.scale.set(0.92, 1.05, 0.95);
 head.add(skull);
 
-// jaw (chews)
 const jawG = new THREE.Group();
 jawG.position.set(0, 0.10, 0.02);
 head.add(jawG);
@@ -155,18 +134,16 @@ jawM.position.set(0, -0.05, 0.04);
 jawM.scale.set(0.62, 0.6, 0.7);
 jawG.add(jawM);
 
-// hair cap + curls
 const hair = new THREE.Mesh(new THREE.SphereGeometry(0.275, 24, 18), hairM);
 hair.position.set(0, 0.28, -0.045);
 hair.scale.set(0.96, 1.0, 0.98);
 head.add(hair);
-for(let i=0;i<21;i++){ // overlapping curls form a curly fringe on the cap edge
+for(let i=0;i<21;i++){
   const c = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), hairM);
   const a = -1.35 + i*0.13;
   c.position.set(Math.sin(a)*0.23, 0.38 + 0.015*Math.sin(i*2.3), 0.12*Math.cos(a*0.6)+0.105);
   head.add(c);
 }
-// ears
 for(const s of [-1,1]){
   const ear = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), skin);
   ear.position.set(s*0.232, 0.20, -0.02);
@@ -174,7 +151,6 @@ for(const s of [-1,1]){
   head.add(ear);
 }
 
-// eyes: white + pupil, plus skin-tone lid caps for blinking
 const eyes = [];
 for(const s of [-1,1]){
   const g = new THREE.Group();
@@ -192,7 +168,6 @@ for(const s of [-1,1]){
   eyes.push({g, white, pupil, s});
 }
 
-// brows
 const brows = [];
 for(const s of [-1,1]){
   const b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8),
@@ -204,13 +179,11 @@ for(const s of [-1,1]){
   brows.push({b, s});
 }
 
-// nose
 const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), skin);
 nose.scale.set(1.1, 0.7, 0.30);
 nose.position.set(0, 0.225, 0.236);
 head.add(nose);
 
-// mouth: dark cavity + teeth strip, both scaled by open amount
 const mouthG = new THREE.Group();
 mouthG.position.set(0, 0.04, 0.245);
 jawG.add(mouthG);
@@ -218,12 +191,10 @@ const cavity = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12),
   new THREE.MeshStandardMaterial({color:0x240a0c, roughness:1.0}));
 cavity.scale.set(1.8, 0.30, 0.5);
 mouthG.add(cavity);
-// lip rim so the open mouth reads as inside the lips, not a floating patch
 const lip = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12),
   new THREE.MeshStandardMaterial({color:0x4a2a18, roughness:0.9}));
 lip.position.set(0, -0.002, -0.004);
 mouthG.add(lip);
-// thin smile line, visible when mouth nearly closed
 const smileLine = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.008, 6, 16, Math.PI*0.9),
   new THREE.MeshStandardMaterial({color:0x6e3226, roughness:0.6}));
 smileLine.rotation.set(0.15, 0, Math.PI + Math.PI*0.05); smileLine.position.set(0, 0.012, 0.01);
@@ -232,21 +203,18 @@ const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.030, 0.02),
   new THREE.MeshStandardMaterial({color:0xc9bda8, roughness:0.5}));
 teeth.position.set(0, 0.032, 0.03);
 mouthG.add(teeth);
-// tongue hint inside the open mouth
 const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8),
   new THREE.MeshStandardMaterial({color:0x8a3a30, roughness:0.8}));
 tongue.scale.set(1.5, 0.5, 0.5);
 mouthG.add(tongue);
 
-// lap / legs so the bottom of frame isn't empty
 const lap = new THREE.Mesh(new THREE.CapsuleGeometry(0.30, 0.3, 4, 12),
-  new THREE.MeshStandardMaterial({color:0x4a3626, roughness:1})); // warm dark trousers, catches fill
+  new THREE.MeshStandardMaterial({color:0x4a3626, roughness:1}));
 lap.rotation.x = Math.PI/2 - 0.25;
 lap.position.set(0, 0.52, 0.32);
 lap.scale.set(1.35, 1, 0.8);
 person.add(lap);
 
-// ---------- popcorn box + kernels ----------
 function stripeTexture(){
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const x = c.getContext('2d');
@@ -271,7 +239,6 @@ const boxG = new THREE.Group();
 boxG.add(popcornBox, kernels);
 popcornBox.position.y = 0;
 
-// ---------- arm (2-bone IK) ----------
 const L1 = 0.40, L2 = 0.38;
 const shoulder = new THREE.Vector3(0.46, 1.00, 0.16);
 const shoulderJ = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 10),
@@ -301,10 +268,8 @@ function placeSegment(mesh, a, b){
 function solveArm(target){
   _dir.subVectors(target, shoulder);
   let d = clamp(_dir.length(), 0.05, L1+L2-0.001);
-  // elbow angle from law of cosines
   const a1 = Math.acos(clamp((L1*L1 + d*d - L2*L2)/(2*L1*d), -1, 1));
   const n = _dir.clone().normalize();
-  // bend axis: roughly outward-down (character's right side)
   const bendAxis = new THREE.Vector3(0.45, -0.9, 0.5);
   bendAxis.addScaledVector(n, -bendAxis.dot(n)).normalize();
   _elbow.copy(shoulder).addScaledVector(n, Math.cos(a1)*L1).addScaledVector(bendAxis, Math.sin(a1)*L1);
@@ -314,18 +279,15 @@ function solveArm(target){
   hand.position.copy(target);
 }
 
-// ---------- theater ----------
-// seat backs behind
 const seatM = new THREE.MeshStandardMaterial({color:0x140906, roughness:1});
 for(let i=-2;i<=2;i++){
   const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.75, 0.12), seatM);
   seat.position.set(i*0.68, 0.95, -0.85);
   scene.add(seat);
 }
-// neighbor silhouettes (dim audience) with faintly lit faces turned to the screen
 const silM = new THREE.MeshStandardMaterial({color:0x150c07, roughness:1});
 const faceM = new THREE.MeshStandardMaterial({color:0x2e1a0e, roughness:0.85,
-  emissive:0x1c1006, emissiveIntensity:0.22}); // dim warm-lit face, always reads
+  emissive:0x1c1006, emissiveIntensity:0.22});
 function silhouette(x, z, s, tilt, face){
   const g = new THREE.Group();
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.5, 4, 10), silM);
@@ -334,7 +296,6 @@ function silhouette(x, z, s, tilt, face){
   hd.position.y = 1.5; hd.scale.set(0.95, 1.1, 1);
   g.add(body, hd);
   if(face){
-    // small face patch, offset toward the screen (-x, +z) and slightly up
     const f = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), faceM);
     f.position.set(-0.03, 1.53, 0.16);
     f.scale.set(0.8, 0.95, 0.45);
@@ -352,7 +313,6 @@ silhouette(-1.8, -2.0, 1.0, 0.03, true);
 silhouette(0.35, -2.3, 1.0, 0.04, true);
 silhouette(-2.6, -2.6, 1.05, -0.03, false);
 silhouette(2.0, -2.4, 1.0, 0.05, true);
-// faint red exit glow far behind, on a back wall
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 8),
   new THREE.MeshStandardMaterial({color:0x080403, roughness:1}));
 wall.position.set(0, 2.5, -5.4);
@@ -362,19 +322,15 @@ const exitGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.1),
 exitGlow.position.set(2.4, 1.9, -5.3);
 scene.add(exitGlow);
 
-// ---------- apply pose ----------
 function render(t){
   const p = pose(t);
-  // deterministic warm screen flicker (6 and 10 cycles per loop -> loops cleanly)
   const flick = Math.sin(2*Math.PI*6*t/D + 0.7) + 0.5*Math.sin(2*Math.PI*10*t/D + 2.1);
   screenGlow.intensity = 5.6 + 1.1*flick;
   key.intensity = 2.3 + 0.25*flick;
   audGlow.intensity = 2.2 + 0.5*flick;
-  // head
   head.rotation.set(p.nod, p.headTurn*0.5, p.sway);
   jawG.position.y = 0.10 - 0.035*p.jaw;
   jawG.rotation.x = 0.16*p.jaw;
-  // mouth
   const mo = p.mouth;
   cavity.scale.set(0.75 + 0.45*mo, 0.35 + 0.30*mo, 0.22);
   lip.scale.set(cavity.scale.x*1.10, cavity.scale.y*1.15, 0.16);
@@ -386,12 +342,10 @@ function render(t){
   tongue.position.set(0, cavity.position.y - chy*0.70, 0.008);
   teeth.position.set(0, cavity.position.y + chy*0.80, 0.014);
   teeth.scale.set(0.75 + 0.25*mo, 1, 1);
-  // brows
   for(const {b,s} of brows){
     b.position.y = 0.30 + 0.032*p.brow;
     b.rotation.z = s*(-0.15 - 0.12*p.brow);
   }
-  // eyes: pupils toward screen (up-left of camera); blink = squash the white
   for(const {white, pupil, s} of eyes){
     const sq = 1 - 0.88*p.blink;
     const squint = 1 - 0.22*p.mouth;
@@ -400,24 +354,20 @@ function render(t){
     pupil.visible = p.blink < 0.45;
     white.scale.set(0.8, 0.55*sq*squint, 0.5);
   }
-  // arm: hand target between lap and mouth
   const low = new THREE.Vector3(0.50, 0.72, 0.36);
   const high = new THREE.Vector3(0.00, 1.20 + p.nib, 0.44);
   const target = low.clone().lerp(high, p.h);
   solveArm(target);
-  // box rides in hand, tips toward mouth when raised
   boxG.position.copy(target).add(new THREE.Vector3(-0.015*p.h, 0.10, 0.015));
   boxG.rotation.set(0.5*p.h, 0.3, 0.12*(1-p.h));
-  // kernels jiggle with the chew
   kernels.children.forEach((k,i)=>{
     k.position.y = 0.13 + 0.03*((i*3)%2) + 0.008*Math.sin(2*Math.PI*6*t/D + i);
   });
   renderer.render(scene, camera);
 }
 
-// ---------- loop API ----------
 let time = 0, paused = false, last = performance.now();
-render(0); // draw the first frame immediately
+render(0);
 function tick(now){
   if(!paused){
     const dt = Math.min(0.05, (now-last)/1000);
@@ -440,7 +390,6 @@ window.__loop = {
   pause(){ paused = true; }
 };
 
-// headless capture: ?t=seconds renders that exact frame and stays paused
 const q = new URLSearchParams(location.search);
 window.__objs = {torso, lap, wall, head, person, seatGroup: null};
 if(q.has('hide')){

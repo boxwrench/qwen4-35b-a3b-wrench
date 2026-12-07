@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Approving Nod — 3D loop (pass 2)</title>
+<title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;padding:0;background:#0a0f14;overflow:hidden}canvas{display:block}</style>
 <script type="importmap">
 { "imports": {
@@ -15,13 +15,11 @@
 <script type="module">
 import * as THREE from 'three';
 
-// ---------------- face curves (from face_curves.json, embedded) ----------------
 const CURVES = await (await fetch('./face_curves.json')).json();
-const N = CURVES.frames;           // 70
-const DUR = CURVES.duration_s;     // 4.9
+const N = CURVES.frames;
+const DUR = CURVES.duration_s;
 const CH = CURVES.channels;
 
-// sample a channel at continuous frame f (1..N), linear interp, clamped at ends
 function chan(name, f) {
   const a = CH[name];
   const x = Math.min(Math.max(f, 1), N);
@@ -31,10 +29,8 @@ function chan(name, f) {
   return a[i] * (1 - u) + a[j] * u;
 }
 
-// deterministic pseudo-random
 function prand(i) { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); }
 
-// ---------------- renderer / scene ----------------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1);
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -44,7 +40,6 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 
-// cold overcast winter sky gradient (source backdrop is a cool grey-blue wash)
 (function () {
   const c = document.createElement('canvas'); c.width = 16; c.height = 256;
   const g = c.getContext('2d');
@@ -59,32 +54,29 @@ scene.fog = new THREE.Fog(0x55605c, 18, 60);
 
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 80);
 
-// lights: cool overcast key, blue fill, pale rim
 const key = new THREE.DirectionalLight(0xf2ead9, 1.6); key.position.set(-3.5, 2.6, 4.5); scene.add(key);
 const fill = new THREE.DirectionalLight(0xaec6d8, 0.65); fill.position.set(3.5, 0.5, 2); scene.add(fill);
 const rim = new THREE.DirectionalLight(0xdfeaf2, 0.8); rim.position.set(2, 2.5, -4); scene.add(rim);
 scene.add(new THREE.AmbientLight(0xa8b4b0, 0.6));
 
-// ---------------- materials ----------------
 const M = {
   skin:  new THREE.MeshStandardMaterial({ color: 0xd9a184, roughness: 0.72 }),
-  hair:  new THREE.MeshStandardMaterial({ color: 0xcba578, roughness: 0.95 }),  // sandy blond
-  hairHi:new THREE.MeshStandardMaterial({ color: 0xdcbd92, roughness: 0.95 }),  // light strands
-  hairLo:new THREE.MeshStandardMaterial({ color: 0xa08055, roughness: 0.95 }),  // shadowed underlayer
-  beard: new THREE.MeshStandardMaterial({ color: 0x8a4a2a, roughness: 0.95 }),  // reddish-brown
+  hair:  new THREE.MeshStandardMaterial({ color: 0xcba578, roughness: 0.95 }),
+  hairHi:new THREE.MeshStandardMaterial({ color: 0xdcbd92, roughness: 0.95 }),
+  hairLo:new THREE.MeshStandardMaterial({ color: 0xa08055, roughness: 0.95 }),
+  beard: new THREE.MeshStandardMaterial({ color: 0x8a4a2a, roughness: 0.95 }),
   eyeW:  new THREE.MeshStandardMaterial({ color: 0xc9bdA6, roughness: 0.35 }),
-  iris:  new THREE.MeshStandardMaterial({ color: 0x2e3438, roughness: 0.3 }),   // dark grey-blue
+  iris:  new THREE.MeshStandardMaterial({ color: 0x2e3438, roughness: 0.3 }),
   pupil: new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.3 }),
   mouth: new THREE.MeshStandardMaterial({ color: 0x4a2320, roughness: 0.8 }),
   lip:   new THREE.MeshStandardMaterial({ color: 0xa87663, roughness: 0.7 }),
-  coat:  new THREE.MeshStandardMaterial({ color: 0x6e3d28, roughness: 0.95 }),  // rough reddish-brown
+  coat:  new THREE.MeshStandardMaterial({ color: 0x6e3d28, roughness: 0.95 }),
   collar:new THREE.MeshStandardMaterial({ color: 0x54301e, roughness: 0.95 }),
   brow:  new THREE.MeshStandardMaterial({ color: 0x8a5a30, roughness: 0.95 }),
   snow:  new THREE.MeshStandardMaterial({ color: 0xdde5e8, roughness: 1 }),
   river: new THREE.MeshStandardMaterial({ color: 0x9db0b8, roughness: 0.6 }),
 };
 
-// plaid shirt texture (canvas, deterministic)
 const plaidTex = (function () {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d');
@@ -104,48 +96,37 @@ function add(parent, geo, mat, x = 0, y = 0, z = 0) {
   m.position.set(x, y, z); parent.add(m); return m;
 }
 
-// ---------------- staging ----------------
-// He is seen from behind and to one side: body rotated away (back to camera,
-// left shoulder toward frame), head turned back over that shoulder in 3/4 view.
-// Angles computed so: face 40 deg off the camera axis, body back 40 deg off it,
-// ~100 deg neck twist (see tmp notes).
-const BODY_YAW = -2.09;   // torso: back turned to camera, angled to one side
-const HEAD_YAW = -0.35;   // absolute head yaw: face three-quarter toward camera
+const BODY_YAW = -2.09;
+const HEAD_YAW = -0.35;
 
 const body = new THREE.Group(); scene.add(body);
 body.rotation.y = BODY_YAW;
 
-const headPivot = new THREE.Group();          // nod/turn/tilt pivot at neck top
+const headPivot = new THREE.Group();
 scene.add(headPivot);
 headPivot.position.set(0, 0.62, 0);
-const head = new THREE.Group();               // face centred here
+const head = new THREE.Group();
 headPivot.add(head);
 
-// ---------------- head ----------------
 const skull = add(head, new THREE.SphereGeometry(1, 40, 32), M.skin, 0, 0, 0);
 skull.scale.set(0.74, 1.00, 0.84);
 const jaw = new THREE.Group(); jaw.position.set(0, -0.15, -0.05); head.add(jaw);
 const jawMesh = add(jaw, new THREE.SphereGeometry(1, 40, 32), M.skin, 0, 0, 0.02);
 jawMesh.scale.set(0.76, 0.80, 0.80);
 
-// smile is carried by mouth corners, lower lids and creases (no floating cheek lumps)
-// full reddish-brown beard: skull-hugging shell clipped to the lower face
 const beardClip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
 const beardMat = M.beard.clone();
 beardMat.clippingPlanes = [beardClip];
 const beard = add(head, new THREE.SphereGeometry(1.0, 40, 32), beardMat, 0, -0.02, 0);
 beard.scale.set(0.775, 1.04, 0.885);
-// beard mass under the jaw (full beard silhouette) + cheek patches blending to the clip line
 const beardMass = add(jaw, new THREE.SphereGeometry(0.5, 24, 18), M.beard, 0, -0.34, 0.22);
 beardMass.scale.set(1.35, 1.7, 0.95);
 const cheekBeardL = add(head, new THREE.SphereGeometry(0.18, 16, 12), M.beard, -0.40, -0.34, 0.40);
 const cheekBeardR = add(head, new THREE.SphereGeometry(0.18, 16, 12), M.beard, 0.40, -0.34, 0.40);
 cheekBeardL.scale.set(0.8, 1.1, 0.7); cheekBeardR.scale.set(0.8, 1.1, 0.7);
-// moustache: two swept halves hugging under the nose
 const musL = add(head, new THREE.SphereGeometry(0.20, 18, 12), M.beard, -0.09, -0.13, 0.74);
 const musR = add(head, new THREE.SphereGeometry(0.20, 18, 12), M.beard, 0.09, -0.13, 0.74);
 musL.scale.set(1.50, 0.40, 0.40); musR.scale.set(1.50, 0.40, 0.40);
-// connectors so the moustache joins the side beard (source: one continuous beard)
 const musConnL = add(head, new THREE.SphereGeometry(0.14, 12, 10), M.beard, -0.30, -0.22, 0.66);
 const musConnR = add(head, new THREE.SphereGeometry(0.14, 12, 10), M.beard, 0.30, -0.22, 0.66);
 musConnL.scale.set(0.8, 1.1, 0.8); musConnR.scale.set(0.8, 1.1, 0.8);
@@ -153,17 +134,10 @@ const musMid = add(head, new THREE.SphereGeometry(0.12, 12, 10), M.beard, 0, -0.
 musMid.scale.set(1.4, 0.6, 0.6);
 musL.rotation.z = 0.18; musR.rotation.z = -0.18;
 
-// ---------------- hair: long, shaggy, sandy-blond, parted near the middle ----
-// Built as: rear/side hood (sphere with a face-window gap) + crown cap + swept
-// fringe masses + side curtains + loose strands. All attached to the head.
 const hair = new THREE.Group(); head.add(hair);
-// rear/side hood: full-theta sphere spanning all phi except the face window
-// (phi runs from -x toward +z; the face is at +z = phi pi/2)
 const hood = add(hair, new THREE.SphereGeometry(1.05, 32, 24, Math.PI / 2 + 1.00, Math.PI * 2 - 2.00, 0, Math.PI), M.hair, 0, -0.06, -0.08);
-hood.rotation.x = -0.16;   // lift the front edge so the brim is not a helmet line
+hood.rotation.x = -0.16;
 hood.scale.set(0.76, 1.08, 0.88);
-// long shaggy strands falling from the hood past the jaw to the shoulders,
-// hugging the head so they read as hair, not lumps
 for (let i = 0; i < 6; i++) {
   const side = i % 2 ? 1 : -1;
   const s = add(hair, new THREE.SphereGeometry(0.15, 12, 10), i % 3 ? M.hair : M.hairLo,
@@ -173,12 +147,8 @@ for (let i = 0; i < 6; i++) {
   s.rotation.z = side * (0.02 + prand(i + 4) * 0.10);
   s.rotation.x = (prand(i + 8) - 0.5) * 0.15;
 }
-// crown cap: covers the top of the skull down to the hairline
 const cap = add(hair, new THREE.SphereGeometry(1.04, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.42), M.hair, 0, 0.0, -0.02);
 cap.scale.set(0.86, 1.10, 0.94);
-// (comb-over ridge loop removed: tilted ellipsoids poked through the cap dome as
-// spikes on the silhouette; the angled fringe locks carry the hairline instead)
-// angled fringe locks hanging off the cap edge so the brim is not a straight line
 for (let i = 0; i < 4; i++) {
   const side = i % 2 ? 1 : -1;
   const k = Math.floor(i / 2);
@@ -187,15 +157,10 @@ for (let i = 0; i < 4; i++) {
   s.scale.set(0.85, 2.0, 1.1);
   s.rotation.z = side * (0.22 + 0.12 * k); s.rotation.x = -0.12;
 }
-// mass over the back of the head and nape, falling to the shoulders
 const backMass = add(hair, new THREE.SphereGeometry(0.62, 20, 16), M.hair, 0, -0.45, -0.48);
 backMass.scale.set(1.05, 2.2, 0.62);
-// nape mass falling behind the neck
 const nape = add(hair, new THREE.SphereGeometry(0.55, 20, 16), M.hairLo, 0, -1.05, -0.42);
 nape.scale.set(1.25, 1.5, 0.8);
-// centre part: hidden under the cap (removed the stray dark box)
-// side curtains: two big shaggy masses from the part over the temples and ears
-// down past the jaw (source silhouette)
 function curtain(side) {
   const g = new THREE.Group(); hair.add(g);
   const a = add(g, new THREE.SphereGeometry(0.38, 18, 14), M.hair, side * 0.60, -0.45, -0.12);
@@ -207,8 +172,6 @@ function curtain(side) {
   return g;
 }
 curtain(-1); curtain(1);
-// strand tips: tapered locks hanging below the curtain ends so the hair
-// silhouette ends in points (shaggy), not a rounded paddle
 for (let i = 0; i < 8; i++) {
   const side = i % 2 ? 1 : -1;
   const s = add(hair, new THREE.SphereGeometry(0.10, 10, 8), i % 3 ? M.hair : M.hairLo,
@@ -216,8 +179,6 @@ for (let i = 0; i < 8; i++) {
   s.scale.set(0.55, 2.2 + prand(i + 3) * 0.8, 0.6);
   s.rotation.z = side * (0.05 + prand(i + 6) * 0.10);
 }
-// shaggy clumps on the dome + jagged tufts along the brim: breaks the
-// smooth bowl-cut silhouette so the crown reads as hair, not a helmet
 const clumps = [[-0.45, 0.85, 0.25], [0.40, 0.90, 0.30], [-0.20, 1.00, -0.40],
   [0.25, 0.95, -0.35], [0.00, 0.95, 0.55], [-0.55, 0.60, -0.30], [0.55, 0.65, -0.25]];
 for (let i = 0; i < clumps.length; i++) {
@@ -225,8 +186,6 @@ for (let i = 0; i < clumps.length; i++) {
   const s = add(hair, new THREE.SphereGeometry(0.30, 12, 10), i % 2 ? M.hair : M.hairLo, c[0], c[1], c[2]);
   s.scale.set(0.9 + prand(i + 9) * 0.5, 0.55 + prand(i + 4) * 0.3, 0.9 + prand(i + 2) * 0.4);
 }
-// fringe: swept masses hanging from the cap edge over the forehead (no warts:
-// they overlap the cap edge and the curtains, same colour family)
 function fringeSide(side) {
   const m = add(hair, new THREE.SphereGeometry(0.30, 18, 14), M.hair, side * 0.28, 0.42, 0.50);
   m.scale.set(1.20, 0.70, 0.35);
@@ -236,23 +195,14 @@ function fringeSide(side) {
   m2.rotation.z = side * 0.55; m2.rotation.y = side * 0.28; m2.rotation.x = -0.15;
 }
 fringeSide(-1); fringeSide(1);
-// (scatter-strand loops removed: their rotated ellipsoid tips poked through the
-// hood silhouette and read as leaves stuck to the cap; the fringe, curtains and
-// long side strands already carry the shaggy edge)
-// (thin hairline-strand loop removed: its rotated tips read as warts on the cap;
-// the angled fringe locks above now carry the hairline)
-// (removed: rotated scatter ellipsoids poked through the hood as leaf-like blobs)
-// ears covered by the hair in the source — small stubs only, set deep
 const earL = add(head, new THREE.SphereGeometry(0.11, 12, 10), M.skin, -0.70, -0.10, -0.08);
 const earR = add(head, new THREE.SphereGeometry(0.11, 12, 10), M.skin, 0.70, -0.10, -0.08);
 earL.scale.set(0.45, 1, 0.7); earR.scale.set(0.45, 1, 0.7);
 
-// nose
 const nose = add(head, new THREE.SphereGeometry(0.17, 20, 16), M.skin, 0, -0.02, 0.76);
 nose.scale.set(0.65, 0.85, 0.75);
 add(head, new THREE.CylinderGeometry(0.04, 0.07, 0.22, 12), M.skin, 0, 0.10, 0.70).rotation.x = 0.55;
 
-// ---------------- eyes ----------------
 function makeEye(side) {
   const g = new THREE.Group();
   g.position.set(0.26 * side, 0.14, 0.66);
@@ -261,7 +211,6 @@ function makeEye(side) {
   add(ball, new THREE.SphereGeometry(0.10, 24, 20), M.eyeW);
   add(ball, new THREE.SphereGeometry(0.055, 16, 12), M.iris, 0, 0, 0.065);
   add(ball, new THREE.SphereGeometry(0.03, 12, 10), M.pupil, 0, 0, 0.085);
-  // lids: skin-coloured caps flush with the ball so no goggle ring shows
   const lidMat = new THREE.MeshStandardMaterial({ color: 0xd9a184, roughness: 0.72 });
   const up = new THREE.Mesh(new THREE.SphereGeometry(0.104, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), lidMat);
   const lo = new THREE.Mesh(new THREE.SphereGeometry(0.104, 24, 12, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52), lidMat);
@@ -270,36 +219,26 @@ function makeEye(side) {
 }
 const eyeL = makeEye(-1), eyeR = makeEye(1);
 
-// ---------------- brows (reddish, above the shaggy fringe) ----------------
 const browGeo = new THREE.BoxGeometry(0.30, 0.055, 0.07);
 const browL = add(head, browGeo, M.brow, -0.25, 0.25, 0.74);
 const browR = add(head, browGeo, M.brow, 0.25, 0.25, 0.74);
 browL.rotation.set(0.30, 0, 0.18); browR.rotation.set(0.30, 0, -0.18);
 browL.scale.set(1.1, 1.0, 1.0); browR.scale.set(1.1, 1.0, 1.0);
 
-// ---------------- mouth (closed-mouth smile is the payoff) ----------------
 const mouthGrp = new THREE.Group(); mouthGrp.position.set(0, -0.37, 0.80); head.add(mouthGrp);
-// closed-mouth smile: a dark mouth line and a lower-lip arc, both half-tori that
-// curve upward more as the smile grows (scale.y drives the curve depth)
 const mouthLine = add(mouthGrp, new THREE.TorusGeometry(0.17, 0.013, 8, 24, Math.PI), M.mouth, 0, 0, 0.01);
 mouthLine.rotation.z = Math.PI;
 const lipArc = add(mouthGrp, new THREE.TorusGeometry(0.17, 0.024, 8, 24, Math.PI), M.lip, 0, -0.015, -0.01);
 lipArc.rotation.z = Math.PI;
-// (mouth-corner spheres removed: at smile poses they read as moles beside the
-// smile arc; the arc's own lifted ends carry the corner lift)
-// smile creases: faint skin folds from nose to lifted corners (visible with smile)
 const creaseMat = new THREE.MeshStandardMaterial({ color: 0xb57a5e, roughness: 0.8, transparent: true, opacity: 0 });
 const creaseL = add(head, new THREE.TorusGeometry(0.24, 0.014, 6, 16, Math.PI * 0.5), creaseMat, -0.28, -0.22, 0.66);
 const creaseR = add(head, new THREE.TorusGeometry(0.24, 0.014, 6, 16, Math.PI * 0.5), creaseMat, 0.28, -0.22, 0.66);
 creaseL.rotation.set(0.2, 0.5, -0.4); creaseR.rotation.set(0.2, -0.5, Math.PI + 0.4);
 
-// ---------------- body / coat ----------------
-// dome shoulders, back turned to camera; collar and a sliver of plaid shirt at the throat
 const torso = add(body, new THREE.SphereGeometry(1.7, 32, 24), M.coat, 0, -2.35, -0.05);
 torso.scale.set(1.35, 0.72, 0.72);
-add(body, new THREE.CylinderGeometry(0.30, 0.40, 0.9, 16), M.skin, 0, -0.15, 0); // neck
-add(body, new THREE.CylinderGeometry(0.42, 0.55, 0.9, 16), shirtMat, 0, -0.85, 0.18); // plaid at chest
-// collar: ring + angled lapels (rough coat)
+add(body, new THREE.CylinderGeometry(0.30, 0.40, 0.9, 16), M.skin, 0, -0.15, 0);
+add(body, new THREE.CylinderGeometry(0.42, 0.55, 0.9, 16), shirtMat, 0, -0.85, 0.18);
 const collarMat = M.collar.clone(); collarMat.side = THREE.DoubleSide;
 const collarRing = add(body, new THREE.CylinderGeometry(0.52, 0.66, 0.34, 24, 1, true), collarMat, 0, -0.64, 0.0);
 collarRing.rotation.set(0.12, 0, 0);
@@ -307,16 +246,11 @@ const colL = add(body, new THREE.BoxGeometry(0.30, 0.65, 0.13), M.collar, -0.34,
 colL.rotation.set(-0.8, 0.25, 0.45);
 const colR = add(body, new THREE.BoxGeometry(0.30, 0.65, 0.13), M.collar, 0.34, -1.05, 0.46);
 colR.rotation.set(-0.8, -0.25, -0.45);
-// shoulder seam highlight removed (torus poked through the coat in testing)
 
-// ---------------- environment: snowy riverbank, bare trees, soft focus -------
-// snow bank / riverbank
 const ground = add(scene, new THREE.CircleGeometry(90, 48), M.snow, 0, -3.6, -10);
 ground.rotation.x = -Math.PI / 2;
-// river strip far behind
 const river = add(scene, new THREE.PlaneGeometry(80, 7), M.river, 0, -3.45, -18);
 river.rotation.x = -Math.PI / 2;
-// bare trees: trunk + a few branches, desaturated, hazed by fog (reads out of focus)
 const barkMat = new THREE.MeshStandardMaterial({ color: 0x4a443c, roughness: 1 });
 function tree(x, z, h, seed) {
   const g = new THREE.Group(); scene.add(g);
@@ -336,11 +270,9 @@ const TREES = [[-6, -12, 9], [5.5, -14, 11], [-11, -18, 12], [10, -20, 10],
                [-3.5, -22, 13], [2.5, -25, 12], [-15, -26, 14], [15, -28, 13],
                [-7, -30, 15], [8, -33, 14]];
 TREES.forEach((t, i) => tree(t[0], t[1], t[2], i * 13 + 1));
-// dark tree-line blob behind everything (the source backdrop reads as dark blurred trunks)
 const treeline = add(scene, new THREE.PlaneGeometry(220, 30),
   new THREE.MeshBasicMaterial({ color: 0x2b2622, fog: false }), 0, 8, -40);
 
-// bokeh snow motes (deterministic, animated by t, seamless at the loop point)
 const SNOW_N = 220;
 const snowGeo = new THREE.BufferGeometry();
 const snowBase = new Float32Array(SNOW_N * 3);
@@ -361,9 +293,8 @@ const snowTex = (function () {
 const snowMat = new THREE.PointsMaterial({ size: 0.10, map: snowTex, transparent: true, depthWrite: false, opacity: 0.8 });
 scene.add(new THREE.Points(snowGeo, snowMat));
 
-// ---------------- apply time ----------------
 function apply(t) {
-  const f = (t / DUR) * (N - 1) + 1; // 1..N
+  const f = (t / DUR) * (N - 1) + 1;
   const lidL = chan('lidL', f), lidR = chan('lidR', f);
   const px = chan('pupilX', f), py = chan('pupilY', f);
   const brL = chan('browL', f), brR = chan('browR', f);
@@ -372,47 +303,38 @@ function apply(t) {
   const turn = chan('headTurn', f), tilt = chan('headTilt', f);
   const zoom = chan('camZoom', f);
 
-  // head motion: nod reads strongly now (chin-down dip ~0.5 rad at peak);
-  // the head settles slightly more frontal as the push-in completes
   const yaw = HEAD_YAW + (0.35 - turn) * 0.55;
   headPivot.rotation.set(nod * 0.50, yaw, tilt * 0.5);
   const bn = new THREE.Vector3(0, -1, -0.35).normalize().applyEuler(headPivot.rotation);
   beardClip.normal.copy(bn);
   beardClip.constant = -bn.dot(headPivot.position) + 0.02;
   headPivot.position.y = 0.62 - nod * 0.10;
-  // jaw stays nearly shut: closed-mouth smile
   jaw.rotation.x = mo * 0.06 + nod * 0.05;
 
-  // eyes: narrow and crinkle with the smile (upper lid a touch lower, lower lid up)
   for (const [eye, lid] of [[eyeL, lidL], [eyeR, lidR]]) {
     eye.ball.rotation.set(-py * 0.28, px * 0.3, 0);
-    eye.up.rotation.x = -0.15 + (1 - lid) * 1.8 + sm * 0.28;   // narrow with the smile
-    eye.lo.rotation.x = 0.12 - sm * 0.6 - (1 - lid) * 0.2;      // lower lid crinkles up
-    cheekBeardL.position.y = -0.34 + sm * 0.05;                // cheeks rise with the smile
+    eye.up.rotation.x = -0.15 + (1 - lid) * 1.8 + sm * 0.28;
+    eye.lo.rotation.x = 0.12 - sm * 0.6 - (1 - lid) * 0.2;
+    cheekBeardL.position.y = -0.34 + sm * 0.05;
     cheekBeardR.position.y = -0.34 + sm * 0.05;
   }
 
-  // brows
   browL.position.y = 0.27 + brL * 0.09 - sm * 0.02;
   browR.position.y = 0.27 + brR * 0.09 - sm * 0.02;
   browL.rotation.z = 0.18 + brL * 0.15 - sm * 0.12;
   browR.rotation.z = -0.18 - brR * 0.15 + sm * 0.12;
 
-  // mouth: corners lift into a warm closed smile; the line curves up with sm
   const w = 0.26 + mw * 0.22;
   mouthLine.scale.set(w * 1.9, 0.10 + mo * 0.3 + sm * 0.55, 1);
   lipArc.scale.set(w * 2.0, 0.10 + mo * 0.3 + sm * 0.60, 1);
   mouthGrp.position.y = -0.37 + sm * 0.05;
   creaseMat.opacity = Math.max(0, (sm - 0.45)) * 0.45;
 
-  // camera: slow push-in over the whole loop from behind his shoulder at a fixed
-  // azimuth, so the face reads three-quarter early and nearly frontal at the end
   const d = 10.0 * zoom - 2.3;
   const camAz = 0.35;
   camera.position.set(Math.sin(camAz) * d, 0.97, Math.cos(camAz) * d);
   camera.lookAt(-0.14, 0.52 - nod * 0.14, 0.1);
 
-  // snow: gentle sway, period divides the loop => seamless
   const pos = snowGeo.attributes.position.array;
   for (let i = 0; i < SNOW_N; i++) {
     const fall = ((snowBase[i * 3 + 1] - 3) % 12 + 12) % 12;
@@ -425,7 +347,6 @@ function apply(t) {
   renderer.render(scene, camera);
 }
 
-// ---------------- loop API ----------------
 let raf = 0, playing = true;
 let clock = { t0: performance.now() };
 function tick(now) {
@@ -461,7 +382,6 @@ apply = function (t) { lastT = t; _apply(t); };
 
 window.addEventListener('resize', onResize);
 
-// still mode: ?t=0.0 renders one deterministic frame (no animation loop)
 const q = new URLSearchParams(location.search);
 if (q.has('t')) {
   window.__loop.seek(parseFloat(q.get('t')) || 0);

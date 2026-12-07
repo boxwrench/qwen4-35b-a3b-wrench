@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Meme loop</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#14120c}canvas{display:block;width:100%;height:100%}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
 <script>window.MEME_DEFAULTS={top:'',bottom:''};</script>
@@ -18,9 +18,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x14120c);
 
 const camera = new THREE.PerspectiveCamera(30, 268/480, 0.1, 60);
-camera.position.set(0, 0, 3.73);   // z=0 plane fills height 2
+camera.position.set(0, 0, 3.73);
 
-// ---- palette (desaturated olive/sepia monochrome) ----
 const C = {
   skin:   0x6e6d58,
   dark:   0x201f15,
@@ -38,7 +37,6 @@ const skinMat  = mat(C.skin, 0.40);
 const darkMat  = mat(C.dark, 0.85);
 const mouthMat = mat(C.mouth, 0.9);
 
-// ---- lights ----
 scene.add(new THREE.AmbientLight(0x35342c, 0.5));
 const key = new THREE.DirectionalLight(0xfff8ec, 3.2);
 key.position.set(2.2, 3.2, 2.0);
@@ -50,8 +48,7 @@ const rim = new THREE.DirectionalLight(0xd8d4c0, 1.1);
 rim.position.set(-3.0, 0.5, 1.0);
 scene.add(rim);
 
-// ---- background ----
-{ // warm grey-brown gradient, lighter at the top like the source
+{
   const cv = document.createElement('canvas'); cv.width = 2; cv.height = 256;
   const cx = cv.getContext('2d');
   const gr = cx.createLinearGradient(0, 0, 0, 256);
@@ -63,18 +60,16 @@ scene.add(rim);
   bgPlane.position.z = -3.0;
   scene.add(bgPlane);
 }
-// dark cloak/shoulder mass at the lower left
 const cloak = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), mat(0x191710, 1.0));
 cloak.scale.set(1.3, 1.0, 0.6);
 cloak.position.set(-0.62, -0.95, -0.25);
 scene.add(cloak);
 
-// ================= head: one smooth displaced ellipsoid =================
 const head = new THREE.Group();
 scene.add(head);
 
 const HEAD_R = 0.62;
-const HS = new THREE.Vector3(0.95, 1.10, 0.90);   // head mesh scale
+const HS = new THREE.Vector3(0.95, 1.10, 0.90);
 const d3 = (x,y,z) => new THREE.Vector3(x,y,z).normalize();
 const DIR = {
   jowlL: d3(-0.62,-0.32, 0.55), jowlR: d3(0.62,-0.32, 0.55),
@@ -115,8 +110,6 @@ const faceR = (n) => {
   for (const [dir, sharp, amp] of BUMPS) r += amp*Math.exp((n.dot(dir)-1)*sharp);
   return r;
 };
-// place obj on the face surface at unit direction `dir`, +z aligned with the surface
-// normal, sunk by `sink`
 function place(obj, dir, sink=0){
   const n = dir.clone().normalize();
   const p = n.clone().multiplyScalar(faceR(n) - sink);
@@ -147,18 +140,15 @@ const headMesh = new THREE.Mesh(headGeo, skinMat);
 headMesh.scale.copy(HS);
 head.add(headMesh);
 
-// ================= eyes: painted slits + heavy brow slabs =================
-function makeEye(side){ // side: -1 viewer-left, +1 viewer-right
+function makeEye(side){
   const g = new THREE.Group();
   place(g, d3(side*0.25, -0.02, 0.97), 0.012);
 
-  // heavy brow: thick dark slab, outer end higher, inner end dipping to the nose
   const brow = add(new THREE.SphereGeometry(1, 24, 16), darkMat, g);
   brow.scale.set(0.240, 0.060, 0.024);
   brow.position.set(side*-0.02, 0.100, 0.0);
   brow.rotation.z = side*0.22;
 
-  // open eye: light sclera almond with dark iris toward the nose
   const sclera = add(new THREE.SphereGeometry(1, 28, 18), mat(0x9a967e, 0.5), g);
   sclera.scale.set(0.115, 0.048, 0.016);
   sclera.position.set(0, -0.012, 0.010);
@@ -168,19 +158,16 @@ function makeEye(side){ // side: -1 viewer-left, +1 viewer-right
   iris.scale.set(0.034, 0.042, 0.010);
   iris.position.set(side*-0.028, -0.012, 0.022);
 
-  // upper lid shadow band overhanging the sclera top
   const lid = add(new THREE.SphereGeometry(1, 24, 16), mat(0x2a291d, 0.7), g);
   lid.scale.set(0.125, 0.020, 0.016);
   lid.position.set(0, 0.042, 0.012);
   lid.rotation.z = side*0.10;
 
-  // lower lid ridge
   const lidLo = add(new THREE.SphereGeometry(1, 24, 16), skinMat, g);
   lidLo.scale.set(0.092, 0.016, 0.013);
   lidLo.position.set(0, -0.048, 0.008);
   lidLo.rotation.z = side*0.10;
 
-  // soft socket shading around the whole eye (mid-tone, behind the parts)
   const sock = add(new THREE.SphereGeometry(1, 24, 16), mat(0x565847, 0.9), g);
   sock.scale.set(0.230, 0.150, 0.010);
   sock.position.set(side*-0.01, 0.020, -0.006);
@@ -190,15 +177,13 @@ function makeEye(side){ // side: -1 viewer-left, +1 viewer-right
 }
 const eyeL = makeEye(-1), eyeR = makeEye(1);
 
-// dark bridge wrinkle connecting the brows over the nose
 const bridge = new THREE.Group();
 place(bridge, d3(0.0, 0.06, 1.00), 0.002);
 const bridgeM = add(new THREE.SphereGeometry(1, 24, 16), darkMat, bridge);
 bridgeM.scale.set(0.070, 0.030, 0.014);
 
-// ================= nose =================
 const nose = new THREE.Group();
-place(nose, d3(-0.20,-0.19, 0.96), -0.050);         // ball sits proud of the face
+place(nose, d3(-0.20,-0.19, 0.96), -0.050);
 const noseBall = add(new THREE.SphereGeometry(0.185, 32, 24), mat(C.skin, 0.22), nose);
 noseBall.scale.set(1.32, 0.85, 0.70);
 for (const s of [-1, 1]) {
@@ -213,11 +198,9 @@ for (const s of [-1, 1]) {
   nm.rotation.z = s*0.45;
 }
 
-// ================= mouth (sly smirk) =================
 const mouth = new THREE.Group();
 place(mouth, d3(-0.16, -0.36, 0.92), 0.010);
 
-// smile line: a crease tube in the tangent plane, corners lifting
 const smilePts = [];
 for (let i = 0; i <= 20; i++) {
   const u = i/20, x = (u-0.5)*2*0.24;
@@ -227,36 +210,30 @@ for (let i = 0; i <= 20; i++) {
 const smileCurve = new THREE.CatmullRomCurve3(smilePts);
 add(new THREE.TubeGeometry(smileCurve, 32, 0.013, 8), mouthMat, mouth);
 
-// bright lower-lip highlight line just under the smile crease
 const lipHiPts = smilePts.map(p => new THREE.Vector3(p.x*1.05, p.y-0.024, 0.002));
 const lipHiCurve = new THREE.CatmullRomCurve3(lipHiPts);
 add(new THREE.TubeGeometry(lipHiCurve, 32, 0.007, 8), mat(0xcfc9b4, 0.45), mouth);
 
-// small dark opening at the centre of the line
 const openM = add(new THREE.SphereGeometry(1, 32, 16), mouthMat, mouth);
 openM.scale.set(0.12, 0.013, 0.010);
 openM.position.set(0, -0.028, 0.004);
 
-// teeth hint at the top of the opening
 const teeth = add(new THREE.SphereGeometry(1, 24, 12), mat(C.teeth, 0.35), mouth);
 teeth.scale.set(0.085, 0.006, 0.008);
 teeth.position.set(0, -0.022, 0.009);
 
-// lower lip: broad rounded mass catching the light below the line
 const lip = add(new THREE.SphereGeometry(1, 28, 18), skinMat, mouth);
 lip.scale.set(0.30, 0.085, 0.035);
 lip.position.set(0, -0.120, 0.005);
 
-// soft shadow between the smile line and the lip
 const crease = add(new THREE.SphereGeometry(1, 24, 14), mat(C.crease, 0.9), mouth);
 crease.scale.set(0.20, 0.018, 0.010);
 crease.position.set(0, -0.062, 0.006);
 
-// ================= ears (short flared trumpets, pointing up) =================
 function makeEar(side){
   const g = new THREE.Group();
   place(g, d3(side*0.62, 0.76, -0.05), -0.05);
-  g.rotation.z += side*-0.75;          // flare up and outward
+  g.rotation.z += side*-0.75;
   const flare = add(new THREE.CylinderGeometry(0.062, 0.034, 0.22, 16, 1, true),
                     mat(C.ear, 0.5, {side:THREE.DoubleSide}), g);
   flare.position.y = 0.11;
@@ -271,12 +248,10 @@ function makeEar(side){
 makeEar(-1); makeEar(1);
 makeEar(-1); makeEar(1);
 
-// ================= pillar =================
 const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.15, 5, 0.5), mat(C.pillar, 0.7));
 pillar.position.set(0.375, 0, 0.55);
 scene.add(pillar);
 
-// ================= animation =================
 const duration = 5.2;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const ease = t => t*t*(3-2*t);
@@ -286,7 +261,6 @@ function draw(t){
   const p = Math.min(Math.max(t/duration, 0), 1);
   const e = ease(p), eio = easeIO(p);
 
-  // head: slight turn drifting to a frontal stare
   head.rotation.y = lerp(0.09, 0.0, eio);
   head.rotation.z = lerp(0.14, 0.06, eio);
   head.rotation.x = lerp(0.02, -0.01, p);
@@ -294,26 +268,22 @@ function draw(t){
 
   pillar.position.x = lerp(0.36, 0.72, eio);
 
-  // eyes: heavy-lidded side glance -> narrowed direct stare
   const gazeX = lerp(0.014, 0.0, eio);
   for (const eye of [eyeL, eyeR]) {
     const side = eye === eyeL ? -1 : 1;
     eye.iris.position.x = gazeX;
-    // squint: sclera narrows, lid drops, brow lowers
     eye.sclera.scale.y = lerp(0.048, 0.030, e);
     eye.iris.scale.y = lerp(0.042, 0.026, e);
     eye.lid.position.y = lerp(0.042, 0.024, e);
     eye.brow.position.y = lerp(0.100, 0.082, e);
   }
 
-  // mouth: smirk holds, opens a touch into the stare
   openM.scale.y = 0.013 * lerp(1.0, 1.7, e);
   teeth.position.y = -0.020 - 0.002*e;
 
   renderer.render(scene, camera);
 }
 
-// ---- loop contract ----
 let playing = true, start = performance.now();
 function resize(){
   renderer.setPixelRatio(1);

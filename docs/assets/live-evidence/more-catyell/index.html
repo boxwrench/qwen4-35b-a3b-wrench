@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Catreact 3D loop</title>
+<title>Qwen4-35B-A3B · 3D loop</title>
 <style>html,body{margin:0;padding:0;overflow:hidden;background:#000}canvas{display:block}</style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}
@@ -12,11 +12,11 @@
 <script type="module">
 import * as THREE from 'three';
 
-/* ============ timing ============ */
-const DUR = 4.830;          // loop duration (s)
-const T_CUT = 2.67;         // shot 1 (women) -> shot 2 (cat), start of source frame 33
 
-/* ============ renderer / scene ============ */
+const DUR = 4.830;
+const T_CUT = 2.67;
+
+
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(1);
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -29,10 +29,10 @@ scene.add(new THREE.HemisphereLight(0xfff4e0, 0x9aa8b8, 1.05));
 const key = new THREE.DirectionalLight(0xfff0dd, 1.6); key.position.set(2.5, 4, 3); scene.add(key);
 const fill = new THREE.DirectionalLight(0xcfe0ff, 0.5); fill.position.set(-3, 2, 2); scene.add(fill);
 
-const cameraA = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 50); // shot 1
-const cameraB = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.1, 50); // shot 2
+const cameraA = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 50);
+const cameraB = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.1, 50);
 
-/* ============ materials ============ */
+
 const M = (c, extra={}) => new THREE.MeshLambertMaterial({color:c, side:THREE.DoubleSide, ...extra});
 const MAT = {
   skinBlonde: M(0xf2c9a8), skinFriend: M(0xe8b48c), skinCatHand: M(0xf2c9a8),
@@ -50,14 +50,14 @@ const SPH = (r, ws=20, hs=14) => new THREE.SphereGeometry(r, ws, hs);
 const CYL = (r, h) => new THREE.CylinderGeometry(r, r, h, 10);
 function mesh(geo, mat, x=0, y=0, z=0){ const m = new THREE.Mesh(geo, mat); m.position.set(x,y,z); return m; }
 
-/* eyelid cap: sphere cap around +Y pole; rotate cap.rotation.x to close over front (+Z) */
+
 function lidCap(r, mat, upper=true){
   const g = new THREE.SphereGeometry(r, 18, 10, 0, Math.PI*2, 0, upper? 1.9 : 0.55);
   const m = new THREE.Mesh(g, mat);
   return m;
 }
 
-/* ============ hand (mitten) with optional bracelet ============ */
+
 function makeHand(skinMat, withBracelet=false){
   const g = new THREE.Group();
   const palm = mesh(SPH(0.11), skinMat); palm.scale.set(1.0, 0.7, 1.15); g.add(palm);
@@ -70,7 +70,7 @@ function makeHand(skinMat, withBracelet=false){
   return g;
 }
 
-/* two-segment limb between points (unit cylinders re-aimed each frame) */
+
 const LIMB = CYL(1, 1);
 function makeLimb(mat, r){
   const g = new THREE.Group();
@@ -89,9 +89,8 @@ function makeLimb(mat, r){
   return g;
 }
 
-/* ============ face rig ============ */
+
 function makeFace(opts){
-  // opts: skin, brow color, eyeR, pupilR, eyeX, eyeY, eyeZ, mouthW, mouthY, browY
   const F = {};
   const eyeR = opts.eyeR ?? 0.11, pupilR = opts.pupilR ?? 0.045;
   const eyeX = opts.eyeX ?? 0.20, eyeY = opts.eyeY ?? 0.08, eyeZ = opts.eyeZ ?? 0.44;
@@ -112,7 +111,6 @@ function makeFace(opts){
   }
   F.nose = mesh(SPH(0.05), M(opts.skin), 0, -0.04, eyeZ+0.09); F.nose.scale.set(0.8,1,0.9);
 
-  // mouth: cavity ellipse + teeth + jaw
   const my = opts.mouthY ?? -0.24, mz = eyeZ - 0.02, mw = opts.mouthW ?? 0.10;
   F.cavity = mesh(SPH(1, 16, 12), MAT.mouth, 0, my, mz+0.06);
   F.teeth = mesh(new THREE.BoxGeometry(mw*1.4, 0.035, 0.02), MAT.tooth, 0, my, mz+0.16);
@@ -122,22 +120,22 @@ function makeFace(opts){
   F.mw = mw; F.my = my; F.mz = mz;
   F.parts = [F.nose, F.cavity, F.teeth, F.lipU, F.jaw, ...F.eyes, ...F.brows];
 
-  /* setters, all 0..1 unless noted */
-  F.setEyes = (open) => { // lid opening 0..1
-    const e = -1.31 + 1.66*Math.pow(open, 0.35); // upper lid edge angle from forward
+  
+  F.setEyes = (open) => {
+    const e = -1.31 + 1.66*Math.pow(open, 0.35);
     const uA = -0.33 - e;
-    const lA = 1.92 + open*1.24;   // lower cap travel
+    const lA = 1.92 + open*1.24;
     for(let i=0;i<2;i++){ F.upLids[i].rotation.x = uA; F.loLids[i].rotation.x = lA; }
   };
   F.setPupil = (px, py) => { for(const p of F.pupils){ p.position.x = px*0.045; p.position.y = -0.03 + py*0.04; } };
-  F.setBrow = (height, angle) => { // height in world units, angle: + = angry (inner ends down)
+  F.setBrow = (height, angle) => {
     for(let i=0;i<2;i++){
       const s = i===0 ? -1 : 1;
       F.brows[i].position.y = (opts.browY ?? 0.22) + height;
       F.brows[i].rotation.z = -s * angle;
     }
   };
-  F.setMouth = (open, width=1) => { // open 0..1
+  F.setMouth = (open, width=1) => {
     const o = Math.max(0.02, open);
     F.cavity.scale.set(F.mw*1.35*width, 0.012 + o*0.17, 0.12);
     F.teeth.position.y = F.my + o*0.19 - 0.02;
@@ -150,19 +148,16 @@ function makeFace(opts){
   return F;
 }
 
-/* ============ person ============ */
+
 function makePerson(o){
   const P = {root:new THREE.Group()};
   const root = P.root;
-  // torso
   const torso = mesh(new THREE.CylinderGeometry(0.34, 0.44, 1.1, 14), M(o.top), 0, 0.65, 0);
   torso.scale.z = 0.7; root.add(torso);
   root.add(mesh(CYL(0.09, 0.18), M(o.skin), 0, 1.28, 0));
-  // head
   const head = new THREE.Group(); head.position.set(0, 1.78, 0); root.add(head);
   P.head = head;
   const skull = mesh(SPH(0.52, 24, 18), M(o.skin)); skull.scale.set(1, 1.06, 0.95); head.add(skull);
-  // hair
   const hairBack = mesh(SPH(0.56, 20, 16), M(o.hair), 0, 0.16, -0.08);
   hairBack.scale.set(1.04, 1.04, 0.98); head.add(hairBack);
   const fringe = new THREE.Group(); fringe.position.set(o.fringeX ?? 0.18, 0.46, 0.33);
@@ -174,11 +169,9 @@ function makePerson(o){
     const side = mesh(SPH(0.20, 12, 10), M(o.hair), s*0.44, o.longHair? -0.28 : -0.22, -0.05);
     side.scale.set(0.8, o.longHair? 2.0 : 1.2, 0.9); head.add(side);
   }
-  // face
   P.face = makeFace({skin:o.skin, brow:o.browC, mouthW:0.11, eyeR:0.105, pupilR:0.042});
   for(const m of P.face.parts) head.add(m);
-  // arms: simple static pose groups (upper+fore+hand), rotated by keys
-  function arm(side){ // side -1 left, +1 right
+  function arm(side){
     const sh = new THREE.Group(); sh.position.set(side*0.28, 1.12, 0); root.add(sh);
     sh.add(mesh(SPH(0.09, 12, 10), M(o.top)));
     const up = mesh(CYL(0.075, 0.5), M(o.top), 0, -0.25, 0); sh.add(up);
@@ -191,9 +184,8 @@ function makePerson(o){
   return P;
 }
 
-/* ============ SHOT 1: the two women ============ */
+
 const shot1 = new THREE.Group(); scene.add(shot1);
-// wall
 shot1.add(mesh(new THREE.PlaneGeometry(20, 10), MAT.wall, 0, 3, -3));
 
 const blonde = makePerson({skin:0xf2c9a8, hair:0xd9a441, top:0x22303c, browC:0x6a4a12, longHair:false, fringeX:0.02});
@@ -205,9 +197,7 @@ for(const b of friend.face.brows) b.visible = false;
 friend.root.position.set(-0.66, -0.06, -0.38); friend.root.rotation.y = 0.28;
 shot1.add(friend.root);
 
-// friend's right arm draped over blonde's shoulder (static-ish, follows head slightly)
 const draped = makeLimb(M(0x7a8894), 0.075); shot1.add(draped);
-// friend's hand that touches temple then covers eyes
 const friendHand = makeHand(M(0xe8b48c), false); shot1.add(friendHand);
 const wristBand = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.022, 8, 18), MAT.bracelet); shot1.add(wristBand);
 const ZAX = new THREE.Vector3(0,0,1);
@@ -215,14 +205,12 @@ const ZAX = new THREE.Vector3(0,0,1);
 cameraA.position.set(0.0, 1.76, 2.05);
 cameraA.lookAt(-0.05, 1.74, 0);
 scene.add(cameraA);
-shot1.scale.x = -1; // mirror shot 1 so composition matches source (blonde screen-left, friend screen-right)
+shot1.scale.x = -1;
 
-/* ============ SHOT 2: the cat at the table ============ */
+
 const shot2 = new THREE.Group(); shot2.position.set(40, 0, 0); scene.add(shot2);
 shot2.add(mesh(new THREE.PlaneGeometry(20, 10), M(0x57493c), 0, 3, -3.5));
-// table
 const table = mesh(new THREE.BoxGeometry(7, 0.16, 3.4), MAT.table, 0, 0.47, 0.3); shot2.add(table);
-// plate + salad (foreground, like the source)
 const plate = mesh(new THREE.CylinderGeometry(0.95, 0.75, 0.09, 24), MAT.plate, -0.7, 0.6, 1.5); shot2.add(plate);
 const salad = new THREE.Group(); salad.position.set(-0.7, 0.67, 1.5); shot2.add(salad);
 for(let i=0;i<7;i++){
@@ -231,11 +219,10 @@ for(let i=0;i<7;i++){
   leaf.scale.set(1.1, 0.45, 0.9); salad.add(leaf);
 }
 const tom = mesh(SPH(0.09, 10, 8), MAT.tomato, -0.45, 0.72, 1.3); shot2.add(tom);
-// drinking glass with napkin, left of the plate (source table setting)
 const glass = mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.55, 14, 1, true), new THREE.MeshLambertMaterial({color:0xdfe8ea, emissive:0x30363a, side:THREE.DoubleSide}), -1.7, 0.85, 1.1); shot2.add(glass);
 const napkin = mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.34, 10), M(0xf5f2ea), -1.7, 0.75, 1.1); shot2.add(napkin);
 
-/* cat */
+
 const cat = new THREE.Group(); shot2.add(cat);
 const catBody = mesh(SPH(0.62, 22, 16), MAT.catFur, 0, 0.62, -0.15); catBody.scale.set(0.95, 1.15, 0.85); cat.add(catBody);
 const chest = mesh(SPH(0.4, 16, 12), MAT.catFur, 0, 0.75, 0.18); chest.scale.set(0.85, 1.2, 0.7); cat.add(chest);
@@ -252,29 +239,26 @@ for(const s of [-1,1]){
   const inner = mesh(new THREE.ConeGeometry(0.10, 0.22, 4), MAT.catEarIn, 0, 0.08, 0.07); inner.rotation.y = 0.78; inner.scale.setScalar(0.9); ear.add(inner);
   catEars.push(ear);
 }
-// muzzle + nose
 const muzz = mesh(SPH(0.20, 14, 10), MAT.catFur, 0, -0.13, 0.40); muzz.scale.set(1.5, 0.95, 0.8); catHead.add(muzz);
 const nose = mesh(SPH(0.045, 8, 6), MAT.catEarIn, 0, -0.05, 0.55); nose.scale.set(1.2, 0.8, 0.7); catHead.add(nose);
-// cat face rig (big eyes)
 const catFace = makeFace({skin:0xf4f1ea, white:0xd6b83e, eyeR:0.125, pupilR:0.068, eyeX:0.21, eyeY:0.07, eyeZ:0.40, browY:0.3, mouthW:0.07, mouthY:-0.26, brow:0xf4f1ea, pupZf:0.80, pupSz:0.45});
 for(const m of catFace.parts) catHead.add(m);
 for(const b of catFace.brows) b.visible = false;
-// whiskers
 for(const s of [-1,1]) for(let i=0;i<3;i++){
   const w = mesh(CYL(0.005, 0.30), M(0xffffff), s*0.26, -0.10 - i*0.03, 0.40);
   w.rotation.z = Math.PI/2 + s*(0.25 - i*0.22); catHead.add(w);
 }
-/* hand from above (the friend's hand, bracelet) */
+
 const catHand = makeHand(M(0xf2c9a8), true); catHand.scale.setScalar(1.15); shot2.add(catHand);
 
 cameraB.position.set(0.15, 1.55, 2.95);
 cameraB.lookAt(-0.25, 1.05, 0.2);
 shot2.add(cameraB);
 
-/* ============ tracks ============ */
+
 const FT  = [0.0, 0.08, 0.17, 0.25, 0.33, 0.42, 0.5, 0.58, 0.67, 0.75, 0.83, 0.92, 1.0, 1.08, 1.17, 1.25, 1.33, 1.42, 1.5, 1.58, 1.67, 1.75, 1.83, 1.92, 2.0, 2.08, 2.17, 2.25, 2.33, 2.42, 2.5, 2.58];
-const M1  = [0.02,0.01,0.0,0.03,0.3,0.36,0.19,0.0,0.01,0.07,0.22,0.24,0.35,0.35,0.15,0.11,0.01,0.01,0.0,0.1,0.1,0.1,0.1,0.1,0.11,0.11,0.09,0.0,0.0,0.01,0.38,0.76]; // measured mouth_open, source frames 1-32
-const E1  = [0.42,0.37,0.24,0.14,0.26,0.3,0.23,0.25,0.42,0.51,0.61,0.64,0.58,0.55,0.42,0.38,0.4,0.54,0.22,0.0,0.02,0.02,0.02,0.03,0.05,0.03,0.01,0.01,0.15,0.43,0.57,1.0]; // measured eye_open
+const M1  = [0.02,0.01,0.0,0.03,0.3,0.36,0.19,0.0,0.01,0.07,0.22,0.24,0.35,0.35,0.15,0.11,0.01,0.01,0.0,0.1,0.1,0.1,0.1,0.1,0.11,0.11,0.09,0.0,0.0,0.01,0.38,0.76];
+const E1  = [0.42,0.37,0.24,0.14,0.26,0.3,0.23,0.25,0.42,0.51,0.61,0.64,0.58,0.55,0.42,0.38,0.4,0.54,0.22,0.0,0.02,0.02,0.02,0.03,0.05,0.03,0.01,0.01,0.15,0.43,0.57,1.0];
 
 function sample(times, vals, t){
   if(t <= times[0]) return vals[0];
@@ -286,47 +270,41 @@ function sample(times, vals, t){
   }
   return vals[vals.length-1];
 }
-function keys(pts){ // [[t,v],...] linear
+function keys(pts){
   return t => sample(pts.map(p=>p[0]), pts.map(p=>p[1]), t);
 }
 
-// blonde brows: angry inner-down, raises with speech, crushes at the end
 const blBrowAng  = keys([[0,0.75],[0.3,0.4],[0.6,0.65],[1.0,0.35],[1.4,0.5],[1.7,0.7],[2.2,0.85],[2.67,0.75]]);
 const blBrowH    = keys([[0,-0.02],[0.3,0.03],[1.0,0.04],[1.5,0.0],[2.0,-0.03],[2.67,-0.02]]);
 const blHeadYaw  = keys([[0,0.18],[0.5,0.05],[1.0,0.25],[1.5,0.1],[2.0,-0.05],[2.3,-0.12],[2.67,-0.15]]);
 const blHeadTilt = keys([[0,0.06],[0.7,-0.04],[1.3,0.08],[1.9,0.0],[2.4,0.14],[2.67,0.16]]);
 const blPupX     = keys([[0,0.1],[0.6,-0.08],[1.2,0.05],[1.8,0.0],[2.67,-0.05]]);
 const blPupY     = keys([[0,0.15],[0.8,0.05],[1.6,0.25],[2.67,0.15]]);
-// blonde right arm gesture
 const blArmUp    = keys([[0,-0.25],[0.35,-0.9],[0.7,-0.5],[1.0,-1.1],[1.4,-0.8],[1.8,-0.4],[2.67,-0.25]]);
 const blArmFore  = keys([[0,-0.5],[0.35,-1.3],[0.7,-0.8],[1.0,-1.5],[1.4,-1.0],[1.8,-0.5],[2.67,-0.45]]);
-// friend: pouty/bewildered micro-motion
 const frHeadYaw  = keys([[0,-0.1],[0.6,0.05],[1.2,-0.15],[1.8,0.1],[2.67,0.0]]);
 const frHeadTilt = keys([[0,0.0],[1.0,0.07],[2.0,-0.05],[2.67,0.02]]);
 const frBlink    = keys([[0,1],[0.5,1],[0.56,0.1],[0.62,1],[1.5,1],[1.56,0.1],[1.62,1],[3.0,1],[3.06,0.1],[3.12,1],[4.83,1]]);
-// friend hand: temple -> slides to cover blonde's eyes at ~2.2-2.55
 const handX  = keys([[0,0.12],[2.0,0.05],[2.25,-0.05],[2.45,-0.15],[2.67,-0.25]]);
 const handY  = keys([[0,2.05],[1.2,2.08],[2.0,1.98],[2.25,1.95],[2.45,1.92],[2.67,1.90]]);
 const handZ  = keys([[0,0.36],[2.67,0.44]]);
 const handRz = keys([[0,-3.3],[2.25,-2.4],[2.67,-1.3]]);
 const handRx = keys([[0,-0.5],[2.67,0.1]]);
-// cat tracks
 const catMouth = keys([[2.67,0.30],[2.75,0.55],[2.9,0.35],[3.05,0.7],[3.17,1.0],[3.33,0.92],[3.5,0.55],[3.7,0.25],[3.9,0.10],[4.2,0.06],[4.5,0.12],[4.83,0.12]]);
 const catEye   = keys([[2.67,0.85],[2.9,1.0],[3.1,0.45],[3.5,0.35],[3.8,0.9],[4.1,1.0],[4.83,1.0]]);
 const catYaw   = keys([[2.67,0.0],[3.0,0.15],[3.4,-0.1],[3.8,0.05],[4.83,0.0]]);
-const catPitch = keys([[2.67,0.10],[2.83,0.22],[3.05,-0.15],[3.17,-0.55],[3.33,-0.5],[3.5,-0.2],[3.75,0.05],[3.9,0.12],[4.83,0.12]]); // negative = thrown back
+const catPitch = keys([[2.67,0.10],[2.83,0.22],[3.05,-0.15],[3.17,-0.55],[3.33,-0.5],[3.5,-0.2],[3.75,0.05],[3.9,0.12],[4.83,0.12]]);
 const catEar   = keys([[2.67,0.0],[3.05,-0.25],[3.33,-0.5],[3.6,-0.2],[3.9,0.0],[4.83,0.0]]);
-// cat hand: descends 2.67-2.8, strokes, lifts away 4.3-4.83
 const chY = keys([[2.67,2.50],[2.8,2.00],[3.0,1.96],[3.6,1.98],[4.0,2.04],[4.35,2.50],[4.83,3.05]]);
 const chX = keys([[2.67,0.30],[2.9,0.14],[3.2,-0.05],[3.5,0.12],[3.8,0.0],[4.35,0.22],[4.83,0.4]]);
 const chRz = keys([[2.67,0.3],[3.2,-0.1],[3.8,0.15],[4.83,0.4]]);
 
-/* ============ scene update ============ */
+
 const V = new THREE.Vector3();
 function updateScene(t){
   t = ((t % DUR) + DUR) % DUR;
   if(t < T_CUT){
-    /* ---- shot 1 ---- */
+    
     const mo = sample(FT, M1, t), eo = sample(FT, E1, t);
     blonde.face.setMouth(Math.min(mo, 0.85));
     blonde.face.setEyes(Math.min(1, eo*1.8 + 0.2));
@@ -334,20 +312,18 @@ function updateScene(t){
     blonde.face.setPupil(blPupX(t), blPupY(t));
     blonde.head.rotation.y = blHeadYaw(t);
     blonde.head.rotation.z = blHeadTilt(t);
-    blonde.head.rotation.x = 0.10 * keys([[0,0],[2.2,0.2],[2.67,0.35]])(t); // chin down in exasperation
+    blonde.head.rotation.x = 0.10 * keys([[0,0],[2.2,0.2],[2.67,0.35]])(t);
     blonde.armR.sh.rotation.x = blArmUp(t);
     blonde.armR.sh.rotation.z = 0.55;
     blonde.armR.el.rotation.x = blArmFore(t);
     blonde.armL.sh.rotation.x = 0.15; blonde.armL.el.rotation.x = -0.5;
     blonde.armL.sh.rotation.z = -0.2;
-    // friend
     friend.face.setEyes(0.85 * frBlink(t));
     friend.face.setBrow(0.01, 0.35);
     friend.face.setPupil(0.25, 0.15);
     friend.face.setMouth(0.05);
     friend.head.rotation.y = frHeadYaw(t);
     friend.head.rotation.z = frHeadTilt(t) + 0.22;
-    // draped arm: friend shoulder -> over blonde shoulder -> hand
     const sh = new THREE.Vector3(-0.546, 1.06, -0.666);
     const mid = new THREE.Vector3(0.30, 2.30, -0.15);
     const hd = new THREE.Vector3(handX(t), handY(t), handZ(t));
@@ -357,7 +333,6 @@ function updateScene(t){
     const dvec = new THREE.Vector3().subVectors(hd, mid).normalize();
     wristBand.position.copy(hd).addScaledVector(dvec, -0.18);
     wristBand.quaternion.setFromUnitVectors(ZAX, dvec);
-    // hand contact: keep fingers over blonde's brow/eye area — done via keys above
     renderer.render(scene, cameraA);
     const dbgMode = new URLSearchParams(location.search).get('dbg');
     if(dbgMode){
@@ -370,25 +345,23 @@ function updateScene(t){
       d.textContent = `t=${t.toFixed(2)} mo=${mo.toFixed(3)} eo=${eo.toFixed(3)}`;
     }
   } else {
-    /* ---- shot 2 ---- */
+    
     const tt = t;
     catHead.rotation.y = catYaw(tt);
     catHead.rotation.x = catPitch(tt);
-    catHead.position.z = -0.05 + 0.10*Math.max(0, -catPitch(tt)); // head shifts back when thrown back
+    catHead.position.z = -0.05 + 0.10*Math.max(0, -catPitch(tt));
     catFace.setMouth(catMouth(tt));
     catFace.setEyes(catEye(tt));
     catFace.setPupil(0, catPitch(tt)<-0.3 ? -0.5 : 0.25);
     for(const s of [0,1]){ catEars[s].rotation.z = (s? -1:1) * catEar(tt); catEars[s].rotation.x = 0.3*Math.abs(catEar(tt)); }
-    // subtle breathing
     catBody.scale.y = 1.15 + 0.02*Math.sin(t*4);
-    // hand from above
     catHand.position.set(chX(tt), chY(tt), 0.30);
     catHand.rotation.set(0.9, 0.2, chRz(tt));
     renderer.render(scene, cameraB);
   }
 }
 
-/* ============ loop API ============ */
+
 let paused = false, rafId = 0, last = 0, tNow = 0;
 function frame(now){
   if(paused) return;

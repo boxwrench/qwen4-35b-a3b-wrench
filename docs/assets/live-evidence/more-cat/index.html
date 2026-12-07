@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(38,1,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x241f18, exposure:1.18, key:0xffe9d2, keyI:2.5, fill:0xcfd8e8, fillI:0.5, rim:0xfff4e0, rimI:0.7,
+  hemi:0.65, sky:0xe8e0d0, ground:0x3a2a1e, keyDir:[-2.5,4,4.5]});
+camera.position.set(-1.2,1.5,4.4); camera.lookAt(0.3,0.55,0);
+
+const alu=new THREE.MeshStandardMaterial({color:0xd2d3d6, metalness:0.75, roughness:0.34});
+const darkAlu=new THREE.MeshStandardMaterial({color:0x2a2b2e, metalness:0.6, roughness:0.55});
+const keyMat=new THREE.MeshStandardMaterial({color:0x141416, roughness:0.5, metalness:0.15});
+const fur=K.skin(0x0d0d0f,{rough:0.5, sheen:0x26262e, coat:0.05});
+const whiteFur=K.skin(0xefe9dd,{rough:0.65, sheen:0xffffff});
+const woodMat=new THREE.MeshPhysicalMaterial({color:0x5f3d22, roughness:0.38, clearcoat:0.3, clearcoatRoughness:0.3});
+
+const table=K.roundBox(10,0.12,6,0.05,woodMat); table.position.set(0,-0.06,0.8); scene.add(table);
+
+const laptop=new THREE.Group(); laptop.position.set(0.0,0,0.1); laptop.rotation.y=THREE.MathUtils.degToRad(120); laptop.scale.setScalar(0.72); scene.add(laptop);
+const deck=K.roundBox(2.6,0.055,1.5,0.02,alu); deck.position.set(0,0.045,0); laptop.add(deck);
+const well=K.roundBox(2.3,0.02,0.95,0.01,darkAlu); well.position.set(0,0.08,-0.14); laptop.add(well);
+const keyGeo=new THREE.BoxGeometry(0.12,0.02,0.11);
+const keysG=new THREE.Group(); keysG.position.set(0,0.09,-0.14); laptop.add(keysG);
+for(let r=0;r<5;r++)for(let c=0;c<13;c++){const k=new THREE.Mesh(keyGeo,keyMat);
+  k.position.set((c-6)*0.168+(r%2?0.028:0),0,(r-2)*0.175); k.castShadow=true; keysG.add(k);}
+const pad=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.012,0.36),new THREE.MeshStandardMaterial({color:0xb0b1b4,metalness:0.75,roughness:0.32}));
+pad.position.set(0,0.08,0.48); laptop.add(pad);
+const screenG=new THREE.Group(); screenG.position.set(0,0.07,-0.7); screenG.rotation.x=THREE.MathUtils.degToRad(-14); laptop.add(screenG);
+const lid=K.roundBox(2.6,1.52,0.045,0.015,alu); lid.position.set(0,0.75,0); screenG.add(lid);
+const logo=new THREE.Mesh(new THREE.SphereGeometry(0.09,24,18),new THREE.MeshStandardMaterial({color:0xf5f5f2,emissive:0x8f8f89,emissiveIntensity:0.6,roughness:0.4}));
+logo.scale.set(1,1.15,0.12); logo.position.set(0,0.76,-0.03); screenG.add(logo);
+const logoS=1.15; logo.scale.multiplyScalar(logoS);
+
+const cat=new THREE.Group(); scene.add(cat);
+const body=K.blob(0.62,0.62,0.5,fur,{bulges:[{dir:[-0.5,0.2,0.6],amount:0.1,width:0.5}]});
+body.position.set(2.3,0.7,-0.2); cat.add(body);
+const haunch=K.blob(0.45,0.5,0.42,fur); haunch.position.set(2.6,0.64,-0.15); cat.add(haunch);
+const head=new THREE.Group(); head.position.set(1.4,1.04,-0.1); head.rotation.y=THREE.MathUtils.degToRad(-67); cat.add(head);
+const headMesh=K.blob(0.34,0.32,0.33,fur,{bulges:[
+  {dir:[0,-0.35,0.9],amount:0.12,width:0.45},
+  {dir:[0,0.45,0.6],amount:0.06,width:0.5},
+  {dir:[0.6,-0.25,0.6],amount:0.06,width:0.4},
+  {dir:[-0.6,-0.25,0.6],amount:0.06,width:0.4}]});
+head.add(headMesh);
+const earGeo=(()=>{const m=K.lathe([[0.001,0],[0.12,0.01],[0.08,0.14],[0.03,0.26],[0.001,0.3]],fur); m.scale.set(1,1,0.5); return m;})();
+const earL=earGeo.clone(); earL.position.set(0.2,0.24,-0.03); earL.rotation.set(-0.15,0,0.26); head.add(earL);
+const earR=earGeo.clone(); earR.position.set(-0.2,0.24,-0.03); earR.rotation.set(-0.15,0,-0.26); head.add(earR);
+const earInM=K.skin(0x40303a,{rough:0.8});
+const earInL=new THREE.Mesh(new THREE.SphereGeometry(0.06,16,12),earInM); earInL.scale.set(0.65,1.7,0.4); earInL.position.set(0.17,0.28,0.01); head.add(earInL);
+const earInR=earInL.clone(); earInR.position.x=-0.185; head.add(earInR);
+const faceRig=K.face({eyeGap:0.3, eyeR:0.02, skinMat:fur, irisColor:0xd6e08a, lipColor:0x120e0d, lipR:0.13,
+  mouthW:0.16, mouthY:-0.18, browY:0.15, eyeOut:0.14});
+faceRig.position.set(0,0.02,0.14); head.add(faceRig); faceRig.fit(headMesh,{eyeDepth:0.5});
+const eyeM=K.skin(0xcdd68c,{rough:0.35, sheen:0xf4ffda});
+const eyeL=new THREE.Mesh(new THREE.SphereGeometry(0.05,20,14),eyeM);
+eyeL.scale.set(1.5,0.75,0.5); eyeL.position.set(0.16,0.05,0.30); eyeL.rotation.set(0.2,0.5,-0.18); head.add(eyeL);
+const eyeR=eyeL.clone(); eyeR.position.x=-0.16; eyeR.rotation.y=-0.5; eyeR.rotation.z=0.18; head.add(eyeR);
+faceRig.set({lidL:0.7, lidR:0.7, lowL:0.5, lowR:0.5, look:[-0.35,0], browTilt:0.5, smile:0});
+const whM=K.skin(0xe9e4d8,{rough:0.5});
+[[0.04,0.03],[0,-0.02],[-0.04,-0.07]].forEach(([dy,dz])=>{
+  head.add(K.tube([[0.1,-0.1+dy,0.28],[0.26,-0.07+dy,0.23],[0.42,-0.02+dy,0.14]],0.004,whM,12));
+  head.add(K.tube([[-0.1,-0.1+dy,0.28],[-0.26,-0.07+dy,0.23],[-0.42,-0.02+dy,0.14]],0.004,whM,12));
+});
+
+const Y=new THREE.Vector3(0,1,0);
+function makeArm(shoulder){
+  const arm=K.capsule([0,0,0],[0,1,0],0.075,0.055,fur); scene.add(arm);
+  const paw=K.blob(0.12,0.09,0.15,whiteFur); scene.add(paw);
+  return {arm,paw,shoulder:new THREE.Vector3(...shoulder)};
+}
+const armFar=makeArm([1.55,0.86,-0.45]);
+const armNear=makeArm([1.6,0.8,0.05]);
+const pawBaseFar=new THREE.Vector3(-0.3,0.4,1.1),  pawUpFar=new THREE.Vector3(-0.3,0.9,1.5);
+const pawBaseNear=new THREE.Vector3(-0.1,0.2,0.9), pawUpNear=new THREE.Vector3(0.15,0.8,0.8);
+function poseArm(A,base,up,lift){
+  const p=A.paw.position.lerpVectors(base,up,lift);
+  const dir=p.clone().sub(A.shoulder);
+  A.arm.position.copy(A.shoulder);
+  A.arm.quaternion.setFromUnitVectors(Y,dir.clone().normalize());
+  A.arm.scale.y=Math.max(0.01,dir.length()-0.08);
+  A.paw.lookAt(p.x-0.4,p.y+0.05,p.z+0.1);
+  A.paw.rotation.z=lift*0.6;
+}
+
+const wall=K.roundBox(12,6,0.1,0.02,K.cloth(0x77705a)); wall.position.set(0,1.8,-2.6); scene.add(wall);
+const counter=K.roundBox(3.6,1.2,1.0,0.03,K.cloth(0x4a3220)); counter.position.set(-2.0,0.5,-1.6); scene.add(counter);
+const counterTop=K.roundBox(3.7,0.08,1.1,0.02,new THREE.MeshStandardMaterial({color:0x2c2018,roughness:0.4})); counterTop.position.set(-2.0,1.1,-1.6); scene.add(counterTop);
+const lampBase=K.lathe([[0.001,0],[0.18,0],[0.06,0.12],[0.06,0.34],[0.14,0.38],[0.001,0.4]],K.cloth(0xd8d2c4)); lampBase.position.set(-1.5,1.14,-1.75); scene.add(lampBase);
+const shade=K.lathe([[0.17,0],[0.24,0.34],[0.001,0.36]],K.cloth(0xe8e0cc)); shade.position.set(-1.5,1.5,-1.75); scene.add(shade);
+const jar=K.lathe([[0.001,0],[0.16,0],[0.18,0.06],[0.18,0.36],[0.11,0.42],[0.001,0.43]],new THREE.MeshPhysicalMaterial({color:0xc04858,roughness:0.15,clearcoat:1,transparent:true,opacity:0.9}));
+jar.position.set(-1.1,1.14,-1.7); scene.add(jar);
+const jar2=K.lathe([[0.001,0],[0.12,0],[0.14,0.05],[0.14,0.26],[0.07,0.3],[0.001,0.31]],new THREE.MeshPhysicalMaterial({color:0xd8d8cc,roughness:0.1,clearcoat:1,transparent:true,opacity:0.75}));
+jar2.position.set(-0.9,1.14,-1.55); scene.add(jar2);
+const grinder=K.lathe([[0.001,0],[0.13,0],[0.15,0.05],[0.15,0.19],[0.1,0.24],[0.13,0.36],[0.1,0.5],[0.001,0.52]],K.cloth(0x24180f)); grinder.position.set(-0.55,1.14,-1.7); scene.add(grinder);
+const tap=K.roundBox(2.2,2.3,0.04,0.02,K.cloth(0x96784e)); tap.position.set(2.4,1.55,-2.5); tap.rotation.z=0.03; scene.add(tap);
+const patM=K.cloth(0x5f4a33);
+[[-0.4,0.6,0.55,0.3],[0.35,0.35,0.6,0.24],[-0.1,-0.2,0.75,0.32],[0.4,-0.7,0.5,0.28]].forEach(([x,y,w,h])=>{
+  const p=K.roundBox(w,h,0.02,0.01,patM); p.position.set(2.4+x,1.55+y,-2.46); p.rotation.z=0.03; scene.add(p);
+});
+[[0.75,1.9,0.3],[1.0,1.6,0.24],[3.3,1.7,0.26]].forEach(([x,y,s])=>{
+  const f=K.roundBox(s*1.2,s*1.5,0.03,0.01,K.cloth(0x2e2620)); f.position.set(x,y,-2.52); scene.add(f);
+  const ph=K.roundBox(s,s*1.25,0.02,0.005,K.cloth(0xb8ac96)); ph.position.set(x,y,-2.5); scene.add(ph);
+});
+const chairM=K.cloth(0xe6e0d2);
+const chairTop=K.roundBox(0.8,0.1,0.14,0.03,chairM); chairTop.position.set(2.75,1.85,-0.3); chairTop.rotation.y=0.5; scene.add(chairTop);
+for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,1.5,10),chairM);
+  s.position.set(2.75-0.3+i*0.15,1.1,-0.3+(i-2)*0.07); s.rotation.z=(i-2)*0.03; s.castShadow=true; scene.add(s);}
+const sw=K.roundBox(0.14,0.2,0.02,0.01,K.cloth(0xd8d2c2)); sw.position.set(0.45,2.2,-2.53); scene.add(sw);
+
+const farLift=K.track([[0,1],[0.12,1],[0.24,0],[0.38,0],[0.5,1],[0.62,1],[0.74,0],[0.86,0],[0.94,1],[1,1]]);
+const nearLift=K.track([[0,0],[0.26,0],[0.33,1],[0.45,1],[0.53,0],[1,0]]);
+const dip=K.track([[0,1],[0.12,1],[0.26,0],[0.3,0.4],[0.38,1],[0.46,1],[0.56,0.2],[0.62,1],[0.74,0],[0.94,1],[1,1]]);
+
+const duration=1.0;
+let playing=true, start=performance.now();
+function draw(t){
+  t=((t%duration)+duration)%duration;
+  const fl=farLift(t), nl=nearLift(t), dp=dip(t);
+  poseArm(armFar,pawBaseFar,pawUpFar,fl);
+  poseArm(armNear,pawBaseNear,pawUpNear,nl);
+  head.position.y=0.9-0.04*dp;
+  head.rotation.x=0.07*dp;
+  head.rotation.z=-0.05*(fl-nl);
+  renderer.render(scene,camera);
+}
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}};
+addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>
