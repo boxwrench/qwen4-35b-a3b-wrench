@@ -1,0 +1,137 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0d0a08}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,4/3,.1,100); camera.position.set(0,0.15,5.6); camera.lookAt(0,0.15,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x0d0a08, exposure:.92, key:0xffe2c4, keyI:2.3, fill:0x7688a8, fillI:0.28, rim:0x98a8c8, rimI:0.45, hemi:0.2, sky:0x48443e, ground:0x140e08, keyDir:[2.5,2,6]});
+
+const bokeh=(x,y,z,r,c,op)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,32),
+  new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false}));m.position.set(x,y,z);scene.add(m);};
+bokeh(-3.1,1.0,-8,.28,0xd8e4e8,.75); bokeh(-2.7,.35,-8,.18,0xc8d4d8,.5); bokeh(-3.3,-.4,-8,.22,0xbcc8cc,.45);
+bokeh(-2.4,1.5,-9,.15,0xa8b4b8,.35);
+bokeh(3.2,1.4,-8,.3,0xdce8ec,.8); bokeh(3.7,.8,-8,.2,0xc0ccd0,.5); bokeh(3.0,1.9,-9,.14,0xb0bcc0,.35);
+bokeh(3.4,-1.6,-7.5,.34,0xe8f0f0,.85); bokeh(2.9,-2.1,-8,.2,0xc8d4d4,.5); bokeh(3.9,-1.1,-9,.16,0xa8b4b4,.4);
+bokeh(-1.6,2.2,-10,.12,0x90989c,.25); bokeh(1.8,2.4,-10,.1,0x90989c,.22);
+
+const guy=new THREE.Group(); scene.add(guy);
+const sk=K.skin(0xa67e63,{rough:.62,sheen:0xe0c0a8});
+const head=new THREE.Group(); head.position.set(0,.35,0); guy.add(head);
+
+const headMesh=K.blob(1,1.03,1,sk,{bulges:[
+  {dir:[0,.38,1],amount:.1,width:.28},
+  {dir:[0,.75,.6],amount:.05,width:.4},
+  {dir:[.8,.3,.4],amount:.05,width:.4},
+  {dir:[-.8,.3,.4],amount:.05,width:.4},
+  {dir:[.75,-.15,.65],amount:-.05,width:.35},
+  {dir:[-.75,-.15,.65],amount:-.05,width:.35},
+  {dir:[0,-.8,.7],amount:.14,width:.45},
+  {dir:[0,-1,.3],amount:.1,width:.4},
+  {dir:[0,-.1,1],amount:.05,width:.25}
+]});
+head.add(headMesh);
+
+const hairM=K.cloth(0x564d43,{rough:.95});
+const hairM2=K.cloth(0x494038,{rough:.95});
+const hairBack=K.blob(1.06,1.1,.95,hairM); hairBack.position.set(0,.05,-.3); head.add(hairBack);
+const hairSide=(s)=>{const h=K.blob(.42,.85,.62,hairM);h.position.set(s*.72,-.18,-.18);h.rotation.z=s*-.18;head.add(h);
+  const b1=K.blob(.3,.5,.4,hairM2);b1.position.set(s*.8,-.45,-.05);head.add(b1);
+  const b2=K.blob(.26,.4,.35,hairM2);b2.position.set(s*.82,.25,-.25);head.add(b2);};
+hairSide(1); hairSide(-1);
+const tuft=(pts)=>{const t=K.tube(pts,.045,hairM,12);head.add(t);};
+tuft([[.92,.35,-.15],[1.08,.42,-.05],[1.14,.32,.08]]);
+tuft([[.8,.72,-.28],[.95,.85,-.18],[1.0,.88,-.05]]);
+tuft([[-.92,.35,-.15],[-1.08,.4,-.02],[-1.16,.3,.1]]);
+tuft([[-.8,.74,-.28],[-.94,.86,-.16],[-1.0,.88,-.04]]);
+
+const ear=(s)=>{const e=K.lathe([[0,-.28],[.1,-.24],[.16,-.1],[.18,.08],[.12,.24],[.03,.28]],sk);
+  e.position.set(s*1.0,-.12,-.08); e.rotation.z=s*-1.35; e.scale.set(.9,1,.6); head.add(e);};
+ear(1); ear(-1);
+
+const nose=K.blob(.18,.21,.18,sk,{bulges:[{dir:[0,-.6,.8],amount:.15,width:.4}]});
+nose.position.set(0,-.16,1.0); head.add(nose);
+
+const beardM=K.skin(0x7d7468,{rough:.85,sheen:0xc8c0b4});
+const goatee=K.blob(.48,.52,.42,beardM); goatee.position.set(0,-.58,.5); goatee.scale.set(1.3,1.15,.9); head.add(goatee);
+const stache=K.tube([[-.3,-.4,.92],[-.13,-.38,1.0],[0,-.39,1.02],[.13,-.38,1.0],[.3,-.4,.92]],.06,beardM,24); head.add(stache);
+const sb=(s)=>{const m=K.tube([[s*.78,-.05,.3],[s*.74,-.35,.4],[s*.55,-.6,.55]],.08,hairM,16);head.add(m);};
+sb(1); sb(-1);
+
+const browM=K.cloth(0x4a4238,{rough:.95});
+const brow=(s)=>{const b=K.tube([[s*.16,.02,.98],[s*.38,.06,1.0],[s*.62,-.02,.88]],.075,browM,20);
+  b.position.set(0,.5,.02); head.add(b); return b;};
+const browL=brow(1), browR=brow(-1);
+
+const f=K.face({eyeGap:.78, eyeR:.11, skinMat:sk, irisColor:0x4a3524, browColor:0xb98a6d,
+  lipColor:0x9c5a4e, lipR:.04, mouthW:.62, mouthY:-.78, browY:.24});
+f.position.set(0,.28,.3); head.add(f); f.fit(headMesh,{eyeDepth:.5});
+
+const neck=K.capsule([0,-.3,-.05],[0,-.9,.05],.42,.48,sk); guy.add(neck);
+const tee=K.blob(.36,.2,.28,K.cloth(0xd9d4ca)); tee.position.set(0,-1.32,.4); guy.add(tee);
+const jacketM=K.cloth(0x241310);
+const torso=K.roundBox(3.6,1.9,1.5,.5,jacketM); torso.position.set(0,-1.83,-.15); guy.add(torso);
+const lapel=(s)=>{const l=K.roundBox(.55,1.1,.35,.12,K.cloth(0x2e1813)); l.position.set(s*.62,-1.23,.42); l.rotation.z=s*.25; l.rotation.x=-.15; guy.add(l);};
+lapel(1); lapel(-1);
+const shoulder=(s)=>{const sh=K.blob(.75,.5,.6,jacketM); sh.position.set(s*1.55,-1.33,-.1); guy.add(sh);};
+shoulder(1); shoulder(-1);
+
+const mg=new THREE.Group(); mg.position.set(0,-.48,0); head.add(mg);
+const lipM=K.skin(0x96574a,{rough:.5}), inM=new THREE.MeshBasicMaterial({color:0x1a0606}),
+      teethM=K.shiny(0xf2ede2,{rough:.3});
+let mparts=[];
+function setMouth(w,sm,as,op){
+  mparts.forEach(p=>{mg.remove(p); p.geometry.dispose();}); mparts=[];
+  const lift=sm*.13, aw=as*.05;
+  const zz=(x)=>.99-.16*Math.pow(x/(w/2),2);
+  const curve=(dy)=>[[-w/2,lift-aw+dy*.2],[-w/4,-.005+dy*.5,0],[0,-.015+dy*.7,0],[w/4,-.005+dy*.5,0],[w/2,lift+aw+dy*.2]]
+    .map((p,i)=>[p[0],p[1],zz(p[0])]);
+  const hole=new THREE.Mesh(new THREE.CircleGeometry(1,32),inM);
+  hole.scale.set(w*.44,op*.11+.008,1); hole.position.set(0,-.02-op*.04,.965); mg.add(hole); mparts.push(hole);
+  if(op>.1){const teeth=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),teethM);
+    teeth.scale.set(w*.38,op*.045+.004,.02); teeth.position.set(0,-.012-op*.002,.975); mg.add(teeth); mparts.push(teeth);}
+  const upLip=K.tube(curve(0),.038,lipM,24); mg.add(upLip); mparts.push(upLip);
+  if(op>.1){const loLip=K.tube(curve(-op*.24).map(p=>[p[0],p[1]-.01,p[2]-.012]),.03,lipM,24); mg.add(loLip); mparts.push(loLip);}
+}
+
+const duration=3.3;
+const dz=K.track([[0,0],[1.0,.19],[2.2,.62],[3.3,.9]]);
+const gx=K.track([[0,-.08],[1.5,-.02],[3.3,.05]]);
+const dy=K.track([[0,.13],[1.2,.12],[2.4,.08],[3.3,.04]]);
+const tiltZ=K.track([[0,-.07],[.8,-.10],[1.8,-.11],[2.7,-.09],[3.3,-.06]]);
+const yaw=K.track([[0,-.16],[1.3,-.19],[1.75,-.20],[2.6,-.18],[3.3,-.16]]);
+const nod=K.track([[0,.35],[.35,.62],[.65,1],[1,.66],[1.25,.3],[1.6,0],[1.85,0],[2,.36],[2.45,.85],[2.7,.52],[2.95,.08],[3.1,0],[3.3,0]]);
+const T={
+  lid:   K.track([[0,.55],[1.0,.5],[2.2,.45],[2.65,.92],[3.3,1.0]]),
+  low:   K.track([[0,.4],[1.0,.5],[2.2,.68],[3.0,.35],[3.3,.25]]),
+  smile: K.track([[0,.42],[1.2,.68],[2.4,.85],[3.3,.95]]),
+  open:  K.track([[0,.04],[1.0,.1],[2.2,.42],[3.3,.5]]),
+  mouthW:K.track([[0,.92],[3.3,1.08]]),
+  asym:  K.track([[0,.12],[2.0,.2],[3.3,.22]]),
+  browT: K.track([[0,.25],[1.4,.7],[2.5,.65],[3.3,.3]]),
+  browR: K.track([[0,.08],[2.5,.12],[3.3,.4]]),
+};
+function pose(t){
+  const n=nod(t);
+  guy.position.z=dz(t)+n*.12; guy.position.y=dy(t); guy.position.x=gx(t);
+  head.position.y=.35-n*.45;
+  head.rotation.set(n*.32-.02,yaw(t),tiltZ(t));
+  const yw=yaw(t);
+  f.set({lidL:T.lid(t),lidR:T.lid(t),lowL:T.low(t),lowR:T.low(t),look:[-yw/.55,-.05+n*.15],
+    smile:T.smile(t),open:0,mouthW:T.mouthW(t),asym:T.asym(t),
+    browL:T.browR(t),browR:T.browR(t),browTilt:T.browT(t)});
+  setMouth(.66*T.mouthW(t),T.smile(t),T.asym(t),T.open(t));
+  const br=T.browR(t), bt=T.browT(t);
+  for(const b of [browL,browR]){
+    b.position.y=.5+br*.09-bt*.04;
+    b.rotation.z=(b===browL?1:-1)*(-.06-bt*.1);
+    b.rotation.x=-bt*.12;
+  }
+}
+let playing=true, start=performance.now();
+function draw(t){t=((t%duration)+duration)%duration; pose(t); renderer.render(scene,camera);}
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

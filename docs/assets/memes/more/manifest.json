@@ -315,5 +315,25 @@
   "gif": "results/meme-pack-src/math.gif",
   "note": "asked to keep the floating math",
   "machine": "rad"
+ },
+ "nicholson": {
+  "scene": "A grinning older man with a goatee, head turned and tilted, nods hard and fast at the camera while his smile widens into a manic grin.",
+  "how": "skill",
+  "video": "assets/memes/more/nicholson/video.mp4",
+  "poster": "assets/memes/more/nicholson/poster.jpg",
+  "live": "assets/live-evidence/more-nicholson/index.html",
+  "gif": "results/meme-pack-src/nicholson.gif",
+  "note": "two follow-ups: the intense nod, then the head angle",
+  "machine": "both"
+ },
+ "chappelle": {
+  "scene": "A man in a red beanie, head turned and tilted, scratches at his neck and collar with a sly, toothy grin.",
+  "how": "skill",
+  "video": "assets/memes/more/chappelle/video.mp4",
+  "poster": "assets/memes/more/chappelle/poster.jpg",
+  "live": "assets/live-evidence/more-chappelle/index.html",
+  "gif": "results/meme-pack-src/chappelle.gif",
+  "note": "two follow-ups: the neck scratch, then the head angle",
+  "machine": "both"
  }
 }

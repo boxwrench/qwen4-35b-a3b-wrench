@@ -95,6 +95,14 @@ PICKS += [("jonah", H / "m14-jonah-nimo", G / "meme-gifs-nimo-6/jonah.gif", "ski
 NOTES["khaby"] = "resumed once in a fresh session after a dropped connection"
 NOTES["math"] = "asked to keep the floating math"
 RADIANCE_SKILL |= {"hamm", "math"}
+# owner 2026-12-07: "the two newest chappelle and nicholson are good" (first pass on the Strix Halo, follow-ups on two R9700s)
+PICKS += [("nicholson", H / "m15-nicholson-nimo", G / "meme-gifs-nimo-6/nicholson-v3.gif", "skill",
+           "A grinning older man with a goatee, head turned and tilted, nods hard and fast at the camera while his smile widens into a manic grin."),
+          ("chappelle", H / "m15-chappelle-nimo", G / "meme-gifs-nimo-6/chappelle-v3.gif", "skill",
+           "A man in a red beanie, head turned and tilted, scratches at his neck and collar with a sly, toothy grin.")]
+NOTES["nicholson"] = "two follow-ups: the intense nod, then the head angle"
+NOTES["chappelle"] = "two follow-ups: the neck scratch, then the head angle"
+BOTH = {"nicholson", "chappelle"}
 NOTES["rollsafe"] = "one follow-up, on two R9700s: tap the temple, don't wave"
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
@@ -123,7 +131,7 @@ for slug, src, gif, how, scene in PICKS:
     man[slug] = {"scene": scene, "how": how, "video": f"assets/memes/more/{slug}/video.mp4", "poster": f"assets/memes/more/{slug}/poster.jpg",
                  "live": f"assets/live-evidence/more-{slug}/index.html", "gif": f"results/meme-pack-src/{slug}.gif"}
     if slug in NOTES: man[slug]["note"] = NOTES[slug]
-    man[slug]["machine"] = "rad" if (how == "rad" or slug in RADIANCE_SKILL) else "halo"
+    man[slug]["machine"] = "both" if slug in BOTH else ("rad" if (how == "rad" or slug in RADIANCE_SKILL) else "halo")
     if slug in REDO: man[slug]["note"] = REDO[slug][2]
     elif how == "rad": man[slug]["wall_s"] = json.loads((src / "run.json").read_text()).get("wall_s")
     print("staged", slug)

@@ -35,7 +35,8 @@ pack = (f'<div class="dl">' + " ".join(f'<a class="btn" href="assets/memes/{p["f
 # Later homages the owner picked (2026-12-06), made on a second machine; staged by stage-more-memes.py
 MAN = D / "assets" / "memes" / "more" / "manifest.json"
 more = json.loads(MAN.read_text()) if MAN.is_file() else {}
-MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 53, "micdrop": 100, "rollsafe": 100, "ohhh": 22, "peek-kit": 25, "peek-7c": 25, "shaq": 60, "pizzafire": 47, "pikachu": 58, "cinema": 35, "facepalm": 85, "squint": 17, "rubbing": 78, "cat": 56, "whiplash": 29, "giggle": 78, "jonah": 18, "khaby": 46, "hamm": 19, "math": 20}
+MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 53, "micdrop": 100, "rollsafe": 100, "ohhh": 22, "peek-kit": 25, "peek-7c": 25, "shaq": 60, "pizzafire": 47, "pikachu": 58, "cinema": 35, "facepalm": 85, "squint": 17, "rubbing": 78, "cat": 56, "whiplash": 29, "giggle": 78, "jonah": 18, "khaby": 46, "hamm": 19, "math": 20, "nicholson": 41, "chappelle": 58}
+ON = {"halo": "the Strix Halo", "rad": "two R9700s", "both": "the Strix Halo, then two R9700s"}
 HOW = {"bench": ("same brief as above", "7/7"), "skill": ("meme skill, one message", "skill")}
 RADMIN = {}
 for slug, m in more.items():   # Radiance runs that were only in the pack: same card as the first five
@@ -53,7 +54,7 @@ def mcard(n, slug, m, lbl):
     return f'''<article class="m"><video autoplay muted loop playsinline preload="metadata" poster="{e(m["poster"])}"><source src="{e(m["video"])}" type="video/mp4"></video>
 <div class="mb"><div class="mh"><span class="no">No. {n}</span><span class="sc">{badge}</span></div>
 <p class="lbl">{lbl}</p><p class="pr">“{e(m["scene"])}”</p>
-<p class="ft">{("<b>" + e(m["note"]) + "</b><br>") if m.get("note") else ""}about {MINUTES.get(slug, "?")} min on {"the Strix Halo" if m.get("machine", "halo") == "halo" else "two R9700s"} · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>'''
+<p class="ft">{("<b>" + e(m["note"]) + "</b><br>") if m.get("note") else ""}about {MINUTES.get(slug, "?")} min on {ON.get(m.get("machine", "halo"), "two R9700s")} · <a href="{e(m["live"])}">open the live 3D loop</a></p></div></article>'''
 later = [(k, v) for k, v in more.items() if v["how"] != "rad"]   # pack numbers 17+ in manifest order
 num = {k: i for i, (k, _) in enumerate(later, len(cards) + 1)}
 bcards = [mcard(num[k], k, m, "The prompt Qwen got (on the Strix Halo mini PC)") for k, m in later if m["how"] == "bench"]
