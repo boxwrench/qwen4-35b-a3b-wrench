@@ -129,6 +129,11 @@ NOTES["wave"] = "three follow-ups: build and hat, no dress, then the pose"
 BOTH |= {"unsure"}
 MACHINE = {"wave": "radhalo"}   # first pass on two R9700s, last follow-ups on the Strix Halo
 QS_PAGES |= {"unsure", "wave"}
+# owner 2026-12-08: "I think car is good enough" (fresh run on two R9700s with the older skill and no qwenscaler, then follow-ups)
+PICKS.append(("glare", H / "m37-car-oldskill-noqs", G / "batch5/car-A-turn3.gif", "skill",
+              "A bald man sits behind the wheel of a parked car and stares straight ahead through the windshield with an intense, angry glare."))
+NOTES["glare"] = "two follow-ups: daylight and the car pillar, then the wheel lowered and the stare straight ahead"
+MACHINE["glare"] = "radhalo"
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
 PICKS = [(sl, *REDO[sl][:2], how, sc) if sl in REDO else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]

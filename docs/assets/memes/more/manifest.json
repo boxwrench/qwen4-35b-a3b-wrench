@@ -385,5 +385,15 @@
   "gif": "results/meme-pack-src/wave.gif",
   "note": "three follow-ups: build and hat, no dress, then the pose",
   "machine": "radhalo"
+ },
+ "glare": {
+  "scene": "A bald man sits behind the wheel of a parked car and stares straight ahead through the windshield with an intense, angry glare.",
+  "how": "skill",
+  "video": "assets/memes/more/glare/video.mp4",
+  "poster": "assets/memes/more/glare/poster.jpg",
+  "live": "assets/live-evidence/more-glare/index.html",
+  "gif": "results/meme-pack-src/glare.gif",
+  "note": "two follow-ups: daylight and the car pillar, then the wheel lowered and the stare straight ahead",
+  "machine": "radhalo"
  }
 }
