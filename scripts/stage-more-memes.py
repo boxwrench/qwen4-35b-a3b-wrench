@@ -110,6 +110,11 @@ PICKS.append(("science", H / "m24-science-ultra", G / "batch5/science-ultra.gif"
 NOTES["science"] = "built against qwenscaler measurements of the clip"
 CAPTIONS["science"] = ("", "IT'S SCIENCE")
 QS_PAGES = {"science"}   # pages that load ./qwenscaler/qwenscaler.js and scene.json
+# owner 2026-12-08: "Chad is good, I think you can tell, it can ship" (after one follow-up; Ciru Ultra with qwenscaler measurements, inlined in the page)
+PICKS.append(("jawline", H / "m24-gigachad-ultra", G / "batch5/gigachad-ultra-turn2.gif", "skill",
+              "In black and white, a bearded man with a chiselled square jaw and swept-back hair turns his head with a confident smirk that widens into a grin; a cut to his bare muscular torso, then to him in a dark suit."))
+NOTES["jawline"] = "one follow-up: the square jaw and the grin"
+RENAME = {"jawline": [(r"\bmakeChad\b", "makeHero"), (r"\bchad\b", "hero")]}   # code identifiers that carried the meme name
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
 PICKS = [(sl, *REDO[sl][:2], how, sc) if sl in REDO else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]
@@ -130,6 +135,8 @@ for slug, src, gif, how, scene in PICKS:
     loop.unlink()
     live = D / "assets/live-evidence" / f"more-{slug}"; shutil.rmtree(live, ignore_errors=True); live.mkdir(parents=True)
     (live / "index.html").write_text(re.sub(r"window\.MEME_DEFAULTS\s*=\s*\{[^}]*\}", lambda _m: "window.MEME_DEFAULTS={top:%s,bottom:%s}" % tuple(json.dumps(x) for x in CAPTIONS.get(slug, ("", ""))), h))   # live page starts blank; viewers add text
+    for pat, rep in RENAME.get(slug, []) if "RENAME" in globals() else []:
+        (live / "index.html").write_text(re.sub(pat, rep, (live / "index.html").read_text()))
     subprocess.run([sys.executable, str(R / "scripts/scrub_page.py"), str(live / "index.html")], check=True)   # no names of originals in comments or titles
     for js in src.glob("*.js"): shutil.copy2(js, live / js.name)
     shutil.copytree(src / "vendor", live / "vendor")

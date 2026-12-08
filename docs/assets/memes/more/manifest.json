@@ -345,5 +345,15 @@
   "gif": "results/meme-pack-src/science.gif",
   "note": "built against qwenscaler measurements of the clip",
   "machine": "halo"
+ },
+ "jawline": {
+  "scene": "In black and white, a bearded man with a chiselled square jaw and swept-back hair turns his head with a confident smirk that widens into a grin; a cut to his bare muscular torso, then to him in a dark suit.",
+  "how": "skill",
+  "video": "assets/memes/more/jawline/video.mp4",
+  "poster": "assets/memes/more/jawline/poster.jpg",
+  "live": "assets/live-evidence/more-jawline/index.html",
+  "gif": "results/meme-pack-src/jawline.gif",
+  "note": "one follow-up: the square jaw and the grin",
+  "machine": "halo"
  }
 }
