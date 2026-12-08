@@ -355,5 +355,15 @@
   "gif": "results/meme-pack-src/jawline.gif",
   "note": "one follow-up: the square jaw and the grin",
   "machine": "halo"
+ },
+ "smug": {
+  "scene": "A boy with messy brown hair and a yellow T-shirt, posed for a school photo in front of a blurred garden, gives the camera a smug, heavy-lidded look with a closed one-sided smirk, then blinks.",
+  "how": "skill",
+  "video": "assets/memes/more/smug/video.mp4",
+  "poster": "assets/memes/more/smug/poster.jpg",
+  "live": "assets/live-evidence/more-smug/index.html",
+  "gif": "results/meme-pack-src/smug.gif",
+  "note": "one follow-up: add a blink",
+  "machine": "halo"
  }
 }

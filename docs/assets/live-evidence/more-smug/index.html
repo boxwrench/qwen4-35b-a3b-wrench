@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:"",bottom:""};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(28,16/9,.1,100); camera.position.set(0,0.1,5.8); camera.lookAt(0,0.1,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x2a4522, exposure:1.12, key:0xfff0dd, keyI:2.0, keyDir:[2,3,6], fill:0xcfe0ff, fillI:0.5, rim:0xfff5e0, rimI:0.25});
+
+const SK=0xe6b18e, HAIR=0x4a3527;
+const sk=K.skin(SK,{rough:.75,coat:0}), hairM=K.cloth(0x66503a,{rough:.95}), hairM2=K.cloth(0x75593e,{rough:.95});
+function shag(mesh, amp, freq){ const g=mesh.geometry, p=g.attributes.position, v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i); const n=v.clone().normalize();
+    const d=1+amp*(Math.sin(n.x*freq*3.1+1.7)*Math.sin(n.y*freq*2.7+.4)*Math.sin(n.z*freq*3.3+2.2)
+      +0.6*Math.sin(n.x*freq*6.3+.9)*Math.sin(n.y*freq*5.1+2.8)*Math.sin(n.z*freq*6.7+1.1));
+    p.setXYZ(i, v.x*d, v.y*d, v.z*d); }
+  g.computeVertexNormals(); return mesh; }
+
+{
+  const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d');
+  x.fillStyle='#25401d'; x.fillRect(0,0,512,512);
+  const soft=(cx,cy,r,col,a)=>{ const g=x.createRadialGradient(cx,cy,0,cx,cy,r);
+    g.addColorStop(0,col.replace('A',a)); g.addColorStop(1,col.replace('A',0)); x.fillStyle=g; x.fillRect(0,0,512,512); };
+  soft(60,290,150,'rgba(207,192,122,A)','0.85');
+  soft(35,360,90,'rgba(224,214,150,A)','0.7');
+  soft(320,60,200,'rgba(52,84,40,A)','0.7');
+  soft(480,430,170,'rgba(14,30,12,A)','0.95');
+  soft(150,40,120,'rgba(60,92,46,A)','0.45');
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
+  scene.background=tex;
+}
+
+const head=new K.blob(.82,.9,.8, sk, {bulges:[
+  {dir:[ .55,-.28,.72],amount:.11,width:.38},
+  {dir:[-.55,-.28,.72],amount:.13,width:.38},
+  {dir:[0,.3,.9],amount:.03,width:.45},
+  {dir:[0,-.7,.6],amount:.06,width:.3},
+]});
+head.rotation.z=-0.035;
+const guy=new THREE.Group(); guy.add(head); scene.add(guy);
+guy.position.y=0.02;
+
+[-1,1].forEach(s=>{ const ear=K.blob(.1,.17,.11,sk); ear.position.set(s*.76,-.03,-.02); head.add(ear); });
+
+const f=K.face({eyeGap:.55, eyeR:.12, skinMat:sk, irisColor:0x5e7486, browColor:0x5a4531,
+                lipColor:0xc98a76, lipR:.17, mouthW:.42, mouthY:-.5, browY:.17});
+f.position.set(0,.06,0); head.add(f); f.fit(head);
+f.set({lidL:.62,lidR:.64, lowL:.45,lowR:.42, look:[0,0], browL:.1,browR:.12, browTilt:0,
+       smile:.55, asym:1.0, press:.2, mouthW:.9});
+{ const nose=K.blob(.17,.1,.09, sk, {bulges:[{dir:[0,-.5,.7],amount:.12,width:.4}]});
+  nose.position.set(0,-.26,.7); head.add(nose); }
+
+{
+  const hair=new THREE.Group(); head.add(hair); hair.scale.set(.9,.92,.95);
+  const cap=shag(K.blob(.98,.92,.93, hairM, {bulges:[
+    {dir:[0,-.35,-.85],amount:.2,width:.5},
+    {dir:[0,1,0],amount:.06,width:.7},
+  ], seg:96}), .12, 1.0);
+  cap.position.set(0,.28,-.12); hair.add(cap);
+  const cap2=shag(K.blob(.9,.9,.86, hairM2, {bulges:[{dir:[0,-.35,-.85],amount:.2,width:.5}], seg:96}), .11, 1.35);
+  cap2.position.set(.03,.36,-.2); hair.add(cap2);
+  const fr=[[-.74,.26],[-.58,.4],[-.42,.5],[-.25,.58],[-.08,.62],[.09,.62],[.26,.58],[.43,.5],[.59,.4],[.74,.24]];
+  fr.forEach(([x,y],i)=>{
+    const t=shag(K.blob(.18,.32,.14, i%3?hairM:hairM2), .07, 2.0);
+    t.position.set(x, y-.06, .66+((i%2)?.04:0)); t.rotation.set(.1,0,(x>0?-1:1)*.25+(i%2?.08:-.08)); hair.add(t);
+  });
+  [-1,1].forEach(s=>{
+    const a=shag(K.blob(.26,.52,.38, hairM), .09, 1.6); a.position.set(s*.76,.02,-.05); a.rotation.z=s*.18; hair.add(a);
+    const b=shag(K.blob(.18,.26,.22, hairM2), .08, 1.8); b.position.set(s*.74,-.3,.14); hair.add(b);
+  });
+}
+
+{
+  const neck=K.capsule([0,-.72,-.05],[0,-1.05,-.02],.3,.36,sk); guy.add(neck);
+  const shirt=K.roundBox(2.7,1.6,1.1,.4, K.cloth(0xe3cd45)); shirt.position.set(0,-2.0,.05); guy.add(shirt);
+  const collar=K.blob(.42,.13,.34, K.cloth(0xd8c23c)); collar.position.set(0,-1.3,.14); guy.add(collar);
+  let seed=3; const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let i=0;i<14;i++){ const s=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6), K.cloth(0xf5ecc0));
+    s.position.set((rnd()-.5)*2.2,-1.6-rnd()*.9,.58); s.scale.z=.3; guy.add(s); }
+}
+
+const duration=4;
+const blink=K.track([[0,1],[1.9,1],[2.02,0],[2.18,1],[4,1]]);
+let playing=true, start=performance.now();
+function draw(t){t=((t%duration)+duration)%duration;
+  const u=t/duration*2*Math.PI;
+  guy.position.y=0.02+0.004*Math.sin(u); guy.rotation.z=0.002*Math.sin(u+1.3);
+  const b=blink(t), shut=1-b;
+  f.set({lidL:.62*b+.04, lidR:.64*b+.04, lowL:.45+.35*shut, lowR:.42+.35*shut,
+         look:[0,0], browL:.1-.12*shut, browR:.12-.12*shut, browTilt:0,
+         smile:.55, asym:1.0, press:.2, mouthW:.9});
+  renderer.render(scene,camera);}
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

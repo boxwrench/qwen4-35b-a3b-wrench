@@ -115,6 +115,10 @@ PICKS.append(("jawline", H / "m24-gigachad-ultra", G / "batch5/gigachad-ultra-tu
               "In black and white, a bearded man with a chiselled square jaw and swept-back hair turns his head with a confident smirk that widens into a grin; a cut to his bare muscular torso, then to him in a dark suit."))
 NOTES["jawline"] = "one follow-up: the square jaw and the grin"
 RENAME = {"jawline": [(r"\bmakeChad\b", "makeHero"), (r"\bchad\b", "hero")]}   # code identifiers that carried the meme name
+# owner 2026-12-08: "Kids is good now" (Ciru Ultra, one follow-up: a blink)
+PICKS.append(("smug", H / "m24-ks-ultra", G / "batch5/ks-ultra-turn2.gif", "skill",
+              "A boy with messy brown hair and a yellow T-shirt, posed for a school photo in front of a blurred garden, gives the camera a smug, heavy-lidded look with a closed one-sided smirk, then blinks."))
+NOTES["smug"] = "one follow-up: add a blink"
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
 PICKS = [(sl, *REDO[sl][:2], how, sc) if sl in REDO else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]
