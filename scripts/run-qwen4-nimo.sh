@@ -16,7 +16,7 @@ set -u
 Q4_HOME="$(cd "$(dirname "$0")/.." && pwd)"
 HARNESS="${INKLING_REPO:-$HOME/models/inkling-2-mini-3d-coder}"
 label=$1; arm=$2; variant=$3; effort=${4:-high}; cap=$5
-PORT="${Q4_PORT:-18080}"; MID="${Q4_MODEL_ID:-Qwen4-35B-A3B-CiruHaloUltra}"; UNIT="${Q4_UNIT:-qwen4-bench}"
+PORT="${Q4_PORT:-18080}"; MID="${Q4_MODEL_ID:-Qwen4-35B-A3B-Ciru-MASTERCLASS}"; UNIT="${Q4_UNIT:-qwen4-bench}"
 A="$Q4_HOME/results/agents/$label"; ISO="$Q4_HOME/results/pi-iso-$label"; OUT="$Q4_HOME/results/runs/$label"
 mkdir -p "$A" "$Q4_HOME/results/logs"
 be=()
@@ -42,7 +42,7 @@ import json,sys,os
 port,A,q4home=sys.argv[1:4]
 m=json.load(open(q4home+'/configs/pi-models.json'))
 m['providers']['local']['baseUrl']=f'http://127.0.0.1:{port}/v1'
-mid=os.environ.get('Q4_MODEL_ID','Qwen4-35B-A3B-CiruHaloUltra')
+mid=os.environ.get('Q4_MODEL_ID','Qwen4-35B-A3B-Ciru-MASTERCLASS')
 for x in m['providers']['local']['models']: x['id']=mid; x['name']='Qwen4-35B-A3B Ciru Ultra (Q8_0, Strix Halo, Nimo)'
 import os
 if os.environ.get('Q4_API_KEY'): m['providers']['local']['apiKey']=os.environ['Q4_API_KEY']
