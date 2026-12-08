@@ -1,5 +1,5 @@
 {
- "total": 40,
+ "total": 41,
  "parts": [
   {
    "file": "qwen-meme-pack-1.zip",
@@ -15,9 +15,9 @@
   },
   {
    "file": "qwen-meme-pack-3.zip",
-   "range": "39-40",
-   "count": 2,
-   "mb": 4.8
+   "range": "39-41",
+   "count": 3,
+   "mb": 5.5
   }
  ]
 }

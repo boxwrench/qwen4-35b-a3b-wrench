@@ -335,5 +335,15 @@
   "gif": "results/meme-pack-src/chappelle.gif",
   "note": "two follow-ups: the neck scratch, then the head angle",
   "machine": "both"
+ },
+ "science": {
+  "scene": "A man with a thick moustache, a helmet of side-parted hair and a blue suit, in front of a wood-panelled wall, looks at the camera and says two words with total confidence.",
+  "how": "skill",
+  "video": "assets/memes/more/science/video.mp4",
+  "poster": "assets/memes/more/science/poster.jpg",
+  "live": "assets/live-evidence/more-science/index.html",
+  "gif": "results/meme-pack-src/science.gif",
+  "note": "built against qwenscaler measurements of the clip",
+  "machine": "halo"
  }
 }

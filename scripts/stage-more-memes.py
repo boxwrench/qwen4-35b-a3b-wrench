@@ -104,6 +104,12 @@ NOTES["nicholson"] = "two follow-ups: the intense nod, then the head angle"
 NOTES["chappelle"] = "two follow-ups: the neck scratch, then the head angle"
 BOTH = {"nicholson", "chappelle"}
 NOTES["rollsafe"] = "one follow-up, on two R9700s: tap the temple, don't wave"
+# owner 2026-12-08: "It's science is close enough we got his look, ship it" (Ciru Ultra on the Strix Halo, qwenscaler measurements, keeps its text)
+PICKS.append(("science", H / "m24-science-ultra", G / "batch5/science-ultra.gif", "skill",
+              "A man with a thick moustache, a helmet of side-parted hair and a blue suit, in front of a wood-panelled wall, looks at the camera and says two words with total confidence."))
+NOTES["science"] = "built against qwenscaler measurements of the clip"
+CAPTIONS["science"] = ("", "IT'S SCIENCE")
+QS_PAGES = {"science"}   # pages that load ./qwenscaler/qwenscaler.js and scene.json
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
 PICKS = [(sl, *REDO[sl][:2], how, sc) if sl in REDO else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]
@@ -123,10 +129,15 @@ for slug, src, gif, how, scene in PICKS:
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.6", "-i", str(loop), "-frames:v", "1", "-q:v", "3", str(d / "poster.jpg")], check=True)
     loop.unlink()
     live = D / "assets/live-evidence" / f"more-{slug}"; shutil.rmtree(live, ignore_errors=True); live.mkdir(parents=True)
-    (live / "index.html").write_text(re.sub(r"window\.MEME_DEFAULTS\s*=\s*\{[^}]*\}", "window.MEME_DEFAULTS={top:'%s',bottom:'%s'}" % CAPTIONS.get(slug, ("", "")), h))   # live page starts blank; viewers add text
+    (live / "index.html").write_text(re.sub(r"window\.MEME_DEFAULTS\s*=\s*\{[^}]*\}", lambda _m: "window.MEME_DEFAULTS={top:%s,bottom:%s}" % tuple(json.dumps(x) for x in CAPTIONS.get(slug, ("", ""))), h))   # live page starts blank; viewers add text
     subprocess.run([sys.executable, str(R / "scripts/scrub_page.py"), str(live / "index.html")], check=True)   # no names of originals in comments or titles
     for js in src.glob("*.js"): shutil.copy2(js, live / js.name)
     shutil.copytree(src / "vendor", live / "vendor")
+    if slug in QS_PAGES:   # measurements only: no summary.md, no depth previews (they are drawn from the clip), clip file name dropped
+        (live / "qwenscaler").mkdir(); shutil.copy2(src / "qwenscaler/qwenscaler.js", live / "qwenscaler/qwenscaler.js")
+        sc = json.loads((src / "qwenscaler/scene.json").read_text()); sc.get("clip", {}).pop("file", None)
+        for sh in sc.get("shots", []): sh.pop("depth_preview", None)
+        (live / "qwenscaler/scene.json").write_text(json.dumps(sc, separators=(",", ":")))
     PS = R / "results/meme-pack-src"; PS.mkdir(exist_ok=True); shutil.copy2(gif, PS / f"{slug}.gif")   # pack source, kept out of docs/
     man[slug] = {"scene": scene, "how": how, "video": f"assets/memes/more/{slug}/video.mp4", "poster": f"assets/memes/more/{slug}/poster.jpg",
                  "live": f"assets/live-evidence/more-{slug}/index.html", "gif": f"results/meme-pack-src/{slug}.gif"}
