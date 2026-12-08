@@ -1,0 +1,186 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,16/9,.1,100); camera.position.set(0,0,3.4); camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x39414c, exposure:1.05, key:0xffe8d2, keyI:1.8, fill:0xbccadd, fillI:1.0, rim:0xdfe8ff, rimI:.6, keyDir:[2.5,2,4], sky:0xcfd8e6, ground:0x40342a, hemi:.65});
+
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+{
+  const cv=document.createElement('canvas'); cv.width=1024; cv.height=640; const c=cv.getContext('2d');
+  const rnd=mulberry(42);
+  c.fillStyle='#5c6773'; c.fillRect(0,0,1024,640);
+  for(let i=0;i<90;i++){ const x=rnd()*1024,y=rnd()*640,r=30+rnd()*140;
+    const g=c.createRadialGradient(x,y,0,x,y,r); const dark=rnd()<.55;
+    g.addColorStop(0, dark?'rgba(58,66,76,'+(0.10+rnd()*0.12)+')':'rgba(126,136,148,'+(0.08+rnd()*0.10)+')');
+    g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+  const lg=c.createLinearGradient(0,0,1024,0); lg.addColorStop(0,'rgba(30,36,44,.55)'); lg.addColorStop(.45,'rgba(30,36,44,0)'); lg.addColorStop(1,'rgba(20,24,30,.25)');
+  c.fillStyle=lg; c.fillRect(0,0,1024,640);
+  const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace;
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(16,10), new THREE.MeshBasicMaterial({map:tex})); wall.position.z=-3; scene.add(wall);
+}
+
+const V=(...a)=>new THREE.Vector3(...a);
+function line3(a,b,mat,r=0.012){ return K.tube([a,b],r,mat,8); }
+function dashed3(a,b,mat,r=0.010,n=7){
+  const g=new THREE.Group(), A=Array.isArray(a)?V(...a):a, B=Array.isArray(b)?V(...b):b;
+  for(let i=0;i<n;i++){ const p=A.clone().lerp(B,i/n), q=A.clone().lerp(B,(i+0.55)/n); g.add(K.tube([p.toArray(),q.toArray()],r,mat,6)); }
+  return g;
+}
+function arc3(cx,cy,cz,rx,ry,a0,a1,mat,r=0.012,steps=24){
+  const pts=[]; for(let i=0;i<=steps;i++){ const a=a0+(a1-a0)*i/steps; pts.push([cx+rx*Math.cos(a), cy+ry*Math.sin(a), cz]); }
+  return K.tube(pts,r,mat,steps*2);
+}
+
+function textPlane(parts, worldH, color='rgba(244,241,233,0.95)'){
+  const FS=72, F='italic '+FS+'px "DejaVu Serif", Georgia, serif';
+  const cv=document.createElement('canvas'); const c=cv.getContext('2d'); c.font=F;
+  const m=(s)=>c.measureText(s).width;
+  let w=0; const hs=[];
+  for(const p of parts){
+    if(p.frac){ const tw=Math.max(m(p.frac[0]),m(p.frac[1]))+10; hs.push([tw,FS*1.9]); w+=tw+6; }
+    else if(p.sup){ const tw=m(p.t)+m(p.sup)*0.62; hs.push([tw,FS*1.5]); w+=tw+4; }
+    else { const tw=m(p.t); hs.push([tw,FS*1.5]); w+=tw+6; }
+  }
+  w+=24; const h=Math.ceil(FS*2.4); cv.width=Math.ceil(w); cv.height=h;
+  c.font=F; c.fillStyle=color; c.textBaseline='alphabetic'; c.shadowColor='rgba(255,255,255,.35)'; c.shadowBlur=3;
+  const base=h*0.60; let x=12;
+  for(let i=0;i<parts.length;i++){ const p=parts[i];
+    if(p.frac){ const tw=hs[i][0]-10, bw=Math.max(m(p.frac[0]),m(p.frac[1]));
+      c.textAlign='center';
+      c.fillText(p.frac[0], x+tw/2, base-FS*0.18);
+      c.fillRect(x, base+2, bw, 4);
+      c.fillText(p.frac[1], x+tw/2, base+FS*0.92);
+      x+=tw+6; }
+    else if(p.sup){ c.textAlign='left'; c.fillText(p.t, x, base); x+=m(p.t);
+      c.font='italic '+(FS*0.62)+'px "DejaVu Serif", Georgia, serif'; c.fillText(p.sup, x+2, base-FS*0.45);
+      x+=m(p.sup)*0.62+8; c.font=F; }
+    else { c.textAlign='left'; c.fillText(p.t, x, base); x+=m(p.t)+6; }
+  }
+  const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace;
+  const mat=new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false});
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(worldH*cv.width/cv.height, worldH), mat);
+  return mesh;
+}
+
+const sk=K.skin(0xd29a72,{rough:.5});
+const hairM=K.cloth(0x9a7a52,{rough:.8});
+const hairD=K.cloth(0x7a5f3e,{rough:.85});
+const headG=new THREE.Group(); headG.scale.setScalar(1.15); scene.add(headG);
+const head=K.blob(.78,.95,.8, sk, {bulges:[
+  {dir:[0,.35,1],amount:.05,width:.4},
+  {dir:[0,-.18,1],amount:.14,width:.22},
+  {dir:[.55,-.15,.8],amount:.06,width:.35},
+  {dir:[-.55,-.15,.8],amount:.06,width:.35},
+  {dir:[0,-.85,.55],amount:.11,width:.4},
+  {dir:[.5,-.6,.7],amount:.07,width:.4},
+  {dir:[-.5,-.6,.7],amount:.07,width:.4},
+  {dir:[0,-1,.3],amount:-.03,width:.5}
+]});
+headG.add(head);
+const nose=K.blob(.115,.135,.12, sk,{bulges:[{dir:[0,-.5,1],amount:.15,width:.4}]}); nose.position.set(0,-.16,.84); headG.add(nose);
+headG.add(K.capsule([0,-.75,-.05],[0,-1.35,.02],.26,.3,sk));
+headG.add(K.roundBox(1.5,.6,.7,.22,sk).translateY(-1.5));
+const f=K.face({eyeGap:.53, eyeR:.105, skinMat:sk, irisColor:0x77899a, browColor:0x8f7048, lipColor:0xa87868, lipR:.16, mouthW:.45, mouthY:-.68, browY:.14});
+f.position.set(0,.27,.55); headG.add(f); f.fit(head);
+const back=K.blob(1.0,1.15,.8, hairM,{bulges:[
+  {dir:[-.6,-.5,.4],amount:.08,width:.4},{dir:[.6,-.5,.4],amount:.08,width:.4},
+  {dir:[0,-.8,.3],amount:.1,width:.5}]});
+back.position.set(0,-.35,-.35); headG.add(back);
+const cap=K.blob(.86,.82,.82, hairM); cap.position.set(0,.5,-.24); headG.add(cap);
+function curtain(sx){
+  const g=new THREE.Group();
+  g.add(K.tube([[sx*.48,.6,.15],[sx*.64,-.05,.25],[sx*.58,-.65,.35],[sx*.66,-1.25,.3]],.2,hairM,32));
+  g.add(K.tube([[sx*.62,.45,-.05],[sx*.78,-.2,.05],[sx*.74,-.8,.15],[sx*.82,-1.3,.1]],.16,hairM,32));
+  g.add(K.tube([[sx*.52,.7,.35],[sx*.66,.1,.45],[sx*.58,-.5,.55],[sx*.66,-1.1,.5]],.06,hairD,32));
+  g.add(K.tube([[sx*.62,.55,.42],[sx*.74,0,.5],[sx*.68,-.6,.58],[sx*.74,-1.15,.52]],.045,hairM,32));
+  g.add(K.tube([[sx*.55,.35,.5],[sx*.63,-.2,.58],[sx*.58,-.8,.62],[sx*.62,-1.2,.58]],.04,hairD,32));
+  g.add(K.tube([[sx*.5,.45,.48],[sx*.6,-.1,.55],[sx*.55,-.7,.6],[sx*.6,-1.15,.55]],.035,K.cloth(0xbb9a6e,{rough:.75}),32));
+  return g;
+}
+headG.add(curtain(-1), curtain(1));
+headG.add(K.tube([[-.45,.72,.45],[-.15,.9,.45],[.2,.88,.4],[.45,.68,.4]],.05,hairD,24));
+headG.add(K.tube([[-.5,.6,.5],[-.2,.8,.55],[.15,.78,.5],[.42,.58,.45]],.04,hairM,24));
+
+function chalkGroup(){ const g=new THREE.Group(); g.userData.mats=[]; return g; }
+function finalize(g){ g.traverse(o=>{ if(o.material){ o.material.transparent=true; if(g.userData.mats.indexOf(o.material)<0) g.userData.mats.push(o.material); } }); return g; }
+function setOp(g,o){ for(const m of g.userData.mats) m.opacity=o; }
+function lineMat(){ return new THREE.MeshBasicMaterial({color:0xf2efe6, transparent:true, depthWrite:false}); }
+
+const tri=chalkGroup();
+{
+  const M=lineMat();
+  tri.add(line3([0,.55,0],[-.42,-.25,0],M,.011));
+  tri.add(line3([0,.55,0],[.42,-.25,0],M,.011));
+  tri.add(line3([-.42,-.25,0],[.42,-.25,0],M,.011));
+  tri.add(dashed3([0,.55,0],[0,-.25,0],M,.009,8));
+  tri.add(line3([0,-.25,0],[.07,-.25,0],M,.008)); tri.add(line3([.07,-.25,0],[.07,-.18,0],M,.008)); tri.add(line3([.07,-.18,0],[0,-.18,0],M,.008));
+  const hl=textPlane([{t:'h'}],.1); hl.position.set(.09,.14,.01); tri.add(hl);
+  const bl=textPlane([{t:'b'}],.1); bl.position.set(0,-.4,.01); tri.add(bl);
+  const eq=textPlane([{t:'A ='},{frac:['1','2']},{t:'b·h'}],.34); eq.position.set(-.03,-.74,.01); tri.add(eq);
+}
+tri.position.set(-.46,.23,1.25); tri.scale.setScalar(.72); scene.add(finalize(tri));
+const cone=chalkGroup();
+{
+  const M=lineMat();
+  cone.add(line3([0,.5,0],[-.4,-.32,0],M,.011));
+  cone.add(line3([0,.5,0],[.4,-.32,0],M,.011));
+  cone.add(arc3(0,-.32,0,.4,.13,Math.PI,2*Math.PI,M,.011));
+  for(let i=0;i<6;i++){ const a0=i/6*Math.PI, a1=a0+0.5/6*Math.PI;
+    const pts=[]; for(let k=0;k<=4;k++){ const a=a0+(a1-a0)*k/4; pts.push([.4*Math.cos(a), -.32+.13*Math.sin(a), 0]); }
+    cone.add(K.tube(pts,.009,M,8)); }
+  cone.add(dashed3([0,.5,0],[0,-.32,0],M,.009,8));
+  cone.add(line3([0,-.32,0],[.26,-.3,0],M,.009));
+  cone.add(line3([.26,-.32,0],[.26,-.25,0],M,.008));
+  const hl=textPlane([{t:'h'}],.095); hl.position.set(.08,.08,.01); cone.add(hl);
+  const rl=textPlane([{t:'r'}],.095); rl.position.set(.15,-.2,.01); cone.add(rl);
+  const eq=textPlane([{t:'V ='},{frac:['1','3']},{t:'π'},{t:'r',sup:'2'},{t:'·h'}],.3); eq.position.set(.08,.78,.01); cone.add(eq);
+}
+cone.position.set(-.545,-.14,1.25); cone.scale.setScalar(.72); scene.add(finalize(cone));
+const sph=chalkGroup();
+{
+  const M=lineMat();
+  sph.add(arc3(0,0,0,.36,.36,0,2*Math.PI,M,.011,48));
+  for(let i=0;i<8;i++){ const a0=i/8*2*Math.PI, a1=a0+1.1/8*2*Math.PI;
+    const pts=[]; for(let k=0;k<=4;k++){ const a=a0+(a1-a0)*k/4; pts.push([.34*Math.cos(a), .14+.11*Math.sin(a), 0]); }
+    sph.add(K.tube(pts,.009,M,8)); }
+  sph.add(line3([0,.02,0],[.3,.02,0],M,.009));
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(.02,12,8),M); dot.position.set(0,.02,0); sph.add(dot);
+  const rl=textPlane([{t:'r'}],.09); rl.position.set(.16,.14,.01); sph.add(rl);
+  const eq=textPlane([{t:'V ='},{frac:['4','3']},{t:'π·'},{t:'r',sup:'3'}],.28); eq.position.set(.04,-.79,.01); sph.add(eq);
+}
+sph.position.set(-.57,.28,1.25); sph.scale.setScalar(.61); scene.add(finalize(sph));
+
+const duration=4.1;
+const camTrack=K.track([[0,0],[4.1,0]]);
+const faceX=K.track([[0,.05],[4.1,.22]]);
+const yaw=K.track([[0,-.02],[1.5,.015],[3,-.01],[4.1,-.02]]);
+const browT=K.track([[0,.05],[4.1,.15]]);
+const browS=K.track([[0,-.12],[4.1,-.3]]);
+const press=K.track([[0,.45],[4.1,.6]]);
+const blink=K.track([[0,1],[4.1,1]]);
+const look=K.track([[0,[.08,0]],[1.6,[.14,.02]],[3,[-.04,0]],[4.1,[.06,0]]]);
+const inTri=K.track([[0,0],[.8,0],[.95,1],[2.0,1],[2.1,0],[4.1,0]]);
+const inCone=K.track([[0,0],[2.0,0],[2.15,1],[3.1,1],[3.25,0],[4.1,0]]);
+const inSph=K.track([[0,0],[3.15,0],[3.35,1],[4.1,1]]);
+
+function draw(t){
+  t=((t%duration)+duration)%duration;
+  const bob=.012*Math.sin(2*Math.PI*t/duration);
+  headG.position.set(faceX(t), bob, 0);
+  headG.rotation.set(.01*Math.sin(2*Math.PI*t/duration*2), yaw(t), .008*Math.sin(2*Math.PI*t/duration+1));
+  const b=blink(t);
+  f.set({lidL:.66*b, lidR:.68*b, lowL:.45, lowR:.5, look:look(t), browL:browT(t), browR:browT(t)*.8, browTilt:browS(t), smile:-.18, asym:.22, press:press(t), open:0});
+  const ot=inTri(t); setOp(tri,ot); tri.visible=ot>0.01; tri.position.y=.23+.02*Math.sin(2*Math.PI*t/duration+2);
+  const oc=inCone(t); setOp(cone,oc); cone.visible=oc>0.01; cone.position.y=-.14+.02*Math.sin(2*Math.PI*t/duration+4);
+  const os=inSph(t); setOp(sph,os); sph.visible=os>0.01; sph.position.y=.28+.02*Math.sin(2*Math.PI*t/duration+6);
+  renderer.render(scene,camera);
+}
+let playing=true, start=performance.now();
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

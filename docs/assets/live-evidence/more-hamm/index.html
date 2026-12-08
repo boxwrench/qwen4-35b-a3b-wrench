@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:'',bottom:''};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,16/9,.1,100);
+camera.position.set(0,0.90,3.5); camera.lookAt(0,0.90,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+const L=K.look(renderer,scene,{bg:0x070000, exposure:0.95, shadows:false,
+  sky:0x3a0600, ground:0x050000, hemi:0.25, key:0xff2408, keyI:0, keyDir:[-1.4,2.4,3],
+  fill:0xff2008, fillI:0, rim:0xff1404, rimI:0.05});
+
+const B=1,D=0.015;
+const strobe=K.track([
+ [0.00,B],[0.06,B],[0.10,D],[0.15,D],[0.19,B],[0.28,B],[0.33,D],[0.36,D],[0.39,B],[0.48,B],
+ [0.53,B],[0.57,D],[0.63,D],[0.66,B],[0.70,B],[0.74,D],[0.80,D],[0.86,D],[0.91,B],[1.00,B],
+ [1.07,B],[1.14,B],[1.20,B],[1.28,B],[1.32,D],[1.37,D],[1.40,B],[1.48,B],[1.53,D],[1.57,B],
+ [1.67,B],[1.73,B],[1.80,B],[1.88,B],[1.94,B],[1.99,D],[2.04,B],[2.13,B],[2.18,D],[2.22,D],
+ [2.28,D],[2.32,B],[2.40,B],[2.47,B],[2.54,B],[2.60,D],[2.65,B],[2.71,D],[2.77,D],[2.84,D],
+ [2.90,D],[2.95,B],[3.00,B]]);
+
+const sk=K.skin(0xc99070,{rough:.6});
+const headG=new THREE.Group(); headG.position.set(0,0.98,0.35); scene.add(headG);
+const head=K.blob(.545,.66,.53,sk,{bulges:[
+  {dir:[0,.25,1],amount:.10,width:.35},
+  {dir:[.32,.02,1],amount:-.05,width:.16},
+  {dir:[-.32,.02,1],amount:-.05,width:.16},
+  {dir:[.75,-.25,.6],amount:.09,width:.35},
+  {dir:[-.75,-.25,.6],amount:.09,width:.35},
+  {dir:[.62,-.25,.75],amount:.06,width:.35},
+  {dir:[-.62,-.25,.75],amount:.06,width:.35},
+  {dir:[0,-.75,.65],amount:.10,width:.3}]});
+headG.add(head);
+const hairM=K.cloth(0x1d130c,{rough:.95});
+const hair=K.blob(.56,.54,.545,hairM,{bulges:[
+  {dir:[0,.5,1],amount:.20,width:.4},
+  {dir:[0,.85,.2],amount:.12,width:.45},
+  {dir:[.7,.35,-.3],amount:.08,width:.4},
+  {dir:[-.7,.35,-.3],amount:.08,width:.4},
+  {dir:[0,-1,-.2],amount:-.35,width:.45}]});
+hair.position.set(0,.30,-.06); head.add(hair);
+for(const [p,q] of [ // a few messy strands, lying along the hair
+  [[-.30,.55,.30],[-.46,.42,.34]],[[.26,.60,.26],[.42,.46,.32]],[[0,.68,.14],[.10,.56,.34]]])
+  head.add(K.tube([p,[(p[0]+q[0])/2,(p[1]+q[1])/2+.05,(p[2]+q[2])/2+.03],q],.035,hairM,12));
+const earM=sk;
+const earL=K.blob(.055,.10,.075,earM); earL.position.set(-.52,-.06,-.06); head.add(earL);
+const earR=K.blob(.055,.10,.075,earM); earR.position.set(.52,-.06,-.06); head.add(earR);
+const f=K.face({eyeGap:.42,eyeR:.095,eyeOut:.1,skinMat:sk,irisColor:0x3a2414,browColor:0x241812,
+  lipColor:0xa05848,lipR:.17,mouthW:.30,mouthY:-.46,browY:.28});
+f.position.set(0,.08,.1); head.add(f); f.fit(head,{eyeDepth:.8});
+const neck=K.capsule([0,-.5,-.05],[0,-.9,.02],.15,.19,sk); head.add(neck);
+const nose=K.blob(.085,.15,.11,sk,{bulges:[{dir:[0,-.6,.8],amount:.15,width:.4}]});
+nose.position.set(0,-.14,.50); nose.rotation.x=.25; head.add(nose);
+const shirt=K.cloth(0x120c0c);
+const torso=K.roundBox(1.3,1.5,.7,.28,shirt); torso.position.set(0,-1.55,0); head.add(torso);
+
+const lid=K.track([[0,.10],[.6,.06],[.8,.14],[1.27,.05],[1.6,.12],[2.2,.10],[2.7,.12],[3,.10]]);
+const smile=K.track([[0,.18],[1.3,.22],[2.2,.10],[3,.18]]);
+const open=K.track([[0,.04],[.9,.08],[1.5,.03],[2.3,.05],[2.8,.04],[3,.04]]);
+
+const crowdM=K.cloth(0x2e1412);
+const heads=[];
+[[ -2.6,-0.3,-1.6,1.05],[ 2.5,-0.1,-1.4,1.0],[ -1.7,0.0,-2.6,0.95],[ 1.8,-0.2,-2.8,0.95],
+ [-3.4,-0.5,-3.4,0.9],[ 3.3,-0.4,-3.6,0.9],[ -0.9,-0.3,-3.8,0.85],[ 0.9,-0.4,-4.2,0.85],
+ [-2.2,-0.6,-4.6,0.8],[ 2.3,-0.6,-4.8,0.8],[ 0.0,-0.7,-5.2,0.75],[ 4.2,-0.6,-2.4,0.85],[-4.3,-0.6,-2.6,0.85]]
+.forEach(([x,y,z,s],i)=>{
+  const g=new THREE.Group(); g.position.set(x,y,z);
+  const h=K.blob(.5*s,.56*s,.5*s,crowdM); h.position.y=.55*s; g.add(h);
+  const t=K.roundBox(1.1*s,1.6*s,.6*s,.25*s,crowdM); t.position.y=-.6*s; g.add(t);
+  g.userData.ph=i*1.7; g.userData.by=y; scene.add(g); heads.push(g);
+});
+const ledM=new THREE.MeshBasicMaterial({color:0xff2a12});
+let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+for(let i=0;i<22;i++){
+  const d=new THREE.Mesh(new THREE.SphereGeometry(.018+rnd()*.03,8,8),ledM);
+  d.position.set((rnd()*2-1)*4.5, .1+rnd()*1.6, -1.2-rnd()*4); scene.add(d);
+}
+
+const duration=3;
+let playing=true, start=performance.now();
+function draw(t){
+  t=((t%duration)+duration)%duration;
+  const s=strobe(t);
+  L.key.intensity=3.2*s; L.fill.intensity=.2+.8*s; L.rim.intensity=.08+.45*s; L.hemi.intensity=.22+.25*s;
+  const bob=Math.sin(t/0.72*Math.PI*2);
+  const sway=Math.sin(t/1.45*Math.PI*2+1.1);
+  const tipBack=K.smooth(2.1,2.35,t)*(1-K.smooth(2.6,2.95,t));
+  headG.position.y=0.98+bob*0.055-s*0.0;
+  headG.rotation.x=0.06+bob*0.10-tipBack*0.38;
+  headG.rotation.y=sway*0.14; headG.rotation.z=sway*0.05;
+  headG.position.z=0.35+tipBack*0.05;
+  const l=lid(t);
+  f.set({lidL:l,lidR:l*.9,lowL:.08,lowR:.08,look:[sway*.2,0],browL:.1,browR:.15,browTilt:.1,
+    smile:smile(t),open:open(t),asym:.15});
+  heads.forEach(g=>{const ph=g.userData.ph; g.rotation.y=Math.sin(t*1.3+ph)*.08;
+    g.position.y=g.userData.by+Math.sin(t*2.2+ph)*.05; });
+  renderer.render(scene,camera);
+}
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

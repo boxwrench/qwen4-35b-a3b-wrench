@@ -277,5 +277,43 @@
   "gif": "results/meme-pack-src/giggle.gif",
   "note": "one follow-up: the held-in laugh",
   "machine": "halo"
+ },
+ "jonah": {
+  "scene": "A heavyset young man in a light-blue shirt and a loose black tie stands in a sunny kitchen, throws both palms up by his ears and screams with excitement.",
+  "how": "skill",
+  "video": "assets/memes/more/jonah/video.mp4",
+  "poster": "assets/memes/more/jonah/poster.jpg",
+  "live": "assets/live-evidence/more-jonah/index.html",
+  "gif": "results/meme-pack-src/jonah.gif",
+  "machine": "halo"
+ },
+ "khaby": {
+  "scene": "A young man in a purple hoodie faces the camera with a deadpan look, presents both palms up as if to say it couldn't be simpler, then leans in.",
+  "how": "skill",
+  "video": "assets/memes/more/khaby/video.mp4",
+  "poster": "assets/memes/more/khaby/poster.jpg",
+  "live": "assets/live-evidence/more-khaby/index.html",
+  "gif": "results/meme-pack-src/khaby.gif",
+  "note": "resumed once in a fresh session after a dropped connection",
+  "machine": "halo"
+ },
+ "hamm": {
+  "scene": "A man in a packed club sways with his eyes closed and his head tipped back, lit only by bursts of red strobe light, a crowd behind him.",
+  "how": "skill",
+  "video": "assets/memes/more/hamm/video.mp4",
+  "poster": "assets/memes/more/hamm/poster.jpg",
+  "live": "assets/live-evidence/more-hamm/index.html",
+  "gif": "results/meme-pack-src/hamm.gif",
+  "machine": "rad"
+ },
+ "math": {
+  "scene": "A blonde woman stares off to the side in skeptical concentration while chalk geometry (a triangle, then a cone, then a sphere, each with its formula) floats across the frame.",
+  "how": "skill",
+  "video": "assets/memes/more/math/video.mp4",
+  "poster": "assets/memes/more/math/poster.jpg",
+  "live": "assets/live-evidence/more-math/index.html",
+  "gif": "results/meme-pack-src/math.gif",
+  "note": "asked to keep the floating math",
+  "machine": "rad"
  }
 }

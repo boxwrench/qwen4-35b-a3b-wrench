@@ -83,6 +83,18 @@ NOTES["whiplash"] = "one follow-up: make the drummer drum"
 PICKS.append(("giggle", H / "m11-giggle-nimo", G / "meme-gifs-nimo-4/giggle-v2.gif", "skill",
               "A man in a black turtleneck, head tilted and eyes squinting down, loses the fight not to laugh: the grin keeps breaking through and he clamps it shut again."))
 NOTES["giggle"] = "one follow-up: the held-in laugh"
+# owner 2026-12-07: "math, ham, kaby, jonah can ship"
+PICKS += [("jonah", H / "m14-jonah-nimo", G / "meme-gifs-nimo-6/jonah.gif", "skill",
+           "A heavyset young man in a light-blue shirt and a loose black tie stands in a sunny kitchen, throws both palms up by his ears and screams with excitement."),
+          ("khaby", H / "m14-khaby-nimo", G / "meme-gifs-nimo-6/khaby.gif", "skill",
+           "A young man in a purple hoodie faces the camera with a deadpan look, presents both palms up as if to say it couldn't be simpler, then leans in."),
+          ("hamm", H / "m16-hamm-rad", G / "meme-gifs-rad-6/hamm.gif", "skill",
+           "A man in a packed club sways with his eyes closed and his head tipped back, lit only by bursts of red strobe light, a crowd behind him."),
+          ("math", H / "m15-math-rad", G / "meme-gifs-rad-6/math.gif", "skill",
+           "A blonde woman stares off to the side in skeptical concentration while chalk geometry (a triangle, then a cone, then a sphere, each with its formula) floats across the frame.")]
+NOTES["khaby"] = "resumed once in a fresh session after a dropped connection"
+NOTES["math"] = "asked to keep the floating math"
+RADIANCE_SKILL |= {"hamm", "math"}
 NOTES["rollsafe"] = "one follow-up, on two R9700s: tap the temple, don't wave"
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
