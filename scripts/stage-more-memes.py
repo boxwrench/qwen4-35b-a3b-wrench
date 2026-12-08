@@ -119,6 +119,16 @@ RENAME = {"jawline": [(r"\bmakeChad\b", "makeHero"), (r"\bchad\b", "hero")]}   #
 PICKS.append(("smug", H / "m24-ks-ultra", G / "batch5/ks-ultra-turn2.gif", "skill",
               "A boy with messy brown hair and a yellow T-shirt, posed for a school photo in front of a blurred garden, gives the camera a smug, heavy-lidded look with a closed one-sided smirk, then blinks."))
 NOTES["smug"] = "one follow-up: add a blink"
+# owner 2026-12-08: "Confused girl and forest can ship" (both with qwenscaler; follow-ups partly on two R9700s)
+PICKS += [("unsure", H / "m24-confused-ultra", G / "batch5/confused-turn4.gif", "skill",
+           "A little blonde girl in a purple top, strapped into a car seat, turns her head away but keeps glancing back sideways, eyebrows raised, with an awkward, uncertain grimace."),
+          ("wave", H / "m29-wave-rad", G / "batch5/wave-turn4.gif", "skill",
+           "On a shrimp boat at sea, a lean man in a bucket hat and a dirty white tank top stands with one hand on his hip and gives a big, cheerful wave.")]
+NOTES["unsure"] = "three follow-ups: where she looks, the straps, the hair, then the expression"
+NOTES["wave"] = "three follow-ups: build and hat, no dress, then the pose"
+BOTH |= {"unsure"}
+MACHINE = {"wave": "radhalo"}   # first pass on two R9700s, last follow-ups on the Strix Halo
+QS_PAGES |= {"unsure", "wave"}
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
 PICKS = [(sl, *REDO[sl][:2], how, sc) if sl in REDO else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]
@@ -145,15 +155,19 @@ for slug, src, gif, how, scene in PICKS:
     for js in src.glob("*.js"): shutil.copy2(js, live / js.name)
     shutil.copytree(src / "vendor", live / "vendor")
     if slug in QS_PAGES:   # measurements only: no summary.md, no depth previews (they are drawn from the clip), clip file name dropped
-        (live / "qwenscaler").mkdir(); shutil.copy2(src / "qwenscaler/qwenscaler.js", live / "qwenscaler/qwenscaler.js")
-        sc = json.loads((src / "qwenscaler/scene.json").read_text()); sc.get("clip", {}).pop("file", None)
-        for sh in sc.get("shots", []): sh.pop("depth_preview", None)
-        (live / "qwenscaler/scene.json").write_text(json.dumps(sc, separators=(",", ":")))
+        for sub in ("qwenscaler", "."):   # pages load qwenscaler/scene.json or ./scene.json, depending on where Qwen put them
+            if not (src / sub / "scene.json").is_file(): continue
+            (live / sub).mkdir(exist_ok=True)
+            if (src / sub / "qwenscaler.js").is_file(): shutil.copy2(src / sub / "qwenscaler.js", live / sub / "qwenscaler.js")
+            sc = json.loads((src / sub / "scene.json").read_text()); sc.get("clip", {}).pop("file", None)
+            for sh in sc.get("shots", []): sh.pop("depth_preview", None)
+            (live / sub / "scene.json").write_text(json.dumps(sc, separators=(",", ":")))
     PS = R / "results/meme-pack-src"; PS.mkdir(exist_ok=True); shutil.copy2(gif, PS / f"{slug}.gif")   # pack source, kept out of docs/
     man[slug] = {"scene": scene, "how": how, "video": f"assets/memes/more/{slug}/video.mp4", "poster": f"assets/memes/more/{slug}/poster.jpg",
                  "live": f"assets/live-evidence/more-{slug}/index.html", "gif": f"results/meme-pack-src/{slug}.gif"}
     if slug in NOTES: man[slug]["note"] = NOTES[slug]
     man[slug]["machine"] = "both" if slug in BOTH else ("rad" if (how == "rad" or slug in RADIANCE_SKILL) else "halo")
+    if slug in globals().get("MACHINE", {}): man[slug]["machine"] = MACHINE[slug]
     if slug in REDO: man[slug]["note"] = REDO[slug][2]
     elif how == "rad": man[slug]["wall_s"] = json.loads((src / "run.json").read_text()).get("wall_s")
     print("staged", slug)

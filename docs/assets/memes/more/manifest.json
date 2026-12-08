@@ -365,5 +365,25 @@
   "gif": "results/meme-pack-src/smug.gif",
   "note": "one follow-up: add a blink",
   "machine": "halo"
+ },
+ "unsure": {
+  "scene": "A little blonde girl in a purple top, strapped into a car seat, turns her head away but keeps glancing back sideways, eyebrows raised, with an awkward, uncertain grimace.",
+  "how": "skill",
+  "video": "assets/memes/more/unsure/video.mp4",
+  "poster": "assets/memes/more/unsure/poster.jpg",
+  "live": "assets/live-evidence/more-unsure/index.html",
+  "gif": "results/meme-pack-src/unsure.gif",
+  "note": "three follow-ups: where she looks, the straps, the hair, then the expression",
+  "machine": "both"
+ },
+ "wave": {
+  "scene": "On a shrimp boat at sea, a lean man in a bucket hat and a dirty white tank top stands with one hand on his hip and gives a big, cheerful wave.",
+  "how": "skill",
+  "video": "assets/memes/more/wave/video.mp4",
+  "poster": "assets/memes/more/wave/poster.jpg",
+  "live": "assets/live-evidence/more-wave/index.html",
+  "gif": "results/meme-pack-src/wave.gif",
+  "note": "three follow-ups: build and hat, no dress, then the pose",
+  "machine": "radhalo"
  }
 }

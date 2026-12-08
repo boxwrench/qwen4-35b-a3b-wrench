@@ -1,0 +1,171 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:"",bottom:""};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import * as K from './kit.js';
+import { createPlayer } from './qwenscaler/qwenscaler.js';
+
+const duration = 1.95;
+const V = 3.215;
+
+async function makePlayer() {
+  try {
+    const r = await fetch('qwenscaler/scene.json');
+    if (!r.ok) throw new Error(r.status);
+    return createPlayer(await r.json());
+  } catch (e) { return fallbackPlayer(); }
+}
+function fallbackPlayer() {
+  const rad = d => d * Math.PI / 180;
+  const yaw = K.track([[0, 22], [0.6, 20], [1.4, 21], [1.95, 22]]);
+  const roll = K.track([[0, 6.5], [1.0, 5.5], [1.95, 6.2]]);
+  const brow = K.track([[0, -0.42], [0.55, 0.12], [1.95, -0.2]]);
+  const lidL = K.track([[0, 0.82], [0.5, 0.88], [1.95, 0.84]]);
+  const lidR = K.track([[0, 0.71], [0.5, 0.86], [1.95, 0.80]]);
+  const lowL = K.track([[0, 0.06], [0.7, 0.05], [1.95, 0.08]]);
+  const lowR = K.track([[0, 0.44], [0.7, 0.05], [1.95, 0.15]]);
+  return {
+    duration,
+    headAt() { return { yaw: rad(yaw()), pitch: rad(-2.6), roll: rad(roll()) }; },
+    faceAt() { const b = brow(); return { look: [-0.6, -0.2], lidL: lidL(), lidR: lidR(), lowL: lowL(), lowR: lowR(),
+      browL: b, browR: b * 0.9, browTilt: 0.25, smile: -0.05, asym: -0.25, press: 0.1, open: 0.25, mouthW: 0.97 }; },
+    cameraAt(t) { return { offset: { x: 0.012 * Math.sin(t * 31), y: 0.010 * Math.sin(t * 27 + 1.3) }, fovScale: 1, roll: rad(1.5 * Math.sin(t * 23)) }; },
+  };
+}
+
+const player = await makePlayer();
+
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+camera.position.set(0, 0, 6);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+document.body.prepend(renderer.domElement);
+K.look(renderer, scene, { bg: 0x585c63, exposure: 1.05, key: 0xfff4e4, keyI: 2.0, keyDir: [-3, 3, 4],
+  fill: 0xcfdcf5, fillI: 0.7, rim: 0xffffff, rimI: 0.8, hemi: 0.5, sky: 0xe8eef8, ground: 0x40342c });
+
+const sk = K.skin(0xf3c6ad);
+const hairM = K.cloth(0xc9ac72, { rough: 1 });
+const shirtM = K.cloth(0xa828a8);
+const strapM = K.cloth(0x15171b);
+
+const bg = new THREE.Group(); scene.add(bg);
+const put = (mesh, x, y, z) => { mesh.position.set(x, y, z); bg.add(mesh); return mesh; };
+put(K.roundBox(7, 5, .4, .2, K.cloth(0x8f9194)), 0, .3, -2.2);
+put(K.roundBox(2.2, 3.6, .6, .25, K.cloth(0x707378)), .6, .3, -1.1);
+put(K.roundBox(1.2, 1.0, .5, .2, K.cloth(0x22252b)), 1.3, 1.5, -1.2);
+put(K.roundBox(1.8, 3.6, .8, .3, K.cloth(0x1c1f25)), 2.1, .3, -1.2);
+put(K.roundBox(1.0, 4.5, .5, .25, K.cloth(0x9a9285)), -2.2, .2, -1.6);
+const win = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .8), new THREE.MeshBasicMaterial({ color: 0xf3f6f8 }));
+win.position.set(-1.6, 1.8, -2.0); win.rotation.z = .06; bg.add(win);
+bg.add(K.capsule([.2, 2.0, -1.6], [1.6, 2.0, -1.6], .05, .05, K.cloth(0x9aa0a6)));
+bg.add(K.capsule([.9, 2.0, -1.6], [.9, 1.45, -1.6], .07, .06, K.cloth(0x2a2d33)));
+
+const body = new THREE.Group(); scene.add(body);
+const torso = K.roundBox(2.2, 1.3, 1.0, .35, shirtM); torso.position.set(0, -1.26, -.1); body.add(torso);
+body.add(K.capsule([-1.0, -.95, 0], [-1.15, -1.6, 0], .17, .15, shirtM));
+body.add(K.capsule([1.0, -.95, 0], [1.15, -1.6, 0], .17, .15, shirtM));
+function flatBand(xc, w = .40) {
+  const H = 1.25, R = .37, yc = -.95, zc = .05, g = new THREE.BoxGeometry(w, H, .04, 1, 28, 1);
+  const p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    if (v.y >= 0) { const a = v.y / R; v.set(v.x, yc + R * Math.sin(a), zc + R * Math.cos(a)); }
+    else v.set(v.x, yc + v.y, zc + R);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, strapM); m.castShadow = m.receiveShadow = true;
+  m.position.x = xc; return m;
+}
+body.add(flatBand(-.58));
+body.add(flatBand(.58));
+const clip = K.roundBox(.5, .35, .22, .08, K.cloth(0x101216)); clip.position.set(0, -1.55, .48); body.add(clip);
+body.add(Object.assign(K.capsule([0, -.45, 0], [0, -.85, 0], .17, .19, sk)));
+
+const head = new THREE.Group(); head.position.set(-.03, .12, 0); scene.add(head);
+const skull = K.blob(.50, .66, .52, sk, { bulges: [
+  { dir: [.55, -.45, .75], amount: .12, width: .4 }, { dir: [-.55, -.45, .75], amount: .12, width: .4 },
+  { dir: [0, .25, 1], amount: .07, width: .35 }, { dir: [0, -.75, .5], amount: .05, width: .3 } ] });
+skull.position.set(0, -.05, 0); head.add(skull);
+
+const cap = K.blob(.56, .62, .52, hairM); cap.position.set(0, .14, -.10); head.add(cap);
+const fringeA = K.blob(.42, .20, .11, hairM); fringeA.position.set(-.10, .36, .40); fringeA.rotation.set(.15, 0, -.28); head.add(fringeA);
+const fringeB = K.blob(.26, .15, .09, hairM); fringeB.position.set(.28, .32, .36); fringeB.rotation.set(.1, 0, -.45); head.add(fringeB);
+const curtainL = K.blob(.15, .52, .18, hairM); curtainL.position.set(-.52, -.20, .16); curtainL.rotation.z = .10; head.add(curtainL);
+const curtainR = K.blob(.13, .42, .16, hairM); curtainR.position.set(.50, -.18, .14); curtainR.rotation.z = -.10; head.add(curtainR);
+const strand = (pts, r, flat = .55) => {
+  const m = K.tube(pts, r, hairM, 24); m.scale.z = flat; head.add(m); return m;
+};
+strand([[-.34, .58, .34], [-.26, .38, .48], [-.14, .22, .52], [-.10, .12, .50]], .022);
+strand([[-.10, .62, .36], [.00, .42, .50], [.10, .28, .52]], .020);
+strand([[.14, .60, .32], [.24, .44, .46], [.30, .30, .46]], .022);
+strand([[.34, .54, .24], [.42, .38, .38], [.46, .24, .38]], .018);
+strand([[-.52, .30, .14], [-.60, -.10, .26], [-.55, -.55, .24], [-.60, -.90, .10]], .030);
+strand([[-.40, .30, .32], [-.48, -.10, .42], [-.42, -.50, .38], [-.48, -.80, .24]], .024);
+strand([[.50, .30, .12], [.57, -.10, .24], [.52, -.45, .22], [.56, -.72, .08]], .028);
+strand([[.40, .34, .28], [.48, 0, .38], [.44, -.35, .34]], .020);
+strand([[-.28, .70, .06], [-.48, .60, .24], [-.62, .44, .26]], .008);
+strand([[.16, .74, -.06], [.38, .64, .06], [.54, .48, .10]], .008);
+strand([[-.58, -.60, .12], [-.48, -.80, .30], [-.54, -1.02, .22]], .008);
+
+const f = K.face({ eyeGap: .46, eyeR: .08, skinMat: sk, irisColor: 0x7f93a6, browColor: 0xf3c6ad,
+  lipColor: 0xc98a7a, lipR: .15, mouthW: .24, mouthY: -.36, browY: .14 });
+head.add(f); f.fit(skull);
+const teethM = K.shiny(0xf5f2ea, { rough: .3 });
+[-1, 1].forEach(s => {
+  const th = K.roundBox(.045, .05, .04, .012, teethM);
+  th.position.set(s * .026, -.386, .505); th.rotation.z = s * -.06; f.add(th);
+});
+const browM = K.cloth(0x7a5c36);
+const brows = [-1, 1].map(s => { const b = K.tube([[s * .09, 0, .47], [s * .20, .02, .50], [s * .30, 0, .44]], .032, browM, 16); f.add(b); return b; });
+
+function kitPose(k, t) {
+  if (!k) return null;
+  const lid = v => Math.min(1, .75 + (v - .71) * .9);
+  const glance = K.track([[0, -1], [.55, -1], [.85, .15], [1.05, 1.1], [1.5, 1.1], [1.72, .1], [1.95, -1]]);
+  return { look: [glance(t), k.look[1] * .3], lidL: lid(k.lidL), lidR: lid(k.lidR),
+    lowL: Math.min(1, k.lowL * .9), lowR: Math.min(1, k.lowR * .9 + .05),
+    browL: k.browL * 1.5 + .55, browR: k.browR * 1.5 + .55, browTilt: k.browTilt * 1.6,
+    smile: k.smile * 1.5 - .12, asym: k.asym * 1.5 + 1, press: k.press * .8,
+    open: .65 + k.open * 2, mouthW: k.mouthW };
+}
+function browsPose(k) {
+  if (!k) return;
+  const tilt = .05 + k.browTilt * 1.6 * .05;
+  [-1, 1].forEach((s, i) => {
+    const raise = (i === 0 ? k.browL : k.browR) * 1.5 * .05;
+    brows[i].position.set(0, .09 + raise, 0);
+    brows[i].rotation.z = s * tilt;
+  });
+}
+let lastCam = null;
+function pose(t) {
+  const h = player.headAt(t);
+  if (h) head.rotation.set(-h.pitch, h.yaw, h.roll);
+  const k = kitPose(player.faceAt(t), t);
+  if (k) { f.set(k); browsPose(k); }
+  const c = player.cameraAt(t);
+  if (c) lastCam = c;
+  const cam = lastCam;
+  if (cam) {
+    camera.position.set(cam.offset.x * V, cam.offset.y * V, 6);
+    camera.fov = 30 * cam.fovScale; camera.rotation.z = cam.roll;
+  }
+  camera.updateProjectionMatrix();
+  const J = player.poseAt && player.poseAt(t);
+  if (J) {
+    const mx = (J[5][0] + J[6][0]) / 2, my = (J[5][1] + J[6][1]) / 2;
+    body.position.x = (mx - .42) * 2.2;
+    body.position.y = (.42 - my) * 1.6;
+  }
+}
+
+let playing = true, start = performance.now();
+function draw(t) { t = ((t % duration) + duration) % duration; pose(t); renderer.render(scene, camera); }
+function resize() { renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); draw(0); }
+window.__loop = { duration, seek(t) { playing = false; draw(t); } };
+addEventListener('resize', resize); resize();
+(function a(n) { if (playing) draw((n - start) / 1000); requestAnimationFrame(a); })(0);
+</script></body></html>

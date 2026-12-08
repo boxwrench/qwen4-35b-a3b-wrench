@@ -1,0 +1,161 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:"",bottom:""};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js'; import { createPlayer } from './qwenscaler.js';
+
+
+const FALLBACK = {version:2, clip:{duration:2.21,width:255,height:255,fps:29.86,frame_count:66}, people:{p1:{}}, frames:[
+ {t:0.00, people:{p1:{face:{head:{yaw:-15,pitch:1,roll:2}, kit:{lowL:.50,lidL:.63,browL:-.03,lowR:.45,lidR:.67,browR:.03,browTilt:.11,smile:.68,asym:.12,press:.14,open:0,mouthW:1.11,look:[.62,-.31]}}}}},
+ {t:0.50, people:{p1:{face:{head:{yaw:-14,pitch:1,roll:2}, kit:{lowL:.52,lidL:.53,browL:-.10,lowR:.70,lidR:.55,browR:-.05,browTilt:.12,smile:.47,asym:.09,press:.15,open:0,mouthW:1.10,look:[.12,-.21]}}}}},
+ {t:1.00, people:{p1:{face:{head:{yaw:-17,pitch:0,roll:2}, kit:{lowL:.52,lidL:.57,browL:-.32,lowR:.66,lidR:.60,browR:.01,browTilt:.16,smile:1.00,asym:-.08,press:.17,open:.03,mouthW:1.18,look:[.35,.20]}}}}},
+ {t:1.60, people:{p1:{face:{head:{yaw:-15,pitch:1,roll:2}, kit:{lowL:.54,lidL:.56,browL:-.14,lowR:.68,lidR:.58,browR:-.03,browTilt:.12,smile:.45,asym:.01,press:.12,open:0,mouthW:1.12,look:[.10,-.20]}}}}},
+ {t:2.21, people:{p1:{face:{head:{yaw:-15,pitch:1,roll:2}, kit:{lowL:.50,lidL:.63,browL:-.03,lowR:.45,lidR:.67,browR:.03,browTilt:.11,smile:.60,asym:.12,press:.16,open:0,mouthW:1.10,look:[.60,-.30]}}}}}
+]};
+let player;
+try { const r = await fetch('./scene.json'); if (!r.ok) throw 0; player = createPlayer(await r.json()); }
+catch { player = createPlayer(FALLBACK); }
+const duration = player.duration;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, .1, 100);
+camera.position.set(0, .05, 8.6); camera.lookAt(0, .05, 0);
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer, scene, {bg:0xcbcfce, hemi:.8, sky:0xdde3e8, ground:0x565049, key:0xf4efe6, keyI:1.4,
+  fill:0xcfd8e0, fillI:.45, rim:0xffffff, rimI:.3, keyDir:[-1,3,6], exposure:1.0});
+
+const mat = (c, o) => new THREE.MeshStandardMaterial({color:c, roughness:1, metalness:0, ...o});
+const sk    = K.skin(0xc29468, {rough:.65, sheen:0xe8c39c, coat:.02});
+const tankM = K.cloth(0xd6cdb9, {rough:.95});
+const dirtM = K.cloth(0xc6bba4);
+const capM  = K.cloth(0xb9ac8f);
+const capB  = K.cloth(0xa89a7d);
+const hairM = K.cloth(0x2c221a);
+const woodM = K.cloth(0x6b4f35);
+
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(30, 6), mat(0x7f8991));
+sea.position.set(0, .17 - 3, -3.2); scene.add(sea);
+{
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(30, 1.2), mat(0x7a848c)); b.position.set(0, -.75, -3.1); scene.add(b);
+}
+const deep = new THREE.Mesh(new THREE.PlaneGeometry(30, 2.6), mat(0x646c72));
+deep.position.set(0, -3.1, -2.6); scene.add(deep);
+const gunwale = K.roundBox(3.6, .35, .3, .08, mat(0x4a3822)); gunwale.position.set(-.4, -1.35, -.9); scene.add(gunwale);
+
+const netG = new THREE.Group(); scene.add(netG);
+{
+  const pts = []; const x0 = .55, x1 = 2.7, yTop = 2.5, yBot = -.5, s = .05;
+  const jit = (u, v) => .03 * Math.sin(u * 47.3 + v * 91.7) + .02 * Math.sin(u * 13.1 - v * 29.3);
+  const droop = (u, v) => -.55 - .30 * Math.sin(v * Math.PI) * (.4 + .6 * u) + .05 * Math.sin(u * 7 + v * 5);
+  const P = (u, v) => [x0 + (x1 - x0) * u + jit(u, v), yTop + (yBot - yTop) * v + .10 * Math.sin(u * 5) + jit(v, u), droop(u, v)];
+  for (let i = 0; i * s < 1 + .01; i++) for (let j = 0; j * s < 1 + .01; j++) {
+    const u = i * s, v = j * s;
+    if (u + s <= 1.05 && v + s <= 1.05) pts.push(...P(u, v), ...P(u + s, v + s));
+    if (u - s >= -.05 && v + s <= 1.05) pts.push(...P(u, v), ...P(u - s, v + s));
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  netG.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({color:0x141a12, transparent:true, opacity:.72})));
+  const pole = K.capsule([.62, 2.5, -.75], [.82, -.6, -.75], .04, .045, mat(0x40331f)); netG.add(pole);
+  const spar = K.capsule([.55, 2.28, -.7], [2.7, 2.42, -.6], .032, .032, mat(0x453a2a)); netG.add(spar);
+}
+
+const body = new THREE.Group(); body.position.set(-.30, 0, 0); scene.add(body);
+const chest = K.blob(.52, .80, .36, sk); chest.position.y = -.55; body.add(chest);
+const yoke = K.blob(.50, .26, .34, sk); yoke.position.y = .16; body.add(yoke);
+const tank = K.blob(.545, .82, .385, tankM); tank.position.y = -.52; body.add(tank);
+for (const [x, y, z, rx, ry] of [[-.18,-.40,.31,.15,.08],[.15,-.62,.335,.12,.14],[-.05,-.88,.34,.17,.10],[-.26,-.70,.29,.07,.09]]) {
+  const st = K.blob(rx, ry, .03, dirtM); st.position.set(x, y, z); st.rotation.z = x * 2; body.add(st);
+}
+const trousM = K.cloth(0x4b4f52);
+const hips = K.blob(.64, .75, .42, trousM); hips.position.y = -1.30; body.add(hips);
+const legs = K.blob(.61, 1.0, .40, trousM); legs.position.y = -1.95; body.add(legs);
+const pecs = K.blob(.36, .30, .28, sk); pecs.position.set(0, -.02, .12); body.add(pecs);
+for (const s of [-1, 1]) {
+  body.add(K.tube([[s * .34, -.02, .28], [s * .38, .24, .12], [s * .38, .32, 0], [s * .38, .24, -.14], [s * .34, -.02, -.28]], .045, tankM, 32));
+}
+const neck = K.capsule([0, .15, .03], [0, .5, .06], .14, .135, sk); body.add(neck);
+{
+  const S = [-.50, .10, .05], E = [-1.02, -.55, .08], H = [-.30, -1.00, .28];
+  body.add(K.blob(.15, .16, .14, sk).translateX(S[0]).translateY(S[1]).translateZ(S[2]));
+  body.add(K.capsule(S, E, .11, .085, sk));
+  body.add(K.capsule(E, H, .085, .068, sk));
+  const hand = K.blob(.085, .115, .06, sk); hand.position.set(...H); hand.rotation.z = .5; body.add(hand);
+}
+const armG = new THREE.Group(); scene.add(armG);
+const S_L = new THREE.Vector3(.27, .12, .05);
+const H_DOWN = new THREE.Vector3(.58, -1.20, .22), H_UP = new THREE.Vector3(.45, 1.40, .34);
+const E_DOWN = new THREE.Vector3(.62, -.85, .04), E_UP = new THREE.Vector3(.78, -.20, .14);
+const handR = K.track([[0,0],[.3,.5],[.7,.95],[1.55,1],[1.85,.55],[2.1,.05],[2.21,0]]);
+function clear(g){ for (const c of [...g.children]) { g.remove(c); c.traverse(m => m.geometry && m.geometry.dispose()); } }
+function buildArm(t) {
+  clear(armG);
+  const r = handR(t);
+  const H = H_DOWN.clone().lerp(H_UP, r);
+  const wob = Math.sin(2 * Math.PI * 2.1 * t) * .10 * Math.max(0, r - .35) / .65;
+  H.x += wob; H.z += .05 * Math.sin(2 * Math.PI * 2.1 * t + 1.2) * Math.max(0, r - .35) / .65;
+  const E = E_DOWN.clone().lerp(E_UP, r);
+  E.z += .05 * Math.sin(2 * Math.PI * 2.1 * t + 1.2) * Math.max(0, r - .35) / .65;
+  armG.add(K.blob(.21, .22, .20, sk).translateX(S_L.x).translateY(S_L.y).translateZ(S_L.z));
+  armG.add(K.capsule(S_L.toArray(), E.toArray(), .155, .125, sk));
+  armG.add(K.capsule(E.toArray(), H.toArray(), .12, .095, sk));
+  const hd = new THREE.Group(); hd.position.copy(H);
+  hd.rotation.z = -.15 + wob * 1.6; hd.rotation.x = -.1;
+  hd.add(K.blob(.125, .145, .07, sk));
+  for (let i = 0; i < 4; i++) {
+    const fx = (i - 1.5) * .06, len = .18 - Math.abs(i - 1.2) * .025;
+    hd.add(K.capsule([fx, .09, 0], [fx * 1.5, .09 + len, .01], .027, .022, sk));
+  }
+  hd.add(K.capsule([-.10, -.03, .02], [-.19, .06, .05], .03, .025, sk));
+  armG.add(hd);
+}
+
+const head = new THREE.Group(); head.position.set(-.07, .92, .04); scene.add(head);
+const headMesh = K.blob(.40, .50, .42, sk, {bulges:[
+  {dir:[0, -.18, 1], amount:.14, width:.20},
+  {dir:[0, .32, .95], amount:.05, width:.26},
+  {dir:[0, -.78, .62], amount:.07, width:.30},
+  {dir:[.62, -.12, .75], amount:.04, width:.28},
+  {dir:[-.62, -.12, .75], amount:.04, width:.28},
+]});
+head.add(headMesh);
+const f = K.face({eyeGap:.30, eyeR:.065, skinMat:sk, mouthY:-.34, mouthW:.40, browY:.16,
+  irisColor:0x402c1a, browColor:0x2c221a, lipColor:0x96604e, lipR:.15});
+f.position.set(0, .14, .2); head.add(f); f.fit(headMesh, {eyeDepth:.25});
+for (const s of [-1, 1]) { const ear = K.blob(.06, .10, .065, sk); ear.position.set(s * .415, -.05, -.02); head.add(ear); }
+const hair = K.blob(.38, .36, .38, hairM); hair.position.set(0, -.10, -.18); head.add(hair);
+const cap = new THREE.Group(); cap.position.set(0, .34, -.02); cap.rotation.set(-.10, 0, .07); head.add(cap);
+{
+  const crown = K.blob(.40, .26, .42, capM); crown.position.y = .12; cap.add(crown);
+  const brim = K.lathe([[.34,0],[.50,-.05],[.63,-.13],[.66,-.17],[.63,-.20],[.49,-.11],[.33,-.04]], capB);
+  brim.scale.set(1, 1, 1.06); brim.position.y = -.02; cap.add(brim);
+  const band = K.lathe([[.36,-.02],[.40,0],[.40,.06],[.36,.08]], capB); band.position.y = .02; cap.add(band);
+}
+
+function draw(t) {
+  t = ((t % duration) + duration) % duration;
+  const kit = player.faceAt(t);
+  if (kit) {
+    const ex = (v, m = 1) => Math.max(-1, Math.min(1, v * m));
+    const lid = v => Math.max(0, Math.min(1, v + .28));
+    f.set({lidL:lid(kit.lidL), lidR:lid(kit.lidR), lowL:ex(kit.lowL, 1.6), lowR:ex(kit.lowR, 1.6),
+      browL:ex(kit.browL), browR:ex(kit.browR), browTilt:kit.browTilt, smile:kit.smile, asym:kit.asym,
+      press:kit.press, open:kit.open, mouthW:kit.mouthW, look:kit.look});
+  }
+  const h = player.headAt(t);
+  if (h) head.rotation.set(h.pitch, h.yaw, h.roll);
+  const bob = Math.sin(2 * Math.PI * 2.1 * t + .6) * .02 * Math.max(0, handR(t) - .35);
+  body.position.y = bob; body.rotation.z = .008 * Math.sin(2 * Math.PI * t / duration * 2);
+  body.rotation.y = -.16 + .07 * Math.max(0, handR(t) - .35) / .65;
+  head.position.y = .92 + bob * 1.4;
+  buildArm(t);
+  netG.rotation.z = .006 * Math.sin(2 * Math.PI * t / duration);
+  renderer.render(scene, camera);
+}
+
+function resize(){ renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); draw(0) }
+let playing = true, start = performance.now();
+window.__loop = {duration, seek(t){ playing = false; draw(t) }};
+addEventListener('resize', resize); resize();
+(function a(n){ if (playing) draw((n - start) / 1000); requestAnimationFrame(a) })(0);
+</script></body></html>
