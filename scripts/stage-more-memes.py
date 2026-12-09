@@ -154,6 +154,16 @@ PICKS.append(("chili", H / "m45-chili", G / "batch7/chili-turn2.gif", "skill",
               "A bald office worker in a brown suit and oven mitts carries a huge steel pot through the lobby, tips it, and spills chili across the carpet."))
 NOTES["chili"] = "one follow-up: the body, and the pot actually tipping"
 MACHINE["chili"] = "rad"
+# owner 2026-12-08: "We can ship waiting and sweat" (waiting: new skill with qwenscaler, two R9700s, then the Strix Halo, then two R9700s; sweat: all on two R9700s, older skill, no qwenscaler)
+PICKS.append(("impatient", H / "m38-waiting-newskill-qs", G / "batch7/waiting-turn3.gif", "skill",
+              "An older, tanned man with swept-back white hair and a cream shirt stands in front of a packed, smiling crowd, eyes wide, bobbing his head and grinning impatiently."))
+NOTES["impatient"] = "two follow-ups: the man, his grin, the head bob and the crowd, then his body position"
+MACHINE["impatient"] = "radhalorad"
+QS_PAGES |= {"impatient"}
+PICKS.append(("nervous", H / "m45-sweating", G / "batch7/sweating-turn5.gif", "skill",
+              "A man in a dark cap sits staring off to the side while sweat runs down his face and keeps piling up, from dry to drenched and shiny."))
+NOTES["nervous"] = "four follow-ups: the face and the camera pulled back, sweat that runs, more of it, then big shiny sweat building over a longer loop"
+MACHINE["nervous"] = "rad"
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
 PICKS = [(sl, *REDO[sl][:2], how, sc) if sl in REDO else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]

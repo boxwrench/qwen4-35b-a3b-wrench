@@ -1,0 +1,213 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#141a12}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:"",bottom:""};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+import { createPlayer } from './qwenscaler.js';
+
+const CLIP_W = 418, CLIP_H = 402;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, CLIP_W / CLIP_H, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+document.body.prepend(renderer.domElement);
+K.look(renderer, scene, { bg: 0x121709, exposure: 1.05, hemi: 0.42, sky: 0x6a7458, ground: 0x2c2018,
+  key: 0xffdfb8, keyI: 2.7, fill: 0x8ea6c8, fillI: 0.35, rim: 0xffeedd, rimI: 1.6, keyDir: [-4, 3.0, 6] });
+
+const sk = K.skin(0xbb8266, { rough: 0.62, sheen: 0xffd0b8, coat: 0.05 });
+const skDark = K.skin(0xa06c54, { rough: 0.66 });
+const hairM = new THREE.MeshStandardMaterial({ color: 0xece6da, roughness: 0.5 });
+const hairDark = new THREE.MeshStandardMaterial({ color: 0xa9a294, roughness: 0.8 });
+const shirtM = K.cloth(0xdfd0a4, { rough: 0.95 });
+const shirtLit = K.cloth(0xeee0b6, { rough: 0.9 });
+const mouthM = new THREE.MeshBasicMaterial({ color: 0x1d0908 });
+
+const man = new THREE.Group(); man.scale.setScalar(.80); man.position.y = -.38; scene.add(man);
+const head = K.blob(1.08, 1.16, 0.98, sk, { bulges: [
+  { dir: [0, .30, 1], amount: .13, width: .34 },
+  { dir: [0, -.20, 1], amount: .26, width: .12 },
+  { dir: [0, -.58, 1], amount: .15, width: .15 },
+  { dir: [0, -.82, .60], amount: .16, width: .22 },
+  { dir: [-.62, -.62, .48], amount: .11, width: .30 },
+  { dir: [.62, -.66, .48], amount: .08, width: .30 },
+  { dir: [0, -.66, .78], amount: -.09, width: .18 },
+  { dir: [-.70, -.10, .68], amount: .09, width: .26 },
+  { dir: [.70, -.10, .68], amount: .07, width: .26 },
+  { dir: [-.34, -.62, .72], amount: -.06, width: .16 },
+  { dir: [.34, -.62, .72], amount: -.05, width: .16 },
+  { dir: [0, -1, .20], amount: -.05, width: .30 },
+  { dir: [.58, -.46, .58], amount: .11, width: .28 },
+  { dir: [-.58, -.46, .58], amount: .11, width: .28 },
+  { dir: [.66, .00, .70], amount: .06, width: .24 },
+  { dir: [-.66, .00, .70], amount: .06, width: .24 },
+  { dir: [.32, .18, .95], amount: -.06, width: .22 },
+  { dir: [-.32, .18, .95], amount: -.06, width: .22 },
+  { dir: [.88, .48, .3], amount: -.09, width: .30 },
+  { dir: [-.88, .48, .3], amount: -.09, width: .30 },
+  { dir: [0, -.40, -.95], amount: .07, width: .40 },
+] });
+
+const headG = new THREE.Group(); headG.add(head); man.add(headG);
+
+const hairM2 = hairM;
+const hairShell = K.blob(1.12, 1.18, 1.14, hairM2, { bulges: [
+  { dir: [0, -.30, 1], amount: -.54, width: .50 },
+  { dir: [0, -.95, .2], amount: -.55, width: .45 },
+  { dir: [.92, -.25, .1], amount: -.34, width: .34 },
+  { dir: [-.92, -.25, .1], amount: -.34, width: .34 },
+  { dir: [0, .75, -.55], amount: .14, width: .5 },
+  { dir: [0, .1, -1], amount: .10, width: .5 },
+  { dir: [0, 1, 0], amount: .08, width: .45 },
+] });
+hairShell.position.set(0, .14, -.06); headG.add(hairShell);
+[-1, 1].forEach(s => {
+  const side = K.blob(.15, .30, .28, hairM2); side.position.set(s * .98, .16, -.20); side.rotation.z = s * .12; headG.add(side);
+});
+const hairline = K.tube([[-.80, .46, .42], [-.54, .68, .68], [0, .80, .78], [.54, .68, .68], [.80, .48, .40]], .07, hairM2, 36); headG.add(hairline);
+const pompadour = K.blob(.90, .30, .70, hairM2); pompadour.position.set(0, .94, -.22); pompadour.rotation.x = -.22; headG.add(pompadour);
+const backMass = K.blob(.95, .45, .75, hairM2); backMass.position.set(0, .78, -.62); headG.add(backMass);
+const crownMass = K.blob(.80, .34, .80, hairM2); crownMass.position.set(0, .90, -.24); headG.add(crownMass);
+const tail = K.blob(.55, .40, .55, hairM2); tail.position.set(0, .48, -.95); headG.add(tail);
+[-1, 1].forEach(s => {
+  const ear = K.blob(.13, .36, .26, sk); ear.position.set(s * 1.02, -.12, -.06); ear.rotation.set(0, s * .2, s * .10); headG.add(ear);
+  const inner = K.blob(.06, .20, .13, skDark); inner.position.set(s * 1.10, -.13, -.02); headG.add(inner);
+});
+const noseTip = K.blob(.19, .17, .14, sk); noseTip.position.set(0, -.56, .92); headG.add(noseTip);
+
+const EYE_Y = 0;
+const face = K.face({ eyeGap: .58, eyeR: .185, skinMat: sk, irisColor: 0x6f8a9e, browColor: 0xcfc7b8,
+  lipColor: 0xb06a55, lipR: .26, mouthW: .70, mouthY: -.84, browY: .26 });
+face.position.set(0, EYE_Y, 0); headG.add(face); face.fit(head, { eyeDepth: .72 });
+
+const ray = new THREE.Raycaster();
+const surfZ = (x, y) => { ray.set(new THREE.Vector3(x, y, 6), new THREE.Vector3(0, 0, -1));
+  const h = ray.intersectObject(head, false)[0]; return h ? head.worldToLocal(h.point.clone()).z : 1; };
+const MOUTH_Y = EYE_Y - .84;
+const mouthGrp = new THREE.Group(); headG.add(mouthGrp);
+const teethM = K.shiny(0xf6f0e4, { rough: .3 });
+const lipRingM = K.skin(0xa5604c, { rough: .5, sheen: 0xffd0b8, coat: .03 });
+const tongueM = new THREE.MeshBasicMaterial({ color: 0x8e3b3a });
+const unitSphere = new THREE.SphereGeometry(1, 28, 18);
+function setMouth(open, wide, grin) {
+  while (mouthGrp.children.length) mouthGrp.remove(mouthGrp.children[0]);
+  if (open <= .02 && grin <= .05) return;
+  const hw = ((.13 + .09 * open) + .30 * grin) * wide;
+  const O = .012 + .20 * open + .085 * grin;
+  const zc = surfZ(0, MOUTH_Y);
+  const add = (mat, sx, sy, sz, x, y, z) => { const m = new THREE.Mesh(unitSphere, mat);
+    m.scale.set(sx, sy, sz); m.position.set(x, y, z); mouthGrp.add(m); return m; };
+  add(lipRingM, hw * 1.10 + .03, O * 1.15 + .03, .075, 0, MOUTH_Y + grin * .02, zc + .020);
+  add(mouthM, hw, O, .085, 0, MOUTH_Y, zc + .040);
+  if (open > .10 || grin > .30) {
+    add(teethM, hw * .80, O * .50, .05, 0, MOUTH_Y + O * .38, zc + .075);
+  }
+  if (open > .30) {
+    add(tongueM, .10 + .08 * open, .02 + .035 * open, .05, 0, MOUTH_Y - O * .5, zc + .070);
+  }
+}
+
+const neck = K.capsule([0, -.80, -.05], [0, -1.30, .02], .46, .56, skDark); headG.add(neck);
+const bodyG = new THREE.Group(); man.add(bodyG);
+const chest = K.blob(.50, .38, .28, skDark); chest.position.set(0, -1.32, .18); bodyG.add(chest);
+const yoke = K.blob(1.42, .50, .72, shirtM); yoke.position.set(0, -1.52, -.02); bodyG.add(yoke);
+const torso = K.roundBox(3.3, 3.0, 1.45, .62, shirtM); torso.position.set(0, -2.90, -.06); bodyG.add(torso);
+[-1, 1].forEach(s => {
+  const shoulder = K.blob(.78, .60, .70, shirtM); shoulder.position.set(s * 1.22, -1.52, .04); bodyG.add(shoulder);
+  const arm = K.capsule([s * 1.48, -1.78, .14], [s * 1.85, -4.2, .60], .46, .40, shirtM); bodyG.add(arm);
+  const point = K.roundBox(.58, 1.05, .13, .06, shirtLit);
+  point.position.set(s * .52, -1.62, .62); point.rotation.set(.34, s * .30, s * .62); bodyG.add(point);
+  const band = K.roundBox(.34, .28, .30, .12, shirtLit);
+  band.position.set(s * .28, -1.10, .32); band.rotation.set(.2, 0, s * .3); bodyG.add(band);
+});
+
+const crowd = new THREE.Group(); scene.add(crowd);
+const CLOTH = [0xd8cfc0, 0xc96a72, 0xb9c4d8, 0xe0d2b0, 0x9aa886, 0xd0a8a0, 0xf0e8d8, 0xa8b8a0];
+const SKINS = [0xc08a68, 0xb07a5c, 0xa87858, 0xc89470];
+let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const darkM = new THREE.MeshBasicMaterial({ color: 0x4a382c });
+const eyeDot = new THREE.MeshBasicMaterial({ color: 0x2a2018 });
+const smileM = new THREE.MeshBasicMaterial({ color: 0xcbb9a4 });
+for (let i = 0; i < 30; i++) {
+  const near = i % 3 !== 2;
+  const z = near ? -2.6 - rnd() * 1.6 : -5.0 - rnd() * 3.5;
+  const x = (i % 2 ? 1 : -1) * (1.6 + rnd() * 4.2) * (near ? .8 : 1);
+  const y = -2.6 + rnd() * 2.6 + (near ? .3 : 0);
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  g.scale.setScalar(near ? .95 + rnd() * .25 : .8 + rnd() * .3);
+  const skM = K.skin(SKINS[(i * 3) % SKINS.length], { rough: .8, sheen: 0x331100, coat: 0 });
+  const cM = K.cloth(CLOTH[(i * 5) % CLOTH.length]);
+  g.add(K.blob(.62, .74, .62, skM, { seg: 20 }));
+  const body = K.roundBox(1.7, 1.9, .9, .45, cM, 4); body.position.y = -1.55; g.add(body);
+  const hairC = rnd() > .5 ? 0xd8d2c4 : 0x8a7a66;
+  const hm = K.blob(.66, .52, .66, new THREE.MeshStandardMaterial({ color: hairC, roughness: .8 }), { seg: 16 });
+  hm.position.y = .34; hm.position.z = -.06; g.add(hm);
+  [-1, 1].forEach(e => { const d = new THREE.Mesh(new THREE.SphereGeometry(.055, 8, 6), eyeDot);
+    d.position.set(e * .24, .12, .56); g.add(d); });
+  g.add(K.tube([[-.17, -.20, .56], [0, -.30, .61], [.17, -.20, .56]], .038, smileM, 12));
+  g.rotation.y = (rnd() * 2 - 1) * .45;
+  crowd.add(g);
+}
+scene.fog = new THREE.Fog(0x141a0e, 9, 26);
+const bgPlane = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.MeshBasicMaterial({ color: 0x232a18 }));
+bgPlane.position.set(0, 2, -30); scene.add(bgPlane);
+
+let player = null;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const EX = 1.7;
+
+function pose(t) {
+  const fx = player && player.faceAt(t, 'p1');
+  const hd = player && player.headAt(t, 'p1');
+  if (hd) headG.rotation.set(hd.pitch, -hd.yaw, hd.roll * 0.55);
+  const lag = player && player.headAt(Math.max(0, t - .18), 'p1');
+  const breathe = Math.sin(t * 2.4) * .5 + Math.sin(t * 3.7 + 1.1) * .5;
+  if (bodyG) {
+    bodyG.rotation.set(.10 + (hd ? hd.pitch * .12 : 0), -.05, .035 + (hd ? -hd.roll * .18 : 0));
+    bodyG.position.set(0, (hd ? hd.pitch * .16 : 0) + breathe * .012 - .02, (hd ? hd.pitch * .10 : 0));
+    if (lag) bodyG.rotation.y = -lag.yaw * .25;
+  }
+  headG.updateWorldMatrix(true, true);
+  if (fx) {
+    face.set({
+      lidL: clamp(.5 + (fx.lidL - .5) * EX, .12, 1), lidR: clamp(.5 + (fx.lidR - .5) * EX, .12, 1),
+      lowL: clamp(fx.lowL * 1.5, 0, 1), lowR: clamp(fx.lowR * 1.5, 0, 1),
+      browL: clamp(fx.browL * 1.5, -1, 1), browR: clamp(fx.browR * 1.5, -1, 1),
+      browTilt: clamp(fx.browTilt * 1.5, -1, 1),
+      smile: clamp(fx.smile * 1.4, -1, 1), asym: clamp(fx.asym * 1.6, -1, 1),
+      press: clamp(fx.press * 1.5, 0, 1), open: clamp(fx.open * 1.25, 0, 1),
+      mouthW: clamp(fx.mouthW, .8, 1.2), look: [clamp(fx.look[0], -.5, .5), clamp(fx.look[1], -.5, .5)],
+    });
+    const open = clamp(fx.open * 1.25, 0, 1);
+    const grin = clamp(fx.smile, 0, 1);
+    const wide = clamp(fx.mouthW, .8, 1.2);
+    setMouth(open, wide, grin);
+  }
+}
+
+const BX = 0.80, BY = -1.06, BZ = 9.0, FOV = 30;
+function cam(t) {
+  const aspect = renderer.domElement.width / Math.max(1, renderer.domElement.height);
+  const vh = 2 * BZ * Math.tan(FOV * Math.PI / 360), vw = vh * aspect;
+  const c = player && player.cameraAt(t);
+  camera.fov = FOV * (c ? c.fovScale : 1);
+  camera.position.set(BX + (c ? c.offset.x * vw : 0), BY - (c ? c.offset.y * vh : 0), BZ);
+  camera.lookAt(camera.position.x, camera.position.y, 0);
+  if (c) camera.rotateZ(c.roll);
+  camera.updateProjectionMatrix();
+}
+
+const duration = 4.4;
+let playing = true, start = performance.now();
+function draw(t) {
+  t = ((t % duration) + duration) % duration;
+  pose(t); cam(t);
+  renderer.render(scene, camera);
+}
+function resize() { renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); draw(0); }
+try { player = createPlayer(await fetch('./scene.json').then(r => r.json())); }
+catch (e) { console.error('scene.json unavailable, holding the opening pose', e); }
+window.__loop = { get duration() { return duration; }, seek(t) { playing = false; draw(t); } };
+addEventListener('resize', resize); resize();
+(function a(n) { if (playing) draw((n - start) / 1000); requestAnimationFrame(a); })(0);
+</script></body></html>

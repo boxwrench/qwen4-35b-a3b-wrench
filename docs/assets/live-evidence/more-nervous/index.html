@@ -1,0 +1,139 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:"",bottom:""};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(26,1,.1,100);
+camera.position.set(0.05,-0.05,6.6); camera.lookAt(0.05,-0.05,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x6a615a, key:0xffd9b0, keyI:2.4, fill:0xbcc8e0, fillI:0.25, rim:0xfff4e0, rimI:0.25,
+  hemi:0.3, sky:0x77706a, ground:0x1c1712, exposure:0.85, keyDir:[3,0.7,2.2]});
+
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(40,24), new THREE.MeshStandardMaterial({color:0x6a615a,roughness:1}));
+wall.position.set(0,0,-4); wall.receiveShadow=true; scene.add(wall);
+
+const sk=K.skin(0x4a2a18,{rough:.55,coat:.05,sheen:0xd8a080});
+const headG=new THREE.Group(); headG.scale.setScalar(1.15); scene.add(headG);
+
+const head=K.blob(.86,.98,.85,sk,{bulges:[
+  {dir:[.15,.3,1],amount:.07,width:.4},
+  {dir:[.05,-.1,1],amount:.06,width:.3},
+  {dir:[.35,-.55,.75],amount:.12,width:.45},
+  {dir:[.2,-.8,.6],amount:.09,width:.4},
+  {dir:[.55,-.55,.45],amount:.08,width:.45},
+  {dir:[-.55,-.55,.45],amount:.07,width:.45},
+  {dir:[-.45,-.15,.8],amount:.04,width:.5},
+  {dir:[0,0,-1],amount:.06,width:.5}]});
+head.scale.set(1.05,1,1);
+headG.add(head);
+const nose=K.blob(.36,.24,.28,sk,{bulges:[{dir:[0,-.4,.9],amount:.25,width:.4}]});
+nose.position.set(-.02,-.20,.70); headG.add(nose);
+
+const ear=K.blob(.09,.26,.19,sk,{bulges:[{dir:[1,0,.1],amount:-.25,width:.5}]});
+ear.position.set(-.82,-.05,.02); ear.rotation.z=.15; ear.scale.setScalar(1.05); headG.add(ear);
+
+const hairM=K.cloth(0x14100c,{rough:.95});
+const hair=new THREE.Mesh(new THREE.SphereGeometry(1,48,32,0,Math.PI*2,0,Math.PI*.52),hairM);
+hair.scale.set(.96,1.12,.99); hair.rotation.x=-.55; hair.castShadow=true; hair.receiveShadow=true; headG.add(hair);
+const sideburn=K.roundBox(.10,.34,.16,.05,hairM); sideburn.position.set(-.66,-.12,.28); sideburn.rotation.y=.35; headG.add(sideburn);
+const hairSide=K.blob(.42,.62,.55,hairM); hairSide.position.set(-.52,.05,-.30); headG.add(hairSide);
+
+const f=K.face({eyeGap:.66,eyeR:.16,skinMat:sk,irisColor:0x2a1a10,lipColor:0x2e150e,lipR:.42,
+  mouthW:.72,mouthY:-.58,browY:.12});
+f.position.set(0,.18,0); headG.add(f); f.fit(head,{eyeDepth:.3});
+f.children[0].position.z+=.05; f.children[1].position.z+=.05;
+f.children[0].children[0].material.color.set(0x4a2c18);
+f.children[1].children[0].material.color.set(0x4a2c18);
+f.children[0].children[1].scale.set(1.7,1.7,1);
+f.children[1].children[1].scale.set(1.7,1.7,1);
+f.children[0].scale.set(1,.55,1); f.children[1].scale.set(1,.55,1);
+f.children[1].scale.x=.5;
+f.children[2].material.visible=false;
+const lashM=K.cloth(0x140d08,{rough:.9});
+headG.add(K.tube([[-.16,.26,.86],[-.32,.29,.82],[-.47,.25,.70]],.026,lashM,16));
+headG.add(K.tube([[-.16,.12,.84],[-.32,.10,.82],[-.47,.13,.70]],.014,lashM,16));
+const glint= new THREE.Mesh(new THREE.SphereGeometry(.013,10,8), new THREE.MeshPhysicalMaterial({color:0xffffff,rough:.1,clearcoat:1}));
+glint.position.set(-.36,.09,.88); headG.add(glint);
+const nostrilM=K.cloth(0x1a0d06,{rough:.9});
+const n1=new THREE.Mesh(new THREE.SphereGeometry(.032,10,8),nostrilM); n1.position.set(-.18,-.34,.94); n1.scale.set(2,.8,1); headG.add(n1);
+const n2=new THREE.Mesh(new THREE.SphereGeometry(.032,10,8),nostrilM); n2.position.set(.14,-.34,.92); n2.scale.set(2,.8,1); headG.add(n2);
+
+const creaseM=K.cloth(0x200806,{rough:.8});
+headG.add(K.tube([[-.2,-.78,.76],[0,-.81,.80],[.2,-.78,.76]],.03,creaseM,16));
+headG.add(K.tube([[-.34,-.58,.84],[-.17,-.56,.90],[0,-.57,.92],[.17,-.56,.90],[.34,-.58,.84]],.04,creaseM,24));
+const lipU=K.blob(.30,.09,.09,K.cloth(0x3a1c12,{rough:.6})); lipU.position.set(0,-.48,.82); lipU.rotation.z=.06; headG.add(lipU);
+const lipL2=K.blob(.26,.10,.09,K.cloth(0x462214,{rough:.5})); lipL2.position.set(0,-.64,.80); headG.add(lipL2);
+f.children[f.children.length-1].visible=false;
+const browM2=K.cloth(0x1a120c,{rough:.9});
+for(const s of [-1,1]){
+  const br=K.tube([[s*.07,.35,.86],[s*.30,.31,.80],[s*.55,.24,.62]],.055,browM2,16);
+  br.scale.setScalar(1); headG.add(br);
+}
+const neck=K.capsule([0,-.75,-.05],[0,-1.5,.05],.38,.44,sk); headG.add(neck);
+const shirt=K.roundBox(2.7,1.5,1.3,.35,K.cloth(0x5c6c7c)); shirt.position.set(-.15,-2.0,-.25); scene.add(shirt);
+const shoulder=K.roundBox(1.2,1.1,1.1,.35,K.cloth(0x23262b)); shoulder.position.set(1.15,-1.95,-.35); shoulder.rotation.z=-.2; scene.add(shoulder);
+const collarL=K.roundBox(.6,.7,.35,.14,K.cloth(0x8195a6)); collarL.position.set(-.78,-1.4,.45); collarL.rotation.set(.2,.3,.5); scene.add(collarL);
+const collarR=K.roundBox(.6,.65,.35,.14,K.cloth(0x39424c)); collarR.position.set(.66,-1.46,.38); collarR.rotation.set(.2,-.3,-.55); scene.add(collarR);
+
+const dropM=new THREE.MeshPhysicalMaterial({color:0xf8f4ea,roughness:.05,clearcoat:1,transparent:true,opacity:.6});
+const streakM=new THREE.MeshPhysicalMaterial({color:0xfff4e0,roughness:.06,clearcoat:1,transparent:true,opacity:.8,emissive:0x665544,emissiveIntensity:.12});
+const surf=(x,y)=>{const r=1-Math.min(.9,(x/.86)**2+(y/.98)**2); return new THREE.Vector3(x,y,Math.sqrt(Math.max(0,r))*.85+.02);};
+const beads=[];
+function bead(r){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),dropM); m.scale.z=.7; headG.add(m); return m;}
+const runs=[];
+function run(pts,ts){
+  const curve=new THREE.CatmullRomCurve3(pts.map(([x,y])=>{const p=surf(x,y);p.z+=.02;return p;}));
+  const geo=new THREE.TubeGeometry(curve,48,.05,8,false);
+  const m=new THREE.Mesh(geo,streakM); headG.add(m);
+  const b=bead(.055);
+  runs.push({geo,curve,bead:b,ts,n:geo.index.count});
+}
+for(const [pts,ts] of [
+  [[[-.28,.42],[-.25,.15],[-.22,-.1]],0], [[[-.05,.45],[-.02,.2],[0,-.05]],.1],
+  [[[-.58,.35],[-.52,.02],[-.44,-.35]],.2], [[[-.48,-.1],[-.45,-.35],[-.43,-.6]],.3],
+  [[[.25,.42],[.28,.15],[.30,-.1]],.4], [[[-.15,-.05],[-.12,-.3],[-.10,-.55]],.5],
+  [[[-.42,.35],[-.38,.1],[-.36,-.15]],.6], [[[-.18,.4],[-.16,.15],[-.15,-.05]],.7],
+  [[[-.62,.1],[-.58,-.15],[-.55,-.4]],.15], [[[-.25,-.4],[-.24,-.65],[-.26,-.85]],.45],
+  [[[.05,.4],[.08,.15],[.09,-.05]],.8] ])
+  run(pts,ts);
+const HD=1.05;
+const D=4;
+const slides=[ {m:bead(.03), x:-.30,y0:.8,y1:.3,ph:0,th:.05}, {m:bead(.026), x:-.08,y0:.85,y1:.45,ph:.4,th:.15},
+               {m:bead(.024), x:-.45,y0:.3,y1:-.1,ph:.7,th:.25}, {m:bead(.028), x:-.20,y0:.4,y1:-.3,ph:.2,th:.35},
+               {m:bead(.026), x:.15,y0:.7,y1:.3,ph:.6,th:.45}, {m:bead(.024), x:-.35,y0:-.1,y1:-.5,ph:.5,th:.55},
+               {m:bead(.026), x:-.55,y0:.1,y1:-.3,ph:.15,th:.65}, {m:bead(.028), x:-.30,y0:-.5,y1:-.85,ph:.75,th:.75} ];
+const chinBead=bead(.06), chinPos=surf(-.05,-.98); chinBead.position.copy(chinPos);
+const fallBead=bead(.03); scene.add(fallBead); fallBead.position.set(.15,-1.5,.4);
+const fallBead2=bead(.024); scene.add(fallBead2); fallBead2.position.set(-.3,-1.5,.4);
+
+const sway=K.track([[0,0],[.5,1],[1.05,0]]);
+function draw(t){
+  t=((t%D)+D)%D; lastT=t; const S=t/D;
+  const u=((t%HD)+HD)%HD/HD, w=Math.sin(u*Math.PI*2);
+  headG.rotation.y=.78+.02*w; headG.rotation.x=.06+.01*Math.sin(u*Math.PI*2+1); headG.rotation.z=.015*w;
+  headG.position.y=.01*Math.sin(u*Math.PI*2);
+  f.set({lidL:.45,lidR:.4,lowL:.75,lowR:.8,look:[.5+.04*w,-.02],browL:.35,browR:.3,browTilt:.85+.05*w,
+         smile:-.12,asym:.15,open:.6+.03*w});
+  f.children[f.children.length-1].visible=false;
+  f.children[2].visible=false; f.children[3].visible=false;
+  for(const s of slides){ const k=((u+s.ph)%1); const y=s.y0+(s.y1-s.y0)*k; const p=surf(s.x,y); p.z+=.03; s.m.position.copy(p); s.m.visible=k<.92&&S>s.th; s.m.scale.setScalar(.8+.9*S); }
+  for(const r of runs){ const rev=K.smooth(0,.3,S-r.ts);
+    r.geo.setDrawRange(0,Math.floor(r.n*rev/3)*3);
+    const on=S>r.ts&&rev<1; r.bead.visible=on;
+    if(on){ const p=r.curve.getPoint(Math.min(.999,Math.max(.001,rev))); r.bead.position.set(p.x,p.y,p.z+.01); r.bead.scale.setScalar(1+.3*rev); } }
+  if(S<.5){const g=K.smooth(0,.5,S); chinBead.visible=true; chinBead.scale.setScalar(.4+1.2*g); chinBead.position.copy(chinPos);}
+  else if(S<.9){const ft=(S-.5)/.4; chinBead.visible=true; chinBead.scale.setScalar(1.6); chinBead.position.set(chinPos.x,chinPos.y-2.6*ft*ft,chinPos.z+.1*ft);}
+  else{const g=K.smooth(.9,1,S); chinBead.visible=g>.05; chinBead.scale.setScalar(.4*g); chinBead.position.copy(chinPos);}
+  const fk=((u+.55)%1); const fv=K.smooth(0,.7,fk); fallBead.position.set(.18,-1.25-1.5*fv*fv,.7); fallBead.visible=S>.25&&fk>.15&&fk<.8; fallBead.scale.setScalar(.8+.8*S);
+  const f2=((u+.05)%1); const v2=K.smooth(0,.7,f2); fallBead2.position.set(-.3,-1.3-1.4*v2*v2,.5); fallBead2.visible=S>.5&&f2>.1&&f2<.75; fallBead2.scale.setScalar(.8+.8*S);
+  sk.coat=.05+.5*S; sk.roughness=.55-.3*S;
+  renderer.render(scene,camera);
+}
+const duration=4;
+let playing=true,start=performance.now(),lastT=0;
+window.__loop={duration,seek(t){playing=false;draw(t)}};
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(playing?0:lastT)}
+addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

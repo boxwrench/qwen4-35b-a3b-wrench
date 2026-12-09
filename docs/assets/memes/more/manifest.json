@@ -435,5 +435,25 @@
   "gif": "results/meme-pack-src/chili.gif",
   "note": "one follow-up: the body, and the pot actually tipping",
   "machine": "rad"
+ },
+ "impatient": {
+  "scene": "An older, tanned man with swept-back white hair and a cream shirt stands in front of a packed, smiling crowd, eyes wide, bobbing his head and grinning impatiently.",
+  "how": "skill",
+  "video": "assets/memes/more/impatient/video.mp4",
+  "poster": "assets/memes/more/impatient/poster.jpg",
+  "live": "assets/live-evidence/more-impatient/index.html",
+  "gif": "results/meme-pack-src/impatient.gif",
+  "note": "two follow-ups: the man, his grin, the head bob and the crowd, then his body position",
+  "machine": "radhalorad"
+ },
+ "nervous": {
+  "scene": "A man in a dark cap sits staring off to the side while sweat runs down his face and keeps piling up, from dry to drenched and shiny.",
+  "how": "skill",
+  "video": "assets/memes/more/nervous/video.mp4",
+  "poster": "assets/memes/more/nervous/poster.jpg",
+  "live": "assets/live-evidence/more-nervous/index.html",
+  "gif": "results/meme-pack-src/nervous.gif",
+  "note": "four follow-ups: the face and the camera pulled back, sweat that runs, more of it, then big shiny sweat building over a longer loop",
+  "machine": "rad"
  }
 }
