@@ -210,3 +210,4 @@ order = [p[0] for p in PICKS]
 cur = json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").is_file() else {}
 man = {**cur, **{k: v for k, v in man.items() if not only or k in only}}
 (out / "manifest.json").write_text(json.dumps({k: man[k] for k in order if k in man}, indent=1))
+subprocess.run([sys.executable, str(R / "scripts/add-gif-export.py"), *only], check=True)   # in-browser "Download GIF" button on the live pages

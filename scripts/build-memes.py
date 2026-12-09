@@ -161,7 +161,7 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 </div><div class="mosaic" aria-label="Newest memes">{hero}</div></header>
 
 <section id="gallery"><h2>The gallery</h2>
-<p class="sub">Click a loop to open it full size, with the scene Qwen was given, any fixes we asked for, and a live 3D page where you can type your own caption. A <b>skill</b> badge means the meme skill made it; <b>7/7</b> means a benchmark run that passed all 7 checks (loads, loop length, deterministic, moves, no errors).</p>
+<p class="sub">Click a loop to open it full size, with the scene Qwen was given, any fixes we asked for, and a live 3D page where you can type your own caption and download the GIF. A <b>skill</b> badge means the meme skill made it; <b>7/7</b> means a benchmark run that passed all 7 checks (loads, loop length, deterministic, moves, no errors).</p>
 <div class="bar" role="toolbar" aria-label="Filter memes">
 <button class="chip" data-f="all" aria-pressed="true">All</button><button class="chip" data-f="one" aria-pressed="false">One message</button><button class="chip" data-f="fixed" aria-pressed="false">With fixes</button><button class="chip" data-f="skill" aria-pressed="false">Meme skill</button><button class="chip" data-f="bench" aria-pressed="false">Benchmark 7/7</button>
 <input id="q" type="search" placeholder="Search scenes: suit, crowd, cat…" aria-label="Search scenes">
@@ -190,7 +190,7 @@ pi --skill /path/to/meme-gif-maker --thinking high</code></li>
 <footer><p>New memes land on X first: follow <a href="https://x.com/boxwrenchx">@boxwrenchx</a>.</p></footer>
 <dialog id="view" aria-label="Meme viewer"><video class="dv" controls muted loop playsinline></video>
 <div class="db"><div class="dh"><span class="no"></span><span class="tags"></span><span class="sp"></span><button class="nb prev" aria-label="Previous">‹</button><button class="nb next" aria-label="Next">›</button><button class="nb x" aria-label="Close">×</button></div>
-<p class="k"></p><p class="ds"></p><p class="dn"></p><p class="dm"></p><p><a class="btn live" href="#">Open the live 3D page and add your own caption →</a></p></div></dialog>
+<p class="k"></p><p class="ds"></p><p class="dn"></p><p class="dm"></p><p><a class="btn live" href="#">Add your own caption and download it as a GIF →</a></p></div></dialog>
 <script type="application/json" id="memes">{data}</script>
 <script>{JS}</script>
 </body></html>
