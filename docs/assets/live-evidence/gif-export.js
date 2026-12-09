@@ -143,27 +143,52 @@
     o.push(0x3B); return o.get();
   }
 
+  // ---- pretend the window has the meme's shape while recording: pages size their renderer from innerWidth/innerHeight on resize
+  const REC = 960;
+  function fakeViewport(w, h) {
+    const saved = {};
+    for (const [k, v] of [["innerWidth", w], ["innerHeight", h], ["devicePixelRatio", 1]]) {
+      saved[k] = Object.getOwnPropertyDescriptor(window, k);
+      try { Object.defineProperty(window, k, { configurable: true, get: () => v }); } catch (e) {}
+    }
+    dispatchEvent(new Event("resize"));
+    return () => {
+      for (const k in saved) { try { if (saved[k]) Object.defineProperty(window, k, saved[k]); else delete window[k]; } catch (e) {} }
+      dispatchEvent(new Event("resize"));
+    };
+  }
+  const frames2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
   // ---- record, encode, download, then keep the loop playing through seek
   async function record(btn) {
     opts();
     const L = window.__loop, gl = mainCanvas(); if (!L || !L.seek || !gl) throw new Error("this page has no loop to record");
     const cap = window.__meme ? window.__meme.get() : { top: "", bottom: "" };
     const A = window.MEME_GIF ? window.MEME_GIF.w / window.MEME_GIF.h : gl.width / gl.height;
-    let sw = gl.width, sh = gl.height; if (sw / sh > A) sw = Math.round(sh * A); else sh = Math.round(sw / A);
-    const sx = (gl.width - sw) / 2, sy = (gl.height - sh) / 2;
     const W = 2 * Math.round((A >= 1 ? MAXSIDE : MAXSIDE * A) / 2), H = 2 * Math.round((A >= 1 ? MAXSIDE / A : MAXSIDE) / 2);
+    // render at the meme's own shape, as the site video and the pack GIF were, instead of cropping the window's shape
+    const RW = Math.round(A >= 1 ? REC : REC * A), RH = Math.round(A >= 1 ? REC / A : REC);
+    const cover = document.createElement("div"); cover.className = "meme-gif-cover"; cover.textContent = "Making your GIF…"; document.body.appendChild(cover);
+    const restore = fakeViewport(RW, RH); await frames2();
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d", { willReadFrequently: true });
     const D = Number(L.duration) || 3, n = Math.max(2, Math.round(D * FPS)), frames = [], delays = [];
-    let done = 0;
-    for (let i = 0; i < n; i++) {
-      L.seek(i * D / n);
-      ctx.drawImage(gl, sx, sy, sw, sh, 0, 0, W, H);   // read straight after seek renders, before the canvas is cleared
-      drawText(ctx, cap.top, W, H, "top"); drawText(ctx, cap.bottom, W, H, "bottom", cap.bottom && cap.top ? labelSize(W, H) + 4 : 0);   // with both captions the label keeps the bottom corner, so lift the text clear of it
-      drawLabel(ctx, W, H, cap);
-      frames.push(ctx.getImageData(0, 0, W, H).data);
-      const end = Math.round((i + 1) * D * 100 / n); delays.push(end - done); done = end;   // centiseconds that add up to the loop
-      btn.textContent = `Recording ${i + 1}/${n}`; if (i % 3 === 2) await sleep();
-    }
+    try {
+      let sw = gl.width, sh = gl.height;   // pages that size their canvas some other way: fall back to a centred crop
+      if (Math.abs(sw / sh - A) > 0.02) { if (sw / sh > A) sw = Math.round(sh * A); else sh = Math.round(sw / A); }
+      const sx = (gl.width - sw) / 2, sy = (gl.height - sh) / 2;
+      window.__gifInfo = {   // test readout: recorded canvas size, target shape, whether it fell back to a crop
+        canvas: [gl.width, gl.height], shape: +A.toFixed(3), cropped: sw !== gl.width || sh !== gl.height };
+      let done = 0;
+      for (let i = 0; i < n; i++) {
+        L.seek(i * D / n);
+        ctx.drawImage(gl, sx, sy, sw, sh, 0, 0, W, H);   // read straight after seek renders, before the canvas is cleared
+        drawText(ctx, cap.top, W, H, "top"); drawText(ctx, cap.bottom, W, H, "bottom", cap.bottom && cap.top ? labelSize(W, H) + 4 : 0);   // with both captions the label keeps the bottom corner, so lift the text clear of it
+        drawLabel(ctx, W, H, cap);
+        frames.push(ctx.getImageData(0, 0, W, H).data);
+        const end = Math.round((i + 1) * D * 100 / n); delays.push(end - done); done = end;   // centiseconds that add up to the loop
+        btn.textContent = `Recording ${i + 1}/${n}`; if (i % 3 === 2) await sleep();
+      }
+    } finally { restore(); cover.remove(); }
     btn.textContent = "Making colours…"; await sleep();
     const { pal, count } = palette(frames), idx = indexer(pal, count), px = [];
     for (let i = 0; i < n; i++) { px.push(quantize(frames[i], W, H, idx)); frames[i] = null; btn.textContent = `Encoding ${i + 1}/${n}`; if (i % 2) await sleep(); }
@@ -185,7 +210,7 @@
   function mount() {
     if (!window.__loop || !window.__meme) return false;
     const css = document.createElement("style");
-    css.textContent = ".meme-gif{margin-left:6px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 10px;cursor:pointer;font:13px system-ui,sans-serif}.meme-gif[disabled]{opacity:.8;cursor:progress}";
+    css.textContent = ".meme-gif{margin-left:6px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 10px;cursor:pointer;font:13px system-ui,sans-serif}.meme-gif[disabled]{opacity:.8;cursor:progress}.meme-gif-cover{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:#0b0d11;color:#fff;font:600 18px system-ui,sans-serif}";
     document.head.appendChild(css);
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "meme-gif"; btn.textContent = "⬇ GIF";
     btn.title = "Download this loop as a GIF with your caption";
