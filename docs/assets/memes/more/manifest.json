@@ -405,5 +405,15 @@
   "gif": "results/meme-pack-src/giveaway.gif",
   "note": "first pass, no follow-ups",
   "machine": "halo"
+ },
+ "dumpster": {
+  "scene": "A moustached man at an office desk stares at his computer, then carries it out to the alley and hurls it into a green dumpster before walking off.",
+  "how": "skill",
+  "video": "assets/memes/more/dumpster/video.mp4",
+  "poster": "assets/memes/more/dumpster/poster.jpg",
+  "live": "assets/live-evidence/more-dumpster/index.html",
+  "gif": "results/meme-pack-src/dumpster.gif",
+  "note": "two follow-ups: the hair and moustache, then a bigger head to hold them",
+  "machine": "halorad"
  }
 }
