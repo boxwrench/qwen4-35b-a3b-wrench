@@ -415,5 +415,15 @@
   "gif": "results/meme-pack-src/dumpster.gif",
   "note": "two follow-ups: the hair and moustache, then a bigger head to hold them",
   "machine": "halorad"
+ },
+ "slowclap": {
+  "scene": "A bearded man in a tuxedo sits alone in a dark, empty theatre and claps slowly at chest height, staring straight ahead.",
+  "how": "skill",
+  "video": "assets/memes/more/slowclap/video.mp4",
+  "poster": "assets/memes/more/slowclap/poster.jpg",
+  "live": "assets/live-evidence/more-slowclap/index.html",
+  "gif": "results/meme-pack-src/slowclap.gif",
+  "note": "three follow-ups: a slow intense clap and moody light, the hands down to the chest, then the stare and paler skin",
+  "machine": "rad"
  }
 }

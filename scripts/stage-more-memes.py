@@ -144,6 +144,11 @@ PICKS.append(("dumpster", H / "m39-dumpster", G / "batch6/dumpster-turn3.gif", "
               "A moustached man at an office desk stares at his computer, then carries it out to the alley and hurls it into a green dumpster before walking off."))
 NOTES["dumpster"] = "two follow-ups: the hair and moustache, then a bigger head to hold them"
 MACHINE["dumpster"] = "halorad"
+# owner 2026-12-08: "Clap can ship" (all turns on two R9700s, older skill, no qwenscaler)
+PICKS.append(("slowclap", H / "m39-clapping", G / "batch6/clapping-turn4.gif", "skill",
+              "A bearded man in a tuxedo sits alone in a dark, empty theatre and claps slowly at chest height, staring straight ahead."))
+NOTES["slowclap"] = "three follow-ups: a slow intense clap and moody light, the hands down to the chest, then the stare and paler skin"
+MACHINE["slowclap"] = "rad"
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
 PICKS = [(sl, *REDO[sl][:2], how, sc) if sl in REDO else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]
