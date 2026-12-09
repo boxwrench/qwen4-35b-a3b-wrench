@@ -425,5 +425,15 @@
   "gif": "results/meme-pack-src/slowclap.gif",
   "note": "three follow-ups: a slow intense clap and moody light, the hands down to the chest, then the stare and paler skin",
   "machine": "rad"
+ },
+ "chili": {
+  "scene": "A bald office worker in a brown suit and oven mitts carries a huge steel pot through the lobby, tips it, and spills chili across the carpet.",
+  "how": "skill",
+  "video": "assets/memes/more/chili/video.mp4",
+  "poster": "assets/memes/more/chili/poster.jpg",
+  "live": "assets/live-evidence/more-chili/index.html",
+  "gif": "results/meme-pack-src/chili.gif",
+  "note": "one follow-up: the body, and the pot actually tipping",
+  "machine": "rad"
  }
 }
