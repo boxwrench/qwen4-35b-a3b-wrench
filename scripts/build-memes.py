@@ -35,7 +35,7 @@ pack = (f'<div class="dl">' + " ".join(f'<a class="btn" href="assets/memes/{p["f
 # Later homages the owner picked (2026-12-06), made on a second machine; staged by stage-more-memes.py
 MAN = D / "assets" / "memes" / "more" / "manifest.json"
 more = json.loads(MAN.read_text()) if MAN.is_file() else {}
-MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 53, "micdrop": 100, "rollsafe": 100, "ohhh": 22, "peek-kit": 25, "peek-7c": 25, "shaq": 60, "pizzafire": 47, "pikachu": 58, "cinema": 35, "facepalm": 85, "squint": 17, "rubbing": 78, "cat": 56, "whiplash": 29, "giggle": 78, "jonah": 18, "khaby": 46, "hamm": 19, "math": 20, "nicholson": 41, "chappelle": 58, "science": 27, "jawline": 60, "smug": 21, "unsure": 37, "wave": 26, "glare": 45}
+MINUTES = {"leo": 54, "spiderman": 50, "mindblown": 45, "dealwithit": 53, "micdrop": 100, "rollsafe": 100, "ohhh": 22, "peek-kit": 25, "peek-7c": 25, "shaq": 60, "pizzafire": 47, "pikachu": 58, "cinema": 35, "facepalm": 85, "squint": 17, "rubbing": 78, "cat": 56, "whiplash": 29, "giggle": 78, "jonah": 18, "khaby": 46, "hamm": 19, "math": 20, "nicholson": 41, "chappelle": 58, "science": 27, "jawline": 60, "smug": 21, "unsure": 37, "wave": 26, "glare": 45, "giveaway": 19}
 ON = {"halo": "the Strix Halo", "rad": "two R9700s", "both": "the Strix Halo, then two R9700s", "radhalo": "two R9700s, then the Strix Halo"}
 HOW = {"bench": ("same brief as above", "7/7"), "skill": ("meme skill, one message", "skill")}
 RADMIN = {}

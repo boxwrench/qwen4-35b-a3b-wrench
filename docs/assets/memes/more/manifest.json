@@ -395,5 +395,15 @@
   "gif": "results/meme-pack-src/glare.gif",
   "note": "two follow-ups: daylight and the car pillar, then the wheel lowered and the stare straight ahead",
   "machine": "radhalo"
+ },
+ "giveaway": {
+  "scene": "A talk-show host in a red suit with a microphone jabs her arms up and swings a pointing arm out to the studio audience.",
+  "how": "skill",
+  "video": "assets/memes/more/giveaway/video.mp4",
+  "poster": "assets/memes/more/giveaway/poster.jpg",
+  "live": "assets/live-evidence/more-giveaway/index.html",
+  "gif": "results/meme-pack-src/giveaway.gif",
+  "note": "first pass, no follow-ups",
+  "machine": "halo"
  }
 }

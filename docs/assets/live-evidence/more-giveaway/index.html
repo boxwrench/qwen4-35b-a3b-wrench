@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · 3D loop</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242c}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<script>window.MEME_DEFAULTS={top:"",bottom:""};</script><script src="./caption.js"></script>
+<script type="module">
+import * as THREE from 'three'; import * as K from './kit.js';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,16/9,.1,100);
+camera.position.set(0,0.05,6.9); camera.lookAt(0,0.05,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.prepend(renderer.domElement);
+K.look(renderer,scene,{bg:0x241d18, exposure:1.05, key:0xfff0dd, keyI:2.0, keyDir:[2,3,4], fill:0xbcc8e8, fillI:0.5, rim:0xffffff, rimI:0.7});
+
+const RED=K.cloth(0xd92b2b), RED_D=K.cloth(0xb81f22), SKIN=K.skin(0x7a4a30), HAIR=K.cloth(0x171310,{rough:.55});
+const BLACK=K.shiny(0x141212,{rough:.35});
+
+const wall=K.roundBox(16,9,.4,.2,K.cloth(0xb99b7e)); wall.position.set(0,0,-3.4); scene.add(wall);
+const screen=K.roundBox(6.0,2.8,.3,.12,K.cloth(0x123a7a,{rough:.7})); screen.position.set(1.7,1.05,-3.0); scene.add(screen);
+for(const [y,h] of [[0.42,.3],[-0.12,.3],[-0.66,.3]]){const s=K.roundBox(6.5,h,1.1,.12,K.cloth(0xc79a6b)); s.position.set(-2.0,y,-2.3); scene.add(s);}
+const col=K.lathe([[0,0],[.42,.05],[.42,2.6],[.5,2.7],[.5,2.9],[0,2.95]],K.cloth(0x8e9bc8,{rough:.8})); col.position.set(-3.1,-1.2,-2.4); scene.add(col);
+const colCap=K.blob(.55,.3,.55,K.cloth(0xcbb193)); colCap.position.set(-3.1,1.55,-2.4); scene.add(colCap);
+const floor=K.roundBox(16,.4,7,.1,K.cloth(0xcba57f)); floor.position.set(0,-1.95,-1.2); scene.add(floor);
+for(const [x,y,z,r,c] of [[-1.7,-1.78,1.7,.3,0x4a3226],[0.05,-1.85,1.9,.34,0x2e2018],[1.5,-1.75,1.6,.3,0x3a2a1e],[2.5,-1.8,1.7,.28,0x503828]]){
+  const h=K.blob(r,r*1.05,r,r? K.cloth(c):SKIN); h.position.set(x,y,z); scene.add(h);}
+
+const cx=0.35;
+const bodyG=new THREE.Group(); scene.add(bodyG); bodyG.scale.setScalar(.88); bodyG.position.y=.12;
+const skirt=K.roundBox(1.25,1.7,.9,.3,RED); skirt.position.set(cx,-1.75,0); bodyG.add(skirt);
+const jacket=K.roundBox(1.35,1.5,.85,.28,RED); jacket.position.set(cx,-0.5,0); bodyG.add(jacket);
+for(const s of [-1,1]){const lap=K.roundBox(.22,.8,.16,.07,RED_D); lap.position.set(cx+s*.17,-.28,.42); lap.rotation.z=-s*.45; bodyG.add(lap);}
+for(const [bx,by] of [[cx-.14,-.32],[cx+.14,-.32],[cx-.14,-.72],[cx+.14,-.72]]){
+  const b=K.blob(.05,.05,.04,BLACK); b.position.set(bx,by,.45); bodyG.add(b);}
+const neck=K.capsule([cx,-.05,0],[cx,.3,0],.17,.15,SKIN); bodyG.add(neck);
+const head=K.blob(.54,.62,.52,SKIN,{bulges:[{dir:[.5,-.35,.8],amount:.12,width:.4},{dir:[-.5,-.35,.8],amount:.12,width:.4},{dir:[0,-.6,.7],amount:.08,width:.4}]});
+head.position.set(cx,.62,0); bodyG.add(head);
+const hair=K.blob(.8,.92,.78,HAIR); hair.position.set(cx,.78,-.25); bodyG.add(hair);
+for(const [hx,hy,hz,hr] of [[-.6,.68,-.18,.3],[.6,.68,-.18,.3],[-.38,1.28,-.18,.28],[.38,1.28,-.18,.28],[0,1.46,-.2,.3],[-.5,.2,-.25,.28],[.5,.2,-.25,.28]]){
+  const c=K.blob(hr,hr*.9,hr,HAIR); c.position.set(cx+hx,hy,hz); bodyG.add(c);}
+const f=K.face({eyeGap:.3, eyeR:.12, skinMat:SKIN, irisColor:0x2a1a10, lipColor:0x9a4a42, mouthY:-.32, browY:.26, mouthW:.5, lipR:.32});
+f.position.set(0,.06,.3); head.add(f); f.fit(head);
+const mouthIn=K.blob(.2,.13,.07,K.cloth(0x2a0808,{rough:.6})); mouthIn.position.set(0,-.28,.5); head.add(mouthIn);
+const teeth=K.blob(.15,.045,.05,K.shiny(0xf4f1ea,{rough:.3})); teeth.position.set(0,-.235,.54); head.add(teeth);
+
+const UP=new THREE.Vector3(0,1,0);
+function segMesh(r0,r1,mat){const m=K.capsule([0,0,0],[0,1,0],r0,r1,mat); return m;}
+function setSeg(m,A,B){const a=new THREE.Vector3(...A), b=new THREE.Vector3(...B), d=b.clone().sub(a);
+  m.position.copy(a); m.quaternion.setFromUnitVectors(UP,d.clone().normalize()); m.scale.set(1,d.length(),1);}
+function ik(S,H,a,b,pole){const s=new THREE.Vector3(...S), h=new THREE.Vector3(...H);
+  let d=h.clone().sub(s); const L=Math.min(d.length(), a+b-.02); d.normalize();
+  const hh=s.clone().add(d.clone().multiplyScalar(L));
+  const x=(a*a-b*b+L*L)/(2*L), y=Math.sqrt(Math.max(0,a*a-x*x));
+  let v=new THREE.Vector3(...pole).sub(s); v.sub(d.clone().multiplyScalar(v.dot(d))); if(v.lengthSq()<1e-6)v.set(0,-1,0); v.normalize();
+  return s.clone().add(d.multiplyScalar(x)).add(v.multiplyScalar(y)).toArray();}
+
+const S1=[cx-.55,-.04,.05], a1=.85, b1=.8;
+const up1=segMesh(.17,.14,RED), fore1=segMesh(.13,.11,RED); scene.add(up1,fore1);
+const watch=K.capsule([0,0,0],[0,1,0],.145,.145,K.shiny(0xf2f0ea,{rough:.3})); scene.add(watch);
+const hand1=new THREE.Group(); scene.add(hand1);
+const palm=K.blob(.15,.17,.13,SKIN); hand1.add(palm);
+const finger=K.capsule([0,.05,0],[0,.34,0],.05,.04,SKIN); hand1.add(finger);
+const thumb=K.capsule([.08,0,.06],[.16,.14,.1],.045,.04,SKIN); hand1.add(thumb);
+
+const S2=[cx+.55,-.04,.05], a2=.7, b2=.68;
+const up2=segMesh(.17,.14,RED), fore2=segMesh(.13,.11,RED); scene.add(up2,fore2);
+const hand2=new THREE.Group(); scene.add(hand2);
+hand2.add(K.blob(.13,.14,.12,SKIN));
+const mic=new THREE.Group(); scene.add(mic);
+mic.add(K.capsule([0,-.14,0],[0,.3,0],.05,.055,BLACK));
+const micHead=K.blob(.1,.12,.1,BLACK); micHead.position.y=.38; mic.add(micHead);
+
+const duration=2.38;
+const handT=K.track([[0,[0,1.3,.25]],[.45,[-1.06,.6,.45]],[.65,[-1.41,.2,.5]],[1.05,[-.27,1.35,.15]],[1.45,[-1.37,.07,.5]],[2.38,[-1.45,-.03,.5]]]);
+const leanT=K.track([[0,.02],[.65,.0],[1.05,.03],[1.45,.12],[2.38,.13]]);
+const bobT=K.track([[0,.02],[.45,-.02],[.9,.03],[1.4,0],[2.38,-.01]]);
+const openT=K.track([[0,.7],[.3,.85],[.6,.3],[.95,.8],[1.3,.6],[2.38,.7]]);
+const smileT=K.track([[0,.5],[.5,.8],[1.2,.95],[2.38,.9]]);
+const lookT=K.track([[0,[-.2,0]],[.5,[-.5,0]],[1.05,[-.3,.05]],[1.5,[-.5,0]],[2.38,[-.5,0]]]);
+const tiltT=K.track([[0,-.04],[.9,-.02],[1.5,.12],[2.38,.13]]);
+
+function pose(t){
+  const lean=leanT(t), bob=bobT(t), op=openT(t);
+  mouthIn.scale.set(1,op*1.15,op); teeth.scale.set(1,op,op); teeth.visible=op>.3;
+  bodyG.rotation.z=lean; bodyG.position.y=bob;
+  head.rotation.z=tiltT(t);
+  const H=handT(t);
+  const El=ik(S1,H,a1,b1,[S1[0]-.4,-1.2,.3]);
+  setSeg(up1,S1,El); setSeg(fore1,El,H);
+  const wd=new THREE.Vector3(...H).sub(new THREE.Vector3(...El)).normalize();
+  const wpos=new THREE.Vector3(...H).sub(wd.clone().multiplyScalar(.14));
+  setSeg(watch,wpos.toArray(),new THREE.Vector3(...H).sub(wd.clone().multiplyScalar(.02)).toArray());
+  hand1.position.set(...H);
+  hand1.quaternion.setFromUnitVectors(UP,wd);
+  const H2=[.7,-.44+bob*.5,.55];
+  const El2=ik(S2,H2,a2,b2,[1.6,-.9,.2]);
+  setSeg(up2,S2,El2); setSeg(fore2,El2,H2);
+  hand2.position.set(...H2);
+  mic.position.set(H2[0],H2[1]+.05,H2[2]);
+  const md=new THREE.Vector3(cx,.55,.3).sub(mic.position).normalize();
+  mic.quaternion.setFromUnitVectors(UP,md);
+  const lid=.95-op*.55;
+  f.set({lidL:lid,lidR:lid,lowL:.65+op*.2,lowR:.65+op*.2,look:lookT(t),browL:.5,browR:.5,smile:smileT(t),asym:.4,open:op});
+}
+
+let playing=true, start=performance.now();
+function draw(t){t=((t%duration)+duration)%duration; pose(t); renderer.render(scene,camera);}
+function resize(){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw(0)}
+window.__loop={duration,seek(t){playing=false;draw(t)}}; addEventListener('resize',resize); resize();
+(function a(n){if(playing)draw((n-start)/1000);requestAnimationFrame(a)})(0);
+</script></body></html>

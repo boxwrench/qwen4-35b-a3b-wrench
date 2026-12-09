@@ -134,6 +134,11 @@ PICKS.append(("glare", H / "m37-car-oldskill-noqs", G / "batch5/car-A-turn3.gif"
               "A bald man sits behind the wheel of a parked car and stares straight ahead through the windshield with an intense, angry glare."))
 NOTES["glare"] = "two follow-ups: daylight and the car pillar, then the wheel lowered and the stare straight ahead"
 MACHINE["glare"] = "radhalo"
+# owner 2026-12-08: "Oprah can ship" (first pass on the Strix Halo, older skill, no qwenscaler)
+PICKS.append(("giveaway", H / "m39-oprahcar", G / "batch6/oprahcar-ultra.gif", "skill",
+              "A talk-show host in a red suit with a microphone jabs her arms up and swings a pointing arm out to the studio audience."))
+NOTES["giveaway"] = "first pass, no follow-ups"
+RENAME["giveaway"] = [(r"Oprahcar", "Giveaway")]
 # squint keeps pack number 12 and its card slot, but the page, video and GIF now come from the meme-skill redo on Radiance
 REDO = {"squint": (H / "m12-squint-rad", G / "meme-gifs/squint-v2.gif", "redone with the meme skill, one follow-up: side profile, slit eyes")}
 PICKS = [(sl, *REDO[sl][:2], how, sc) if sl in REDO else (sl, src, gif, how, sc) for sl, src, gif, how, sc in PICKS]
