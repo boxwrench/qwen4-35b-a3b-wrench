@@ -163,7 +163,7 @@
   async function record(btn) {
     opts();
     const L = window.__loop, gl = mainCanvas(); if (!L || !L.seek || !gl) throw new Error("this page has no loop to record");
-    const cap = window.__meme ? window.__meme.get() : { top: "", bottom: "" };
+    const cap = window.__meme ? window.__meme.get() : { top: "", bottom: "" }, lab = labelOn();
     const A = window.MEME_GIF ? window.MEME_GIF.w / window.MEME_GIF.h : gl.width / gl.height;
     const W = 2 * Math.round((A >= 1 ? MAXSIDE : MAXSIDE * A) / 2), H = 2 * Math.round((A >= 1 ? MAXSIDE / A : MAXSIDE) / 2);
     // render at the meme's own shape, as the site video and the pack GIF were, instead of cropping the window's shape
@@ -182,8 +182,8 @@
       for (let i = 0; i < n; i++) {
         L.seek(i * D / n);
         ctx.drawImage(gl, sx, sy, sw, sh, 0, 0, W, H);   // read straight after seek renders, before the canvas is cleared
-        drawText(ctx, cap.top, W, H, "top"); drawText(ctx, cap.bottom, W, H, "bottom", cap.bottom && cap.top ? labelSize(W, H) + 4 : 0);   // with both captions the label keeps the bottom corner, so lift the text clear of it
-        drawLabel(ctx, W, H, cap);
+        drawText(ctx, cap.top, W, H, "top"); drawText(ctx, cap.bottom, W, H, "bottom", lab && cap.bottom && cap.top ? labelSize(W, H) + 4 : 0);   // with both captions the label keeps the bottom corner, so lift the text clear of it
+        if (lab) drawLabel(ctx, W, H, cap);
         frames.push(ctx.getImageData(0, 0, W, H).data);
         const end = Math.round((i + 1) * D * 100 / n); delays.push(end - done); done = end;   // centiseconds that add up to the loop
         btn.textContent = `Recording ${i + 1}/${n}`; if (i % 3 === 2) await sleep();
@@ -207,15 +207,21 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
+  // the model-name label on downloads: on by default, like the pack GIFs; ?label=0 in the link turns it off
+  const labelOn = () => new URLSearchParams(location.search).get("label") !== "0";
+  function setLabel(on) { const u = new URL(location.href); on ? u.searchParams.delete("label") : u.searchParams.set("label", "0"); history.replaceState(null, "", u); }
   function mount() {
     if (!window.__loop || !window.__meme) return false;
     const css = document.createElement("style");
-    css.textContent = ".meme-gif{margin-left:6px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 10px;cursor:pointer;font:13px system-ui,sans-serif}.meme-gif[disabled]{opacity:.8;cursor:progress}.meme-gif-cover{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:#0b0d11;color:#fff;font:600 18px system-ui,sans-serif}";
+    css.textContent = ".meme-gif{margin-left:6px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 10px;cursor:pointer;font:13px system-ui,sans-serif}.meme-gif[disabled]{opacity:.8;cursor:progress}.meme-lab{margin-left:6px;display:inline-flex;white-space:nowrap;vertical-align:middle;align-items:center;gap:5px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 9px;cursor:pointer;font:13px system-ui,sans-serif;user-select:none}.meme-lab input{margin:0;accent-color:#ff9d5c}.meme-gif-cover{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:#0b0d11;color:#fff;font:600 18px system-ui,sans-serif}";
     document.head.appendChild(css);
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "meme-gif"; btn.textContent = "⬇ GIF";
     btn.title = "Download this loop as a GIF with your caption";
     const ed = document.querySelector(".meme-ed");
-    if (ed) ed.insertBefore(btn, ed.querySelector(".pan")); else { btn.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:30"; document.body.appendChild(btn); }
+    const tog = document.createElement("label"); tog.className = "meme-lab"; tog.title = "Put " + LABEL + " in the corner of the GIF";
+    tog.innerHTML = '<input type="checkbox"> Model label'; const box = tog.querySelector("input"); box.checked = labelOn(); box.onchange = () => setLabel(box.checked);
+    if (ed) { ed.insertBefore(btn, ed.querySelector(".pan")); ed.insertBefore(tog, ed.querySelector(".pan")); }
+    else { const w = document.createElement("div"); w.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:30"; w.append(btn, tog); document.body.appendChild(w); }
     let resumed = false;
     btn.onclick = async () => {
       btn.disabled = true;
